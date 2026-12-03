@@ -71,7 +71,7 @@ export function translateHtml(html: string, lang: string, cleanPath: string, edi
         continue;
       }
       // links to English pages stay in the visitor's language
-      const t = /^<a\s/i.test(tok) ? tok.replace(/href="\/en(\/|")/, (m, e) => 'href="/' + lang + e) : tok;
+      const t = /^<a\s/i.test(tok) ? tok.replace(/href="\/(?!\/|en\/|admin|api|portal|pay\/|blc\/|wp-content|uploads|t\/)([^"]*)"/, (m, rest) => (/\.[a-z0-9]{2,5}$/i.test(rest.split(/[?#]/)[0]) ? m : 'href="/' + lang + '/' + rest + '"')).replace(/href="\/en(\/|")/, (m, e) => 'href="/' + lang + e) : tok;
       tokens[i] = t.replace(/\b(alt|title|placeholder|content)="([^"]*)"/g, (m, a, v) => {
         const tr = map[v] || map[decEnt(v)];
         return tr ? a + '="' + escAttr(tr) + '"' : m;
@@ -92,7 +92,8 @@ export function translateHtml(html: string, lang: string, cleanPath: string, edi
 /** hreflang links of a page in every language (Google shows each visitor the page in their language) */
 export function withAlternates(html: string, base: string) {
   if (html.includes('hreflang="x-default"')) return html;
-  const u = (l: string) => SITE_URL + '/' + l + base;
+  const tail = base && !base.endsWith('/') ? base + '/' : base || '/';
+  const u = (l: string) => SITE_URL + (l === DEFAULT_LANG ? '' : '/' + l) + tail;
   const alts = ['<link rel="alternate" hreflang="x-default" href="' + u(DEFAULT_LANG) + '">', '<link rel="alternate" hreflang="' + DEFAULT_LANG + '" href="' + u(DEFAULT_LANG) + '">']
     .concat(LANG_LIST.map((l) => '<link rel="alternate" hreflang="' + l + '" href="' + u(l) + '">'))
     .join('');
@@ -291,14 +292,17 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
   if (lm) {
     reqLang = lm[1];
     p = '/' + (lm[3] || '');
-    if (p.length > 1 && p.endsWith('/')) return { kind: 'redirect', status: 308, location: pathname.replace(/\/+$/, '') + (search || '') };
+    // English has no prefix (the addresses of the WordPress site): /en/x/ -> /x/
+    if (reqLang === DEFAULT_LANG) return { kind: 'redirect', status: 301, location: (p === '/' ? '/' : p) + (search || '') };
   } else if (p !== '/sitemap.xml') {
-    // a file of the website (/images/…, /Brightlinklogo.png, /bl/…), or a page address without its language: /en/…
+    // a file of the website (/blc/…, /wp-content/…) or an English page (no language prefix)
     const file = path.extname(p) ? findFile(SITE_ROOT, p) : null;
     if (file) return { kind: 'file', status: 200, path: file, mime: MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', cache: 'public, max-age=86400' };
-    if (!path.extname(p)) return { kind: 'redirect', status: 308, location: '/' + DEFAULT_LANG + (p === '/' ? '' : p.replace(/\/+$/, '')) + (search || '') };
-    return notFound(null);
+    if (path.extname(p)) return notFound(null);
+    reqLang = DEFAULT_LANG;
   }
+  // pages are looked up without the closing slash (/about-us/ -> /about-us)
+  if (p.length > 1) p = p.replace(/\/+$/, '');
   // English is the website's own language: inside, it is handled as "no language" (its texts are the originals)
   if (reqLang === DEFAULT_LANG) reqLang = null;
   // added languages have no files of their own: their page is the English page, translated

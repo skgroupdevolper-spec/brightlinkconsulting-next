@@ -57,8 +57,14 @@ export async function middleware(req: NextRequest) {
   const raw = req.nextUrl.pathname;
   // which address the web server passes (for checking the live set-up; no private data)
   if (raw === '/api/host-check') return NextResponse.json({ hosts, reqHost, mainHost, onPortal, portalOnMain });
-  // trailing slash: kept only on the language home pages (/ar/), removed elsewhere (as Next.js did before)
-  if (raw.length > 1 && raw.endsWith('/') && !/^\/[a-z]{2}\/$/.test(raw) && !raw.startsWith('/api/')) {
+  // website pages keep the addresses of the WordPress site: with a slash at the end (/about-us/, /ar/about-us/)
+  const sitePage = !onPortal && !/^\/(admin|api|portal|pay|_next|t|account|login|register|forgot-password|reset-password|uploads)(\/|$)/.test(raw) && !/\.[a-z0-9]{2,5}$/i.test(raw);
+  if (sitePage && ['GET', 'HEAD'].includes(req.method)) {
+    if (!raw.endsWith('/')) return NextResponse.redirect(new URL(raw + '/' + req.nextUrl.search, req.url).toString(), 301);
+    return NextResponse.next();
+  }
+  // trailing slash elsewhere (admin, client pages, API): removed (as Next.js did before)
+  if (raw.length > 1 && raw.endsWith('/') && !raw.startsWith('/api/')) {
     // a plain URL (a cloned NextURL keeps the slash it came with, which made the redirect point to itself)
     const to = new URL((raw.replace(/\/+$/, '') || '/') + req.nextUrl.search, req.url).toString();
     return NextResponse.redirect(to, 308);
