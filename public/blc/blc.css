@@ -125,3 +125,11 @@
   .blc-hero{padding-top:130px!important}
   .blc-hero .hx-img{display:none}
 }
+/* the Brightlink Consulting logo (from brightlinkconsulting.ae) in place of the template's drawn logo */
+.blc-logo{display:inline-flex;align-items:center;line-height:0}
+.blc-logo img{display:block;height:46px;width:auto;max-width:none}
+header .blc-logo img{height:48px}
+footer .blc-logo img{height:58px}
+.blc-logo-on-dark{background:#fff;border-radius:16px;padding:8px 14px}
+.blc-mpanel .blc-logo img{height:40px}
+@media (max-width:760px){header .blc-logo img{height:38px}}

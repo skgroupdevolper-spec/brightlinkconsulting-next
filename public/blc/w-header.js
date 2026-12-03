@@ -1,13 +1,16 @@
 /* Brightlink — header: language translator (Google Translate, 130+ languages) and stroke-written logo. */
 (function () {
   /* ---------------- Languages ---------------- */
-  const LANGS = [['en','English','English'],['ar','Arabic','العربية'],['ur','Urdu','اردو'],['hi','Hindi','हिन्दी'],['fr','French','Français'],['ru','Russian','Русский'],['zh-CN','Chinese (Simplified)','中文'],['de','German','Deutsch'],['es','Spanish','Español'],['fa','Persian','فارسی'],['tr','Turkish','Türkçe'],['it','Italian','Italiano'],['pt','Portuguese','Português'],['bn','Bengali','বাংলা'],['ml','Malayalam','മലയാളം'],['ta','Tamil','தமிழ்'],['te','Telugu','తెలుగు'],['pa','Punjabi','ਪੰਜਾਬੀ'],['tl','Filipino','Filipino'],['id','Indonesian','Bahasa Indonesia'],['ko','Korean','한국어'],['ja','Japanese','日本語'],['uk','Ukrainian','Українська'],['kk','Kazakh','Қазақ'],['uz','Uzbek','Oʻzbek'],['ne','Nepali','नेपाली'],['si','Sinhala','සිංහල'],['sw','Swahili','Kiswahili'],['am','Amharic','አማርኛ'],['so','Somali','Soomaali'],['ha','Hausa','Hausa'],['yo','Yoruba','Yorùbá'],['zu','Zulu','isiZulu'],['af','Afrikaans','Afrikaans'],
-    ['sq','Albanian','Shqip'],['hy','Armenian','Հայերեն'],['az','Azerbaijani','Azərbaycan'],['eu','Basque','Euskara'],['be','Belarusian','Беларуская'],['bs','Bosnian','Bosanski'],['bg','Bulgarian','Български'],['ca','Catalan','Català'],['ceb','Cebuano','Cebuano'],['zh-TW','Chinese (Traditional)','繁體中文'],['co','Corsican','Corsu'],['hr','Croatian','Hrvatski'],['cs','Czech','Čeština'],['da','Danish','Dansk'],['nl','Dutch','Nederlands'],['eo','Esperanto','Esperanto'],['et','Estonian','Eesti'],['fi','Finnish','Suomi'],['fy','Frisian','Frysk'],['gl','Galician','Galego'],['ka','Georgian','ქართული'],['el','Greek','Ελληνικά'],['gu','Gujarati','ગુજરાતી'],['ht','Haitian Creole','Kreyòl'],['haw','Hawaiian','ʻŌlelo Hawaiʻi'],['iw','Hebrew','עברית'],['hmn','Hmong','Hmong'],['hu','Hungarian','Magyar'],['is','Icelandic','Íslenska'],['ig','Igbo','Igbo'],['ga','Irish','Gaeilge'],['jw','Javanese','Jawa'],['kn','Kannada','ಕನ್ನಡ'],['km','Khmer','ខ្មែរ'],['rw','Kinyarwanda','Kinyarwanda'],['ku','Kurdish','Kurdî'],['ky','Kyrgyz','Кыргызча'],['lo','Lao','ລາວ'],['la','Latin','Latina'],['lv','Latvian','Latviešu'],['lt','Lithuanian','Lietuvių'],['lb','Luxembourgish','Lëtzebuergesch'],['mk','Macedonian','Македонски'],['mg','Malagasy','Malagasy'],['ms','Malay','Bahasa Melayu'],['mt','Maltese','Malti'],['mi','Maori','Māori'],['mr','Marathi','मराठी'],['mn','Mongolian','Монгол'],['my','Myanmar (Burmese)','မြန်မာ'],['no','Norwegian','Norsk'],['ny','Nyanja','Chichewa'],['or','Odia','ଓଡ଼ିଆ'],['ps','Pashto','پښتو'],['pl','Polish','Polski'],['ro','Romanian','Română'],['sm','Samoan','Samoa'],['gd','Scots Gaelic','Gàidhlig'],['sr','Serbian','Српски'],['st','Sesotho','Sesotho'],['sn','Shona','Shona'],['sd','Sindhi','سنڌي'],['sk','Slovak','Slovenčina'],['sl','Slovenian','Slovenščina'],['su','Sundanese','Sunda'],['sv','Swedish','Svenska'],['tg','Tajik','Тоҷикӣ'],['tt','Tatar','Татар'],['th','Thai','ไทย'],['tk','Turkmen','Türkmen'],['ug','Uyghur','ئۇيغۇرچە'],['vi','Vietnamese','Tiếng Việt'],['cy','Welsh','Cymraeg'],['xh','Xhosa','isiXhosa'],['yi','Yiddish','ייִדיש'],['ig','Igbo','Igbo']];
+  // the website's own languages: each one has its own pages (/ar/…, /ru/…); English has no prefix
+  const LANGS = [['en','English','English'],['ar','Arabic','العربية'],['ur','Urdu','اردو'],['hi','Hindi','हिन्दी'],['fr','French','Français'],['ru','Russian','Русский'],['zh','Chinese','中文'],['de','German','Deutsch'],['es','Spanish','Español'],['fa','Persian','فارسی'],['tr','Turkish','Türkçe'],['it','Italian','Italiano'],['pt','Portuguese','Português'],['bn','Bengali','বাংলা'],['nl','Dutch','Nederlands'],['pl','Polish','Polski'],['id','Indonesian','Bahasa Indonesia'],['ja','Japanese','日本語'],['ko','Korean','한국어'],['uk','Ukrainian','Українська'],['kk','Kazakh','Қазақша']];
   const SEEN = new Set(); const L = LANGS.filter(([c]) => !SEEN.has(c) && SEEN.add(c));
   const TOP = 12;
   const GLOBE = '<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
-  let cur = 'en';
-  try { const m = document.cookie.match(/googtrans=\/en\/([^;]+)/); if (m) cur = decodeURIComponent(m[1]); } catch (e) {}
+  const CODES = LANGS.map((l) => l[0]);
+  const pm = location.pathname.match(/^\/([a-z]{2})(?=\/|$)/);
+  let cur = pm && CODES.indexOf(pm[1]) > 0 ? pm[1] : 'en';
+  // an older Google Translate choice must not translate the page again on top
+  try { if (/googtrans=/.test(document.cookie)) { const d = location.hostname; ['', '; domain=' + d, '; domain=.' + d.replace(/^www\./, '')].forEach((dm) => { document.cookie = 'googtrans=; path=/' + dm + '; expires=Thu, 01 Jan 1970 00:00:00 GMT'; }); } } catch (e) {}
   let gtLoading = null;
   function loadGT() {
     if (gtLoading) return gtLoading;
@@ -21,28 +24,27 @@
   function setCookie(v) { const d = location.hostname; ['', '; domain=' + d, '; domain=.' + d.replace(/^www\./, '')].forEach((dm) => { document.cookie = 'googtrans=' + v + '; path=/' + dm + (v ? '' : '; expires=Thu, 01 Jan 1970 00:00:00 GMT'); }); }
   function translate(code, ui) {
     cur = code; paint(ui);
-    if (code === 'en') { setCookie(''); location.reload(); return; }
-    ui.classList.add('busy'); setCookie('/en/' + code);
-    loadGT().then((c) => { c.value = code; c.dispatchEvent(new Event('change')); ui.classList.remove('busy'); }).catch(() => { ui.classList.remove('busy'); ui.querySelector('.lg-note').hidden = false; });
+    const rest = location.pathname.replace(/^\/[a-z]{2}(?=\/|$)/, (m) => (CODES.indexOf(m.slice(1)) > 0 ? '' : m)) || '/';
+    location.href = (code === 'en' ? '' : '/' + code) + (rest.charAt(0) === '/' ? rest : '/' + rest) + location.search + location.hash;
   }
   function short(code) { return code.split('-')[0].toUpperCase().slice(0, 3); }
   function paint(ui) { ui.querySelector('.lg-code').textContent = short(cur); ui.querySelectorAll('.lg-it').forEach((b) => b.classList.toggle('on', b.dataset.c === cur)); }
   function mountLang(host) {
     const item = ([c, en, nat]) => `<button type="button" class="lg-it" data-c="${c}" data-q="${(en + ' ' + nat + ' ' + c).toLowerCase()}"><b>${nat}</b><small>${en}</small></button>`;
     host.innerHTML = `<div class="lg notranslate" translate="no"><button type="button" class="lg-btn" aria-haspopup="true" aria-expanded="false" aria-label="Change language">${GLOBE}<span class="lg-code">EN</span><svg class="lg-car" aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m6 9 6 6 6-6"/></svg></button>
-      <div class="lg-pop" role="dialog" aria-label="Choose language"><div class="lg-head"><b>Translate this site</b><small>${L.length} languages</small></div>
+      <div class="lg-pop" role="dialog" aria-label="Choose language"><div class="lg-head"><b>Choose language</b><small>${L.length} languages</small></div>
         <label class="lg-search">${GLOBE}<input type="search" placeholder="Search language…" aria-label="Search language"></label>
-        <div class="lg-list"><span class="lg-cap">Popular in the UAE</span>${L.slice(0, TOP).map(item).join('')}<span class="lg-cap">All languages</span>${L.slice(TOP).sort((a, b) => a[1].localeCompare(b[1])).map(item).join('')}</div>
+        <div class="lg-list">${L.map(item).join('')}</div>
         <p class="lg-note" hidden>Translation needs an internet connection.</p></div></div>`;
     const ui = host.firstElementChild, btn = ui.querySelector('.lg-btn'), inp = ui.querySelector('input');
-    const open = (v) => { ui.classList.toggle('open', v); btn.setAttribute('aria-expanded', v); if (v) { setTimeout(() => inp.focus(), 50); loadGT().catch(() => {}); } };
+    const open = (v) => { ui.classList.toggle('open', v); btn.setAttribute('aria-expanded', v); if (v) { setTimeout(() => inp.focus(), 50); } };
     btn.addEventListener('click', (e) => { e.stopPropagation(); open(!ui.classList.contains('open')); });
     ui.querySelector('.lg-pop').addEventListener('click', (e) => { e.stopPropagation(); const it = e.target.closest('.lg-it'); if (it) { translate(it.dataset.c, ui); open(false); } });
     const out = () => open(false); document.addEventListener('click', out);
     const esc = (e) => { if (e.key === 'Escape') open(false); }; document.addEventListener('keydown', esc);
     inp.addEventListener('input', () => { const q = inp.value.trim().toLowerCase(); ui.querySelectorAll('.lg-it').forEach((b) => { b.hidden = q && !b.dataset.q.includes(q); }); ui.querySelectorAll('.lg-cap').forEach((c) => { c.hidden = !!q; }); });
     paint(ui);
-    if (cur !== 'en') loadGT().catch(() => {});
+    // (pages in other languages come translated from the server)
     return () => { document.removeEventListener('click', out); document.removeEventListener('keydown', esc); };
   }
 

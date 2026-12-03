@@ -21,7 +21,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '1'
+ASSETS_V = '2'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -98,8 +98,44 @@ def label_links(s):
     return s
 
 
+LOGO = '/wp-content/uploads/2026/09/cropped-cropped-Brightlink-consulting-logo-main-1-768x193.png'
+LOGO_2X = '/wp-content/uploads/2026/09/cropped-cropped-Brightlink-consulting-logo-main-1.png'
+
+
+def balanced_span(s, start):
+    """end index of the <span> element that opens at start"""
+    depth = 0
+    for m in re.finditer(r'<span\b|</span>', s[start:]):
+        depth += 1 if m.group(0) == '<span' else -1
+        if depth == 0:
+            return start + m.end()
+    return -1
+
+
+def brand_logo(s):
+    """the template's drawn logo becomes the Brightlink Consulting logo of brightlinkconsulting.ae"""
+    out = []
+    i = 0
+    while True:
+        j = s.find('<span class="bl-logo-full"', i)
+        if j < 0:
+            out.append(s[i:])
+            break
+        k = balanced_span(s, j)
+        if k < 0:
+            out.append(s[i:])
+            break
+        seg = s[j:k]
+        dark = '#ffffff' in seg or 'color: #fff' in seg or 'width: 58px' in seg
+        cls = 'blc-logo blc-logo-on-dark' if dark else 'blc-logo'
+        out.append(s[i:j] + '<span class="%s"><img src="%s" srcset="%s 768w, %s 1505w" sizes="260px" alt="Brightlink Consulting" width="768" height="193"></span>' % (cls, LOGO, LOGO, LOGO_2X))
+        i = k
+    return ''.join(out)
+
+
 def fix_links(s):
     """links of the template (#/about) become the real addresses; runtime-only attributes go"""
+    s = brand_logo(s)
     s = menu_items(s)
     # "Apply now": the online application (client dashboard)
     s = re.sub(r'<a href="#/contact"([^>]*class="bl-btn hd-apply)', r'<a href="/portal/apply"\1', s)
@@ -155,7 +191,7 @@ def template_html():
     t = menu_items(t)
     t = re.sub(r'<a href="#/contact"(\s+onClick="\{\{\s*go\.contact\s*\}\}")?([^>]*class="bl-btn hd-apply)', r'<a href="/portal/apply"\2', t)
     t = re.sub(r'href="#/([a-z]+)"', lambda m: 'href="%s"' % VIEW_PATH.get(m.group(1), '/'), t)
-    return label_links(t)
+    return label_links(brand_logo(t))
 
 
 TEMPLATE = None
@@ -231,7 +267,7 @@ def page_html(path, meta, body, view=None):
     else:
         engine = ''
         menu = panel_html()
-    return '<!DOCTYPE html>\n<html lang="en">\n<head>\n%s\n</head>\n<body class="blc%s">\n<div id="dc-root"><div>\n%s\n%s\n%s\n<div class="bl-page">\n%s\n</div>\n%s\n</div></div>\n%s\n%s\n%s\n</body>\n</html>\n' % (
+    return '<!DOCTYPE html>\n<html lang="en">\n<head>\n%s\n</head>\n<body class="blc%s">\n<div id="dc-root"><div style="font-family: Geist, system-ui, sans-serif; color: #141012; background: #FAF7F5; overflow-x: clip; line-height: 1.6">\n%s\n%s\n%s\n<div class="bl-page">\n%s\n</div>\n%s\n</div></div>\n%s\n%s\n%s\n</body>\n</html>\n' % (
         head_html(meta, path), (' blc-v-' + view) if view else ' blc-content', PRE, header_for(path), menu, body, FOOTER, AFTER, engine, SCRIPTS)
 
 
