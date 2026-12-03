@@ -1,0 +1,35 @@
+name: Fetch missing pictures
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['content/wp/missing-media.txt']
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download each picture the pages use but the site does not have yet
+        run: |
+          n=0
+          while IFS='|' read -r url dest; do
+            [ -z "$url" ] && continue
+            [ -f "public$dest" ] && continue
+            mkdir -p "$(dirname "public$dest")"
+            if curl -fsSL --max-time 30 -A "Mozilla/5.0" -o "public$dest" "$url"; then n=$((n+1)); else rm -f "public$dest"; echo "missing: $url"; fi
+          done < content/wp/missing-media.txt
+          echo "downloaded $n"
+      - name: Save
+        run: |
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor }}@users.noreply.github.com"
+          git add public/wp-content
+          git commit -m "Pictures used by the pages" || echo "nothing new"
+          git pull --rebase -q origin main || true
+          git push origin HEAD:main

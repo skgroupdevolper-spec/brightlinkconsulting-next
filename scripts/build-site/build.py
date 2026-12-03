@@ -22,7 +22,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '7'
+ASSETS_V = '10'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -469,6 +469,46 @@ def div_end(html, start):
     return len(html)
 
 
+def people(html):
+    """photo card + name + role (team members): one person card; several in a row become a team grid"""
+    pat = r'<div class="blc-card"><div class="blc-card-m">(<img [^>]*>)</div></div><p>((?:(?!</p>|<p).){2,60})</p><p>((?:(?!</p>|<p).){2,160})</p>'
+    def one(m):
+        img = m.group(1).replace('class="blc-card-i"', 'class="blc-person-i"')
+        return '<div class="blc-person"><div class="blc-person-m">%s</div><div class="blc-person-b"><b>%s</b><span>%s</span></div></div>' % (img, m.group(2), m.group(3))
+    html = re.sub(pat, one, html, flags=re.S)
+    return re.sub(r'((?:<div class="blc-person">(?:(?!<div class="blc-person">).)*?</span></div></div>\s*){2,})', lambda m: '<div class="blc-team">%s</div>' % m.group(1), html, flags=re.S)
+
+
+def number_rows(html):
+    """[ number | title + text ] rows: one step with the number beside its text (a vertical timeline)"""
+    return re.sub(r'<div class="blc-cols blc-cols-2"><div class="blc-col"><div class="blc-card"><div class="blc-card-n">([^<]{1,4})</div></div></div><div class="blc-col">((?:(?!<div|</div>).)*)</div></div>',
+                  lambda m: '<div class="blc-vstep"><span class="blc-vstep-n">%s</span><div class="blc-vstep-b">%s</div></div>' % (m.group(1), m.group(2)), html, flags=re.S)
+
+
+def unwrap_mixed_grids(html):
+    """a card grid that also holds headings or other blocks: take the wrapper away (the cards get regrouped)"""
+    out, pos = [], 0
+    for m in re.finditer(r'<div class="blc-cards">', html):
+        if m.start() < pos:
+            continue
+        en = div_end(html, m.start())
+        inner = html[m.end():en - len('</div>')]
+        k, ok = 0, True
+        while k < len(inner):
+            k = len(inner) - len(inner[k:].lstrip())
+            if k >= len(inner):
+                break
+            if not inner.startswith('<div class="blc-card', k):
+                ok = False
+                break
+            k = div_end(inner, k)
+        if ok:
+            continue
+        out.append(html[pos:m.start()]); out.append(inner); pos = en
+    out.append(html[pos:])
+    return ''.join(out)
+
+
 def group_cards(html):
     """cards that follow each other: numbered ones become a step timeline, the others a card grid;
     a card holding only a short title in front of steps becomes a small heading"""
@@ -538,12 +578,77 @@ def editorial(html):
     return re.sub(r'<section class="blc-sec"([^>]*)><div class="blc-wrap">((?:(?!<section).)*?)</div></section>', fix, html, flags=re.S)
 
 
+def visual_panels(html):
+    """a column that only held a decorative WordPress picture: a large brand panel with the icon"""
+    def fix(m):
+        ic = m.group(1).replace('width="24" height="24"', 'width="64" height="64"')
+        return ('<div class="blc-col blc-visual"><div class="blc-visual-in"><span class="blc-visual-r r1"></span><span class="blc-visual-r r2"></span>'
+                '<span class="blc-visual-ic">%s</span><span class="blc-visual-b">Brightlink · Dubai</span></div></div>') % ic
+    return re.sub(r'<div class="blc-col blc-colcard"><div class="blc-card-ic blc-ictile">(<svg(?:(?!</svg>).)*</svg>)</div></div>', fix, html, flags=re.S)
+
+
+def long_titles(html):
+    """cards whose title is a whole sentence: a short bold title and normal text"""
+    def fix(m):
+        t = m.group(1)
+        txt = plain(t)
+        if len(txt) <= 58:
+            return m.group(0)
+        parts = re.split(r'\s+[—–-]\s+|:\s+', txt, maxsplit=1)
+        if len(parts) == 2 and len(parts[0]) < 60:
+            return '<h3>%s</h3><p>%s</p>' % (esc(parts[0]), esc(parts[1][:1].upper() + parts[1][1:]))
+        return '<p class="blc-card-lead">%s</p>' % esc(txt)
+    return re.sub(r'(?<=</div>)<h3>((?:(?!</?div|</h3>|<h3).)*)</h3>(?!<p>)', fix, html)
+
+
+MISSING = {}
+
+
+def local_pictures(html):
+    """pictures: the site's own copy; a picture not downloaded yet is listed for the fetch workflow and left out"""
+    def ext(m):
+        url = m.group(1)
+        host, rest = re.match(r'https?://([^/]+)(/.*)', url).groups()
+        if 'brightlinkconsulting.ae' in host:
+            dest = rest
+        else:
+            dest = '/wp-content/ext/' + host + rest
+        if os.path.exists(os.path.join(ROOT, 'public') + dest):
+            return 'src="%s"' % dest
+        MISSING[url] = dest
+        return m.group(0)
+    html = re.sub(r'src="(https?://[^"]+\.(?:png|jpe?g|webp|gif|svg|avif))"', ext, html)
+    def loc(m):
+        src = m.group(1)
+        if os.path.exists(os.path.join(ROOT, 'public') + src):
+            return m.group(0)
+        alt = re.sub(r'\.(png|jpe?g)\.webp$', r'.\1', src)
+        if alt != src and os.path.exists(os.path.join(ROOT, 'public') + alt):
+            return m.group(0).replace(src, alt)
+        MISSING['https://brightlinkconsulting.ae' + src] = src
+        return m.group(0)
+    html = re.sub(r'src="(/wp-content/[^"]+)"', loc, html)
+    # logo cells and gallery tiles whose picture is not here yet: leave them out (no broken pictures)
+    def drop(m):
+        s2 = re.search(r'src="([^"]+)"', m.group(0))
+        if s2 and s2.group(1).startswith('/') and not os.path.exists(os.path.join(ROOT, 'public') + s2.group(1)):
+            return ''
+        return m.group(0)
+    html = re.sub(r'<span class="blc-logo-i"[^>]*><img [^>]*></span>', drop, html)
+    return html
+
+
 def write(path, html):
-    html = editorial(group_cards(html))
+    html = local_pictures(html)
+    for _ in range(6):
+        html = re.sub(r'<mark>\s*<mark>(.*?)</mark>\s*</mark>', r'<mark>\1</mark>', html, flags=re.S)
     html = re.sub(r'<figure class="blc-fig"><a href="(https://wa\.me/[^"]*)"><img [^>]*(?:whatsapp|chat)[^>]*></a></figure>', lambda m: '<div class="blc-btns"><a class="blc-btn blc-btn-wa" href="%s" target="_blank" rel="noopener">%s Chat on WhatsApp</a></div>' % (m.group(1), WA_SVG), html, flags=re.I)
     html = cta_bands(html)
     html = re.sub(r'<div class="blc-card-m"><img class="blc-card-i" src="https://visahouse\.ae/[^"]*Google[^"]*"[^>]*></div>', '<div class="blc-card-ic blc-google">%s</div>' % GOOGLE_G, html)
     html = iconize(resolve_paths(resolve_anchors(resolve_empty(html, path))))
+    html = long_titles(editorial(group_cards(unwrap_mixed_grids(number_rows(people(visual_panels(html)))))))
+    for _ in range(6):
+        html = re.sub(r'<mark>(\s*)<mark>((?:(?!<mark>).)*?)</mark>(\s*)</mark>', r'<mark>\1\2\3</mark>', html, flags=re.S)
     d = os.path.join(EN, path.strip('/'))
     os.makedirs(d, exist_ok=True)
     open(os.path.join(d, 'index.html'), 'w').write(html)
@@ -915,6 +1020,7 @@ def main():
         build_view(v)
         n += 1
     build_404()
+    open(os.path.join(ROOT, 'content', 'wp', 'missing-media.txt'), 'w').write(''.join('%s|%s\n' % (u, d) for u, d in sorted(MISSING.items())))
     json.dump({k.rstrip('/'): v for k, v in ALIASES.items()}, open(os.path.join(OUT, 'redirects.json'), 'w'), indent=0)
     man = []
     for p in posts:

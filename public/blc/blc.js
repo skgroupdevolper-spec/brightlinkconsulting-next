@@ -117,20 +117,25 @@
     var ctx = null, on = true;
     try { on = localStorage.getItem('blc-sound') !== 'off'; } catch (e) {}
     function ac() { if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ctx = null; } } return ctx; }
-    function tone(f1, f2, dur, vol, type) {
+    function note(freq, at, dur, vol, type, q) {
       if (!on || !unlocked) return;
       var c = ac(); if (!c) return;
-      var t = c.currentTime, o = c.createOscillator(), g = c.createGain();
-      o.type = type || 'sine'; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
+      var t = c.currentTime + (at || 0), o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+      o2.type = 'sine'; o2.frequency.setValueAtTime(freq * 2.01, t);
+      f.type = 'lowpass'; f.frequency.setValueAtTime(q || 2600, t);
+      var g2 = c.createGain(); g2.gain.value = 0.25;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); g.connect(c.destination);
+      o.start(t); o2.start(t); o.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
     }
+    function tone(f1, f2, dur, vol, type) { note(f1, 0, dur, vol, type); }
     var unlocked = false, lastHover = 0;
     addEventListener('pointerdown', function () { unlocked = true; var c = ac(); if (c && c.state === 'suspended') c.resume(); }, { once: true, capture: true });
     return {
-      hover: function () { var n = performance.now(); if (n - lastHover < 90) return; lastHover = n; tone(1400, 1800, 0.06, 0.018); },
-      click: function () { tone(620, 980, 0.09, 0.05, 'triangle'); },
-      open: function () { tone(520, 1040, 0.16, 0.045); setTimeout(function () { tone(780, 1560, 0.14, 0.03); }, 70); },
+      hover: function () { var n = performance.now(); if (n - lastHover < 140) return; lastHover = n; note(2093, 0, 0.07, 0.008, 'sine', 4000); },
+      click: function () { note(784, 0, 0.18, 0.05, 'sine', 2200); note(1175, 0.045, 0.22, 0.03, 'sine', 2600); },
+      open: function () { note(659, 0, 0.35, 0.05, 'triangle', 2400); note(988, 0.08, 0.35, 0.04, 'triangle', 2600); note(1319, 0.16, 0.5, 0.035, 'sine', 3000); },
       get on() { return on; },
       toggle: function () { on = !on; try { localStorage.setItem('blc-sound', on ? 'on' : 'off'); } catch (e) {} if (on) { unlocked = true; this.click(); } return on; }
     };
@@ -221,6 +226,45 @@
       if (b && !b.contains(e.relatedTarget)) b.style.transform = '';
     });
   }
+
+  // numbered steps light up one after another as they come into view
+  (function () {
+    var steps = [].slice.call(d.querySelectorAll('.blc-step'));
+    if (!steps.length || !('IntersectionObserver' in window)) { steps.forEach(function (x) { x.classList.add('on'); }); return; }
+    var io2 = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var grid = en.target.parentElement, all = [].slice.call(grid.children), k = all.indexOf(en.target);
+        setTimeout(function () { en.target.classList.add('on'); }, (k % 4) * 220);
+        io2.unobserve(en.target);
+      });
+    }, { rootMargin: '0px 0px -18% 0px' });
+    steps.forEach(function (x) { io2.observe(x); });
+  })();
+
+  // the header fits on one line in every language: smaller steps until nothing overlaps
+  function fitHeader() {
+    var nav = d.querySelector('header nav[aria-label="Main"]'); if (!nav) return;
+    var links = nav.querySelector('.bl-nav'), logo = nav.firstElementChild, right = nav.lastElementChild;
+    if (!links || getComputedStyle(links).display === 'none') { d.documentElement.classList.remove('hfit-1', 'hfit-2', 'hfit-3', 'hfit-4'); return; }
+    function bad() {
+      var L = logo.getBoundingClientRect(), N = links.getBoundingClientRect(), R = right.getBoundingClientRect();
+      var last = links.lastElementChild ? links.lastElementChild.getBoundingClientRect() : N, first = links.firstElementChild ? links.firstElementChild.getBoundingClientRect() : N;
+      var tall = [].some.call(links.querySelectorAll(':scope>a,:scope>.bl-dd>a'), function (a) { return a.getBoundingClientRect().height > 46; });
+      return first.left < L.right - 1 || last.right > R.left + 1 || links.scrollWidth > links.clientWidth + 1 || nav.scrollWidth > nav.clientWidth + 1 || tall;
+    }
+    var h = d.documentElement;
+    for (var k = 0; k <= 4; k++) {
+      h.classList.remove('hfit-1', 'hfit-2', 'hfit-3', 'hfit-4');
+      if (k) h.classList.add('hfit-' + k);
+      if (!bad()) return;
+    }
+  }
+  var fitT;
+  function fitSoon() { clearTimeout(fitT); fitT = setTimeout(fitHeader, 120); }
+  addEventListener('resize', fitSoon); addEventListener('load', fitHeader);
+  if (d.fonts && d.fonts.ready) d.fonts.ready.then(fitHeader);
+  setTimeout(fitHeader, 900); setTimeout(fitHeader, 2500);
 
   // words and boxes come in as the page scrolls (as on the home page)
   function reveal() {

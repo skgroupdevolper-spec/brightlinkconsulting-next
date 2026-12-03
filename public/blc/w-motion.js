@@ -64,7 +64,8 @@
       <div class="hs-head"><div><span class="hs-kick">— YOUR COMPANY IN ${STEPS.length} STEPS</span><h2>From idea to <em>licence</em>, step by step.</h2></div>
         <div class="hs-meter"><b class="hs-cur">01</b><span>/ 0${STEPS.length}</span></div></div>
       <div class="hs-rail">
-        <svg class="hs-path" preserveAspectRatio="none" viewBox="0 0 1000 60" aria-hidden="true"><path d="M0 30 Q 125 0 250 30 T 500 30 T 750 30 T 1000 30" fill="none" stroke="rgba(235,36,51,.35)" stroke-width="2" stroke-dasharray="6 8" vector-effect="non-scaling-stroke"/></svg>
+        <svg class="hs-path" preserveAspectRatio="none" viewBox="0 0 1000 60" aria-hidden="true"><path d="M0 30 Q 125 0 250 30 T 500 30 T 750 30 T 1000 30" fill="none" stroke="rgba(235,36,51,.35)" stroke-width="2" stroke-dasharray="6 8" vector-effect="non-scaling-stroke"/><path class="hs-fill" d="M0 30 Q 125 0 250 30 T 500 30 T 750 30 T 1000 30" fill="none" stroke="#EB2433" stroke-width="3" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" vector-effect="non-scaling-stroke"/></svg>
+        ${STEPS.map((_, i) => `<i class="hs-dot" style="left:${((i + .5) / STEPS.length * 100).toFixed(2)}%;top:${i % 2 ? 45 : 15}px"></i>`).join('')}
         <span class="hs-plane" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="#EB2433"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5Z"/></svg></span>
       </div>
       <div class="hs-view"><div class="hs-track">
@@ -72,7 +73,7 @@
         <article class="hs-card hs-end"><h3>Ready to start?</h3><p>Tell us your activity — we'll send a clear quote and timeline.</p><a href="${WA}" target="_blank" rel="noopener">Get my setup plan ${svg('arrow', 16, 2.4)}</a></article>
       </div></div>
       <div class="hs-bar"><i></i></div></div></div>`;
-    const hs = host.querySelector('.hs'), track = host.querySelector('.hs-track'), bar = host.querySelector('.hs-bar i'), cur = host.querySelector('.hs-cur'), plane = host.querySelector('.hs-plane'), cards = [...host.querySelectorAll('.hs-card')];
+    const hs = host.querySelector('.hs'), track = host.querySelector('.hs-track'), bar = host.querySelector('.hs-bar i'), cur = host.querySelector('.hs-cur'), plane = host.querySelector('.hs-plane'), cards = [...host.querySelectorAll('.hs-card')], fill = host.querySelector('.hs-fill'), dots = [...host.querySelectorAll('.hs-dot')];
     let raf = 0;
     function update() {
       raf = 0;
@@ -82,8 +83,13 @@
       track.style.transform = `translate3d(${(-p * Math.max(0, max)).toFixed(1)}px,0,0)`;
       bar.style.transform = `scaleX(${p.toFixed(4)})`;
       const idx = clamp(Math.floor(p * STEPS.length), 0, STEPS.length - 1); cur.textContent = '0' + (idx + 1);
+      // the plane flies exactly on the dashed line (4 curved segments), nose along the line; the line fills behind it
+      const W = plane.parentElement.clientWidth, seg = Math.min(3, Math.floor(p * 4)), t = p * 4 - seg, up = seg % 2 === 0;
+      const yv = up ? 30 - 60 * t * (1 - t) : 30 + 60 * t * (1 - t), dy = (up ? -60 : 60) * (1 - 2 * t), dx = 250 * W / 1000;
       plane.style.left = `calc(${(p * 100).toFixed(2)}% - 17px)`;
-      plane.style.transform = `translateY(${(Math.sin(p * Math.PI * 4) * 12).toFixed(1)}px) rotate(${(90 + Math.cos(p * Math.PI * 4) * 18).toFixed(1)}deg)`;
+      plane.style.transform = `translateY(${(yv - 30).toFixed(1)}px) rotate(${(90 + Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1)}deg)`;
+      if (fill) fill.style.strokeDashoffset = (1 - p).toFixed(4);
+      dots.forEach((d, i) => d.classList.toggle('on', p >= (i + .5) / STEPS.length - .001));
       const vw = innerWidth;
       cards.forEach((c) => { const b = c.getBoundingClientRect(); const k = clamp(1 - Math.abs(b.left + b.width / 2 - vw / 2) / vw, 0, 1); c.style.setProperty('--k', k.toFixed(3)); });
     }

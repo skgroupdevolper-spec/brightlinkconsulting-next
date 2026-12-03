@@ -76,6 +76,17 @@ function mountGlobe(host) {
   const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
   scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ size: 0.05, color: 0xffd6d9, transparent: true, opacity: 0.55, map: dotTex, depthWrite: false })));
 
+  // an airliner that flies Dubai → destination each time a destination is chosen (or any button is pressed)
+  const PLN = 0.34;
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(PLN, PLN), new THREE.MeshBasicMaterial({ map: airlinerTexture(false), transparent: true, depthWrite: false, side: THREE.DoubleSide })); plane.visible = false; globe.add(plane);
+  const pshadow = new THREE.Mesh(new THREE.PlaneGeometry(PLN, PLN), new THREE.MeshBasicMaterial({ map: airlinerTexture(true), transparent: true, opacity: 0.3, depthWrite: false })); pshadow.visible = false; globe.add(pshadow);
+  const trailGeo0 = new THREE.BufferGeometry(); const trailMat = new THREE.MeshBasicMaterial({ color: 0xff5a64, transparent: true, opacity: 0.95 }); const trail = new THREE.Mesh(trailGeo0, trailMat); globe.add(trail);
+  let flyT = 1, flyCurve = null, hold = 0;
+  const PX = new THREE.Vector3(), PY = new THREE.Vector3(), PZ = new THREE.Vector3(), PM = new THREE.Matrix4();
+  function fly(i) {
+    flyCurve = arcs[i].curve; flyT = 0; hold = 0;
+    trail.geometry.dispose(); trail.geometry = new THREE.TubeGeometry(flyCurve, 120, 0.011, 6, false); trail.geometry.setDrawRange(0, 0);
+  }
   // interaction
   let rotY = -(DUBAI.lon + 90) * Math.PI / 180 - 0.6, rotX = 0.25, tY = rotY, tX = rotX, drag = null, active = -1, visible = false, raf = 0, disposed = false, idle = 0, last = performance.now();
   const el = renderer.domElement;
@@ -94,8 +105,12 @@ function mountGlobe(host) {
     host.querySelector('.gl-types').innerHTML = d.v.map((x) => `<i>${x}</i>`).join('');
     host.querySelector('.gl-go').href = 'https://wa.me/971566556645?text=' + encodeURIComponent('Hi Brightlink, I need a ' + d.n + ' visa checklist.');
     card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
+    fly(i);
   }
-  chips.forEach((c, i) => c.addEventListener('click', () => focus(i)));
+  chips.forEach((c, i) => c.addEventListener('click', (ev) => { ev.stopPropagation(); focus(i); }));
+  // any other button or link on the page sends the plane to the next destination
+  const anyClick = (ev) => { if (!visible || host.contains(ev.target)) return; if (ev.target.closest && ev.target.closest('a,button')) focus((active + 1) % DEST.length); };
+  document.addEventListener('click', anyClick, true);
   focus(0);
   function size() { const w = wrap.clientWidth, h = wrap.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; cam.position.z = w < 520 ? 8 : 7.4; cam.updateProjectionMatrix(); }
   const ro = new ResizeObserver(size); ro.observe(wrap); size();
@@ -107,11 +122,22 @@ function mountGlobe(host) {
     globe.rotation.set(rotX, rotY, 0);
     const s = 1 + ((now / 1000) % 1.6) / 1.6 * 2.2; ring.scale.setScalar(s); ring.material.opacity = 1 - (s - 1) / 2.2;
     arcs.forEach((a, i) => { const on = i === active; a.t = (a.t + dt * (on ? 0.45 : 0.22)) % 1; a.head.position.copy(a.curve.getPoint(a.t)); a.mat.opacity += ((on ? 0.95 : 0.22) - a.mat.opacity) * 0.1; a.head.visible = on || !rm; a.pin.scale.setScalar(on ? 1.8 : 1); });
+    // flight
+    if (flyCurve && flyT < 1) {
+      flyT = Math.min(1, flyT + dt / 2.6); const e = flyT < 0.5 ? 2 * flyT * flyT : 1 - Math.pow(-2 * flyT + 2, 2) / 2;
+      const q = flyCurve.getPoint(e), up = q.clone().normalize(); PX.copy(flyCurve.getTangent(e)).normalize(); PY.crossVectors(up, PX).normalize(); PZ.crossVectors(PX, PY).normalize(); PM.makeBasis(PX, PY, PZ);
+      plane.position.copy(q).addScaledVector(up, 0.03); plane.quaternion.setFromRotationMatrix(PM); const k = Math.sin(Math.PI * e); plane.scale.setScalar(0.8 + k * 0.4); plane.visible = true;
+      const sp2 = q.clone().setLength(R * 1.006); pshadow.position.copy(sp2); pshadow.quaternion.copy(plane.quaternion); pshadow.scale.setScalar(0.7); pshadow.material.opacity = 0.35 - k * 0.15; pshadow.visible = true;
+      trail.geometry.setDrawRange(0, Math.round(e * 120) * 6 * 6); trailMat.opacity = 0.95;
+    } else if (flyCurve) {
+      hold += dt; plane.visible = pshadow.visible = hold < 0.6; trailMat.opacity = Math.max(0, 0.95 - hold * 0.5);
+      if (!drag && hold > 7 && !rm) focus((active + 1) % DEST.length);
+    }
     renderer.render(scene, cam);
     if (visible) raf = requestAnimationFrame(loop);
   }
   const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }, { threshold: 0.05 }); io.observe(wrap);
-  return () => { disposed = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); renderer.dispose(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); };
+  return () => { disposed = true; document.removeEventListener('click', anyClick, true); cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); renderer.dispose(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); };
 }
 
 /* ---------- Hero globe: realistic airliners, flights into and out of Dubai, one at a time ---------- */
@@ -353,8 +379,16 @@ function mountHeroGlobe(host) {
   const pu = () => { drag = null; cv.style.cursor = 'grab'; };
   cv.addEventListener('pointerdown', pd); window.addEventListener('pointermove', pm); window.addEventListener('pointerup', pu);
   const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }, { threshold: 0.05 }); io.observe(wrap);
+  // a click on any button: the plane takes off at once (next journey if it is already flying or landed)
+  const heroClick = (ev) => {
+    if (!visible || !(ev.target.closest && ev.target.closest('a,button'))) return;
+    const e = clock - t0;
+    if (e >= AT[5]) { next(); }
+    t0 = clock - AT[5]; if (phase < 5) { enter(4); enter(5); }
+  };
+  document.addEventListener('click', heroClick, true);
   if (rm) { clock = AT[6] + 0.2; t0 = 0; requestAnimationFrame(loop); }
-  return () => { disposed = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); cv.removeEventListener('pointerdown', pd); window.removeEventListener('pointermove', pm); window.removeEventListener('pointerup', pu); renderer.dispose(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); host.innerHTML = fallback; };
+  return () => { disposed = true; document.removeEventListener('click', heroClick, true); cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); cv.removeEventListener('pointerdown', pd); window.removeEventListener('pointermove', pm); window.removeEventListener('pointerup', pu); renderer.dispose(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); host.innerHTML = fallback; };
 }
 
 
