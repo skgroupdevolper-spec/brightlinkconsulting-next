@@ -104,6 +104,16 @@
     var t = e.target.closest('a[href="#top"]');
     if (t) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); }
   });
+  // any "Apply" link drawn by the page script: the application form
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a');
+    if (!a || a.closest('.blc-mega,footer nav')) return;
+    var t = (a.textContent || '').trim();
+    if (/^apply\b/i.test(t) && !/portal\/apply|app\./.test(a.getAttribute('href') || '')) {
+      e.preventDefault(); e.stopPropagation();
+      location.href = '/portal/apply';
+    }
+  }, true);
   d.addEventListener('submit', function (e) {
     var f = e.target; var a = f.querySelector && f.querySelector('a[href="#subscribe"]');
     if (a) { e.preventDefault(); a.click(); }
@@ -170,7 +180,7 @@
       '<a class="blc-dock-btn is-wa" data-tip="WhatsApp us" href="https://wa.me/971566556645" target="_blank" rel="noopener" aria-label="WhatsApp us">' + I.wa + '</a>' +
       '<button type="button" class="blc-dock-btn is-chat" data-tip="Ask an advisor" aria-label="Ask an advisor">' + I.chat + '<span class="blc-dock-live"></span></button>' +
       '<a class="blc-dock-btn" data-tip="Rate us on Google" href="https://g.page/r/CdQ9UxY-AOkxEAE/review" target="_blank" rel="noopener" aria-label="Rate us on Google">' + I.star + '</a>' +
-      '<a class="blc-dock-btn" data-tip="Client portal" href="' + lp + '/portal" aria-label="Client portal">' + I.user + '</a>' +
+      '<a class="blc-dock-btn" data-tip="Client portal" href="/portal" aria-label="Client portal">' + I.user + '</a>' +
       '<span class="blc-dock-sep"></span>' +
       '<button type="button" class="blc-dock-btn blc-dock-sound" data-tip="Sound on" aria-label="Sound">' + I.snd + '</button>';
     d.body.appendChild(w);

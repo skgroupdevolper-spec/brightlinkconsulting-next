@@ -711,3 +711,37 @@ body.blc-content{counter-reset:blcsec}
 .blc-svc-dd:hover>a svg{transform:rotate(180deg);transition:transform .3s}
 @media (max-height:720px){.blc-mega-list{max-height:150px}}
 .blc-mega-list{-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent);padding-bottom:18px}.blc-mega-list:hover{-webkit-mask:none;mask:none}
+/* ===== page layouts (not only colours) ===== */
+@media (min-width:1025px){
+ /* A · full-bleed: the hero picture fills the whole hero behind the words (pv-1, pv-6, pv-9) */
+ .pv-1 .blc-hero .hx-photo,.pv-6 .blc-hero .hx-photo,.pv-9 .blc-hero .hx-photo{position:absolute!important;inset:0!important;width:auto!important;aspect-ratio:auto!important;border-radius:0!important;transform:none!important;animation:none!important;box-shadow:none!important;z-index:-1!important;opacity:.38;right:0!important;bottom:0!important}
+ .pv-1 .blc-hero .hx-photo:after,.pv-6 .blc-hero .hx-photo:after,.pv-9 .blc-hero .hx-photo:after{background:linear-gradient(90deg,rgba(17,13,15,.95) 30%,rgba(17,13,15,.4))!important}
+ .pv-1 .blc-hero .hx-photo .hx-tag,.pv-6 .blc-hero .hx-photo .hx-tag,.pv-9 .blc-hero .hx-photo .hx-tag{display:none}
+ .pv-1 .blc-hero h1,.pv-6 .blc-hero h1,.pv-9 .blc-hero h1{max-width:880px!important}
+ .pv-1 .blc-hero,.pv-6 .blc-hero,.pv-9 .blc-hero{padding-bottom:130px!important}
+ /* B · centred: words in the middle, picture as a wide card underneath (pv-2, pv-5) */
+ .pv-2 .blc-hero,.pv-5 .blc-hero{text-align:center;padding-bottom:0!important}
+ .pv-2 .blc-hero h1,.pv-5 .blc-hero h1{margin-left:auto!important;margin-right:auto!important;max-width:980px!important}
+ .pv-2 .blc-hero .blc-hero-lead,.pv-5 .blc-hero .blc-hero-lead{margin:0 auto}
+ .pv-2 .blc-hero .blc-btns,.pv-5 .blc-hero .blc-btns,.pv-2 .blc-hero nav,.pv-5 .blc-hero nav,.pv-2 .blc-post-meta,.pv-5 .blc-post-meta{justify-content:center}
+ .pv-2 .blc-hero .hx-photo,.pv-5 .blc-hero .hx-photo{position:relative!important;right:auto!important;bottom:auto!important;display:block;margin:44px auto -60px!important;width:min(900px,80vw)!important;max-height:440px;transform:none!important;animation:hxIn 1.1s cubic-bezier(.2,.8,.2,1) both!important}
+ .pv-2 .blc-hero~.blc-sec:first-of-type,.pv-5 .blc-hero~.blc-sec:first-of-type{padding-top:120px!important}
+ /* C · picture on the left, words on the right (pv-3, pv-8) */
+ .pv-3 .blc-hero .hx-photo,.pv-8 .blc-hero .hx-photo{right:auto!important;left:4vw!important;transform:perspective(1200px) rotateY(12deg) rotateX(4deg)!important}
+ .pv-3 .blc-hero>div:last-of-type,.pv-8 .blc-hero>div:last-of-type{padding-left:min(44vw,600px)}
+ .pv-3 .blc-hero h1,.pv-8 .blc-hero h1{max-width:none!important}
+ /* two-column rows: picture side swapped on some designs */
+ .pv-3 .blc-cols-2>.blc-col:first-child,.pv-7 .blc-cols-2>.blc-col:first-child,.pv-9 .blc-cols-2>.blc-col:first-child{order:2}
+ /* D · "framed": hero inside a rounded card with margin (pv-4, pv-7) */
+ .pv-4 .blc-hero,.pv-7 .blc-hero{margin:-76px 0 0!important;border-radius:0 0 48px 48px}
+ /* E · wide stage: the page body sits in white sheets that float over a tinted background (pv-0) */
+ .pv-0 main,.pv-0 .bl-page{background:#f3ecec}
+}
+/* cards layouts per design */
+.pv-8 .blc-cards,.pv-8 .blc-steps-grid{gap:2px!important;background:#efe8e9;border-radius:16px;overflow:hidden}
+.pv-8 .blc-cards>.blc-card,.pv-8 .blc-steps-grid>.blc-step{border-radius:0!important}
+@media (min-width:900px){.pv-3 .blc-cards{grid-template-columns:1fr 1fr!important}.pv-3 .blc-cards>.blc-card{display:grid;grid-template-columns:auto 1fr;column-gap:18px}.pv-3 .blc-cards>.blc-card>.blc-card-ic{grid-row:1/span 4}.pv-3 .blc-cards>.blc-card>*:not(.blc-card-ic){grid-column:2}}
+.pv-6 .blc-accs,.pv-2 .blc-accs{counter-reset:faq}
+.pv-6 .blc-acc summary:before,.pv-2 .blc-acc summary:before{counter-increment:faq;content:counter(faq,decimal-leading-zero);margin-right:12px;color:#EB2433;font-weight:800}
+@media (min-width:1025px){.pv-2 .blc-hero,.pv-5 .blc-hero{display:flex!important;flex-direction:column}.pv-2 .blc-hero>div:last-of-type,.pv-5 .blc-hero>div:last-of-type{order:1;width:100%}.pv-2 .blc-hero .hx-photo,.pv-5 .blc-hero .hx-photo{order:2}}
+.pv-2 .blc-crumbs,.pv-5 .blc-crumbs{justify-content:center}.pv-0 .blc-crumbs{color:#6B6164!important}
