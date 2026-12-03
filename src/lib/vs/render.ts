@@ -20,7 +20,17 @@ const RTL: Record<string, 1> = Object.fromEntries(RTL_LANGS.map((l) => [l, 1 as 
 /** the folder of the English pages */
 export const EN_ROOT = path.join(SITE_ROOT, DEFAULT_LANG);
 export const NOT_FOUND_HTML = notFoundPage('en');
-const notFound = (lang: string | null) => ({ kind: 'html' as const, status: 404, body: notFoundPage(lang || 'en') });
+// the website's own 404 page (site/public/404.html, made by the site build), in the visitor's language
+let NF_HTML: string | null | undefined;
+function siteNotFound(lang: string | null) {
+  if (NF_HTML === undefined) {
+    try { NF_HTML = fs.readFileSync(path.join(process.cwd(), 'site', 'public', '404.html'), 'utf8'); } catch { NF_HTML = null; }
+  }
+  if (!NF_HTML) return notFoundPage(lang || 'en');
+  if (!lang || lang === 'en') return NF_HTML;
+  try { return translateHtml(NF_HTML, lang, '/404', {}); } catch { return NF_HTML; }
+}
+const notFound = (lang: string | null) => ({ kind: 'html' as const, status: 404, body: siteNotFound(lang) });
 
 export type Edits = Record<string, Record<string, string>>; // lang -> source text -> replacement
 export type GuideOverride = {

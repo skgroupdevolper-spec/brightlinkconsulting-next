@@ -13,6 +13,7 @@ import sys
 from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from icons import pick, svg
 from wpclean import convert, esc, attr, local_url, first_h1, parse, clean_text  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -21,7 +22,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '2'
+ASSETS_V = '3'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -194,7 +195,44 @@ def template_html():
     return label_links(brand_logo(t))
 
 
+VIEW_FLAG = {'home': 'isHome', 'about': 'isAbout', 'services': 'isServices', 'golden': 'isGolden', 'setup': 'isSetup', 'visas': 'isVisas', 'blog': 'isBlog', 'contact': 'isContact'}
+
+
+def view_block(t, view):
+    """(start, end) of the inside of the template's <sc-if value="{{ isX }}"> for a view"""
+    m = re.search(r'<sc-if value="\{\{ %s \}\}"[^>]*>' % VIEW_FLAG[view], t)
+    if not m:
+        return None
+    depth, k = 1, m.end()
+    for x in re.finditer(r'<sc-if\b|</sc-if>', t[m.end():]):
+        depth += 1 if x.group(0) == '<sc-if' else -1
+        if depth == 0:
+            return m.end(), m.end() + x.start()
+    return None
+
+
+def template_for(view, extra=None, replace=None):
+    """the template with this page's real content put into its view (the engine draws the page from it)"""
+    global TEMPLATE
+    if TEMPLATE is None:
+        TEMPLATE = template_html()
+    t = TEMPLATE
+    b = view_block(t, view)
+    if not b or not (extra or replace):
+        return t
+    inner = t[b[0]:b[1]]
+    if replace:
+        old, new = replace
+        k = inner.find(old)
+        if k >= 0:
+            inner = inner[:k] + new + inner[inner.find('</section>', k) + len('</section>'):]
+    if extra:
+        inner = after_first_section(inner, extra)
+    return t[:b[0]] + inner + t[b[1]:]
+
+
 TEMPLATE = None
+VIEW_EXTRA = {}
 
 
 PRE = fix_links(views['home']['pre'])
@@ -227,7 +265,9 @@ def head_html(meta, path):
         '<meta property="og:site_name" content="Brightlink Consulting">',
         '<meta property="og:image" content="%s">' % attr(img) if img else '',
         '<meta name="twitter:card" content="summary_large_image">',
-        '<link rel="icon" href="/blc/img/227e12ffd8fc.png">',
+        '<link rel="icon" href="/wp-content/uploads/2026/09/cropped-brightlink-consulting-web-icon-32x32.png" sizes="32x32">',
+        '<link rel="icon" href="/wp-content/uploads/2026/09/cropped-brightlink-consulting-web-icon-192x192.png" sizes="192x192">',
+        '<link rel="apple-touch-icon" href="/wp-content/uploads/2026/09/cropped-brightlink-consulting-web-icon-180x180.png">',
         LINKS,
         '<script>%s</script>' % head['lazy'],
         '<script>window.__BLIMG=%s;window.__blimgOK=1;window.__blimgFix=function(h){return h.replace(/__BLIMG_([a-z0-9_]+)__/g,function(m,k){return window.__BLIMG[k.replace(/_/g,"-")]||"";});};</script>' % json.dumps(head['blimg']),
@@ -260,18 +300,116 @@ SCRIPTS = '\n'.join([
 def page_html(path, meta, body, view=None):
     global TEMPLATE
     if view:
-        if TEMPLATE is None:
-            TEMPLATE = template_html()
-        engine = '%s\n<script>window.__BL_PAGE=%s;window.__BL_PATHS=%s;window.__BL_LANGP=(location.pathname.match(/^\\/[a-z]{2}(?=\\/)/)||[\'\'])[0];</script>\n<script src="/blc/dc-runtime.js?v=%s"></script>' % (TEMPLATE, json.dumps(view), json.dumps(VIEW_PATH), ASSETS_V)
+        ex = VIEW_EXTRA.get(view, {})
+        engine = '%s\n<script>window.__BL_PAGE=%s;window.__BL_PATHS=%s;window.__BL_LANGP=(location.pathname.match(/^\\/[a-z]{2}(?=\\/)/)||[\'\'])[0];</script>\n<script src="/blc/dc-runtime.js?v=%s"></script>' % (template_for(view, ex.get('extra'), ex.get('replace')), json.dumps(view), json.dumps(VIEW_PATH), ASSETS_V)
         menu = ''
     else:
         engine = ''
         menu = panel_html()
-    return '<!DOCTYPE html>\n<html lang="en">\n<head>\n%s\n</head>\n<body class="blc%s">\n<div id="dc-root"><div style="font-family: Geist, system-ui, sans-serif; color: #141012; background: #FAF7F5; overflow-x: clip; line-height: 1.6">\n%s\n%s\n%s\n<div class="bl-page">\n%s\n</div>\n%s\n</div></div>\n%s\n%s\n%s\n</body>\n</html>\n' % (
+    return '<!DOCTYPE html>\n<html lang="en">\n<head>\n%s\n</head>\n<body class="blc%s">\n<div id="dc-root"><div id="top" style="font-family: Geist, system-ui, sans-serif; color: #141012; background: #FAF7F5; overflow-x: clip; line-height: 1.6">\n%s\n%s\n%s\n<div class="bl-page">\n%s\n</div>\n%s\n</div></div>\n%s\n%s\n%s\n</body>\n</html>\n' % (
         head_html(meta, path), (' blc-v-' + view) if view else ' blc-content', PRE, header_for(path), menu, body, FOOTER, AFTER, engine, SCRIPTS)
 
 
+STOP = {'the', 'a', 'an', 'of', 'in', 'to', 'and', 'for', 'uae', 'dubai', 'view', 'explore', 'more', 'see', 'get', 'your', 'our', 'section'}
+
+
+def resolve_anchors(html):
+    """buttons that jump inside the page (#something): to the heading about that topic, else to the page's first section"""
+    ids = set(re.findall(r'\sid="([^"]+)"', html))
+    heads = [(m.start(), m.group(1), plain(m.group(3)).lower()) for m in re.finditer(r'<(h2|h3)((?:\s[^>]*)?)>(.*?)</\1>', html, re.S)]
+    heads = [(pos, tag, txt) for pos, tag, txt in heads]
+    def fix(m):
+        target = m.group(1)
+        if target in ids or target in ('top', 'subscribe') or target.startswith('/'):
+            return m.group(0)
+        words = [w for w in re.split(r'[-_]+', target.lower()) if w and w not in STOP]
+        best, score = None, 0
+        for pos, tag, txt in heads:
+            sc = sum(1 for w in words if w.rstrip('s') in txt)
+            if sc > score:
+                best, score = pos, sc
+        if best is not None and score >= 1:
+            fix.marks[best] = target
+            return m.group(0)
+        return m.group(0).replace('href="#' + target + '"', 'href="#blc-main"')
+    fix.marks = {}
+    html = re.sub(r'href="#([^"#/][^"]*)"', fix, html)
+    # give the chosen headings their anchor
+    for pos in sorted(fix.marks, reverse=True):
+        tag_end = html.find('>', pos)
+        head = html[pos:tag_end]
+        if ' id="' not in head:
+            html = html[:tag_end] + ' id="%s"' % attr(fix.marks[pos]) + html[tag_end:]
+        else:
+            html = html[:pos] + '<span class="blc-anchor" id="%s"></span>' % attr(fix.marks[pos]) + html[pos:]
+    return html
+
+
+ALIASES = {
+    '/contact/': '/contact-us/', '/golden-visa-uae/': '/golden-visa/', '/uae-golden-visa/': '/golden-visa/', '/dubai-golden-visa/': '/golden-visa/dubai-golden-visa/',
+    '/services/company-formation-in-dubai-uae/': '/business-setup/', '/services/pro-services/': '/services/pro-services-in-dubai/',
+    '/retirement-visa-in-dubai/': '/golden-visa/five-year-retirement-visa/', '/five-year-retirement-visa/': '/golden-visa/five-year-retirement-visa/',
+    '/property-golden-visa-dubai/': '/golden-visa/property-golden-visa/', '/property-golden-visa/': '/golden-visa/property-golden-visa/',
+    '/property-visa/': '/golden-visa/property-visa/', '/property-investor-visa/': '/golden-visa/property-investor-visa/',
+}
+KNOWN = None
+
+
+def resolve_paths(html):
+    """links to addresses this website does not have (older WordPress links): the matching page"""
+    global KNOWN
+    if KNOWN is None:
+        KNOWN = set(p['path'] for p in pages + posts) | set(c['path'] for c in cats) | set(VIEW_PATH.values())
+        KNOWN_BY_LAST = {}
+        for k in KNOWN:
+            KNOWN_BY_LAST.setdefault(k.strip('/').split('/')[-1], k)
+        resolve_paths.last = KNOWN_BY_LAST
+    def fix(m):
+        href = m.group(1)
+        base, _, frag = href.partition('#')
+        if not base.startswith('/') or base.startswith(('/wp-content', '/blc', '/portal', '/admin', '/api', '/t/')) or re.search(r'\.[a-z0-9]{2,5}$', base):
+            return m.group(0)
+        b = base.split('?')[0]
+        if not b.endswith('/'):
+            b += '/'
+        if b in KNOWN:
+            to = b
+        elif b in ALIASES:
+            to = ALIASES[b]
+        else:
+            to = resolve_paths.last.get(b.strip('/').split('/')[-1], '/contact-us/' if 'contact' in b else None)
+        if not to:
+            return m.group(0)
+        return 'href="%s%s"' % (to, ('#' + frag) if frag else '')
+    return re.sub(r'href="(/[^"]*)"', fix, html)
+
+
+TITLE_INDEX = None
+
+
+def resolve_empty(html, here):
+    """<a href="#">Embassy and MOFA attestation</a> (empty links in the WordPress text): the page with that title, else plain text"""
+    global TITLE_INDEX
+    if TITLE_INDEX is None:
+        TITLE_INDEX = [(set(w for w in re.findall(r'[a-z0-9]+', plain(q['title']).lower()) if w not in STOP), q['path']) for q in pages + posts]
+    def fix(m):
+        text = plain(m.group(2))
+        words = set(w for w in re.findall(r'[a-z0-9]+', text.lower()) if w not in STOP)
+        best, score = None, 0
+        for tw, path in TITLE_INDEX:
+            if path == here or not tw:
+                continue
+            sc = len(words & tw) / float(len(words | tw))
+            if sc > score:
+                best, score = path, sc
+        if best and score >= .34:
+            return '<a href="%s"%s>%s</a>' % (best, m.group(1), m.group(2))
+        return m.group(2)
+    return re.sub(r'<a href="#"([^>]*)>(.*?)</a>', fix, html, flags=re.S)
+
+
 def write(path, html):
+    html = resolve_paths(resolve_anchors(resolve_empty(html, path)))
     d = os.path.join(EN, path.strip('/'))
     os.makedirs(d, exist_ok=True)
     open(os.path.join(d, 'index.html'), 'w').write(html)
@@ -378,7 +516,7 @@ def body_sections(sections):
     out = []
     for i, s in enumerate(sections):
         bg = '#fff' if i % 2 == 0 else '#FAF7F5'
-        out.append('<section class="blc-sec" style="background:%s"><div class="blc-wrap">%s</div></section>' % (bg, s))
+        out.append('<section class="blc-sec"%s style="background:%s"><div class="blc-wrap">%s</div></section>' % (' id="blc-main"' if i == 0 else '', bg, s))
     return ''.join(out)
 
 
@@ -404,6 +542,17 @@ def faq_schema(faq):
     return {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': clean_text(a).strip()[:1500]}} for q, a in faq[:30]]}
 
 
+def related(p):
+    if p['path'] in SKIP_DIR:
+        return ''
+    g = group_of(p['path'])
+    its = [q for gg, q in dir_items([g]) if q['id'] != p['id']][:6]
+    if not its:
+        return ''
+    name = next(n for k, n, *_ in GROUPS if k == g)
+    return '<section class="blc-dir blc-rel"><div class="blc-wrap"><div class="blc-dir-head"><div><span class="blc-kicker">Related</span><h2>More %s</h2></div><a class="blc-btn blc-btn-2" href="/services/#all-services">All services</a></div><div class="blc-dgrid">%s</div></div></section>' % (esc(name), ''.join(dir_card(g, q) for q in its))
+
+
 def build_wp_page(p):
     path = p['path']
     sections, ctx = convert(p['content'])
@@ -419,10 +568,10 @@ def build_wp_page(p):
     kids = [(plain(q['title']), q['path']) for q in pages if q.get('parent') == p['id']]
     body = body_sections(rest) if rest else '<section class="blc-sec"><div class="blc-wrap"><p>%s</p></div></section>' % esc(plain(p.get('excerpt')))
     if kids:
-        body += '<section class="blc-sec" style="background:#FAF7F5"><div class="blc-wrap"><h2>More in %s</h2><div class="blc-cards">%s</div></div></section>' % (esc(title), ''.join('<div class="blc-card"><div class="blc-card-ic" aria-hidden="true"></div><h3>%s</h3><a class="blc-more" href="%s">Learn more →</a></div>' % (esc(t), attr(h)) for t, h in kids))
+        body += '<section class="blc-sec" style="background:#FAF7F5"><div class="blc-wrap"><h2>More in %s</h2><div class="blc-cards">%s</div></div></section>' % (esc(title), ''.join('<div class="blc-card"><div class="blc-card-ic">%s</div><h3>%s</h3><a class="blc-more" href="%s">Learn more →</a></div>' % (svg(pick(t)), esc(t), attr(h)) for t, h in kids))
     meta = page_meta(path, title, plain(p.get('excerpt'))[:160])
     meta['extraSchema'] = faq_schema(ctx.faq) if not any('FAQPage' in s for s in meta.get('schema') or []) else None
-    write(path, page_html(path, meta, top + body + (('<div class="blc-related-s">' + side_links('Related services', sib) + '</div>') if sib else '') + CTA))
+    write(path, page_html(path, meta, top + body + related(p) + CTA))
 
 
 def build_post(p):
@@ -440,12 +589,101 @@ def build_post(p):
     article = '<article class="blc-article">%s</article>' % ''.join(sections)
     same = [q for q in posts if q['id'] != p['id'] and set(q.get('categories') or []) & set(p.get('categories') or [])][:3]
     rel = ('<section class="blc-sec" style="background:#FAF7F5"><div class="blc-wrap"><h2>Related guides</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px">%s</div></div></section>' % ''.join(post_card(q, i) for i, q in enumerate(same))) if same else ''
-    body = '<section class="blc-sec blc-post-s"><div class="blc-wrap blc-with-side">%s%s</div></section>' % (article, SIDE % toc)
+    body = '<section class="blc-sec blc-post-s" id="blc-main"><div class="blc-wrap blc-with-side">%s%s</div></section>' % (article, SIDE % toc)
     meta = page_meta(path, title, plain(p.get('excerpt'))[:160])
     meta['ogType'] = meta.get('ogType') or 'article'
     if not meta.get('schema'):
         meta['extraSchema'] = {'@context': 'https://schema.org', '@type': 'BlogPosting', 'headline': title, 'datePublished': p.get('date'), 'dateModified': p.get('modified'), 'image': (SITE_URL + img) if img else None, 'author': {'@type': 'Organization', 'name': 'Brightlink Consulting'}, 'mainEntityOfPage': SITE_URL + path}
     write(path, page_html(path, meta, top + body + rel + CTA))
+
+
+# ---------------- the directory of every service (real pages of brightlinkconsulting.ae) ----------------
+GROUPS = [
+    ('golden', 'Golden Visa', 'crown', r'golden|retire|property-(golden|visa|investor)|outstanding-student|dependents|skilled-professionals|frontline|humanitarian|scientists|innovators|creative|athletes|artists|influencers|entrepreneurs|investor-in|tax-investors|fixed-term|graduates'),
+    ('setup', 'Business Setup', 'building', r'business-setup|company-formation|mainland|free-?zone|liquidation|trade-license|office|ejari|legal-structures|unified-licen|start-a-business|invest-in-uae|how-to-invest'),
+    ('visa', 'Visa Services', 'passport', r'visa|emirates-id|labor-and-immigration|employment'),
+    ('tax', 'Tax, Banking & Compliance', 'receipt', r'tax|vat|trc|ubo|regulations|bank-account'),
+    ('legal', 'Attestation & Legal', 'stamp', r'attestation|notary|poa|trademark|legalization|moa'),
+    ('pro', 'PRO & Government Services', 'shield', r'pro-|document-clearance|dubai-economy|iloe|sponsor|nominee'),
+]
+SKIP_DIR = {'/', '/sitemap/', '/privacy-policy/', '/contact-us/', '/about-us/', '/articles/', '/our-team/', '/our-ventures/', '/cost-calculator2/'}
+
+
+def group_of(path):
+    for key, _, _, rx in GROUPS:
+        if re.search(rx, path):
+            return key
+    return 'pro'
+
+
+def short_desc(p):
+    d = (seo.get(p['path']) or {}).get('description') or plain(p.get('excerpt'))
+    d = re.sub(r'\s+', ' ', d or '').strip()
+    return (d[:118].rsplit(' ', 1)[0] + '…') if len(d) > 120 else d
+
+
+def dir_items(keys=None):
+    out = []
+    for q in pages:
+        if q['path'] in SKIP_DIR or q['path'] in set(VIEW_PATH.values()) or 'calculator' in q['path'] and keys and 'tools' not in keys:
+            continue
+        g = group_of(q['path'])
+        if keys and g not in keys:
+            continue
+        out.append((g, q))
+    return sorted(out, key=lambda x: ([k for k, *_ in GROUPS].index(x[0]), plain(x[1]['title'])))
+
+
+def dir_card(g, q):
+    t = plain(q['title'])
+    return ('<a class="blc-dcard bl-rv" href="%s" data-g="%s" data-q="%s"><span class="blc-dcard-ic">%s</span>'
+            '<span class="blc-dcard-b"><b>%s</b><small>%s</small></span><span class="blc-dcard-go" aria-hidden="true">%s</span></a>') % (
+        attr(q['path']), g, attr((t + ' ' + short_desc(q)).lower()), svg(pick(t + ' ' + q['path'].replace('-', ' '))), esc(t), esc(short_desc(q)), svg('arrow', 18))
+
+
+def directory(title_html, sub, keys=None):
+    items = dir_items(keys)
+    groups = [g for g in GROUPS if any(x[0] == g[0] for x in items)]
+    tabs = ''
+    if len(groups) > 1:
+        tabs = '<div class="blc-dtabs" role="tablist"><button class="on" data-g="">All <i>%d</i></button>%s</div>' % (len(items), ''.join('<button data-g="%s">%s <i>%d</i></button>' % (k, esc(n), sum(1 for x in items if x[0] == k)) for k, n, _, _ in groups))
+    return ('<section class="blc-dir" id="all-services"><div class="blc-wrap"><div class="blc-dir-head"><div><span class="blc-kicker">%s</span><h2>%s</h2></div>'
+            '<label class="blc-dsearch">%s<input type="search" placeholder="Search services…" aria-label="Search services"></label></div>%s'
+            '<div class="blc-dgrid">%s</div><p class="blc-dnone" hidden>No service matches your search — <a href="/contact-us/">ask an advisor</a>.</p></div></section>') % (
+        esc(sub), title_html, svg('search', 20), tabs, ''.join(dir_card(g, q) for g, q in items))
+
+
+def hub():
+    """home: one tile per service family, with its count and top pages"""
+    items = dir_items()
+    tiles = []
+    land = {'golden': '/golden-visa/', 'setup': '/business-setup/', 'visa': '/services/visa-services/', 'tax': '/services/tax-and-vat-consultancy/', 'legal': '/services/legalization-and-attestation-services/', 'pro': '/services/pro-services-in-dubai/'}
+    for k, n, ic, _ in GROUPS:
+        its = [q for g, q in items if g == k]
+        if not its:
+            continue
+        links = ''.join('<li><a href="%s">%s</a></li>' % (attr(q['path']), esc(plain(q['title']))) for q in its[:5])
+        tiles.append('<div class="blc-hub-t bl-rv"><span class="blc-hub-ic">%s</span><h3><a href="%s">%s</a></h3><span class="blc-hub-n">%d services</span><ul>%s</ul><a class="blc-more" href="%s">View all %s →</a></div>' % (
+            svg(ic, 28), attr(land[k]), esc(n), len(its), links, attr(land[k] if k in ('golden', 'setup', 'visa') else '/services/#all-services'), esc(n)))
+    return ('<section class="blc-dir blc-hub-s"><div class="blc-wrap"><div class="blc-dir-head"><div><span class="blc-kicker">Everything we do</span><h2>%d services, one trusted team</h2></div>'
+            '<a class="blc-btn" href="/services/#all-services">Browse all services</a></div><div class="blc-hub">%s</div></div></section>') % (len(items), ''.join(tiles))
+
+
+DIR_FOR = {
+    'services': lambda: directory('All our <em>services</em>', 'Full directory', None),
+    'setup': lambda: directory('Business setup <em>services</em>', 'Mainland · free zone · offshore', ['setup', 'tax', 'pro']),
+    'golden': lambda: directory('Every <em>Golden Visa</em> route', '10-year residency', ['golden']),
+    'visas': lambda: directory('All UAE <em>visa</em> services', 'Residence · work · family', ['visa']),
+    'home': hub,
+}
+
+
+def after_first_section(body, extra):
+    i = body.find('</section>')
+    if i < 0:
+        return body + extra
+    i += len('</section>')
+    return body[:i] + extra + body[i:]
 
 
 # ---------------- the template's main pages ----------------
@@ -464,6 +702,11 @@ def build_view(v):
         grid = cards_grid(allposts, 'blc-filter')
         grid = grid.replace('<div class="blc-post-grid', '<div class="blc-wrap" style="padding:0 0 26px">%s</div><div class="blc-post-grid' % chips, 1)
         body = body[:i] + grid + body[j:]
+        VIEW_EXTRA.setdefault(v, {})['replace'] = ('<section style="padding: 90px 4vw 110px; background: #FAF7F5">', grid)
+    if v in DIR_FOR:
+        d = DIR_FOR[v]()
+        body = after_first_section(body, d)
+        VIEW_EXTRA.setdefault(v, {})['extra'] = d
     write(path, page_html(path, meta, body, v))
 
 
@@ -473,6 +716,31 @@ def build_category(c):
     top = hero(esc(u(c['name'])), '<p>%s</p>' % esc(plain(c.get('description')) or ('Guides and news on %s from Brightlink Consulting.' % u(c['name']))), [('Home', '/'), ('Insights', '/articles/'), (u(c['name']), path)])
     meta = page_meta(path, u(c['name']), plain(c.get('description')))
     write(path, page_html(path, meta, top + cards_grid(items) + CTA))
+
+
+def build_404():
+    """the page shown for an address that does not exist: search over every page + the main routes"""
+    kind = {'golden': 'Golden Visa', 'setup': 'Business Setup', 'visa': 'Visa', 'tax': 'Tax & Banking', 'legal': 'Attestation', 'pro': 'PRO Services'}
+    idx = [[plain(q['title']), q['path'], kind[group_of(q['path'])]] for q in pages if q['path'] not in SKIP_DIR] + [[plain(q['title']), q['path'], 'Article'] for q in posts]
+    json.dump(idx, open(os.path.join(ROOT, 'public', 'blc', 'search.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+    quick = [('crown', 'Golden Visa', '/golden-visa/', '10-year UAE residency'), ('building', 'Business Setup', '/business-setup/', 'Mainland, free zone & offshore'),
+             ('passport', 'Visa Services', '/services/visa-services/', 'Work, family & investor visas'), ('layers', 'All Services', '/services/', 'The full directory'),
+             ('document', 'Insights', '/articles/', 'Guides & latest news'), ('chat', 'Contact Us', '/contact-us/', 'Talk to an advisor')]
+    tiles = ''.join('<a class="nf-tile" href="%s"><span class="nf-tile-ic">%s</span><b>%s</b><small>%s</small><span class="nf-go">%s</span></a>' % (h, svg(ic), esc(t), esc(d), svg('arrow', 18)) for ic, t, h, d in quick)
+    body = ('<section class="nf"><div class="nf-bg" aria-hidden="true"><span></span><span></span><span></span></div><div class="nf-in">'
+            '<div class="nf-code" aria-hidden="true"><span>4</span><span class="nf-o">%s</span><span>4</span></div>'
+            '<span class="blc-kicker">Error 404 · Page not found</span>'
+            '<h1>This page took a <em>different route</em></h1>'
+            '<p>The address may have changed or the page was moved. Search below, or jump straight to what most visitors need.</p>'
+            '<form class="nf-search" role="search" action="/services/" onsubmit="return false"><label class="blc-dsearch">%s<input id="nf-q" type="search" placeholder="Search Golden Visa, free zones, attestation…" aria-label="Search the website" autocomplete="off"></label><ul id="nf-res" class="nf-res" hidden></ul></form>'
+            '<div class="blc-btns" style="justify-content:center"><a class="blc-btn" href="/">%s Back to homepage</a><a class="blc-btn blc-btn-wa" href="https://wa.me/971566556645" target="_blank" rel="noopener">WhatsApp an advisor</a></div>'
+            '</div></section><section class="nf-quick"><div class="blc-wrap"><div class="nf-grid">%s</div></div></section>') % (svg('globe', 120), svg('search', 20), svg('home', 18), tiles)
+    meta = {'title': 'Page not found | Brightlink Consulting', 'description': '', 'robots': 'noindex, follow'}
+    html = page_html('/404/', meta, body)
+    html = resolve_paths(html)
+    html = re.sub(r'<link rel="(canonical|alternate)"[^>]*>\n?', '', html)
+    html = re.sub(r'<script type="application/ld\+json">.*?</script>\n?', '', html, flags=re.S)
+    open(os.path.join(OUT, '404.html'), 'w').write(html)
 
 
 def sitemap():
@@ -507,6 +775,7 @@ def main():
     for v in VIEW_PATH:
         build_view(v)
         n += 1
+    build_404()
     man = []
     for p in posts:
         c0 = cat_by_id.get((p.get('categories') or [0])[0])

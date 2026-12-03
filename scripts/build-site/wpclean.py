@@ -7,6 +7,8 @@ import html as H
 import re
 from html.parser import HTMLParser
 
+from icons import pick, svg
+
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
 SITE = 'https://brightlinkconsulting.ae'
 
@@ -200,7 +202,24 @@ def is_block(n, c):
     return isinstance(n, Node) and c in n.cls()
 
 
+ANCHOR_SKIP = re.compile(r'^(kt-|kb-|wp-|kadence|elementor|block-|uagb|ti-)')
+
+
+def anchor(n):
+    i = n.attrs.get('id', '') if isinstance(n, Node) else ''
+    if i and not ANCHOR_SKIP.match(i) and len(i) < 80:
+        return '<span class="blc-anchor" id="%s"></span>' % attr(i)
+    return ''
+
+
 def render(n, ctx, demote=True):
+    a = anchor(n)
+    if a:
+        return a + render_inner(n, ctx, demote)
+    return render_inner(n, ctx, demote)
+
+
+def render_inner(n, ctx, demote=True):
     if not isinstance(n, Node):
         t = n.strip()
         return ('<p>%s</p>' % esc(clean_text(t))) if t and n.parent is not None and n.parent.tag == 'root' else (esc(n) if t else '')
@@ -302,12 +321,15 @@ def render(n, ctx, demote=True):
         link = n.find(lambda x: x.tag == 'a' and x.attrs.get('href'))
         href = local_url(link.attrs['href']) if link is not None else ''
         parts = []
-        if im is not None:
+        src = (im.attrs.get('src') or im.attrs.get('data-src') or '') if im is not None else ''
+        photo = bool(src) and re.search(r'\.(jpe?g|webp|avif)(\?|$)', src, re.I) and 'icon' not in src.lower()
+        label = (clean_text(ttl.text()) if ttl is not None else '') + ' ' + (clean_text(txt.text()) if txt is not None else '')
+        if photo:
             parts.append('<div class="blc-card-m">%s</div>' % img_html(im, 'blc-card-i'))
-        elif num is not None:
+        elif num is not None and clean_text(num.text()).strip():
             parts.append('<div class="blc-card-n">%s</div>' % esc(clean_text(num.text()).strip()))
         else:
-            parts.append('<div class="blc-card-ic" aria-hidden="true"></div>')
+            parts.append('<div class="blc-card-ic">%s</div>' % svg(pick(label)))
         if ttl is not None and clean_text(ttl.text()).strip():
             parts.append('<h3>%s</h3>' % inline_html(ttl).strip())
         if txt is not None:
@@ -365,6 +387,13 @@ def grid(cols):
 
 
 def row(n, ctx, demote):
+    a = anchor(n)
+    if a:
+        return a + row_inner(n, ctx, demote)
+    return row_inner(n, ctx, demote)
+
+
+def row_inner(n, ctx, demote):
     wrap = n.find(lambda x: 'kt-row-column-wrap' in x.cls())
     if wrap is None:
         return render_children(n, ctx, demote)

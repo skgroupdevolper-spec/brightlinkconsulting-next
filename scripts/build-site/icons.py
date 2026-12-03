@@ -1,0 +1,121 @@
+"""The website's own icon set (clean 24px line icons, drawn in white on the red tile) and the rules that pick
+an icon from a card's title."""
+import re
+
+ICONS = {
+    'license': '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/><circle cx="16.5" cy="16.5" r="2.5"/>',
+    'building': '<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h4M8 11h4M8 15h4"/>',
+    'globe': '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    'passport': '<rect x="5" y="2.5" width="14" height="19" rx="2"/><circle cx="12" cy="10" r="3.2"/><path d="M8.8 10h6.4M12 6.8c1 1 1.5 2 1.5 3.2S13 12.2 12 13.2M12 6.8c-1 1-1.5 2-1.5 3.2s.5 2.2 1.5 3.2M9 17.5h6"/>',
+    'crown': '<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5Z"/><path d="M5 19h14"/>',
+    'home': '<path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/>',
+    'family': '<circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M2.5 20c0-3.6 2.5-6 5.5-6s5.5 2.4 5.5 6M13.5 20c.2-2.8 1.6-4.6 3.5-4.6s3.3 1.8 3.5 4.6"/>',
+    'briefcase': '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+    'bank': '<path d="M3 9.5 12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
+    'coins': '<ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M9 14v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-6c0-1.7-2.7-3-6-3"/>',
+    'receipt': '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2Z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    'calculator': '<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6.5h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h3.5"/>',
+    'stamp': '<path d="M9 3h6l-1 7h-4Z"/><path d="M5 14h14v3H5zM7 21h10M12 10v4"/>',
+    'document': '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+    'check-doc': '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="m9 15 2 2 4-4"/>',
+    'search': '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',
+    'shield': '<path d="M12 3 4.5 6v6c0 4.4 3.2 7.9 7.5 9 4.3-1.1 7.5-4.6 7.5-9V6Z"/><path d="m9 12 2 2 4-4"/>',
+    'scale': '<path d="M12 3v18M5 21h14M6 7h12M6 7l-3 6a3 3 0 0 0 6 0Zm12 0-3 6a3 3 0 0 0 6 0Z"/>',
+    'handshake': '<path d="m11 17 2 2a1.5 1.5 0 0 0 2-2"/><path d="m14 14 2.5 2.5a1.5 1.5 0 0 0 2-2l-3.5-3.6a3 3 0 0 0-4.2 0l-.8.8a1.5 1.5 0 0 1-2.1-2.1l2.8-2.7a4 4 0 0 1 4.9-.6l.5.3a3 3 0 0 0 2.1.4H21v8h-2"/><path d="M3 4h7l1 1M3 4v8h2l5 5a1.5 1.5 0 0 0 2-2"/>',
+    'chat': '<path d="M21 12a8 8 0 0 1-11.5 7.2L4 20.5l1.3-4.7A8 8 0 1 1 21 12Z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
+    'headset': '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="14" width="5" height="6" rx="2"/><rect x="16.5" y="14" width="5" height="6" rx="2"/><path d="M19 20a3 3 0 0 1-3 2h-2"/>',
+    'clock': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    'bolt': '<path d="M13 2 4 14h7l-1 8 9-12h-7Z"/>',
+    'calendar': '<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>',
+    'medical': '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M12 9v7M8.5 12.5h7M9 5V3h6v2"/>',
+    'idcard': '<rect x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="8.5" cy="11" r="2.4"/><path d="M5 16c.6-1.6 1.9-2.4 3.5-2.4S11.4 14.4 12 16M14.5 10h4M14.5 13.5h3"/>',
+    'fingerprint': '<path d="M12 11v3a9 9 0 0 1-1.5 5M8.5 8.5A4.5 4.5 0 0 1 16.5 11v2a15 15 0 0 1-.8 4.8M7.5 13a12 12 0 0 1-1 4.5M5 9a7.5 7.5 0 0 1 13.6-2.5M19.7 11.5c.2 2 0 4-.6 6"/>',
+    'plane': '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2Z"/>',
+    'graduation': '<path d="M2 9 12 4l10 5-10 5Z"/><path d="M6 11v5c2 2 10 2 12 0v-5M22 9v6"/>',
+    'star': '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9Z"/>',
+    'palette': '<path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><path d="M7.5 11.5h.01M10 7.5h.01M14.5 7.5h.01M17 11h.01"/>',
+    'lightbulb': '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1v.5h5V16c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/>',
+    'flask': '<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/>',
+    'trophy': '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>',
+    'heart': '<path d="M12 20s-7-4.4-8.6-9A4.7 4.7 0 0 1 12 6.6 4.7 4.7 0 0 1 20.6 11C19 15.6 12 20 12 20Z"/>',
+    'video': '<rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10 6-3.5v11l-6-3.5"/>',
+    'chart': '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/>',
+    'piggy': '<path d="M19 9.5c.7.3 1.5 1 2 1.5v3h-2l-1.5 2.5V20h-3v-2h-4v2H7.5v-3.5A6.5 6.5 0 0 1 11 5h3a6 6 0 0 1 5 4.5Z"/><path d="M15 9.5h.01M2.5 9a2 2 0 0 0 2.5 2"/>',
+    'key': '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14.5 8.5l2 2"/>',
+    'map-pin': '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    'layers': '<path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/>',
+    'users': '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.2c2 .7 3.5 2.6 3.5 5.8"/>',
+    'factory': '<path d="M3 21V10l6 3.5V10l6 3.5V6l6 3v12Z"/><path d="M7 17h2M12 17h2M17 17h2"/>',
+    'cart': '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3.5h2.8l2.4 11.2h11.1l2.2-8H6.2"/>',
+    'trademark': '<circle cx="12" cy="12" r="9"/><path d="M8 9h5M10.5 9v6M14.5 15V9l1.8 3L18 9v6"/>',
+    'x-circle': '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
+    'refresh': '<path d="M20 11a8 8 0 0 0-14.5-4.5L3 9"/><path d="M3 4v5h5M4 13a8 8 0 0 0 14.5 4.5L21 15"/><path d="M21 20v-5h-5"/>',
+    'pen': '<path d="M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/>',
+    'translate': '<path d="M4 5h9M8.5 3v2M6 5c.5 3.5 2.8 6.4 6 8M11 5c-.8 3.8-3.2 7-7 9"/><path d="m12.5 21 4-9 4 9M14 18h5"/>',
+    'phone': '<path d="M5 3h3l2 5-2.5 1.5a11 11 0 0 0 7 7L16 14l5 2v3a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2Z"/>',
+    'check': '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/>',
+    'arrow': '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    'sparkle': '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+    'list': '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+}
+
+# first matching rule wins (words in the card's title / text)
+RULES = [
+    (r'golden visa|10[- ]year|ten[- ]year', 'crown'),
+    (r'retire', 'clock'),
+    (r'propert|real estate|villa|apartment|rera|dld|ejari', 'home'),
+    (r'depend|family|spouse|child|parent|newborn|marriage|birth', 'family'),
+    (r'student|graduat|universit|educat', 'graduation'),
+    (r'scien|research', 'flask'),
+    (r'athlet|sport|champion|award', 'trophy'),
+    (r'artist|creative|design|cultur', 'palette'),
+    (r'innovat|inventor|idea', 'lightbulb'),
+    (r'humanitar|frontline|hero|medical|health|insurance|iloe', 'medical'),
+    (r'content creator|influenc|digital|youtube|video', 'video'),
+    (r'entrepreneur|startup|start-up', 'bolt'),
+    (r'investor|invest|fund|portfolio', 'chart'),
+    (r'deposit|bank', 'bank'),
+    (r'tax|vat|trc|corporate tax|ubo', 'receipt'),
+    (r'cost|price|fee|budget|afford|package|calculat', 'calculator'),
+    (r'attest|mofa|mea|embassy|legaliz|notar|court', 'stamp'),
+    (r'poa|power of attorney|wills?\b|legal|law|regulat|complian', 'scale'),
+    (r'trademark', 'trademark'),
+    (r'liquidat|cancel|restrict|not permitted', 'x-circle'),
+    (r'renew', 'refresh'),
+    (r'emirates id|id card|biometric', 'fingerprint'),
+    (r'passport|visa|residen|entry permit|status change', 'passport'),
+    (r'tourist|travel|flight|airport|abroad', 'plane'),
+    (r'translat|language', 'translate'),
+    (r'free ?zone|freezone|jurisdiction|offshore|zones?\b', 'globe'),
+    (r'mainland|company|business|setup|set-up|formation|licen[cs]e', 'building'),
+    (r'industr|manufactur|factory', 'factory'),
+    (r'e-?commerce|trading|trade|shop', 'cart'),
+    (r'office|workspace|desk|virtual', 'briefcase'),
+    (r'sponsor|partner|nominee|agent|agreement|moa', 'handshake'),
+    (r'pro\b|government|liaison|clearance|typing|amer|tasheel', 'shield'),
+    (r'employ|labou?r|job|work|freelanc|manager|executive|professional|skilled|talent', 'users'),
+    (r'consult|advice|advis|guidance|expert', 'chat'),
+    (r'support|assist|help|24/7|contact|call', 'headset'),
+    (r'fast|quick|speed|hassle', 'bolt'),
+    (r'transparen|review|assess|check|eligib|search', 'search'),
+    (r'document|paper|requirement|form|application|submit|apply', 'check-doc'),
+    (r'approv|secure|safe|trust|guarantee|quality', 'shield'),
+    (r'step|process|journey|timeline|stage', 'list'),
+    (r'location|address|dubai|abu dhabi|sharjah|ajman|ras al|rak|fujairah|umm', 'map-pin'),
+    (r'all-in-one|one-stop|complete|end-to-end|full', 'layers'),
+    (r'global|international|world', 'globe'),
+    (r'premium|vip|exclusive|benefit|advantage', 'star'),
+]
+
+
+def pick(text):
+    t = (text or '').lower()
+    for rx, name in RULES:
+        if re.search(rx, t):
+            return name
+    return 'sparkle'
+
+
+def svg(name, size=24):
+    body = ICONS.get(name) or ICONS['sparkle']
+    return '<svg class="blc-ic" viewBox="0 0 24 24" width="%d" height="%d" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>' % (size, size, body)

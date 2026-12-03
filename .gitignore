@@ -13,3 +13,4 @@ ADMIN-LOGIN.txt
 prisma/postgres/
 *.tsbuildinfo
 package-lock.json
+__pycache__/
