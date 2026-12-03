@@ -60,6 +60,18 @@ if (!process.env.DATABASE_URL && !process.env.POSTGRES_PRISMA_URL && !process.en
     console.log('[db] SQLite database: data.db (address kept in .env.local)');
   }
 }
+// a SQLite file in a folder that cannot be written to (e.g. /data on a fresh hosting): the file next to the app,
+// the same fallback the app uses (src/lib/db.ts)
+if (/^file:\//.test(process.env.DATABASE_URL || '')) {
+  const f = process.env.DATABASE_URL.slice(5).split('?')[0];
+  try {
+    mkdirSync(path.dirname(f), { recursive: true });
+    writeFileSync(path.join(path.dirname(f), '.write-test'), '');
+  } catch {
+    console.log('[db] ' + path.dirname(f) + ' cannot be written to: using data.db next to the app');
+    process.env.DATABASE_URL = 'file:./data.db';
+  }
+}
 // Vercel/Neon integrations sometimes only provide POSTGRES_* variables
 if (!process.env.DATABASE_URL) {
   process.env.DATABASE_URL = process.env.POSTGRES_PRISMA_URL || process.env.POSTGRES_URL || '';

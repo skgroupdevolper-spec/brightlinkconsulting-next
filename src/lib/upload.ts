@@ -1,8 +1,20 @@
+import fsSync from 'fs';
 import { promises as fs } from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 
-export const UPLOAD_ROOT = path.resolve(process.cwd(), process.env.UPLOAD_DIR || 'uploads');
+function uploadRoot() {
+  const want = path.resolve(process.cwd(), process.env.UPLOAD_DIR || 'uploads');
+  // a folder the app cannot create or write to (e.g. /data on a fresh hosting): the uploads folder next to the app
+  try {
+    fsSync.mkdirSync(want, { recursive: true });
+    fsSync.accessSync(want, fsSync.constants.W_OK);
+    return want;
+  } catch {
+    return path.resolve(process.cwd(), 'uploads');
+  }
+}
+export const UPLOAD_ROOT = uploadRoot();
 
 const PUBLIC_TYPES = /^(image\/(png|jpe?g|gif|webp|svg\+xml|avif|x-icon|vnd\.microsoft\.icon)|video\/(mp4|webm)|application\/pdf)$/;
 const PRIVATE_TYPES = /^(image\/(png|jpe?g|webp|heic|heif)|application\/pdf|application\/msword|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document)$/;
