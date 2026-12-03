@@ -745,3 +745,10 @@ body.blc-content{counter-reset:blcsec}
 .pv-6 .blc-acc summary:before,.pv-2 .blc-acc summary:before{counter-increment:faq;content:counter(faq,decimal-leading-zero);margin-right:12px;color:#EB2433;font-weight:800}
 @media (min-width:1025px){.pv-2 .blc-hero,.pv-5 .blc-hero{display:flex!important;flex-direction:column}.pv-2 .blc-hero>div:last-of-type,.pv-5 .blc-hero>div:last-of-type{order:1;width:100%}.pv-2 .blc-hero .hx-photo,.pv-5 .blc-hero .hx-photo{order:2}}
 .pv-2 .blc-crumbs,.pv-5 .blc-crumbs{justify-content:center}.pv-0 .blc-crumbs{color:#6B6164!important}
+/* hover glow must not wipe the red of gradient buttons, and link-hover colour must not turn their words dark */
+.hd-apply.bl-mag,header .hd-apply:hover{background-image:radial-gradient(120px circle at var(--sx,50%) var(--sy,50%),rgba(255,255,255,.28),transparent 60%),linear-gradient(135deg,#F23A48,#C4121F)!important}
+.hd-apply,.hd-apply:hover,.hd-apply:focus{color:#fff!important}
+.blc-btn:hover,.bl-btn:hover,.blc-btn:focus{color:#fff!important}
+.blc-btn-2:hover,.blc-hero .blc-btn-2:hover{color:#141012!important}
+.blc-sec .blc-btn-2:hover,.blc-cta-band .blc-btn-2:hover{color:#fff!important}
+.ph-cta-btn.bl-mag,.prc-btn.bl-mag{background-color:#EB2433!important}
