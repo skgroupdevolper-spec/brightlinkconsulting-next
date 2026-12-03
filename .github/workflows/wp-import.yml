@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/wp-import/fetch.mjs', '.github/workflows/wp-import.yml']
+    paths: ['scripts/wp-import/*.mjs', '.github/workflows/wp-import.yml']
 
 permissions:
   contents: write
@@ -19,7 +19,9 @@ jobs:
         with:
           node-version: 22
       - name: Fetch pages, posts, categories and pictures
-        run: node scripts/wp-import/fetch.mjs
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ ! -f content/wp/pages.json ]; then node scripts/wp-import/fetch.mjs; fi
+          node scripts/wp-import/seo.mjs
       - name: Save
         run: |
           git config user.name "${{ github.actor }}"
