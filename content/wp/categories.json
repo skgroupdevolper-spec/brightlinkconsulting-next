@@ -1,0 +1,142 @@
+[
+ {
+  "id": 17,
+  "count": 38,
+  "description": "",
+  "link": "https://brightlinkconsulting.ae/category/business-setup/",
+  "name": "Business Setup",
+  "slug": "business-setup",
+  "parent": 0,
+  "path": "/category/business-setup/"
+ },
+ {
+  "id": 1024,
+  "count": 1,
+  "description": "",
+  "link": "https://brightlinkconsulting.ae/category/dubai-unified-license/",
+  "name": "Dubai Unified License",
+  "slug": "dubai-unified-license",
+  "parent": 0,
+  "path": "/category/dubai-unified-license/"
+ },
+ {
+  "id": 179,
+  "count": 63,
+  "description": "",
+  "link": "https://brightlinkconsulting.ae/category/golden-visa/",
+  "name": "Golden Visa",
+  "slug": "golden-visa",
+  "parent": 0,
+  "path": "/category/golden-visa/"
+ },
+ {
+  "id": 524,
+  "count": 5,
+  "description": "",
+  "link": "https://brightlinkconsulting.ae/category/invest-in-dubai/",
+  "name": "Invest In Dubai",
+  "slug": "invest-in-dubai",
+  "parent": 0,
+  "path": "/category/invest-in-dubai/"
+ },
+ {
+  "id": 1092,
+  "count": 1,
+  "description": "",
+  "link": "https://brightlinkconsulting.ae/category/mofa-attestation/",
+  "name": "MOFA Attestation",
+  "slug": "mofa-attestation",
+  "parent": 0,
+  "path": "/category/mofa-attestation/"
+ },
+ {
+  "id": 2,
+  "count": 2,
+  "description": "",
+  "link": "https://brightlinkconsulting.ae/category/podcast/",
+  "name": "Podcast",
+  "slug": "podcast",
+  "parent": 0,
+  "path": "/category/podcast/"
+ },
+ {
+  "id": 1162,
+  "count": 0,
+  "description": "",
+  "link": "https://brightlinkconsulting.ae/category/property-inheritance/",
+  "name": "Property Inheritance",
+  "slug": "property-inheritance",
+  "parent": 0,
+  "path": "/category/property-inheritance/"
+ },
+ {
+  "id": 623,
+  "count": 3,
+  "description": "",
+  "link": "https://brightlinkconsulting.ae/category/property-valuation/",
+  "name": "Property Valuation",
+  "slug": "property-valuation",
+  "parent": 0,
+  "path": "/category/property-valuation/"
+ },
+ {
+  "id": 469,
+  "count": 5,
+  "description": "",
+  "link": "https://brightlinkconsulting.ae/category/property-visa/",
+  "name": "Property Visa",
+  "slug": "property-visa",
+  "parent": 0,
+  "path": "/category/property-visa/"
+ },
+ {
+  "id": 1110,
+  "count": 1,
+  "description": "",
+  "link": "https://brightlinkconsulting.ae/category/rera/",
+  "name": "RERA",
+  "slug": "rera",
+  "parent": 0,
+  "path": "/category/rera/"
+ },
+ {
+  "id": 832,
+  "count": 2,
+  "description": "",
+  "link": "https://brightlinkconsulting.ae/category/retirement-visa/",
+  "name": "Retirement Visa",
+  "slug": "retirement-visa",
+  "parent": 0,
+  "path": "/category/retirement-visa/"
+ },
+ {
+  "id": 1061,
+  "count": 3,
+  "description": "",
+  "link": "https://brightlinkconsulting.ae/category/trade-license/",
+  "name": "Trade License",
+  "slug": "trade-license",
+  "parent": 0,
+  "path": "/category/trade-license/"
+ },
+ {
+  "id": 1,
+  "count": 4,
+  "description": "",
+  "link": "https://brightlinkconsulting.ae/category/uncategorized/",
+  "name": "Uncategorized",
+  "slug": "uncategorized",
+  "parent": 0,
+  "path": "/category/uncategorized/"
+ },
+ {
+  "id": 59,
+  "count": 11,
+  "description": "",
+  "link": "https://brightlinkconsulting.ae/category/visas/",
+  "name": "Visas",
+  "slug": "visas",
+  "parent": 0,
+  "path": "/category/visas/"
+ }
+]
