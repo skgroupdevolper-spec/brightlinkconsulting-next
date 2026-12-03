@@ -570,3 +570,133 @@ html.blc-js .blc-step:not(.on) .blc-card-n{transform:scale(.6);opacity:.35}
 /* columns may shrink below their widest child (tables scroll inside instead of pushing the page wider) */
 .blc-col,.blc-edit-b,.blc-edit-h,.blc-cols>*,.blc-vstep-b{min-width:0}
 .blc-sec h2,.blc-sec h3,.blc-sec p,.blc-sec li{overflow-wrap:anywhere}
+/* ===== one design system for every content page ===== */
+body.blc-content{counter-reset:blcsec}
+.blc-sec[data-n]{counter-increment:blcsec;position:relative}
+/* section number + line above the first heading of each section */
+.blc-sec[data-n] h2:not(.blc-cta-band h2){position:relative}
+.blc-sec[data-n]>.blc-wrap h2:first-of-type:not(.blc-cta-band *):before,
+.blc-sec[data-n]>.blc-wrap>.blc-cols>.blc-col:first-child>h2:first-of-type:before,
+.blc-sec[data-n] .blc-edit-h h2:before{content:counter(blcsec,decimal-leading-zero) "  —";display:block!important;width:auto!important;height:auto!important;background:none!important;margin:0 0 12px!important;font:800 13px/1 'Geist',sans-serif;letter-spacing:.18em;color:#EB2433}
+/* every section heading: same size, weight, spacing */
+.blc-sec h2{font-family:'Geist',sans-serif!important;font-weight:800!important;font-size:clamp(28px,3.2vw,44px)!important;line-height:1.08!important;letter-spacing:-.03em!important;color:#141012;margin:0 0 18px!important;max-width:880px}
+.blc-sec h2 mark{background:none;color:#EB2433}
+.blc-sec h2+p,.blc-sec .blc-edit-b>p:first-child{font-size:18px!important;line-height:1.7!important;color:#4b4245}
+.blc-sec h3{font-family:'Geist',sans-serif;font-weight:700;letter-spacing:-.01em;color:#141012}
+.blc-sec p{font-size:16.5px;line-height:1.75;color:#4b4245}
+/* every plain list: the same tick list */
+.blc-sec ul:not([class]){list-style:none;padding:0;margin:18px 0;display:grid;gap:10px}
+.blc-sec ul:not([class])>li{position:relative;padding:12px 16px 12px 46px;border-radius:14px;background:rgba(255,255,255,.75);border:1px solid rgba(20,16,18,.06);line-height:1.6}
+.blc-sec[style*="#fff"] ul:not([class])>li{background:#FAF7F5}
+.blc-sec ul:not([class])>li:before{content:"";position:absolute;left:15px;top:15px;width:20px;height:20px;border-radius:50%;background:#EB2433 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/12px no-repeat}
+.blc-sec ol:not([class]){padding-left:0;list-style:none;counter-reset:ol;display:grid;gap:10px;margin:18px 0}
+.blc-sec ol:not([class])>li{counter-increment:ol;position:relative;padding:12px 16px 12px 54px;border-radius:14px;background:#fff;border:1px solid rgba(20,16,18,.06)}
+.blc-sec ol:not([class])>li:before{content:counter(ol);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:800 13px 'Geist',sans-serif;color:#fff;background:linear-gradient(145deg,#ff4d5b,#C4121F)}
+.blc-cards ul:not([class])>li,.blc-card ul:not([class])>li,.blc-colcard ul:not([class])>li{padding:4px 0 4px 28px;background:none!important;border:0}
+.blc-cards ul:not([class])>li:before,.blc-card ul:not([class])>li:before,.blc-colcard ul:not([class])>li:before{left:0;top:7px;width:17px;height:17px;background-size:10px}
+/* every content picture: same frame */
+.blc-sec .blc-fig img.blc-img{border-radius:28px!important;box-shadow:0 40px 70px -46px rgba(20,16,18,.65)!important;width:100%;height:auto}
+.blc-sec .blc-cols-2>.blc-col>.blc-fig:only-child{margin:0}
+/* every card: same shape */
+.blc-card,.blc-colcard,.blc-step,.blc-dcard,.blc-person,.blc-colphoto,.blc-vstep-b{border-radius:24px!important}
+.blc-card{background:#fff;border:1px solid rgba(20,16,18,.07)!important;box-shadow:0 24px 50px -44px rgba(20,16,18,.55)!important;padding:26px!important}
+.blc-card h3{font-size:18px!important;line-height:1.3!important;margin:14px 0 6px!important}
+.blc-card p{font-size:15.5px!important;line-height:1.65!important;margin:0!important;color:#5d5457}
+/* every button group: same gap and alignment */
+.blc-sec .blc-btns{gap:12px;margin:24px 0 0}
+.blc-sec .blc-btn-2{background:#141012!important;color:#fff!important}
+/* tables */
+.blc-table{border-radius:22px!important;box-shadow:0 30px 60px -50px rgba(20,16,18,.6)}
+.blc-table tr:nth-child(even) td{background:#FAF7F5}
+.blc-table td:first-child{font-weight:700;color:#141012}
+/* quote / note boxes */
+.blc-quote{border-radius:20px!important;border-left:4px solid #EB2433!important;background:#FFF5F6!important;padding:20px 24px!important}
+/* ================= TEN PAGE DESIGNS (each content page uses one) ================= */
+/* hero image frame default helpers */
+.pv .blc-hero .hx-photo{z-index:1}
+
+/* ---- pv-0 · "Editorial light": white hero, big serif accent, image on the right, thin outlined cards ---- */
+.pv-0 .blc-hero{background:linear-gradient(180deg,#fff,#FAF7F5)!important;color:#141012!important}
+.pv-0 .blc-hero h1{color:#141012}.pv-0 .blc-hero .blc-hero-lead,.pv-0 .blc-hero .blc-hero-lead p,.pv-0 .blc-hero nav a,.pv-0 .blc-hero .blc-post-meta{color:#4b4245!important}
+.pv-0 .blc-hero h1 em,.pv-0 .blc-hero h1 i{color:#EB2433}
+.pv-0 .blc-hero .hx-photo{transform:none!important;border-radius:200px 200px 28px 28px!important}
+.pv-0 .blc-sec h2{font-family:'Instrument Serif',serif!important;font-weight:400!important;font-size:clamp(34px,4vw,56px)!important;letter-spacing:-.01em!important}
+.pv-0 .blc-card,.pv-0 .blc-colcard,.pv-0 .blc-step{box-shadow:none!important;border:1.5px solid rgba(20,16,18,.12)!important;background:transparent!important}
+.pv-0 .blc-card:hover,.pv-0 .blc-colcard:hover{border-color:#EB2433!important}
+.pv-0 .blc-sec[style*="FAF7F5"]{background:#fff!important;border-top:1px solid rgba(20,16,18,.08)}
+
+/* ---- pv-1 · "Midnight": dark page, glowing red cards ---- */
+.pv-1 .blc-sec{background:#141012!important;color:#e9e1e3}
+.pv-1 .blc-sec[style*="FAF7F5"]{background:#1b1517!important}
+.pv-1 .blc-sec h2,.pv-1 .blc-sec h3,.pv-1 .blc-sec h4,.pv-1 .blc-sec h5,.pv-1 .blc-sec strong,.pv-1 .blc-sec b{color:#fff!important}
+.pv-1 .blc-sec p,.pv-1 .blc-sec li,.pv-1 .blc-sec td{color:rgba(255,255,255,.72)!important}
+.pv-1 .blc-card,.pv-1 .blc-colcard,.pv-1 .blc-step,.pv-1 .blc-vstep-b,.pv-1 .blc-acc,.pv-1 .blc-colphoto{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important}
+.pv-1 .blc-card:hover,.pv-1 .blc-colcard:hover{border-color:rgba(235,36,51,.7)!important;box-shadow:0 0 40px -10px rgba(235,36,51,.5)!important}
+.pv-1 .blc-sec ul:not([class])>li{background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
+.pv-1 .blc-acc summary{color:#fff!important}.pv-1 .blc-table{background:#1b1517!important;border-color:rgba(255,255,255,.1)!important}.pv-1 .blc-table tr:nth-child(even) td{background:rgba(255,255,255,.03)!important}
+.pv-1 .blc-dir{background:#141012!important}.pv-1 .blc-dir h2{color:#fff}
+
+/* ---- pv-2 · "Rose": soft pink sections, rounded pill cards, centred headings ---- */
+.pv-2 .blc-sec[style*="FAF7F5"]{background:linear-gradient(180deg,#FFF1F2,#FFF8F8)!important}
+.pv-2 .blc-sec>.blc-wrap>h2,.pv-2 .blc-sec>.blc-wrap>h2+p{text-align:center;margin-left:auto!important;margin-right:auto!important}
+.pv-2 .blc-sec>.blc-wrap>h2:before{text-align:center}
+.pv-2 .blc-card,.pv-2 .blc-colcard,.pv-2 .blc-step{border-radius:36px!important;border:0!important;box-shadow:0 30px 60px -40px rgba(235,36,51,.45)!important}
+.pv-2 .blc-card-ic,.pv-2 .blc-ictile{border-radius:50%!important}
+.pv-2 .blc-hero{background:radial-gradient(800px 500px at 50% 0%,rgba(255,138,147,.45),transparent 60%),linear-gradient(180deg,#3a1d22,#1b1012)!important}
+
+/* ---- pv-3 · "Split panel": headings in a red side band, cards with top accent ---- */
+.pv-3 .blc-sec>.blc-wrap>h2:first-of-type{padding-left:22px;border-left:6px solid #EB2433}
+.pv-3 .blc-card,.pv-3 .blc-colcard{border-top:5px solid #EB2433!important;border-radius:6px 6px 24px 24px!important}
+.pv-3 .blc-hero{background:linear-gradient(115deg,#141012 55%,#C4121F 55.1%,#8D0C16)!important}
+.pv-3 .blc-hero .hx-photo{transform:rotate(3deg)!important}
+.pv-3 .blc-sec ul:not([class])>li{border-left:4px solid #EB2433!important;border-radius:4px 14px 14px 4px!important}
+
+/* ---- pv-4 · "Gold luxe": golden accents (Golden-Visa feel), dark hero, gold-edged cards ---- */
+.pv-4 .blc-hero{background:radial-gradient(700px 400px at 80% 10%,rgba(214,170,90,.35),transparent 60%),linear-gradient(180deg,#1a1410,#0f0c0a)!important}
+.pv-4 .blc-hero h1 em,.pv-4 .blc-sec h2 mark,.pv-4 .blc-sec h2 em{color:#d6aa5a!important}
+.pv-4 .blc-sec h2:before{color:#b8893b!important}
+.pv-4 .blc-card,.pv-4 .blc-colcard,.pv-4 .blc-step{border:1px solid rgba(214,170,90,.45)!important;background:linear-gradient(180deg,#fff,#fffaf1)!important}
+.pv-4 .blc-card-ic,.pv-4 .blc-ictile,.pv-4 .blc-card-n,.pv-4 .blc-vstep-n{background:linear-gradient(145deg,#e7c37a,#a87a2c)!important;box-shadow:0 14px 26px -12px rgba(168,122,44,.8)!important}
+.pv-4 .blc-sec[style*="FAF7F5"]{background:#fbf6ec!important}
+.pv-4 .blc-sec ul:not([class])>li:before{background-color:#b8893b!important}
+
+/* ---- pv-5 · "Bento": cards in a bold bento grid, first card large and red ---- */
+@media (min-width:900px){
+ .pv-5 .blc-cards{grid-template-columns:repeat(4,1fr)!important;grid-auto-rows:minmax(150px,auto)}
+ .pv-5 .blc-cards>.blc-card:first-child{grid-column:span 2;grid-row:span 2;background:linear-gradient(150deg,#EB2433,#8D0C16)!important;border:0!important}
+ .pv-5 .blc-cards>.blc-card:first-child *{color:#fff!important}
+ .pv-5 .blc-cards>.blc-card:first-child .blc-card-ic{background:rgba(255,255,255,.18)!important;box-shadow:none!important}
+ .pv-5 .blc-cards>.blc-card:first-child h3{font-size:26px!important}
+}
+.pv-5 .blc-hero{padding-bottom:140px!important}
+.pv-5 .blc-sec h2{text-transform:none;font-size:clamp(30px,3.8vw,50px)!important}
+
+/* ---- pv-6 · "Glass": tinted gradient page, frosted cards ---- */
+.pv-6 .blc-sec{background:radial-gradient(900px 400px at 10% 0%,rgba(235,36,51,.08),transparent 60%),radial-gradient(700px 400px at 100% 100%,rgba(255,138,147,.12),transparent 60%),#fbf8f8!important}
+.pv-6 .blc-card,.pv-6 .blc-colcard,.pv-6 .blc-step,.pv-6 .blc-vstep-b{background:rgba(255,255,255,.6)!important;backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 30px 60px -40px rgba(20,16,18,.4),inset 0 1px 0 #fff!important}
+.pv-6 .blc-hero{background:linear-gradient(135deg,#C4121F,#5c0910 60%,#141012)!important}
+
+/* ---- pv-7 · "Numbered magazine": huge outline numbers per section, underlined headings ---- */
+.pv-7 .blc-sec[data-n]>.blc-wrap{position:relative}
+.pv-7 .blc-sec[data-n]>.blc-wrap:before{content:counter(blcsec,decimal-leading-zero);position:absolute;right:0;top:-40px;font:800 clamp(90px,12vw,170px)/1 'Geist',sans-serif;color:transparent;-webkit-text-stroke:2px rgba(235,36,51,.18);pointer-events:none;z-index:0}
+.pv-7 .blc-sec h2{background:linear-gradient(#EB2433,#EB2433) 0 100%/90px 4px no-repeat;padding-bottom:14px}
+.pv-7 .blc-card,.pv-7 .blc-colcard{box-shadow:12px 12px 0 rgba(235,36,51,.12)!important;border:1px solid rgba(20,16,18,.1)!important}
+.pv-7 .blc-card:hover,.pv-7 .blc-colcard:hover{box-shadow:16px 16px 0 rgba(235,36,51,.25)!important}
+.pv-7 .blc-hero{background:#141012!important}
+
+/* ---- pv-8 · "Clean corporate": white page, grey cards, crisp lines, square-ish corners ---- */
+.pv-8 .blc-sec{background:#fff!important}
+.pv-8 .blc-sec+.blc-sec{border-top:1px solid #efe8e9}
+.pv-8 .blc-card,.pv-8 .blc-colcard,.pv-8 .blc-step,.pv-8 .blc-vstep-b,.pv-8 .blc-colphoto,.pv-8 .blc-acc{border-radius:12px!important;background:#f7f4f4!important;border:0!important;box-shadow:none!important}
+.pv-8 .blc-card-ic,.pv-8 .blc-ictile,.pv-8 .blc-card-n,.pv-8 .blc-vstep-n{border-radius:10px!important;background:#141012!important;box-shadow:none!important}
+.pv-8 .blc-btn{border-radius:10px!important}
+.pv-8 .blc-hero{background:linear-gradient(180deg,#26262a,#141416)!important}
+.pv-8 .blc-sec img.blc-img{border-radius:12px!important}
+
+/* ---- pv-9 · "Warm sand": beige tones, serif italic accents, soft shadows ---- */
+.pv-9 .blc-sec{background:#f6efe7!important}
+.pv-9 .blc-sec[style*="#fff"]{background:#fffaf4!important}
+.pv-9 .blc-sec h2 mark,.pv-9 .blc-sec h2 em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;color:#C4121F}
+.pv-9 .blc-card,.pv-9 .blc-colcard,.pv-9 .blc-step{background:#fffdf9!important;border:1px solid #eadfd2!important;box-shadow:0 20px 40px -30px rgba(120,80,40,.35)!important}
+.pv-9 .blc-hero{background:radial-gradient(800px 500px at 80% 20%,rgba(235,36,51,.3),transparent 60%),linear-gradient(180deg,#2a1d18,#16100d)!important}
+.pv-9 .blc-sec ul:not([class])>li{background:#fffdf9!important;border-color:#eadfd2!important}

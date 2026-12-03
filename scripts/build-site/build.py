@@ -22,7 +22,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '18'
+ASSETS_V = '20'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -690,7 +690,33 @@ def services_mega():
     return MEGA
 
 
+def rhythm(html, path):
+    n = [0]
+    def sec(m):
+        cls, rest = m.group(1), m.group(2)
+        if 'blc-ctasec' in cls:
+            return m.group(0)
+        n[0] += 1
+        bg = '#fff' if n[0] % 2 else '#FAF7F5'
+        rest = re.sub(r' style="[^"]*"', '', rest)
+        return '<section class="%s" data-n="%02d"%s style="background:%s">' % (cls, n[0], rest, bg)
+    html = re.sub(r'<section class="(blc-sec[^"]*)"((?: id="[^"]*")?(?: style="[^"]*")?)>', sec, html)
+    return html
+
+
+PAGE_STYLES = 10
+
+
+def page_style(path):
+    """every content page gets its own look (one of the website's page designs), always the same one for that page"""
+    import hashlib
+    return int(hashlib.md5(path.encode()).hexdigest(), 16) % PAGE_STYLES
+
+
 def write(path, html):
+    if 'blc-sec' in html:
+        html = rhythm(html, path)
+    html = html.replace('<body class="blc blc-content">', '<body class="blc blc-content pv pv-%d">' % page_style(path), 1)
     # the Services menu item opens every service on hover
     html = re.sub(r'(<a href="/services/"(?: onClick="\{\{ go\.services \}\}")? style="[^"]*">Services</a>)', lambda m: '<div class="bl-dd blc-svc-dd">%s%s</div>' % (m.group(1), services_mega()), html)
     # notes the design template left for its author
@@ -757,7 +783,22 @@ def img_ratio_style(src):
     return (' style="aspect-ratio:%.4f;width:min(%dvw,%dpx)"' % (r, 40 if r > 1.3 else 32, 560 if r > 1.3 else 440)) if r else ''
 
 
+GROUP_IMG = {'golden': '/blc/img/cover-golden-c6f7e524.webp', 'setup': '/blc/img/cover-setup-c84f6862.webp', 'visa': '/blc/img/0e5fad054ac6.webp',
+             'tax': '/blc/img/cover-tax-938bdd29.webp', 'legal': '/blc/img/cover-legal-bd0e20aa.webp', 'pro': '/blc/img/cover-pro-89342fa3.webp'}
+
+
+def default_img(path, title=''):
+    t = (path + ' ' + title).lower()
+    if re.search(r'bank', t):
+        return '/blc/img/cover-bank-4028cf49.webp'
+    if re.search(r'podcast|uncategor|articles|sitemap', t):
+        return '/blc/img/c010a5cf238c.webp'
+    return GROUP_IMG.get(group_of(path), '/blc/img/c010a5cf238c.webp')
+
+
 def hero(title_html, lead_html, crumb_items, image=None, extra=''):
+    if not image and crumb_items:
+        image = default_img(crumb_items[-1][1], plain(title_html))
     img = ''
     if image:
         img = '<div class="hx-img hx-photo" aria-hidden="true"%s><img src="%s" alt=""><span class="hx-tag">Brightlink · Business Bay, Dubai</span></div>' % (img_ratio_style(image), attr(image))
