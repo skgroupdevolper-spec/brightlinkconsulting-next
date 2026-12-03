@@ -294,6 +294,7 @@ SCRIPTS = '\n'.join([
     '<script type="module" src="/blc/w-globe.mjs?v=%s"></script>' % ASSETS_V,
     '<script type="module" src="/blc/w-library.mjs?v=%s"></script>' % ASSETS_V,
     '<script src="/blc/blc.js?v=%s" defer></script>' % ASSETS_V,
+    '<script src="/blc/blc-smoke.js?v=%s" defer></script>' % ASSETS_V,
 ])
 
 
