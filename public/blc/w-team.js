@@ -2,13 +2,17 @@
 (function () {
   // ▼ Replace names, roles and photo paths with your real team.
   const TEAM = [
-    { name: 'Bilal Saleem', role: 'CEO & Managing Director', tag: 'Leadership', langs: ['English', 'Arabic', 'Urdu'], photo: 'img-ceo' },
-    { name: '[NAME]', role: 'Senior PRO Officer', tag: 'Government services', langs: ['Arabic', 'English'], photo: '' },
-    { name: '[NAME]', role: 'Golden Visa Specialist', tag: 'Residency', langs: ['English', 'Hindi', 'Urdu'], photo: '@advisor' },
-    { name: '[NAME]', role: 'Business Setup Consultant', tag: 'Company formation', langs: ['English', 'Russian'], photo: 'img-redblazer' },
-    { name: '[NAME]', role: 'Tax & VAT Specialist', tag: 'Compliance', langs: ['English', 'Arabic'], photo: '' },
-    { name: 'Naveed King', role: 'Lead Web Developer', tag: 'Digital', langs: ['English', 'Hindi', 'Urdu'], photo: 'img-dev' },
-    { name: '[NAME]', role: 'Client Success Manager', tag: 'Support', langs: ['English', 'Tagalog', 'Hindi'], photo: 'img-helpdesk' }
+    { name: 'Mohammed Bilal Saleem', role: 'Chairman & Founder', tag: 'Leadership', langs: ['English', 'Arabic', 'Urdu'], photo: '/wp-content/ext/propertyvisadubai.com/wp-content/uploads/2025/07/Bilal-saleem.jpg' },
+    { name: 'Muhammad Anas', role: 'Managing Partner', tag: 'Leadership', langs: ['English', 'Urdu', 'Arabic'], photo: '/wp-content/ext/propertyvisadubai.com/wp-content/uploads/2025/07/Anas.jpeg' },
+    { name: 'Aziza Kamilova', role: 'Director Operations', tag: 'Operations', langs: ['English', 'Russian', 'Uzbek'], photo: '/wp-content/ext/propertyvisadubai.com/wp-content/uploads/2025/07/Aziza-Kamilova.jpeg' },
+    { name: 'Faizan Riaz', role: 'Director Operations', tag: 'Operations', langs: ['English', 'Urdu'], photo: '/wp-content/uploads/2026/09/faizan-riaz.webp' },
+    { name: 'Haroon Saleem', role: 'Policy & Planning Manager', tag: 'Planning', langs: ['English', 'Urdu'], photo: '/wp-content/uploads/2025/08/Haroon-Saleem.jpg' },
+    { name: 'Ali Hassan', role: 'Public Relations Manager', tag: 'Government services', langs: ['English', 'Arabic', 'Urdu'], photo: '/wp-content/uploads/2026/09/ali-hassan.webp' },
+    { name: 'Dana Saleh', role: 'Customer Service Manager', tag: 'Client care', langs: ['English', 'Arabic'], photo: '/wp-content/uploads/2026/09/dana-saleh.webp' },
+    { name: 'Zarina Khan', role: 'Human Resource Manager', tag: 'People', langs: ['English', 'Hindi', 'Urdu'], photo: '/wp-content/uploads/2026/09/zarina-khan.webp' },
+    { name: 'Olga Kulish', role: 'Project Manager', tag: 'Projects', langs: ['English', 'Russian', 'Ukrainian'], photo: '/wp-content/ext/propertyvisadubai.com/wp-content/uploads/2025/07/Olga-Kulish.jpeg' },
+    { name: 'Abbas Raza', role: 'Public Relations Executive', tag: 'Government services', langs: ['English', 'Urdu', 'Arabic'], photo: '/wp-content/ext/propertyvisadubai.com/wp-content/uploads/2025/07/Abbas.jpg' },
+    { name: 'Hajra Ali', role: 'Accountant', tag: 'Finance', langs: ['English', 'Urdu'], photo: '/wp-content/ext/propertyvisadubai.com/wp-content/uploads/2025/07/Hajra-Khan-e1718029913516-1.jpeg' }
   ];
   const GRADS = ['linear-gradient(150deg,#EB2433,#8D0C16)', 'linear-gradient(150deg,#4a3f43,#141012)', 'linear-gradient(150deg,#ff8a93,#C4121F)'];
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

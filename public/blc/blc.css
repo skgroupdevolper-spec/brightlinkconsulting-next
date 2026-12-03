@@ -525,3 +525,17 @@ html.hfit-4 header nav[aria-label="Main"]>div:last-child a[href*="apply"],html.h
 header .hd-apply{width:auto!important;max-width:none!important;white-space:nowrap!important;flex:none!important;overflow:visible!important}
 html.hfit-3 header .hd-apply,html.hfit-4 header .hd-apply{font-size:13.5px!important;padding-left:16px!important;padding-right:6px!important}
 [dir=rtl] header .hd-apply{padding-left:6px!important;padding-right:18px!important}
+/* step timeline in two columns */
+.blc-vsteps{display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(24px,4vw,56px);margin:26px 0;grid-auto-flow:row}
+.blc-vsteps .blc-vstep:before{display:block!important}
+.blc-vsteps .blc-vstep:nth-last-child(-n+2):before{display:none!important}
+@media (max-width:820px){.blc-vsteps{grid-template-columns:1fr}.blc-vsteps .blc-vstep:nth-last-child(2):before{display:block!important}}
+.blc-cols-2:has(>.blc-col:only-child){grid-template-columns:1fr}
+.blc-col>.blc-card{height:auto!important}
+/* step numbers: always visible; they only animate once the page script runs */
+.blc-step .blc-card-n{transform:none;opacity:1}
+html.blc-js .blc-step:not(.on) .blc-card-n{transform:scale(.6);opacity:.35}
+.blc-subhead+.blc-subhead{margin-top:10px}
+/* accordions use the full width; many questions sit in two columns */
+.blc-accs{max-width:none!important;width:100%}
+@media (min-width:980px){.blc-accs:has(>.blc-acc:nth-child(5)){display:grid!important;grid-template-columns:1fr 1fr;gap:12px 18px;align-items:start}.blc-accs:has(>.blc-acc:nth-child(5))>.blc-acc{margin:0!important}}

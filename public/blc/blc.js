@@ -228,6 +228,7 @@
   }
 
   // numbered steps light up one after another as they come into view
+  d.documentElement.classList.add('blc-js');
   (function () {
     var steps = [].slice.call(d.querySelectorAll('.blc-step'));
     if (!steps.length || !('IntersectionObserver' in window)) { steps.forEach(function (x) { x.classList.add('on'); }); return; }

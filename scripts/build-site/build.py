@@ -22,7 +22,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '11'
+ASSETS_V = '13'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -476,7 +476,10 @@ def people(html):
         img = m.group(1).replace('class="blc-card-i"', 'class="blc-person-i"')
         return '<div class="blc-person"><div class="blc-person-m">%s</div><div class="blc-person-b"><b>%s</b><span>%s</span></div></div>' % (img, m.group(2), m.group(3))
     html = re.sub(pat, one, html, flags=re.S)
-    return re.sub(r'((?:<div class="blc-person">(?:(?!<div class="blc-person">).)*?</span></div></div>\s*){2,})', lambda m: '<div class="blc-team">%s</div>' % m.group(1), html, flags=re.S)
+    html = re.sub(r'((?:<div class="blc-person">(?:(?!<div class="blc-person">).)*?</span></div></div>\s*){2,})', lambda m: '<div class="blc-team">%s</div>' % m.group(1), html, flags=re.S)
+    # a person just before a team joins it
+    html = re.sub(r'(<div class="blc-person">(?:(?!<div class="blc-person">|<div class="blc-team">).)*?</span></div></div>)\s*<div class="blc-team">', r'<div class="blc-team">\1', html, flags=re.S)
+    return html
 
 
 def number_rows(html):
@@ -485,28 +488,55 @@ def number_rows(html):
                   lambda m: '<div class="blc-vstep"><span class="blc-vstep-n">%s</span><div class="blc-vstep-b">%s</div></div>' % (m.group(1), m.group(2)), html, flags=re.S)
 
 
-def unwrap_mixed_grids(html):
-    """a card grid that also holds headings or other blocks: take the wrapper away (the cards get regrouped)"""
+def title_cards(html):
+    """a card holding only a short title (no text, no link): a section sub-heading, not an empty box"""
     out, pos = [], 0
-    for m in re.finditer(r'<div class="blc-cards">', html):
+    for m in re.finditer(r'<div class="blc-card">', html):
         if m.start() < pos:
             continue
         en = div_end(html, m.start())
-        inner = html[m.end():en - len('</div>')]
-        k, ok = 0, True
-        while k < len(inner):
-            k = len(inner) - len(inner[k:].lstrip())
-            if k >= len(inner):
-                break
-            if not inner.startswith('<div class="blc-card', k):
-                ok = False
-                break
-            k = div_end(inner, k)
-        if ok:
+        card = html[m.start():en]
+        if re.search(r'<p[\s>]', card) or 'blc-more' in card or '<img' in card or '<ul' in card or 'blc-card-n' in card:
             continue
-        out.append(html[pos:m.start()]); out.append(inner); pos = en
+        t = plain(card)
+        if not t or len(t) > 70:
+            continue
+        out.append(html[pos:m.start()]); out.append('<h3 class="blc-subhead">%s</h3>' % esc(t)); pos = en
     out.append(html[pos:])
     return ''.join(out)
+
+
+def merge_title_cols(html):
+    html = re.sub(r'<div class="blc-col">(<h3 class="blc-subhead">(?:(?!</h3>).)*</h3>)</div><div class="blc-col">', r'<div class="blc-col">\1', html, flags=re.S)
+    return html
+
+
+def tidy_visuals(html):
+    """decorative panels: at most one per section; rows of [step | panel] become a two-column step timeline"""
+    def sec(m):
+        body = m.group(0)
+        if body.count('blc-visual-in') > 1:
+            body = re.sub(r'<div class="blc-col blc-visual"><div class="blc-visual-in">(?:(?!</div></div>).)*</div></div>', '', body, flags=re.S)
+        body = re.sub(r'<div class="blc-cols blc-cols-2"><div class="blc-col">(<div class="blc-vstep">(?:(?!<div class="blc-vstep">).)*?</div></div>)</div></div>', r'\1', body, flags=re.S)
+        body = re.sub(r'((?:<div class="blc-vstep">(?:(?!<div class="blc-vstep">).)*?</div></div>\s*){3,})', lambda x: '<div class="blc-vsteps">%s</div>' % x.group(1), body, flags=re.S)
+        return body
+    return re.sub(r'<section class="blc-sec[^"]*"[^>]*>.*?</section>', sec, html, flags=re.S)
+
+
+def unwrap_mixed_grids(html):
+    """take every card-grid wrapper away; group_cards then builds clean grids from the cards that follow each other"""
+    for _ in range(4):
+        out, pos, hit = [], 0, False
+        for m in re.finditer(r'<div class="blc-cards">', html):
+            if m.start() < pos:
+                continue
+            en = div_end(html, m.start())
+            out.append(html[pos:m.start()]); out.append(html[m.end():en - len('</div>')]); pos = en; hit = True
+        out.append(html[pos:])
+        html = ''.join(out)
+        if not hit:
+            break
+    return html
 
 
 def group_cards(html):
@@ -546,7 +576,7 @@ def group_cards(html):
         for j, (a, b) in enumerate(run):
             card = html[a:b]
             numbered = '<div class="blc-card-n">' in card
-            title_only = '<p>' not in card and 'blc-more' not in card and len(plain(card)) < 60
+            title_only = not re.search(r'<p[\s>]', card) and 'blc-more' not in card and len(plain(card)) < 60
             next_numbered = j + 1 < len(run) and '<div class="blc-card-n">' in html[run[j + 1][0]:run[j + 1][1]]
             if title_only and not numbered and next_numbered:
                 flush(); buf, kind = [], None
@@ -639,6 +669,10 @@ def local_pictures(html):
 
 
 def write(path, html):
+    # notes the design template left for its author
+    html = re.sub(r'<p[^>]*>\s*Milestone years are placeholders[^<]*</p>', '', html)
+    html = re.sub(r'>[^<>]{0,80}\(live in HTML\)<', '><', html)
+    html = html.replace('[NAME]', 'Brightlink advisor')
     html = local_pictures(html)
     for _ in range(6):
         html = re.sub(r'<mark>\s*<mark>(.*?)</mark>\s*</mark>', r'<mark>\1</mark>', html, flags=re.S)
@@ -646,7 +680,7 @@ def write(path, html):
     html = cta_bands(html)
     html = re.sub(r'<div class="blc-card-m"><img class="blc-card-i" src="https://visahouse\.ae/[^"]*Google[^"]*"[^>]*></div>', '<div class="blc-card-ic blc-google">%s</div>' % GOOGLE_G, html)
     html = iconize(resolve_paths(resolve_anchors(resolve_empty(html, path))))
-    html = long_titles(editorial(group_cards(unwrap_mixed_grids(number_rows(people(visual_panels(html)))))))
+    html = long_titles(editorial(merge_title_cols(group_cards(title_cards(unwrap_mixed_grids(tidy_visuals(number_rows(people(visual_panels(html))))))))))
     for _ in range(6):
         html = re.sub(r'<mark>(\s*)<mark>((?:(?!<mark>).)*?)</mark>(\s*)</mark>', r'<mark>\1\2\3</mark>', html, flags=re.S)
     d = os.path.join(EN, path.strip('/'))

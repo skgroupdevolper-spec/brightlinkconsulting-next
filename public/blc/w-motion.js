@@ -112,7 +112,7 @@
       <button class="fan-card" type="button" style="--c1:${c.c[0]};--c2:${c.c[1]}" aria-label="${c.tag}: ${c.t}">
         <span class="fan-top"><span class="fan-ic">${svg(c.k, 22, 1.8)}</span><span class="fan-tag">${c.tag}</span></span>
         <b>${c.t}</b><p>${c.s}</p><span class="fan-st">${svg('check', 14, 3)} APPROVED</span><span class="fan-shine"></span></button>`).join('')}</div>
-      <p class="fan-note">Example case types — replace with your own client stories. Swipe, tap or use ← → keys.</p></div>`;
+      <p class="fan-note">Swipe, tap or use ← → keys to see more cases.</p></div>`;
     const fan = host.querySelector('.fan'), cards = [...host.querySelectorAll('.fan-card')];
     let active = Math.floor(N / 2), hover = -1, open = 0, raf = 0, visible = false, t0 = 0, disposed = false, timer = 0;
     const mob = () => fan.clientWidth < 640;
