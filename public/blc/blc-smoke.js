@@ -8,10 +8,10 @@
 
   var CFG = {
     SIM: 128, DYE: 768,
-    DENSITY_DISS: 3.2, VELOCITY_DISS: 1.6, PRESSURE: 0.12, PRESSURE_ITER: 18,
+    DENSITY_DISS: 4.2, VELOCITY_DISS: 1.6, PRESSURE: 0.12, PRESSURE_ITER: 18,
     CURL: 22,              // swirl: the zig-zag curls in the trail
     RADIUS: 0.22, FORCE: 5200,
-    IDLE_MS: 5000
+    IDLE_MS: 2500
   };
   // theme colours (red, deep red, rose), kept dim because the smoke adds up
   var COLORS = [[0.92, 0.14, 0.2], [0.55, 0.05, 0.09], [1, 0.36, 0.42], [0.77, 0.07, 0.12]];
@@ -177,7 +177,7 @@
   var ptr = { x: 0, y: 0, dx: 0, dy: 0, moved: false, seen: false }, ci = 0, colorT = 0;
   function color() {
     var c = COLORS[ci % COLORS.length];
-    return [c[0] * 0.12, c[1] * 0.12, c[2] * 0.12];
+    return [c[0] * 0.09, c[1] * 0.09, c[2] * 0.09];
   }
   var cur = color();
   var last = performance.now(), lastMove = 0, running = false;

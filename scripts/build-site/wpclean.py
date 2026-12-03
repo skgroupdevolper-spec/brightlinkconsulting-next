@@ -225,6 +225,13 @@ def render_inner(n, ctx, demote=True):
         return ('<p>%s</p>' % esc(clean_text(t))) if t and n.parent is not None and n.parent.tag == 'root' else (esc(n) if t else '')
     t = n.tag
     c = n.cls()
+    if t == 'ul' and ('kb-gallery' in c or 'splide__list' in c) and n.find(lambda x: x.tag == 'img') is not None:
+        imgs = n.find_all(lambda x: x.tag == 'img')
+        logos = 'carousel' in c or all(int(i.attrs.get('width') or 0) <= 640 for i in imgs)
+        if logos:
+            cells = ''.join('<span class="blc-logo-i">%s</span>' % img_html(i, 'blc-logo-img').replace(' loading="lazy"', '') for i in imgs)
+            return '<div class="blc-logos" aria-label="Partners"><div class="blc-logos-track">%s%s</div></div>' % (cells, cells.replace('<span class="blc-logo-i">', '<span class="blc-logo-i" aria-hidden="true">'))
+        return '<div class="blc-gallery">%s</div>' % ''.join('<figure class="blc-gal-i">%s</figure>' % img_html(i, 'blc-img') for i in imgs)
     if t in ('style', 'script', 'noscript', 'svg', 'form', 'input', 'select', 'textarea', 'button', 'iframe', 'link', 'meta'):
         if t == 'iframe':
             src = n.attrs.get('src') or n.attrs.get('data-src') or ''
@@ -338,7 +345,7 @@ def render_inner(n, ctx, demote=True):
             label = clean_text(btn.text()).strip() if btn is not None else ''
             label = (label or 'Learn more').rstrip(' →>»')
             parts.append('<a class="blc-more" href="%s">%s →</a>' % (attr(href), esc(label)))
-        return '<div class="blc-card">%s</div>' % ''.join(parts)
+        return '<div class="blc-card">%s</div><!--/card-->' % ''.join(parts)
     if 'wp-block-kadence-advancedbtn' in c:
         btns = []
         for i, a in enumerate(n.find_all(lambda x: x.tag == 'a')):
@@ -412,7 +419,7 @@ def row_inner(n, ctx, demote):
     # a column full of cards: cards grid
     body = grid(rendered)
     # several cards in one column
-    body = re.sub(r'((?:<div class="blc-card">.*?</div>\s*){2,})', lambda m: '<div class="blc-cards">%s</div>' % m.group(1) if '<div class="blc-cards">' not in m.group(0) else m.group(0), body, flags=re.S) if body.count('<div class="blc-card">') > 1 and '<div class="blc-cards">' not in body else body
+    body = re.sub(r'((?:<div class="blc-card">(?:(?!<div class="blc-card">).)*?</div><!--/card-->\s*){2,})', lambda m: '<div class="blc-cards">%s</div>' % m.group(1) if '<div class="blc-cards">' not in m.group(0) else m.group(0), body, flags=re.S) if body.count('<div class="blc-card">') > 1 and '<div class="blc-cards">' not in body else body
     return '<!--row-->' + body + '<!--/row-->'
 
 
@@ -435,6 +442,7 @@ def convert(content):
             loose.append(render(k, ctx, True))
     if ''.join(loose).strip():
         sections.append(''.join(loose))
+    sections = [x.replace('<!--/card-->', '') for x in sections]
     return sections, ctx
 
 

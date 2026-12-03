@@ -22,7 +22,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '4'
+ASSETS_V = '6'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -433,10 +433,36 @@ def iconize(html):
         pos = m.end()
     out.append(html[pos:])
     html = ''.join(out)
-    return html.replace('<div class="blc-col"><div class="blc-card-ic blc-ictile">', '<div class="blc-col blc-colcard"><div class="blc-card-ic blc-ictile">')
+    html = html.replace('<div class="blc-col"><div class="blc-card-ic blc-ictile">', '<div class="blc-col blc-colcard"><div class="blc-card-ic blc-ictile">')
+    # columns of 3-4 that start with a photo: photo cards
+    def photo_cards(m):
+        return m.group(0).replace('<div class="blc-col"><figure class="blc-fig">', '<div class="blc-col blc-colphoto"><figure class="blc-fig">')
+    return re.sub(r'<div class="blc-cols blc-cols-[34]">.*?(?=<div class="blc-cols |</section>)', photo_cards, html, flags=re.S)
+
+
+GOOGLE_G = '<svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>'
+
+
+WA_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>'
+
+
+def cta_bands(html):
+    """short sections that only say something and offer a button: a closing banner (dark, centred)"""
+    def fix(m):
+        attrs, inner = m.group(1), m.group(2)
+        if 'blc-btns' not in inner or re.search(r'blc-cols|blc-cards|blc-accs|blc-table|<img|blc-steps|blc-tabs|<ul|<ol', inner):
+            return m.group(0)
+        if len(plain(inner)) > 650:
+            return m.group(0)
+        inner = inner.replace(' class="blc-c"', '').replace('<p class="blc-c">', '<p>')
+        return '<section class="blc-sec blc-ctasec"%s><div class="blc-wrap"><div class="blc-cta-band"><span class="blc-cta-glow" aria-hidden="true"></span>%s</div></div></section>' % (attrs, inner)
+    return re.sub(r'<section class="blc-sec"([^>]*)><div class="blc-wrap">((?:(?!<section).)*?)</div></section>', fix, html, flags=re.S)
 
 
 def write(path, html):
+    html = re.sub(r'<figure class="blc-fig"><a href="(https://wa\.me/[^"]*)"><img [^>]*(?:whatsapp|chat)[^>]*></a></figure>', lambda m: '<div class="blc-btns"><a class="blc-btn blc-btn-wa" href="%s" target="_blank" rel="noopener">%s Chat on WhatsApp</a></div>' % (m.group(1), WA_SVG), html, flags=re.I)
+    html = cta_bands(html)
+    html = re.sub(r'<div class="blc-card-m"><img class="blc-card-i" src="https://visahouse\.ae/[^"]*Google[^"]*"[^>]*></div>', '<div class="blc-card-ic blc-google">%s</div>' % GOOGLE_G, html)
     html = iconize(resolve_paths(resolve_anchors(resolve_empty(html, path))))
     d = os.path.join(EN, path.strip('/'))
     os.makedirs(d, exist_ok=True)
