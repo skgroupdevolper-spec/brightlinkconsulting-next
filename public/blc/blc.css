@@ -539,3 +539,5 @@ html.blc-js .blc-step:not(.on) .blc-card-n{transform:scale(.6);opacity:.35}
 /* accordions use the full width; many questions sit in two columns */
 .blc-accs{max-width:none!important;width:100%}
 @media (min-width:980px){.blc-accs:has(>.blc-acc:nth-child(5)){display:grid!important;grid-template-columns:1fr 1fr;gap:12px 18px;align-items:start}.blc-accs:has(>.blc-acc:nth-child(5))>.blc-acc{margin:0!important}}
+.blc-hero:has(.hx-photo) h1{max-width:min(54vw,760px)}
+@media (min-width:1025px){.blc-hero:has(.hx-photo) h1{font-size:clamp(38px,4.2vw,64px)}}

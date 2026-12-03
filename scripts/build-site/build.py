@@ -22,7 +22,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '13'
+ASSETS_V = '14'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -713,10 +713,30 @@ def crumbs(items):
     return '<div class="blc-crumbs" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; font-weight: 700; color: rgba(255,255,255,.6)">%s</div>' % ''.join(out)
 
 
+RATIO = {}
+
+
+def img_ratio_style(src):
+    """the picture's own shape, so the hero frame never cuts it"""
+    if src not in RATIO:
+        RATIO[src] = None
+        try:
+            from PIL import Image
+            fp = os.path.join(ROOT, 'public') + src.split('?')[0]
+            if os.path.exists(fp):
+                w, h = Image.open(fp).size
+                if w and h:
+                    RATIO[src] = w / h
+        except Exception:
+            pass
+    r = RATIO[src]
+    return (' style="aspect-ratio:%.4f;width:min(%dvw,%dpx)"' % (r, 40 if r > 1.3 else 32, 560 if r > 1.3 else 440)) if r else ''
+
+
 def hero(title_html, lead_html, crumb_items, image=None, extra=''):
     img = ''
     if image:
-        img = '<div class="hx-img hx-photo" aria-hidden="true"><img src="%s" alt=""><span class="hx-tag">Brightlink · Business Bay, Dubai</span></div>' % attr(image)
+        img = '<div class="hx-img hx-photo" aria-hidden="true"%s><img src="%s" alt=""><span class="hx-tag">Brightlink · Business Bay, Dubai</span></div>' % (img_ratio_style(image), attr(image))
     return ('<section class="hx blc-hero" style="%s"><div style="position: absolute; inset: 0; z-index: -1; opacity: .6; background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 1px, transparent 1px 110px)" aria-hidden="true"></div>%s'
             '<div style="max-width: 1240px; margin: 0 auto; position: relative">%s'
             '<h1 class="blc-h1" style="font-family: \'Geist\', sans-serif; font-weight: 800; font-size: clamp(36px, 5.2vw, 68px); line-height: 1.02; letter-spacing: -.04em; margin: 18px 0 18px; max-width: 860px">%s</h1>'
