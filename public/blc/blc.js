@@ -252,7 +252,8 @@
       var L = logo.getBoundingClientRect(), N = links.getBoundingClientRect(), R = right.getBoundingClientRect();
       var last = links.lastElementChild ? links.lastElementChild.getBoundingClientRect() : N, first = links.firstElementChild ? links.firstElementChild.getBoundingClientRect() : N;
       var tall = [].some.call(links.querySelectorAll(':scope>a,:scope>.bl-dd>a'), function (a) { return a.getBoundingClientRect().height > 46; });
-      return first.left < L.right - 1 || last.right > R.left + 1 || links.scrollWidth > links.clientWidth + 1 || nav.scrollWidth > nav.clientWidth + 1 || tall;
+      var rtl = getComputedStyle(nav).direction === 'rtl';
+      return (rtl ? (first.right > L.left + 1 || last.left < R.right - 1) : (first.left < L.right - 1 || last.right > R.left + 1)) || tall;
     }
     var h = d.documentElement;
     for (var k = 0; k <= 4; k++) {
