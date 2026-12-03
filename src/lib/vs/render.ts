@@ -114,6 +114,12 @@ export function applyEditsEn(html: string, ed: Record<string, string>) {
 
 /* ---------- guides (WordPress-style edits of the built-in guides) ---------- */
 export function guideZone(html: string) {
+  const na = html.indexOf('<article class="blc-article">');
+  if (na >= 0) {
+    const a = na + '<article class="blc-article">'.length;
+    const b = html.indexOf('</article>', a);
+    if (b > a) return { a, b };
+  }
   const a = html.indexOf('<h2 id="sec-');
   if (a < 0) return null;
   const b = html.indexOf('<div class="authorcard">', a);
@@ -150,6 +156,17 @@ export function applyGuideOverride(html: string, ov: GuideOverride) {
   return html;
 }
 export function applyIndexOverrides(html: string, govs: Record<string, GuideOverride>) {
+  html = html.replace(/<article class="bl-card bl-rv blc-post-card"[\s\S]*?<\/article>/g, (card) => {
+    const m = card.match(/href="\/([a-z0-9-]+)\/"/);
+    const ov = m ? govs[m[1]] : undefined;
+    if (!ov) return card;
+    if (ov.published === false || ov.deleted) return '';
+    let out = card;
+    if (ov.title) out = out.replace(/(<h3[^>]*><a[^>]*>)[\s\S]*?(<\/a><\/h3>)/, (mm, a, b) => a + escText(ov.title!) + b);
+    if (ov.excerpt) out = out.replace(/(<\/h3>\s*<p[^>]*>)[\s\S]*?(<\/p>)/, (mm, a, b) => a + escText(ov.excerpt!) + b);
+    if (ov.image) out = out.replace(/(<img[^>]*src=")[^"]*(")/, (mm, a, b) => a + escAttr(ov.image!) + b);
+    return out;
+  });
   return html.replace(/<article class="post[^"]*"[^>]*>[\s\S]*?<\/article>/g, (card) => {
     const m = card.match(/href="\/blog\/([a-z0-9-]+)"/);
     if (!m) return card;
@@ -171,7 +188,36 @@ export function applyIndexOverrides(html: string, govs: Record<string, GuideOver
     return out;
   });
 }
+/** the website's posts (made by scripts/build-site/build.py): slug -> address, title, category, picture */
+type BuiltPost = { slug: string; path: string; title: string; excerpt: string; cat: string; image: string };
+let postsManifest: { at: number; list: BuiltPost[] } | null = null;
+export function builtPosts(): BuiltPost[] {
+  const fp = path.join(SITE_ROOT, 'posts.json');
+  try {
+    const st = fs.statSync(fp);
+    if (postsManifest && postsManifest.at === st.mtimeMs) return postsManifest.list;
+    postsManifest = { at: st.mtimeMs, list: JSON.parse(fs.readFileSync(fp, 'utf8')) };
+    return postsManifest.list;
+  } catch {
+    return [];
+  }
+}
+/** the address of a built post (/slug), or the older /articles/<slug> */
+export function builtPostPath(slug: string) {
+  const b = builtPosts().find((x) => x.slug === slug);
+  return b ? b.path.replace(/\/+$/, '') : POSTS_BASE + '/' + slug;
+}
+/** the post slug of an address (or null) */
+export function postSlugOf(p: string): string | null {
+  const clean = p.replace(/\/+$/, '');
+  const b = builtPosts().find((x) => x.path.replace(/\/+$/, '') === clean);
+  if (b) return b.slug;
+  const gm = clean.match(POST_RE);
+  return gm ? gm[1] : null;
+}
 export function listBuiltGuides() {
+  const man = builtPosts();
+  if (man.length) return man.map(({ slug, title, excerpt, cat, image }) => ({ slug, title, excerpt, cat, image }));
   const gdir = path.join(SITE_ROOT, POSTS_DIR);
   let files: string[] = [];
   try {
@@ -363,10 +409,10 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
     if (p === '/_bl-ui') page = applyMenus(page, ex.chrome.menus?.[chromeLang]);
   }
   if (Object.keys(govs).length) {
-    const gm = p.match(POST_RE);
-    if (gm && govs[gm[1]] && (!own || reqLang)) {
-      if (govs[gm[1]].published === false) return notFound(reqLang);
-      page = applyGuideOverride(page, guideIn(govs[gm[1]], reqLang));
+    const gs = postSlugOf(p);
+    if (gs && govs[gs] && (!own || reqLang)) {
+      if (govs[gs].published === false || govs[gs].deleted) return notFound(reqLang);
+      page = applyGuideOverride(page, guideIn(govs[gs], reqLang));
     } else if (p === POSTS_BASE) {
       const tr: Record<string, GuideOverride> = {};
       for (const k of Object.keys(govs)) tr[k] = guideIn(govs[k], reqLang);

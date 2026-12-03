@@ -6,7 +6,7 @@ import { requireAdmin } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { json, readJson } from '@/lib/vs/http';
 import { getVs, saveVs, type VsPage, type VsPost, type VsTr } from '@/lib/vs/store';
-import { LANG_LIST, SITE_ROOT, guideZone, listBuiltGuides, zoneToText, decEnt } from '@/lib/vs/render';
+import { LANG_LIST, SITE_ROOT, guideZone, listBuiltGuides, zoneToText, decEnt, builtPostPath } from '@/lib/vs/render';
 import { buildPost, buildSimplePage, pageTexts } from '@/lib/vs/pages';
 import { engineProblem, ensureStrings, followEnglishChange, siteTexts, translateFields, translationOf } from '@/lib/vs/translate';
 import { translationConfig } from '@/lib/i18n/translate';
@@ -156,7 +156,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ action: string 
         const ov = (await getVs('vs.guides'))[slug];
         let body = ov?.body || '';
         if (!body) {
-          const h = readBuilt('/blog/' + slug);
+          const h = readBuilt(builtPostPath(slug));
           const z = guideZone(h);
           body = z ? zoneToText(h.slice(z.a, z.b)) : '';
         }

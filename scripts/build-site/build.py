@@ -443,6 +443,11 @@ def main():
     for v in VIEW_PATH:
         build_view(v)
         n += 1
+    man = []
+    for p in posts:
+        c0 = cat_by_id.get((p.get('categories') or [0])[0])
+        man.append({'slug': p['slug'], 'path': p['path'], 'title': plain(p['title']), 'excerpt': plain(p.get('excerpt'))[:220], 'cat': u(c0['name']) if c0 else '', 'image': featured(p)})
+    json.dump(man, open(os.path.join(OUT, 'posts.json'), 'w'), ensure_ascii=False)
     open(os.path.join(OUT, 'robots.txt'), 'w').write('User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /portal\nAllow: /\n\nSitemap: %s/sitemap.xml\n' % SITE_URL)
     print('pages written', n, 'sitemap urls', sitemap())
 

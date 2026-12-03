@@ -8,7 +8,7 @@ import { requireAdmin, requireStaff } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { json, readJson } from '@/lib/vs/http';
 import { getVs, saveVs, STYLE_VARS, DEFAULT_PRICES, type VsBlogPost, type VsReview } from '@/lib/vs/store';
-import { LANG_LIST, SITE_ROOT, guideZone, listBuiltGuides, loadLangMap, zoneToText } from '@/lib/vs/render';
+import { LANG_LIST, SITE_ROOT, guideZone, listBuiltGuides, loadLangMap, zoneToText, builtPostPath } from '@/lib/vs/render';
 import { ziinaConfigured } from '@/lib/vs/pay';
 
 export const dynamic = 'force-dynamic';
@@ -92,7 +92,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ action: string 
         let bodyText = ov?.body || '';
         if (!bodyText) {
           try {
-            const h = fs.readFileSync((fs.existsSync(path.join(SITE_ROOT, POSTS_DIR, slug, 'index.html')) ? path.join(SITE_ROOT, POSTS_DIR, slug, 'index.html') : path.join(SITE_ROOT, POSTS_DIR, slug + '.html')), 'utf8');
+            const h = fs.readFileSync([path.join(SITE_ROOT, 'en', builtPostPath(slug), 'index.html'), path.join(SITE_ROOT, POSTS_DIR, slug, 'index.html'), path.join(SITE_ROOT, POSTS_DIR, slug + '.html')].find((f) => fs.existsSync(f)) || '', 'utf8');
             const z = guideZone(h);
             bodyText = z ? zoneToText(h.slice(z.a, z.b)) : '';
           } catch {
