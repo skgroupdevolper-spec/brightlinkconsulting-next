@@ -22,7 +22,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '3'
+ASSETS_V = '4'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -409,8 +409,35 @@ def resolve_empty(html, here):
     return re.sub(r'<a href="#"([^>]*)>(.*?)</a>', fix, html, flags=re.S)
 
 
+ICON_IMG = re.compile(r'<figure class="blc-fig"><img ([^>]*)></figure>')
+
+
+def is_icon(attrs):
+    src = (re.search(r'src="([^"]+)"', attrs) or [None, ''])[1]
+    w = int((re.search(r'width="(\d+)"', attrs) or [None, 0])[1] or 0)
+    h = int((re.search(r'height="(\d+)"', attrs) or [None, 0])[1] or 0)
+    name = src.lower().rsplit('/', 1)[-1]
+    return src.lower().endswith('.svg') or (w and w == h and w <= 520) or 'icon' in name or re.search(r'-150x150\.', name)
+
+
+def iconize(html):
+    out, pos = [], 0
+    for m in ICON_IMG.finditer(html):
+        if not is_icon(m.group(1)):
+            continue
+        nxt = re.search(r'<h[2-6][^>]*>(.*?)</h[2-6]>', html[m.end():m.end() + 600], re.S)
+        src = (re.search(r'src="([^"]+)"', m.group(1)) or [None, ''])[1]
+        label = (plain(nxt.group(1)) if nxt else '') + ' ' + src.rsplit('/', 1)[-1].replace('-', ' ')
+        out.append(html[pos:m.start()])
+        out.append('<div class="blc-card-ic blc-ictile">%s</div>' % svg(pick(label)))
+        pos = m.end()
+    out.append(html[pos:])
+    html = ''.join(out)
+    return html.replace('<div class="blc-col"><div class="blc-card-ic blc-ictile">', '<div class="blc-col blc-colcard"><div class="blc-card-ic blc-ictile">')
+
+
 def write(path, html):
-    html = resolve_paths(resolve_anchors(resolve_empty(html, path)))
+    html = iconize(resolve_paths(resolve_anchors(resolve_empty(html, path))))
     d = os.path.join(EN, path.strip('/'))
     os.makedirs(d, exist_ok=True)
     open(os.path.join(d, 'index.html'), 'w').write(html)
@@ -467,6 +494,11 @@ def featured(x):
     return local_url(m['url']) if m else ''
 
 
+def featured_ratio(x):
+    m = media.get(str(x.get('featured_media'))) if x.get('featured_media') else None
+    return '%d / %d' % (m['w'], m['h']) if m and m.get('w') and m.get('h') else '3 / 2'
+
+
 def reading_time(html):
     words = len(plain(html).split())
     return max(1, int(math.ceil(words / 220)))
@@ -488,12 +520,12 @@ def post_card(p, i=0):
     ex = plain(p.get('excerpt'))[:150]
     slugs = ' '.join(cat_by_id[c]['slug'] for c in p.get('categories') or [] if c in cat_by_id)
     return ('<article class="bl-card bl-rv blc-post-card" data-cats="%s" style="border-radius: 30px; background: #fff; border: 1px solid rgba(20,16,18,.07); overflow: hidden; display: flex; flex-direction: column">'
-            '<a href="%s" style="display:block;height: 210px; background: %s; position: relative; overflow: hidden"><img src="%s" alt="%s" loading="lazy" class="hx-post" style="object-fit: cover; width:100%%; height:100%%"><span style="position: absolute; left: 18px; top: 18px; padding: 6px 12px; border-radius: 999px; background: #fff; color: #C4121F; font-size: 12px; font-weight: 800">%s</span></a>'
+            '<a href="%s" class="blc-post-img" style="display:block;aspect-ratio: %s; background: %s; position: relative; overflow: hidden"><img src="%s" alt="%s" loading="lazy" class="hx-post" style="display:block;object-fit: cover; width:100%%; height:100%%"><span style="position: absolute; left: 18px; top: 18px; padding: 6px 12px; border-radius: 999px; background: #fff; color: #C4121F; font-size: 12px; font-weight: 800">%s</span></a>'
             '<div style="padding: 24px; display: flex; flex-direction: column; flex: 1"><span style="font-size: 13px; color: #6B6164; font-weight: 700">%s</span>'
             '<h3 style="font-family: \'Geist\', sans-serif; font-size: 22px; line-height: 1.2; margin: 8px 0 10px"><a href="%s" style="color:inherit;text-decoration:none">%s</a></h3>'
             '<p style="color: #6B6164; font-size: 15px; margin: 0 0 18px">%s</p>'
             '<a href="%s" style="margin-top: auto; font-weight: 800; color: #EB2433; text-decoration: none">Read article →</a></div></article>') % (
-        attr(slugs), attr(p['path']), GRADS[i % 3], attr(img), attr(plain(p['title'])), esc(u(cat)), esc(date_str(p.get('date', ''))), attr(p['path']), esc(plain(p['title'])), esc(ex + ('…' if len(plain(p.get('excerpt'))) > 150 else '')), attr(p['path']))
+        attr(slugs), attr(p['path']), featured_ratio(p), GRADS[i % 3], attr(img), attr(plain(p['title'])), esc(u(cat)), esc(date_str(p.get('date', ''))), attr(p['path']), esc(plain(p['title'])), esc(ex + ('…' if len(plain(p.get('excerpt'))) > 150 else '')), attr(p['path']))
 
 
 def cards_grid(items, extra_cls=''):

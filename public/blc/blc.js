@@ -112,19 +112,69 @@
     var dir = e.target.closest && e.target.closest('.blc-dir');
     if (dir && e.target.matches('.blc-dsearch input')) dirFilter(dir);
   });
-  // floating WhatsApp + back to top
-  function fab() {
-    if (d.querySelector('.blc-fab')) return;
-    var w = d.createElement('div'); w.className = 'blc-fab';
-    w.innerHTML = '<button class="up" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>' +
-      '<a class="wa" href="https://wa.me/971566556645" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg></a>';
+  // the right-side dock (as on brightlink.ae): cost calculator, WhatsApp, advisor chat, review, account.
+  // Back to top stays on the left (the plane button).
+  function dock() {
+    if (d.querySelector('.blc-dock')) return;
+    var lp = (location.pathname.match(/^\/[a-z]{2}(?=\/)/) || [''])[0];
+    var I = {
+      calc: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M8.5 7h7M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M15.5 15h.01M8.5 18.2h.01M12 18.2h3.5"/></svg>',
+      wa: '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>',
+      heart: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-8.6-9A4.7 4.7 0 0 1 12 6.6 4.7 4.7 0 0 1 20.6 11C19 15.6 12 20 12 20Z"/><path d="m9 12 2 2 4-4"/></svg>',
+      user: '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5c1.2-2 3.1-3 5.5-3s4.3 1 5.5 3"/></svg>'
+    };
+    var w = d.createElement('div'); w.className = 'blc-dock notranslate';
+    w.innerHTML =
+      '<button type="button" class="blc-dock-btn blc-dock-calc" aria-label="Cost calculator"><span class="blc-calc-wave"></span><span class="blc-calc-wave blc-calc-wave2"></span><span class="blc-calc-ic">' + I.calc + '</span><span class="blc-calc-txt">Cost calculator</span></button>' +
+      '<a class="blc-dock-btn blc-dock-wa" data-tip="Chat on WhatsApp" href="https://wa.me/971566556645" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">' + I.wa + '</a>' +
+      '<button type="button" class="blc-dock-btn blc-dock-face" data-tip="Talk to an advisor" aria-label="Talk to an advisor"><img src="/brand/advisor.svg" alt="" width="52" height="52"><span class="blc-dock-online"></span></button>' +
+      '<a class="blc-dock-btn" data-tip="Review us on Google" href="https://g.page/r/CdQ9UxY-AOkxEAE/review" target="_blank" rel="noopener" aria-label="Review us on Google">' + I.heart + '</a>' +
+      '<a class="blc-dock-btn" data-tip="My account" href="' + lp + '/portal" aria-label="My account">' + I.user + '</a>';
     d.body.appendChild(w);
-    var up = w.querySelector('.up');
-    up.addEventListener('click', function () { scrollTo({ top: 0, behavior: 'smooth' }); });
-    var f = function () { up.classList.toggle('on', scrollY > 700); };
-    addEventListener('scroll', f, { passive: true }); f();
+    d.documentElement.classList.add('blc-has-dock');
+    w.querySelector('.blc-dock-calc').addEventListener('click', function () {
+      var t = d.querySelector('.w-calc-tab'); if (t) t.click(); else location.href = lp + '/cost-calculator/';
+    });
+    w.querySelector('.blc-dock-face').addEventListener('click', function () {
+      var c = d.getElementById('chatBtn'); if (c) c.click(); else window.open('https://wa.me/971566556645', '_blank', 'noopener');
+    });
   }
-  if (!/^\/(portal|admin)/.test(location.pathname)) (d.readyState === 'loading' ? d.addEventListener('DOMContentLoaded', fab) : fab());
+  if (!/^\/(portal|admin)/.test(location.pathname)) (d.readyState === 'loading' ? d.addEventListener('DOMContentLoaded', dock) : dock());
+
+  // two columns: the shorter one stays in view beside the longer one
+  function sticky() {
+    [].forEach.call(d.querySelectorAll('.blc-cols-2'), function (row) {
+      var c = [].filter.call(row.children, function (x) { return x.classList.contains('blc-col'); });
+      if (c.length !== 2) return;
+      c.forEach(function (x) { x.classList.remove('blc-stick'); });
+      if (innerWidth < 901) return;
+      var a = c[0].offsetHeight, b = c[1].offsetHeight, s = a < b ? c[0] : c[1], sh = Math.min(a, b), lg = Math.max(a, b);
+      if (lg - sh > 80 && sh < innerHeight - 150) s.classList.add('blc-stick');
+    });
+  }
+  addEventListener('load', sticky); addEventListener('resize', function () { clearTimeout(sticky._t); sticky._t = setTimeout(sticky, 200); });
+
+  // words and boxes come in as the page scrolls (as on the home page)
+  function reveal() {
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var sel = '.blc-sec h2,.blc-sec h3,.blc-sec h4,.blc-sec h5,.blc-sec p,.blc-sec li,.blc-sec .blc-card,.blc-sec .blc-colcard,.blc-sec .blc-fig,.blc-sec .blc-btns,.blc-sec .blc-acc,.blc-sec .blc-table,.blc-sec .blc-quote,.blc-dir-head,.blc-hero-in>*';
+    var els = [].slice.call(d.querySelectorAll(sel)).filter(function (e) { return !e.closest('.blc-colcard,.blc-card,.blc-acc,.blc-table') || e.matches('.blc-colcard,.blc-card,.blc-acc,.blc-table'); });
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target, sib = el.parentElement ? [].indexOf.call(el.parentElement.children, el) : 0;
+        el.style.transitionDelay = Math.min(sib % 6, 5) * 70 + 'ms';
+        el.classList.add('blc-in'); io.unobserve(el);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    els.forEach(function (e) {
+      var r = e.getBoundingClientRect();
+      if (r.top < innerHeight * 0.9) return; // already on screen: leave as it is
+      e.classList.add('blc-anim'); io.observe(e);
+    });
+  }
+  d.readyState === 'loading' ? d.addEventListener('DOMContentLoaded', reveal) : reveal();
+
   // 404: search every page
   var q = d.getElementById('nf-q'), res = d.getElementById('nf-res');
   if (q && res) {
