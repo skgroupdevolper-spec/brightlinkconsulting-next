@@ -398,6 +398,7 @@ def main():
     for v in VIEW_PATH:
         build_view(v)
         n += 1
+    open(os.path.join(OUT, 'robots.txt'), 'w').write('User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /portal\nAllow: /\n\nSitemap: %s/sitemap.xml\n' % SITE_URL)
     print('pages written', n, 'sitemap urls', sitemap())
 
 
