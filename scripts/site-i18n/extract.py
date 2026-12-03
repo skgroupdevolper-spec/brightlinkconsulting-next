@@ -5,12 +5,16 @@ import html, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EN = os.path.join(ROOT, 'site/public/en')
 TOK = re.compile(r'(<!--[\s\S]*?-->|<script[\s\S]*?</script>|<style[\s\S]*?</style>|<[^>]+>)', re.I)
+import collections
 segs = set()
+freq = collections.Counter()
 for d, _, fs in os.walk(EN):
     for f in fs:
         if not f.endswith('.html'):
             continue
         h = open(os.path.join(d, f)).read()
+        before = set(segs)
+        seen_here = set()
         for t in TOK.split(h):
             if not t:
                 continue
@@ -22,11 +26,14 @@ for d, _, fs in os.walk(EN):
                     if a == 'content' and not re.match(r'<meta[^>]+(name="description"|property="og:(title|description)"|name="twitter:(title|description)")', t):
                         continue
                     if re.search('[A-Za-z]{3}', v) and not v.startswith(('http', '/', '#')):
-                        segs.add(v)
+                        segs.add(v); seen_here.add(v)
             else:
                 c = html.unescape(t.strip())
                 if c and re.search('[A-Za-z]{2}', c) and len(c) < 4000:
-                    segs.add(re.sub(r'\s+', ' ', c) if '\n' in c else c)
-out = sorted(segs)
+                    v = re.sub(r'\s+', ' ', c) if '\n' in c else c
+                    segs.add(v); seen_here.add(v)
+        freq.update(seen_here)
+# texts on many pages first (menu, footer, buttons), then short before long
+out = sorted(segs, key=lambda x: (-freq[x], len(x), x))
 json.dump(out, open(os.path.join(ROOT, 'scripts/site-i18n/strings.json'), 'w'), ensure_ascii=False, indent=0)
 print('texts', len(out), 'characters', sum(len(s) for s in out))
