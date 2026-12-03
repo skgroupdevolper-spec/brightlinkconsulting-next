@@ -103,7 +103,8 @@
     if (matchMedia('(pointer: coarse)').matches || RM()) return;
     let cur = null;
     document.addEventListener('pointermove', (e) => {
-      const el = e.target.closest && e.target.closest('.bl-btn, .seal-btn, .stk-cta, .gl-go, .cn-cta, .ta-cta, .hs-end a');
+      let el = e.target.closest && e.target.closest('.bl-btn, .seal-btn, .stk-cta, .gl-go, .cn-cta, .ta-cta, .hs-end a');
+      if (el && el.closest('header, nav, .blc-dock, .bl-tabbar')) el = null; // menu buttons stay in place
       if (cur && cur !== el) { cur.style.transform = ''; cur.classList.remove('bl-mag'); }
       cur = el; if (!el) return;
       const r = el.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);

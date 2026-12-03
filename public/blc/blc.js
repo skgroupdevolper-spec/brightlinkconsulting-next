@@ -224,7 +224,7 @@
           c.classList.add('blc-tilt'); c.style.transform = 'perspective(900px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translateY(-6px)';
         }
       }
-      var b = e.target.closest && e.target.closest('.blc-sec .blc-btn,.blc-cta-band .blc-btn');
+      var b = e.target.closest && e.target.closest('.blc-sec .blc-btn,.blc-cta-band .blc-btn'); if (b && b.closest('header')) b = null;
       if (b) { var q = b.getBoundingClientRect(); b.style.transform = 'translate(' + ((e.clientX - q.left - q.width / 2) * .18).toFixed(1) + 'px,' + ((e.clientY - q.top - q.height / 2) * .25 - 3).toFixed(1) + 'px)'; }
       var band = e.target.closest && e.target.closest('.blc-cta-band');
       if (band) { var g = band.getBoundingClientRect(); band.style.setProperty('--mx', (e.clientX - g.left) + 'px'); band.style.setProperty('--my', (e.clientY - g.top) + 'px'); }

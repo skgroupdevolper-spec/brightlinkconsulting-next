@@ -752,3 +752,4 @@ body.blc-content{counter-reset:blcsec}
 .blc-btn-2:hover,.blc-hero .blc-btn-2:hover{color:#141012!important}
 .blc-sec .blc-btn-2:hover,.blc-cta-band .blc-btn-2:hover{color:#fff!important}
 .ph-cta-btn.bl-mag,.prc-btn.bl-mag{background-color:#EB2433!important}
+header .bl-btn,header .hd-apply,header .bl-btn.bl-mag{transform:none!important;translate:none!important}
