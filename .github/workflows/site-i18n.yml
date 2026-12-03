@@ -2,22 +2,28 @@ name: Translate the website pages
 # Every text of the English pages into the 20 other languages (site/i18n/<lang>.json), one job per language.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 */3 * * *'
   push:
     branches: [main]
     paths: ['scripts/site-i18n/strings.json']
 permissions:
   contents: write
+concurrency:
+  group: site-i18n
+  cancel-in-progress: false
 jobs:
   tr:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 115
     strategy:
       fail-fast: false
-      max-parallel: 20
+      max-parallel: 5
       matrix:
         lang: [ar, ru, de, es, fr, tr, zh, hi, ur, fa, it, pt, nl, pl, id, ja, ko, bn, uk, kk]
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Translate

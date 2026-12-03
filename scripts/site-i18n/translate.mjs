@@ -26,8 +26,9 @@ async function tr(text, tries = 0) {
     const j = await r.json();
     return (j[0] || []).map((x) => x[0]).join('');
   } catch (e) {
-    if (tries > 6) throw e;
-    await sleep(3000 * (tries + 1));
+    // the free endpoint limits requests: wait longer each time (up to a few minutes), then stop for now
+    if (tries > 8) throw e;
+    await sleep(Math.min(240000, 15000 * 2 ** tries));
     return tr(text, tries + 1);
   }
 }
@@ -36,14 +37,23 @@ const todo = strings.filter((s) => !done[s]);
 console.log(tl, 'to translate', todo.length, 'of', strings.length);
 let n = 0;
 const save = () => fs.writeFileSync(file, JSON.stringify(done));
+const started = Date.now();
+const LIMIT = +(process.env.TIME_LIMIT_MIN || 100) * 60000;
 for (let i = 0; i < todo.length; ) {
+  if (Date.now() - started > LIMIT) { console.log(tl, 'time is up, the rest next run'); break; }
   // many texts in one request: one per line, numbered so they can be matched back
   const batch = [];
   let len = 0;
   while (i < todo.length && batch.length < 60 && len + todo[i].length < 4200) { batch.push(todo[i]); len += todo[i].length + 8; i++; }
   if (!batch.length) { batch.push(todo[i]); i++; }
   const text = batch.map((s, k) => `<${k}> ${s.replace(/\n/g, ' ')}`).join('\n');
-  const out = await tr(text);
+  let out;
+  try {
+    out = await tr(text);
+  } catch (e) {
+    console.log(tl, 'stopped for now:', e.message, '- the rest next run');
+    break;
+  }
   const got = {};
   for (const line of out.split('\n')) {
     const m = line.match(/^\s*<\s*(\d+)\s*>\s?(.*)$/);
@@ -51,14 +61,17 @@ for (let i = 0; i < todo.length; ) {
   }
   for (let k = 0; k < batch.length; k++) {
     let t = got[k];
-    if (t === undefined) { t = (await tr(batch[k])).trim(); await sleep(150); }
+    if (t === undefined) {
+      try { t = (await tr(batch[k])).trim(); } catch { continue; }
+      await sleep(400);
+    }
     // names keep their spelling
     for (const w of KEEP) if (batch[k].includes(w) && !t.includes(w)) { /* the translator changed a name: keep its translation */ }
     done[batch[k]] = t;
   }
   n += batch.length;
   if (n % 1200 < batch.length) { save(); console.log(tl, n, '/', todo.length); }
-  await sleep(250);
+  await sleep(1200);
 }
 save();
-console.log(tl, 'done', Object.keys(done).length);
+console.log(tl, 'translated', Object.keys(done).length, 'of', strings.length);
