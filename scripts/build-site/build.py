@@ -22,7 +22,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '6'
+ASSETS_V = '7'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -459,7 +459,87 @@ def cta_bands(html):
     return re.sub(r'<section class="blc-sec"([^>]*)><div class="blc-wrap">((?:(?!<section).)*?)</div></section>', fix, html, flags=re.S)
 
 
+def div_end(html, start):
+    """index just after the </div> that closes the <div ...> at start"""
+    depth, i = 0, start
+    for m in re.finditer(r'<div\b|</div>', html[start:]):
+        depth += 1 if m.group(0) == '<div' else -1
+        if depth == 0:
+            return start + m.end()
+    return len(html)
+
+
+def group_cards(html):
+    """cards that follow each other: numbered ones become a step timeline, the others a card grid;
+    a card holding only a short title in front of steps becomes a small heading"""
+    out, pos = [], 0
+    starts = [m.start() for m in re.finditer(r'<div class="blc-card">', html)]
+    i = 0
+    while i < len(starts):
+        st = starts[i]
+        if st < pos:
+            i += 1
+            continue
+        run = []
+        cur = st
+        while True:
+            en = div_end(html, cur)
+            run.append((cur, en))
+            nxt = len(html) - len(html[en:].lstrip())
+            if html.startswith('<div class="blc-card">', nxt):
+                cur = nxt
+                continue
+            break
+        inside_grid = html[:st].rstrip().endswith('<div class="blc-cards">')
+        if len(run) < 2 or inside_grid:
+            i += 1
+            continue
+        out.append(html[pos:st])
+        seg_html, buf, kind = [], [], None
+        def flush():
+            if not buf:
+                return
+            if kind == 'n':
+                seg_html.append('<div class="blc-steps-grid">%s</div>' % ''.join(b.replace('<div class="blc-card">', '<div class="blc-card blc-step">', 1) for b in buf))
+            else:
+                seg_html.append('<div class="blc-cards">%s</div>' % ''.join(buf))
+        for j, (a, b) in enumerate(run):
+            card = html[a:b]
+            numbered = '<div class="blc-card-n">' in card
+            title_only = '<p>' not in card and 'blc-more' not in card and len(plain(card)) < 60
+            next_numbered = j + 1 < len(run) and '<div class="blc-card-n">' in html[run[j + 1][0]:run[j + 1][1]]
+            if title_only and not numbered and next_numbered:
+                flush(); buf, kind = [], None
+                seg_html.append('<h3 class="blc-subhead">%s</h3>' % esc(plain(card)))
+                continue
+            k = 'n' if numbered else 'c'
+            if kind and k != kind:
+                flush(); buf = []
+            kind = k
+            buf.append(card)
+        flush()
+        out.append(''.join(seg_html))
+        pos = run[-1][1]
+        i += 1
+    out.append(html[pos:])
+    return ''.join(out)
+
+
+def editorial(html):
+    """long text sections (heading + paragraphs only): heading on the left (stays in view), text on the right"""
+    def fix(m):
+        attrs, inner = m.group(1), m.group(2)
+        if re.search(r'blc-cols|blc-cards|blc-accs|<img|blc-table|blc-steps|blc-tabs|blc-cta|blc-card|blc-logos|blc-gallery|blc-embed|<form', inner):
+            return m.group(0)
+        h = re.match(r'\s*((?:<p class="blc-c">.*?</p>\s*)?<h2[^>]*>.*?</h2>)(.*)$', inner, re.S)
+        if not h or len(plain(h.group(2))) < 450:
+            return m.group(0)
+        return '<section class="blc-sec blc-edit"%s><div class="blc-wrap"><div class="blc-edit-g"><div class="blc-edit-h">%s</div><div class="blc-edit-b">%s</div></div></div></section>' % (attrs, h.group(1), h.group(2))
+    return re.sub(r'<section class="blc-sec"([^>]*)><div class="blc-wrap">((?:(?!<section).)*?)</div></section>', fix, html, flags=re.S)
+
+
 def write(path, html):
+    html = editorial(group_cards(html))
     html = re.sub(r'<figure class="blc-fig"><a href="(https://wa\.me/[^"]*)"><img [^>]*(?:whatsapp|chat)[^>]*></a></figure>', lambda m: '<div class="blc-btns"><a class="blc-btn blc-btn-wa" href="%s" target="_blank" rel="noopener">%s Chat on WhatsApp</a></div>' % (m.group(1), WA_SVG), html, flags=re.I)
     html = cta_bands(html)
     html = re.sub(r'<div class="blc-card-m"><img class="blc-card-i" src="https://visahouse\.ae/[^"]*Google[^"]*"[^>]*></div>', '<div class="blc-card-ic blc-google">%s</div>' % GOOGLE_G, html)

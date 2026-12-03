@@ -399,3 +399,44 @@ h2.blc-anim.blc-in{filter:none}
 .blc-dock .blc-dock-btn.is-main .blc-pulse{position:absolute;inset:0;border-radius:inherit;border:2px solid rgba(255,138,147,.8);animation:blc-wave 2.2s ease-out infinite}
 .blc-dock .blc-dock-sound.off{color:rgba(255,255,255,.4)}
 @media (max-width:760px){.blc-dock{top:auto!important;bottom:86px!important;transform:none!important;padding:6px}.blc-dock .blc-dock-btn{width:40px;height:40px;margin:2px 0}}
+/* ===== v6 ===== */
+/* steps: a timeline of numbered cards */
+.blc-steps-grid{counter-reset:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin:26px 0;position:relative}
+.blc-step{position:relative;padding:26px 22px 24px!important;border-radius:24px!important;background:#fff;border:1px solid rgba(20,16,18,.07);box-shadow:0 24px 50px -44px rgba(20,16,18,.5);overflow:hidden}
+.blc-step .blc-card-n{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font:800 20px 'Geist',sans-serif;color:#fff!important;background:linear-gradient(145deg,#ff4d5b,#C4121F);box-shadow:0 14px 26px -12px rgba(235,36,51,.7);margin-bottom:16px;transition:transform .35s}
+.blc-step:hover .blc-card-n{transform:rotate(-6deg) scale(1.08)}
+.blc-step:before{content:"";position:absolute;left:74px;right:-18px;top:51px;height:2px;background:repeating-linear-gradient(90deg,rgba(235,36,51,.35) 0 6px,transparent 6px 12px)}
+.blc-step:last-child:before{display:none}
+.blc-step h3{font-size:17px!important;line-height:1.35!important;margin:0 0 6px!important}
+.blc-step p{font-size:15px;color:#5d5457;margin:0}
+.blc-subhead{display:flex;align-items:center;gap:12px;font:800 22px/1.2 'Geist',sans-serif;color:#141012;margin:34px 0 4px}
+.blc-subhead:before{content:"";width:10px;height:10px;border-radius:50%;background:#EB2433;box-shadow:0 0 0 5px rgba(235,36,51,.15)}
+.blc-cards>.blc-card{max-width:none}
+.blc-cards{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.blc-cards>.blc-card:has(.blc-card-n){}
+/* long text: heading left (stays), text right */
+.blc-edit-g{display:grid;grid-template-columns:minmax(260px,.85fr) 1.6fr;gap:clamp(30px,5vw,80px);align-items:start}
+.blc-edit-h{position:sticky;top:120px}
+.blc-edit-h h2{margin-top:0}
+.blc-edit-b{font-size:17px;line-height:1.8;color:#4b4245}
+.blc-edit-b>p:first-child{font-size:19px;color:#141012;line-height:1.7}
+.blc-edit-b h3{margin-top:28px}
+.blc-edit-b ul{padding:0;list-style:none;display:grid;gap:10px}
+.blc-edit-b ul li{position:relative;padding:14px 18px 14px 48px;border-radius:16px;background:#fff;border:1px solid rgba(20,16,18,.07)}
+.blc-edit-b ul li:before{content:"";position:absolute;left:16px;top:17px;width:20px;height:20px;border-radius:50%;background:#EB2433 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/12px no-repeat}
+@media (max-width:900px){.blc-edit-g{grid-template-columns:1fr}.blc-edit-h{position:static}.blc-step:before{display:none}}
+/* breathing room everywhere */
+.blc-sec{padding-top:clamp(56px,7vw,100px)!important;padding-bottom:clamp(56px,7vw,100px)!important}
+.blc-sec .blc-wrap>*+*{margin-top:0}
+.blc-sec h2{margin-bottom:18px}
+.blc-sec .blc-cols{gap:clamp(24px,3vw,44px)}
+/* balanced rows: never one card alone on the last row */
+@media (min-width:1101px){
+  .blc-steps-grid:has(>:nth-child(4):last-child),.blc-steps-grid:has(>:nth-child(7):last-child),.blc-steps-grid:has(>:nth-child(8):last-child),
+  .blc-cards:has(>:nth-child(4):last-child),.blc-cards:has(>:nth-child(7):last-child),.blc-cards:has(>:nth-child(8):last-child){grid-template-columns:repeat(4,1fr)}
+  .blc-steps-grid:has(>:nth-child(3):last-child),.blc-steps-grid:has(>:nth-child(6):last-child),.blc-steps-grid:has(>:nth-child(9):last-child),
+  .blc-cards:has(>:nth-child(3):last-child),.blc-cards:has(>:nth-child(6):last-child),.blc-cards:has(>:nth-child(9):last-child){grid-template-columns:repeat(3,1fr)}
+  .blc-steps-grid:has(>:nth-child(5):last-child),.blc-cards:has(>:nth-child(5):last-child){grid-template-columns:repeat(5,1fr)}
+  .blc-steps-grid:has(>:nth-child(2):last-child),.blc-cards:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,1fr)}
+}
+.blc-steps-grid>.blc-step:nth-child(3n):before{}
