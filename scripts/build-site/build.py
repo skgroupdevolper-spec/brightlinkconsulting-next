@@ -70,6 +70,34 @@ def menu_items(s):
     return re.sub(r'<a href="#/[a-z]+"[^>]*class="bl-mmi"[^>]*>.*?</a>', one, s, flags=re.S)
 
 
+# footer and other links of the template that point to a whole section: the matching page of the website
+LINK_LABELS = {
+    'Golden Visa 10 Years': '/golden-visa/dubai-golden-visa/', 'Retirement Visa 5 Years': '/golden-visa/five-year-retirement-visa/',
+    'Property Investor 2 Years': '/golden-visa/property-investor-visa/', 'RAK Golden Visa': '/golden-visa/rak-golden-visa/',
+    'Dependent &amp; Newborn': '/uae-golden-visa-for-dependents/', 'Eligibility check': '/golden-visa-cost-calculator/',
+    'Mainland company': '/business-setup/mainland-company-formation-in-uae/', 'Free zone company': '/business-setup/free-zone-company-formation/',
+    'Offshore company': '/business-setup/offshore-company-formation-in-uae/', 'Bank account opening': '/services/bank-account-opening-in-uae/',
+    'Trademark registration': '/services/trademark-registration-in-uae/', 'Company liquidation': '/services/company-liquidation-in-uae/',
+    'UAE visas': '/services/visa-services/', 'Global visas': '/services/types-of-visas-in-dubai-uae/', 'PRO &amp; Amer': '/services/pro-services-in-dubai/',
+    'VAT &amp; corporate tax': '/services/tax-and-vat-consultancy/', 'Attestation &amp; translation': '/services/legalization-and-attestation-services/',
+    'POA, notary &amp; wills': '/services/poa-services-uae/', 'Referral programme': '/contact-us/', 'Careers': '/our-team/', 'FAQs': '/#faq',
+    'Privacy Policy': '/privacy-policy/', 'Terms &amp; Conditions': '/privacy-policy/', 'Refund Policy': '/privacy-policy/', 'Disclaimer': '/privacy-policy/',
+}
+SOCIAL = {'Facebook': 'https://www.facebook.com/brightlinkconsulting.uae/', 'Instagram': 'https://www.instagram.com/brightlink.consulting/',
+          'LinkedIn': 'https://www.linkedin.com/company/brightlink-management-consultancy/', 'TikTok': 'https://www.tiktok.com/@brightlink.consulting',
+          'YouTube': 'https://www.youtube.com/@brightlinkconsulting', 'X': 'https://twitter.com/BRIGHTLINKCONS1', 'Twitter': 'https://twitter.com/BRIGHTLINKCONS1'}
+
+
+def label_links(s):
+    def one(m):
+        a, label = m.group(1), m.group(2)
+        to = LINK_LABELS.get(label.strip())
+        return (re.sub(r'href="[^"]*"', 'href="%s"' % to, a, count=1) if to else a) + label + '</a>'
+    s = re.sub(r'(<a [^>]*href="(?:/[a-z-]*/?|#[a-z]*)"[^>]*>)([^<]{2,40})</a>', one, s)
+    s = re.sub(r'(<a class="bl-soc" href=")#(" aria-label="([A-Za-z]+)")', lambda m: m.group(1) + SOCIAL.get(m.group(3), '#') + m.group(2) + ' target="_blank" rel="noopener"', s)
+    return s
+
+
 def fix_links(s):
     """links of the template (#/about) become the real addresses; runtime-only attributes go"""
     s = menu_items(s)
@@ -78,7 +106,7 @@ def fix_links(s):
     s = re.sub(r'href="#/([a-z]+)"', lambda m: 'href="%s"' % VIEW_PATH.get(m.group(1), '/'), s)
     s = re.sub(r'\sdata-on-[a-z]+="[^"]*"', '', s)
     s = s.replace('https://brightlinkconsulting.ae/', '/')
-    return s
+    return label_links(s)
 
 
 def header_for(path):
@@ -127,7 +155,7 @@ def template_html():
     t = menu_items(t)
     t = re.sub(r'<a href="#/contact"(\s+onClick="\{\{\s*go\.contact\s*\}\}")?([^>]*class="bl-btn hd-apply)', r'<a href="/portal/apply"\2', t)
     t = re.sub(r'href="#/([a-z]+)"', lambda m: 'href="%s"' % VIEW_PATH.get(m.group(1), '/'), t)
-    return t
+    return label_links(t)
 
 
 TEMPLATE = None
