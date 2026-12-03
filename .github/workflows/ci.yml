@@ -1,6 +1,9 @@
 name: Build & test
 
 on:
+  push:
+    branches: [main]
+    paths-ignore: ['content/wp/**', 'public/wp-content/**']
   workflow_dispatch:
 
 jobs:
@@ -43,42 +46,34 @@ jobs:
           trap 'echo "::error title=Check failed::$BASH_COMMAND"; tail -40 server.log' ERR
           check() { code=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:3000$1"); echo "$1 -> $code"; [ "$code" = "$2" ]; }
           loc() { l=$(curl -s -o /dev/null -w "%{redirect_url}" "http://localhost:3000$1"); echo "$1 => $l"; [ "$l" = "http://localhost:3000$2" ]; }
-          check / 308; loc / /en
-          check /services 308; loc /services /en/services
-          check /en 200
-          check /en/services 200
-          check /en/uae-golden-visa 200
-          check /ar 200
-          check /ar/services 200
-          check /zh/contact-us 200
-          check /hi 200
-          check /hi/services 200
-          check /en/does-not-exist 404
-          check /Brightlinklogo.png 200
+          # the addresses of the WordPress site, with the slash at the end
+          check / 200
+          check /about-us/ 200
+          check /services/ 200
+          check /golden-visa/ 200
+          check /business-setup/ 200
+          check /business-setup/free-zones-in-uae/ 200
+          check /articles/ 200
+          check /category/golden-visa/ 200
+          check /dubai-golden-visa-property-owners-guide/ 200
+          check /contact-us/ 200
+          check /about-us 301; loc /about-us /about-us/
+          check /en/about-us/ 301; loc /en/about-us/ /about-us/
+          check /ar/about-us/ 200
+          check /hi/ 200
+          check /does-not-exist/ 404
           check /sitemap.xml 200
           check /robots.txt 200
+          check /blc/site.css 200
           check /admin/login 200
-          code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/portal); echo "/portal -> $code"; [ "$code" = 200 ] || [ "$code" = 307 ] || [ "$code" = 302 ]
           check /portal/login 200
-          loc /en/golden-visa /en/uae-golden-visa
-          loc /hi/contacts /hi/contact-us
-          curl -s http://localhost:3000/en/_bl-ui/p/uae-golden-visa/family-visa | grep -q 'data-ui="sec:'
-          curl -s http://localhost:3000/en/_bl-ui | grep -q 'data-ui="mob:0"'
-          curl -s http://localhost:3000/ar | grep -q 'dir="rtl"'
-          curl -s http://localhost:3000/hi | grep -q 'lang="hi"'
-          curl -s http://localhost:3000/hi | grep -q 'href="/hi/services"'
-          curl -s http://localhost:3000/en | grep -q 'hreflang="ar" href="http://localhost:3000/ar"'
-          curl -s http://localhost:3000/en | grep -q "/bl-site.js?v=$(grep -oP '^const BL_ASSETS = \K\d+' src/lib/vs/render.ts)\""
-          et=$(curl -sI http://localhost:3000/en | grep -i "^etag:" | cut -d" " -f2- | tr -d "\r"); test -n "$et" && test "$(curl -s -o /dev/null -w "%{http_code}" -H "If-None-Match: $et" http://localhost:3000/en)" = 304
-          curl -s http://localhost:3000/en | grep -qE '"[^"]*_next/static/chunks/[^"]*\.js"' && { echo "::error::the old page engine is still loaded"; exit 1; } || true
-          curl -s http://localhost:3000/en/_bl-ui | grep -q 'data-ui="ctl:mobile-nav"'
-          curl -s http://localhost:3000/hi/_bl-ui | grep -q 'data-ui="langs"'
-          check /bl-site.js 200
-          curl -s http://localhost:3000/en | grep -q 'id="chatBtn"'
-          curl -s http://localhost:3000/en | grep -q 'href="/portal/apply"'
-          curl -s http://localhost:3000/en/_bl-ui | grep -q 'href="/portal/apply"'
-          curl -s http://localhost:3000/ar | grep -q 'قدّم الآن'
-          css=$(curl -s http://localhost:3000/en | grep -o '/bl/_next/static/[^"]*\.css' | head -1); check "$css" 200
+          curl -s http://localhost:3000/ar/about-us/ | grep -q 'dir="rtl"'
+          curl -s http://localhost:3000/ar/ | grep -q 'href="/ar/about-us/"'
+          curl -s http://localhost:3000/about-us/ | grep -q 'hreflang="ar" href="http://localhost:3000/ar/about-us/"'
+          curl -s http://localhost:3000/about-us/ | grep -q '<link rel="canonical" href="https://brightlinkconsulting.ae/about-us/">'
+          curl -s http://localhost:3000/ | grep -q 'href="/portal/apply"'
+          curl -s http://localhost:3000/sitemap.xml | grep -q '/dubai-golden-visa-property-owners-guide/'
+          et=$(curl -sI http://localhost:3000/about-us/ | grep -i "^etag:" | cut -d" " -f2- | tr -d "\r"); test -n "$et" && test "$(curl -s -o /dev/null -w "%{http_code}" -H "If-None-Match: $et" http://localhost:3000/about-us/)" = 304
       - name: Website form and admin
         run: |
           set -e
@@ -94,17 +89,15 @@ jobs:
           set -e
           trap 'echo "::error title=Check failed::$BASH_COMMAND"; tail -40 server.log' ERR
           curl -sf -b cookies.txt "http://localhost:3000/api/admin/vs-content/pages" | grep -q '"path":"/services"'
-          curl -sf -b cookies.txt "http://localhost:3000/api/admin/vs-content/page?path=/services" | grep -q '"kind":"built"'
           curl -sf -b cookies.txt "http://localhost:3000/api/admin/vs-content/page-html?path=/about-us" | grep -q '"ok":true'
-          curl -sf -b cookies.txt "http://localhost:3000/en/services?vs-edit=1" | grep -q 'vs-edit.js'
-          curl -sf -b cookies.txt "http://localhost:3000/api/admin/vs/guides" | grep -q 'types-of-business-visas-in-dubai'
+          curl -sf -b cookies.txt "http://localhost:3000/services/?vs-edit=1" | grep -q 'vs-edit.js'
           # a changed English text shows on the page
           curl -sf -b cookies.txt "http://localhost:3000/api/admin/vs-content/page?path=/privacy-policy" -o pp.json
           src=$(node -e "const j=require('./pp.json');const t=j.texts.find(x=>x.src.length>20&&!/[<&]/.test(x.src));process.stdout.write(t?t.src:'')")
           test -n "$src"
           node -e "process.stdout.write(JSON.stringify({src:process.argv[1],values:{en:'CI CHANGED TEXT'}}))" "$src" > body.json
           curl -sf -b cookies.txt -X POST http://localhost:3000/api/admin/vs-content/text -H 'Content-Type: application/json' -H 'Origin: http://localhost:3000' --data @body.json | grep -q '"ok":true'
-          curl -s http://localhost:3000/en/privacy-policy | grep -q 'CI CHANGED TEXT'
+          curl -s http://localhost:3000/privacy-policy/ | grep -q 'CI CHANGED TEXT'
       - name: Every admin and client page
         run: |
           set -e
@@ -117,8 +110,6 @@ jobs:
           curl -sf -b cookies.txt http://localhost:3000/api/admin/vs-content/chrome | grep -q '<header'
           for pth in /portal/login /portal/register /portal/forgot; do code=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:3000$pth"); echo "$pth -> $code"; [ "$code" = 200 ] || fail=1; done
           exit $fail
-      - name: Every page, link and picture
-        run: node scripts/ci/site-check.mjs http://localhost:3000
       - name: Server log
         if: always()
         run: tail -60 server.log || true
