@@ -564,3 +564,9 @@ html.blc-js .blc-step:not(.on) .blc-card-n{transform:scale(.6);opacity:.35}
 .blc-mega-f a{color:#fff!important;font-weight:800;text-decoration:none!important;white-space:nowrap}
 .blc-mega-f a:hover{color:#ff6b76!important}
 [dir=rtl] .blc-mega{text-align:right}
+/* phones: the bottom bar already has these actions */
+@media (max-width:900px){.blc-dock{display:none!important}}
+@media (max-width:640px){.blc-table{position:relative}.blc-table:after{content:"Swipe →";position:sticky;left:calc(100% - 70px);bottom:0;display:inline-block;margin:6px 10px;padding:3px 10px;border-radius:999px;background:#FFF0F1;color:#EB2433;font-size:11px;font-weight:800}}
+/* columns may shrink below their widest child (tables scroll inside instead of pushing the page wider) */
+.blc-col,.blc-edit-b,.blc-edit-h,.blc-cols>*,.blc-vstep-b{min-width:0}
+.blc-sec h2,.blc-sec h3,.blc-sec p,.blc-sec li{overflow-wrap:anywhere}
