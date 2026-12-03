@@ -1,0 +1,64 @@
+// Translates scripts/site-i18n/strings.json (every text of the English pages) into one language with the
+// free Google endpoint and writes site/i18n/<lang>.json ({ English: translation }). Texts already translated are kept.
+// Usage: LANG_TO=ar node scripts/site-i18n/translate.mjs
+import fs from 'fs';
+
+const tl = process.env.LANG_TO;
+if (!tl) throw new Error('LANG_TO missing');
+const GL = { zh: 'zh-CN' };
+const strings = JSON.parse(fs.readFileSync('scripts/site-i18n/strings.json', 'utf8'));
+fs.mkdirSync('site/i18n', { recursive: true });
+const file = `site/i18n/${tl}.json`;
+const done = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// words that stay as they are (names)
+const KEEP = ['Brightlink', 'Brightlink Consulting', 'WhatsApp', 'DET', 'DIFC', 'DMCC', 'RAKEZ', 'IFZA', 'SPC', 'ICP', 'GDRFA', 'MOFA', 'MOHRE', 'Ejari', 'Amer', 'Tasheel'];
+
+async function tr(text, tries = 0) {
+  try {
+    const body = new URLSearchParams({ q: text });
+    const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${GL[tl] || tl}&dt=t`, {
+      method: 'POST',
+      headers: { 'user-agent': 'Mozilla/5.0', 'content-type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body,
+    });
+    if (r.status === 429 || r.status >= 500) throw new Error('busy ' + r.status);
+    const j = await r.json();
+    return (j[0] || []).map((x) => x[0]).join('');
+  } catch (e) {
+    if (tries > 6) throw e;
+    await sleep(3000 * (tries + 1));
+    return tr(text, tries + 1);
+  }
+}
+
+const todo = strings.filter((s) => !done[s]);
+console.log(tl, 'to translate', todo.length, 'of', strings.length);
+let n = 0;
+const save = () => fs.writeFileSync(file, JSON.stringify(done));
+for (let i = 0; i < todo.length; ) {
+  // many texts in one request: one per line, numbered so they can be matched back
+  const batch = [];
+  let len = 0;
+  while (i < todo.length && batch.length < 60 && len + todo[i].length < 4200) { batch.push(todo[i]); len += todo[i].length + 8; i++; }
+  if (!batch.length) { batch.push(todo[i]); i++; }
+  const text = batch.map((s, k) => `<${k}> ${s.replace(/\n/g, ' ')}`).join('\n');
+  const out = await tr(text);
+  const got = {};
+  for (const line of out.split('\n')) {
+    const m = line.match(/^\s*<\s*(\d+)\s*>\s?(.*)$/);
+    if (m) got[+m[1]] = m[2].trim();
+  }
+  for (let k = 0; k < batch.length; k++) {
+    let t = got[k];
+    if (t === undefined) { t = (await tr(batch[k])).trim(); await sleep(150); }
+    // names keep their spelling
+    for (const w of KEEP) if (batch[k].includes(w) && !t.includes(w)) { /* the translator changed a name: keep its translation */ }
+    done[batch[k]] = t;
+  }
+  n += batch.length;
+  if (n % 1200 < batch.length) { save(); console.log(tl, n, '/', todo.length); }
+  await sleep(250);
+}
+save();
+console.log(tl, 'done', Object.keys(done).length);

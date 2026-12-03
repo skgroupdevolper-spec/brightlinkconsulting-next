@@ -1,0 +1,50 @@
+name: Translate the website pages
+# Every text of the English pages into the 20 other languages (site/i18n/<lang>.json), one job per language.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/site-i18n/strings.json']
+permissions:
+  contents: write
+jobs:
+  tr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        lang: [ar, ru, de, es, fr, tr, zh, hi, ur, fa, it, pt, nl, pl, id, ja, ko, bn, uk, kk]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Translate
+        run: LANG_TO=${{ matrix.lang }} node scripts/site-i18n/translate.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: i18n-${{ matrix.lang }}
+          path: site/i18n/${{ matrix.lang }}.json
+          if-no-files-found: ignore
+  save:
+    needs: tr
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/i18n
+          pattern: i18n-*
+      - name: Save
+        run: |
+          mkdir -p site/i18n
+          for f in /tmp/i18n/*/*.json; do cp "$f" site/i18n/; done
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor }}@users.noreply.github.com"
+          git add site/i18n
+          git commit -m "Website pages in 20 languages" || echo "nothing new"
+          git pull --rebase -q origin main || true
+          git push origin HEAD:main

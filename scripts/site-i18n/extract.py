@@ -1,0 +1,32 @@
+"""Every text of the English pages (the same pieces the server translates: text between tags, and
+alt / title / placeholder / page descriptions) -> scripts/site-i18n/strings.json"""
+import html, json, os, re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+EN = os.path.join(ROOT, 'site/public/en')
+TOK = re.compile(r'(<!--[\s\S]*?-->|<script[\s\S]*?</script>|<style[\s\S]*?</style>|<[^>]+>)', re.I)
+segs = set()
+for d, _, fs in os.walk(EN):
+    for f in fs:
+        if not f.endswith('.html'):
+            continue
+        h = open(os.path.join(d, f)).read()
+        for t in TOK.split(h):
+            if not t:
+                continue
+            if t[0] == '<':
+                if re.match(r'<(script|style|!--)', t, re.I):
+                    continue
+                for a, v in re.findall(r'\b(alt|title|placeholder|content|aria-label)="([^"]*)"', t):
+                    v = html.unescape(v).strip()
+                    if a == 'content' and not re.match(r'<meta[^>]+(name="description"|property="og:(title|description)"|name="twitter:(title|description)")', t):
+                        continue
+                    if re.search('[A-Za-z]{3}', v) and not v.startswith(('http', '/', '#')):
+                        segs.add(v)
+            else:
+                c = html.unescape(t.strip())
+                if c and re.search('[A-Za-z]{2}', c) and len(c) < 4000:
+                    segs.add(re.sub(r'\s+', ' ', c) if '\n' in c else c)
+out = sorted(segs)
+json.dump(out, open(os.path.join(ROOT, 'scripts/site-i18n/strings.json'), 'w'), ensure_ascii=False, indent=0)
+print('texts', len(out), 'characters', sum(len(s) for s in out))
