@@ -20,6 +20,13 @@ const RTL: Record<string, 1> = Object.fromEntries(RTL_LANGS.map((l) => [l, 1 as 
 /** the folder of the English pages */
 export const EN_ROOT = path.join(SITE_ROOT, DEFAULT_LANG);
 export const NOT_FOUND_HTML = notFoundPage('en');
+let REDIRS: Record<string, string> | null = null;
+function siteRedirects(): Record<string, string> {
+  if (!REDIRS) {
+    try { REDIRS = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'site', 'public', 'redirects.json'), 'utf8')); } catch { REDIRS = {}; }
+  }
+  return REDIRS || {};
+}
 // the website's own 404 page (site/public/404.html, made by the site build), in the visitor's language
 let NF_HTML: string | null | undefined;
 function siteNotFound(lang: string | null) {
@@ -399,7 +406,12 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
     // the page file: <path>/index.html in the language's folder (English for the added languages)
     const base = reqLang && ownFiles ? path.join(SITE_ROOT, reqLang) : EN_ROOT;
     const found = findFile(base, p);
-    if (!found) return notFound(reqLang);
+    if (!found) {
+      // old addresses of the WordPress site → their page now
+      const to = siteRedirects()[p.replace(/\/$/, '')];
+      if (to) return { kind: 'redirect', status: 301, location: (reqLang ? '/' + reqLang : '') + to + (search || '') };
+      return notFound(reqLang);
+    }
     if (!found.endsWith('.html')) {
       return { kind: 'file', status: 200, path: found, mime: MIME[path.extname(found).toLowerCase()] || 'application/octet-stream', cache: 'public, max-age=86400' };
     }

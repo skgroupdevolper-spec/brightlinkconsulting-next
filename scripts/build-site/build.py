@@ -777,6 +777,7 @@ def main():
         build_view(v)
         n += 1
     build_404()
+    json.dump({k.rstrip('/'): v for k, v in ALIASES.items()}, open(os.path.join(OUT, 'redirects.json'), 'w'), indent=0)
     man = []
     for p in posts:
         c0 = cat_by_id.get((p.get('categories') or [0])[0])
