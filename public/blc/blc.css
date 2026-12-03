@@ -700,3 +700,14 @@ body.blc-content{counter-reset:blcsec}
 .pv-9 .blc-card,.pv-9 .blc-colcard,.pv-9 .blc-step{background:#fffdf9!important;border:1px solid #eadfd2!important;box-shadow:0 20px 40px -30px rgba(120,80,40,.35)!important}
 .pv-9 .blc-hero{background:radial-gradient(800px 500px at 80% 20%,rgba(235,36,51,.3),transparent 60%),linear-gradient(180deg,#2a1d18,#16100d)!important}
 .pv-9 .blc-sec ul:not([class])>li{background:#fffdf9!important;border-color:#eadfd2!important}
+/* Services mega menu: every service, each family scrolls on its own */
+.blc-mega{max-height:calc(100vh - 140px);display:flex;flex-direction:column}
+.blc-mega-g{min-height:0;overflow:hidden;flex:1}
+.blc-mega-col{min-height:0}
+.blc-mega-list{max-height:min(230px,calc((100vh - 330px)/2));overflow-y:auto;scrollbar-width:thin;scrollbar-color:#EB2433 #f4eded;padding-right:4px;margin-right:-4px}
+.blc-mega-list::-webkit-scrollbar{width:5px}.blc-mega-list::-webkit-scrollbar-thumb{background:#EB2433;border-radius:9px}.blc-mega-list::-webkit-scrollbar-track{background:#f4eded;border-radius:9px}
+.blc-mega-list>a{display:block;padding:6px 8px;border-radius:10px;font:500 14px/1.35 'Geist',sans-serif!important;color:#4b4245!important;text-decoration:none!important;white-space:normal!important;transition:background .2s,color .2s,transform .2s}
+.blc-mega-list>a:hover{background:#FFF0F1;color:#EB2433!important;transform:translateX(3px)}
+.blc-svc-dd:hover>a svg{transform:rotate(180deg);transition:transform .3s}
+@media (max-height:720px){.blc-mega-list{max-height:150px}}
+.blc-mega-list{-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent);padding-bottom:18px}.blc-mega-list:hover{-webkit-mask:none;mask:none}

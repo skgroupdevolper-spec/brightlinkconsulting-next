@@ -22,7 +22,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '20'
+ASSETS_V = '21'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -682,8 +682,8 @@ def services_mega():
             its = [q for g, q in items if g == k]
             if not its:
                 continue
-            links = ''.join('<a href="%s">%s</a>' % (attr(q['path']), esc(plain(q['title']))) for q in its[:7])
-            more = ('<a class="blc-mega-more" href="%s">+ %d more →</a>' % (attr(land[k] if k in ('golden', 'setup', 'visa') else '/services/#all-services'), len(its) - 7)) if len(its) > 7 else ''
+            links = '<div class="blc-mega-list">%s</div>' % ''.join('<a href="%s">%s</a>' % (attr(q['path']), esc(plain(q['title']))) for q in its)
+            more = ''
             cols.append('<div class="blc-mega-col"><a class="blc-mega-h" href="%s"><span class="blc-mega-ic">%s</span>%s<i>%d</i></a>%s%s</div>' % (attr(land[k]), svg(ic, 18), esc(n), len(its), links, more))
         MEGA = ('<div class="bl-ddm blc-mega"><div class="blc-mega-g">%s</div><div class="blc-mega-f"><span>%d services across the UAE · one dedicated advisor</span>'
                 '<a href="/services/#all-services">Browse all services →</a></div></div>') % (''.join(cols), len(items))
@@ -718,7 +718,8 @@ def write(path, html):
         html = rhythm(html, path)
     html = html.replace('<body class="blc blc-content">', '<body class="blc blc-content pv pv-%d">' % page_style(path), 1)
     # the Services menu item opens every service on hover
-    html = re.sub(r'(<a href="/services/"(?: onClick="\{\{ go\.services \}\}")? style="[^"]*">Services</a>)', lambda m: '<div class="bl-dd blc-svc-dd">%s%s</div>' % (m.group(1), services_mega()), html)
+    CHEV = ' <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px"><path d="m6 9 6 6 6-6"/></svg>'
+    html = re.sub(r'(<a href="/services/"(?: onClick="\{\{ go\.services \}\}")? style="[^"]*">Services)(</a>)', lambda m: '<div class="bl-dd blc-svc-dd">%s%s%s%s</div>' % (m.group(1), CHEV, m.group(2), services_mega()), html)
     # notes the design template left for its author
     html = re.sub(r'<p[^>]*>\s*Milestone years are placeholders[^<]*</p>', '', html)
     html = re.sub(r'>[^<>]{0,80}\(live in HTML\)<', '><', html)
