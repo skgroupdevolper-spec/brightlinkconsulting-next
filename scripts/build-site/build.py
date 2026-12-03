@@ -97,6 +97,42 @@ def header_for(path):
     return h
 
 
+MENU_PANEL = json.load(open(os.path.join(TPL, 'views', 'menu.json')))['panel'] if os.path.exists(os.path.join(TPL, 'views', 'menu.json')) else ''
+LABEL_PATH = {'Home': '/', 'About us': '/about-us/', 'Golden Visa': '/golden-visa/', 'Business Setup': '/business-setup/', 'Services': '/services/', 'UAE &amp; Global Visas': '/services/visa-services/', 'Insights': '/articles/', 'Contact': '/contact-us/'}
+
+
+def panel_html():
+    p = re.sub(r'(["\'(])images/([0-9a-f]+\.(?:webp|png|jpe?g|svg|gif))', r'\1/blc/img/\2', MENU_PANEL)
+    # the menu entries become links
+    def item(m):
+        tag, attrs, inner = m.group(1), m.group(2), m.group(3)
+        label = re.sub(r'<[^>]+>', '', inner).replace('→', '').strip()
+        href = LABEL_PATH.get(label)
+        if not href:
+            return m.group(0)
+        attrs = re.sub(r'\shref="[^"]*"', '', attrs)
+        return '<a href="%s"%s>%s</a>' % (href, attrs, inner)
+    p = re.sub(r'<(a|button)((?:\s[^>]*)?)>(.*?)</\1>', item, p, flags=re.S)
+    p = p.replace('color: #ff6b76">Home', 'color: #fff">Home')
+    return fix_links(p).replace('<div style="position: fixed; inset: 0; z-index: 120;', '<div class="blc-mpanel" hidden style="position: fixed; inset: 0; z-index: 120;', 1)
+
+
+def template_html():
+    src = open(os.path.join(TPL, 'source', 'index.html')).read()
+    i = src.find('<template id="dc-template">')
+    t = src[i:src.find('</template>', i) + len('</template>')]
+    t = re.sub(r'(["\'(])images/([0-9a-f]+\.(?:webp|png|jpe?g|svg|gif))', r'\1/blc/img/\2', t)
+    # drop-down items open their own page (not the section's main page)
+    t = re.sub(r'(<a href="#/[a-z]+") onClick="\{\{\s*go\.[a-z]+\s*\}\}"([^>]*class="bl-mmi")', r'\1\2', t)
+    t = menu_items(t)
+    t = re.sub(r'<a href="#/contact"(\s+onClick="\{\{\s*go\.contact\s*\}\}")?([^>]*class="bl-btn hd-apply)', r'<a href="/portal/apply"\2', t)
+    t = re.sub(r'href="#/([a-z]+)"', lambda m: 'href="%s"' % VIEW_PATH.get(m.group(1), '/'), t)
+    return t
+
+
+TEMPLATE = None
+
+
 PRE = fix_links(views['home']['pre'])
 FOOTER = fix_links(views['home']['footer'])
 AFTER = fix_links(views['home']['after'])
@@ -130,7 +166,7 @@ def head_html(meta, path):
         '<link rel="icon" href="/blc/img/227e12ffd8fc.png">',
         LINKS,
         '<script>%s</script>' % head['lazy'],
-        '<script>window.__BLIMG=%s</script>' % json.dumps(head['blimg']),
+        '<script>window.__BLIMG=%s;window.__blimgOK=1;window.__blimgFix=function(h){return h.replace(/__BLIMG_([a-z0-9_]+)__/g,function(m,k){return window.__BLIMG[k.replace(/_/g,"-")]||"";});};</script>' % json.dumps(head['blimg']),
         '<script type="importmap">%s</script>' % head['importmap'],
         '<link rel="stylesheet" href="/blc/site.css?v=%s">' % ASSETS_V,
         '<link rel="stylesheet" href="/blc/blc.css?v=%s">' % ASSETS_V,
@@ -158,8 +194,17 @@ SCRIPTS = '\n'.join([
 
 
 def page_html(path, meta, body, view=None):
-    return '<!DOCTYPE html>\n<html lang="en">\n<head>\n%s\n</head>\n<body class="blc%s">\n<div id="dc-root"><div>\n%s\n%s\n<div class="bl-page">\n%s\n</div>\n%s\n</div></div>\n%s\n%s\n</body>\n</html>\n' % (
-        head_html(meta, path), (' blc-v-' + view) if view else ' blc-content', PRE, header_for(path), body, FOOTER, AFTER, SCRIPTS)
+    global TEMPLATE
+    if view:
+        if TEMPLATE is None:
+            TEMPLATE = template_html()
+        engine = '%s\n<script>window.__BL_PAGE=%s;window.__BL_PATHS=%s;window.__BL_LANGP=(location.pathname.match(/^\\/[a-z]{2}(?=\\/)/)||[\'\'])[0];</script>\n<script src="/blc/dc-runtime.js?v=%s"></script>' % (TEMPLATE, json.dumps(view), json.dumps(VIEW_PATH), ASSETS_V)
+        menu = ''
+    else:
+        engine = ''
+        menu = panel_html()
+    return '<!DOCTYPE html>\n<html lang="en">\n<head>\n%s\n</head>\n<body class="blc%s">\n<div id="dc-root"><div>\n%s\n%s\n%s\n<div class="bl-page">\n%s\n</div>\n%s\n</div></div>\n%s\n%s\n%s\n</body>\n</html>\n' % (
+        head_html(meta, path), (' blc-v-' + view) if view else ' blc-content', PRE, header_for(path), menu, body, FOOTER, AFTER, engine, SCRIPTS)
 
 
 def write(path, html):

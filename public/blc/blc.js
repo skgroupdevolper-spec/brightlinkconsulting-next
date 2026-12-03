@@ -44,3 +44,22 @@
     });
   }
 })();
+/* phone menu of the content pages (the main pages use the template's own engine) */
+(function () {
+  var d = document;
+  var panel = d.querySelector('.blc-mpanel');
+  if (!panel) return;
+  function set(open) {
+    panel.hidden = !open;
+    d.documentElement.style.overflow = open ? 'hidden' : '';
+    [].forEach.call(d.querySelectorAll('header button[aria-label="Open menu"]'), function (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+  }
+  d.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var l = b.getAttribute('aria-label') || '';
+    if (l === 'Open menu') { e.preventDefault(); set(true); }
+    else if (l === 'Close menu' && panel.contains(b)) { e.preventDefault(); set(false); }
+  });
+  d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) set(false); });
+})();
