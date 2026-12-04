@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '71'
+ASSETS_V = '74'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1070,6 +1070,30 @@ def fill_icons(html):
     return html
 
 
+def doc_checklist(html, path):
+    """the first "documents" list on a page becomes a checklist: tick what you have, see what is missing,
+    ask on WhatsApp with the list already written, or apply with the service chosen"""
+    if '/blc/dc-runtime.js' in html:
+        return html
+    h1 = re.search(r'<h1[^>]*>(.*?)</h1>', html, re.S)
+    service = plain(h1.group(1)).strip() if h1 else ''
+    slug = path.strip('/').split('/')[-1]
+    pat = re.compile(r'(<(h[2-4])[^>]*>(?:(?!</h[2-4]>).)*?Documents?(?:(?!</h[2-4]>).)*</\2>(?:\s*<p[^>]*>(?:(?!</p>).){0,300}</p>)?\s*)<ul class="blc-list[^"]*">((?:(?!</ul>).)*)</ul>', re.S | re.I)
+    def fix(m):
+        items = re.findall(r'<li>(.*?)</li>', m.group(3), re.S)
+        if not 3 <= len(items) <= 20 or '<ul' in m.group(3):
+            return m.group(0)
+        lis = ''.join('<li><label><input type="checkbox"><span class="dc-box" aria-hidden="true"></span><span class="dc-t">%s</span></label></li>' % x.strip() for x in items)
+        return (m.group(1) + '<div class="blc-doccheck" data-service="%s">'
+                '<div class="dc-head"><span class="dc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="m9 13 2 2 4-4"/></svg></span>'
+                '<div><b>Document checklist</b><small>Tick what you already have. We will tell you what is still needed.</small></div>'
+                '<span class="dc-count"><b>0</b> / %d ready</span></div>'
+                '<div class="dc-bar" aria-hidden="true"><i></i></div><ul class="dc-list">%s</ul>'
+                '<div class="dc-foot"><a class="dc-wa" href="https://wa.me/971566556645" target="_blank" rel="noopener">Ask on WhatsApp what is missing</a>'
+                '<a class="dc-apply" href="/portal/apply?service=%s">Apply now</a></div></div>') % (attr(service), len(items), lis, attr(slug))
+    return pat.sub(fix, html, count=1)
+
+
 def write(path, html):
     # content pages: start the footer's moving brand name (the main HTML pages start it with their own engine)
     if '/blc/dc-runtime.js' not in html and 'data-3d=' in html and '/blc/dc-static.js' not in html:
@@ -1121,6 +1145,7 @@ def write(path, html):
     html = showcase(html, path)
     html = size_cards(html)
     html = review_band(html)
+    html = doc_checklist(html, path)
     html = fill_icons(html)
     html = apply_links(html, path)
     for _ in range(6):

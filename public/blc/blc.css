@@ -1555,11 +1555,11 @@ body.blc-content .blc-deck>.blc-card .blc-deck-ok{display:inline-flex;align-item
 
 /* ===================== red "turn over" hover on some designs ===================== */
 body:is(.pv-2,.pv-6,.pv-9,.pv-0) .blc-sec :is(.blc-cards,.blc-cols)>:is(.blc-card,.blc-colcard,.blc-dcard){transition:background .45s,transform .35s,box-shadow .35s,border-color .35s!important}
-body:is(.pv-2,.pv-6,.pv-9,.pv-0) .blc-sec :is(.blc-cards,.blc-cols)>:is(.blc-card,.blc-colcard,.blc-dcard):hover{background:linear-gradient(150deg,#EB2433,#c4121f)!important;border-color:transparent!important}
-body:is(.pv-2,.pv-6,.pv-9,.pv-0) .blc-sec :is(.blc-cards,.blc-cols)>:is(.blc-card,.blc-colcard,.blc-dcard):hover :is(h3,h4,h5,h6,p,li,strong,b,span,a,em,mark,small){color:#fff!important}
-body:is(.pv-2,.pv-6,.pv-9,.pv-0) .blc-sec :is(.blc-cards,.blc-cols)>:is(.blc-card,.blc-colcard,.blc-dcard):hover :is(.blc-card-ic,.blc-ictile,.blc-dcard-ic){background:rgba(255,255,255,.22)!important;box-shadow:none!important}
-body:is(.pv-2,.pv-6,.pv-9,.pv-0) .blc-sec :is(.blc-cards,.blc-cols)>:is(.blc-card,.blc-colcard,.blc-dcard):hover :is(.blc-card-ic,.blc-ictile,.blc-dcard-ic) svg{color:#fff!important;stroke:#fff}
-body:is(.pv-2,.pv-6,.pv-9,.pv-0) .blc-sec :is(.blc-cards,.blc-cols)>:is(.blc-card,.blc-colcard,.blc-dcard):hover:after{filter:brightness(0) invert(1)}
+body:is(.pv-2,.pv-6,.pv-9,.pv-0) .blc-sec :is(.blc-cards,.blc-cols)>:is(.blc-card,.blc-colcard,.blc-dcard):not(:has(.blc-doccheck,table,form,.blc-ill)):hover{background:linear-gradient(150deg,#EB2433,#c4121f)!important;border-color:transparent!important}
+body:is(.pv-2,.pv-6,.pv-9,.pv-0) .blc-sec :is(.blc-cards,.blc-cols)>:is(.blc-card,.blc-colcard,.blc-dcard):not(:has(.blc-doccheck,table,form,.blc-ill)):hover :is(h3,h4,h5,h6,p,li,strong,b,span,a,em,mark,small){color:#fff!important}
+body:is(.pv-2,.pv-6,.pv-9,.pv-0) .blc-sec :is(.blc-cards,.blc-cols)>:is(.blc-card,.blc-colcard,.blc-dcard):not(:has(.blc-doccheck,table,form,.blc-ill)):hover :is(.blc-card-ic,.blc-ictile,.blc-dcard-ic){background:rgba(255,255,255,.22)!important;box-shadow:none!important}
+body:is(.pv-2,.pv-6,.pv-9,.pv-0) .blc-sec :is(.blc-cards,.blc-cols)>:is(.blc-card,.blc-colcard,.blc-dcard):not(:has(.blc-doccheck,table,form,.blc-ill)):hover :is(.blc-card-ic,.blc-ictile,.blc-dcard-ic) svg{color:#fff!important;stroke:#fff}
+body:is(.pv-2,.pv-6,.pv-9,.pv-0) .blc-sec :is(.blc-cards,.blc-cols)>:is(.blc-card,.blc-colcard,.blc-dcard):not(:has(.blc-doccheck,table,form,.blc-ill)):hover:after{filter:brightness(0) invert(1)}
 
 /* ===================== lists of short points as small check boxes ===================== */
 @media (min-width:700px){
@@ -1647,3 +1647,52 @@ body.blc-content .blc-auto-ic{margin-bottom:14px}
 @media (max-width:900px){.blc-hicon{display:none}}
 .pv-2 .blc-hicon{margin-left:auto;margin-right:auto}
 @media (min-width:901px){body.blc-content:not(.pv-0):not(.pv-10):not(.pv-11) .blc-flow{margin-left:auto!important;margin-right:auto!important}}
+/* the top of every content page comes in gently when the page opens */
+@keyframes blcHeroIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes blcPicIn{from{opacity:0;transform:translateY(30px) scale(.96)}to{opacity:1;transform:none}}
+body.blc-content .blc-hero>div:last-of-type>*{animation:blcHeroIn .9s cubic-bezier(.2,.8,.2,1) both}
+body.blc-content .blc-hero>div:last-of-type>*:nth-child(2){animation-delay:.08s}
+body.blc-content .blc-hero>div:last-of-type>*:nth-child(3){animation-delay:.16s}
+body.blc-content .blc-hero>div:last-of-type>*:nth-child(4){animation-delay:.24s}
+body.blc-content .blc-hero>div:last-of-type>*:nth-child(n+5){animation-delay:.32s}
+body.blc-content .blc-hero .hx-photo{animation:blcPicIn 1.1s cubic-bezier(.2,.8,.2,1) .2s both!important}
+
+/* ===================== document checklist ===================== */
+.blc-doccheck{margin:18px 0 26px;padding:22px 24px;border-radius:24px;background:#fff;border:1px solid #f0dde0;box-shadow:0 22px 46px -36px rgba(60,20,25,.45);max-width:860px;text-align:left}
+.dc-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.dc-head>div{flex:1;min-width:200px}
+.dc-head b{display:block;font-size:17px;color:#1f1a1c}
+.dc-head small{display:block;font-size:13.5px;color:#6b6164}
+.dc-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:#FFF0F2;color:#EB2433}
+.dc-count{padding:7px 14px;border-radius:999px;background:#FFF0F2;color:#C4121F;font-size:13.5px;font-weight:600;white-space:nowrap}
+.dc-count b{display:inline;font-size:15px;color:#C4121F}
+.blc-doccheck.is-done .dc-count{background:#EAF7EF;color:#15803d}.blc-doccheck.is-done .dc-count b{color:#15803d}
+.dc-bar{height:6px;border-radius:6px;background:#f6e6e8;margin:16px 0 12px;overflow:hidden}
+.dc-bar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#EB2433,#ff6b76);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.blc-doccheck.is-done .dc-bar i{background:linear-gradient(90deg,#16a34a,#4ade80)}
+.dc-list{list-style:none!important;margin:0!important;padding:0!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px}
+.dc-list li{margin:0!important;padding:0!important;background:none!important;border:0!important}
+.dc-list li:before{display:none!important}
+.dc-list label{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid #f1e2e4;background:#fff;cursor:pointer;transition:border-color .2s,background .2s;font-size:15px;line-height:1.45;color:#2a2326}
+.dc-list label:hover{border-color:#EB2433}
+.dc-list input{position:absolute;opacity:0;pointer-events:none}
+.dc-box{flex:none;width:22px;height:22px;margin-top:1px;border-radius:7px;border:2px solid #e6c9ce;background:#fff;display:grid;place-items:center;transition:all .2s}
+.dc-box:after{content:"";width:10px;height:6px;border-left:2.6px solid #fff;border-bottom:2.6px solid #fff;transform:rotate(-45deg) scale(0);margin-top:-2px;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.dc-list input:checked+.dc-box{background:#EB2433;border-color:#EB2433}
+.dc-list input:checked+.dc-box:after{transform:rotate(-45deg) scale(1)}
+.dc-list input:focus-visible+.dc-box{outline:3px solid rgba(235,36,51,.35);outline-offset:2px}
+.dc-list label:has(input:checked){background:#FFF6F7;border-color:#f3c3ca}
+.dc-list label:has(input:checked) .dc-t{color:#7a6f72}
+.dc-foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.dc-foot a{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;border-radius:999px;font-weight:600;font-size:14.5px;text-decoration:none!important;background-image:none!important;transition:transform .2s}
+.dc-foot a:hover{transform:translateY(-2px)}
+.dc-wa{background:#15803d!important;color:#fff!important}
+.dc-apply{background:#EB2433!important;color:#fff!important}
+/* the checklist keeps its own colours wherever it sits */
+.blc-doccheck .dc-head b,.blc-doccheck .dc-t{color:#1f1a1c!important}
+.blc-doccheck .dc-head small{color:#6b6164!important}
+.blc-doccheck .dc-count,.blc-doccheck .dc-count b{color:#C4121F!important}
+:is(.blc-card,.blc-colcard,.blc-dcard) .blc-doccheck{box-shadow:none;padding:16px;margin:12px 0 0}
+/* card deck: words only on the front card (no half-hidden text on the cards behind) */
+body.blc-content .blc-deck>.blc-card>*:not(.blc-card-ic):not(.blc-ictile):not(.blc-card-n){transition:opacity .35s}
+body.blc-content .blc-deck>.blc-card:not(.is-front)>*:not(.blc-card-ic):not(.blc-ictile):not(.blc-card-n){opacity:0}

@@ -378,8 +378,8 @@
   // words and boxes come in as the page scrolls (as on the home page)
   function reveal() {
     if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var sel = '.blc-sec h3,.blc-sec h4,.blc-sec h5,.blc-sec p,.blc-sec li,.blc-sec .blc-card,.blc-sec .blc-colcard,.blc-sec .blc-fig,.blc-sec .blc-btns,.blc-sec .blc-acc,.blc-sec .blc-table,.blc-sec .blc-quote,.blc-dir-head,.blc-hero-in>*';
-    var els = [].slice.call(d.querySelectorAll(sel)).filter(function (e) { return !e.closest('.blc-colcard,.blc-card,.blc-acc,.blc-table') || e.matches('.blc-colcard,.blc-card,.blc-acc,.blc-table'); });
+    var sel = '.blc-sec h3,.blc-sec h4,.blc-sec h5,.blc-sec p,.blc-sec li,.blc-sec .blc-card,.blc-sec .blc-colcard,.blc-sec .blc-dcard,.blc-sec .blc-step,.blc-sec .blc-vstep,.blc-sec .blc-fig,.blc-sec .blc-btns,.blc-sec .blc-acc,.blc-sec .blc-table,.blc-sec .blc-quote,.blc-dir-head,.blc-sec .blc-gband,.blc-sec .blc-askcard,.blc-sec .blc-hicon,.blc-sec .blc-ill,.blc-sec .blc-visual,.of-map,.of-card,.of-hours,.of-head,.blc-sec .blc-doccheck';
+    var els = [].slice.call(d.querySelectorAll(sel)).filter(function (e) { return (!e.closest('.blc-colcard,.blc-card,.blc-acc,.blc-table,.blc-dcard,.blc-step,.blc-gband,.blc-askcard,.of-card,.of-hours,.blc-doccheck') || e.matches('.blc-colcard,.blc-card,.blc-acc,.blc-table,.blc-dcard,.blc-step,.blc-gband,.blc-askcard,.of-card,.of-hours,.blc-doccheck')) && !e.closest('.blc-deck,.blc-stack'); });
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (en) {
         if (!en.isIntersecting) return;
@@ -528,6 +528,27 @@
     stage.addEventListener('pointerdown', function (e) { x0 = e.clientX; });
     stage.addEventListener('pointerup', function (e) { if (x0 !== null && Math.abs(e.clientX - x0) > 40) go(e.clientX < x0 ? 1 : -1); x0 = null; });
     addEventListener('resize', lay); lay(); setTimeout(lay, 600);
+  });
+
+
+  // document checklist: progress, and a WhatsApp message with what is ready and what is missing
+  [].forEach.call(d.querySelectorAll('.blc-doccheck'), function (box) {
+    var boxes = [].slice.call(box.querySelectorAll('input[type=checkbox]')), n = boxes.length;
+    var cnt = box.querySelector('.dc-count b'), bar = box.querySelector('.dc-bar i'), wa = box.querySelector('.dc-wa');
+    var name = function (i) { return (i.closest('label').querySelector('.dc-t').textContent || '').replace(/\s+/g, ' ').trim(); };
+    function upd() {
+      var have = boxes.filter(function (b) { return b.checked; }), miss = boxes.filter(function (b) { return !b.checked; });
+      cnt.textContent = have.length; bar.style.width = (n ? have.length / n * 100 : 0) + '%';
+      box.classList.toggle('is-done', have.length === n);
+      var svc = box.getAttribute('data-service') || 'your service';
+      var msg = 'Hello Brightlink, I am looking at: ' + svc + '.' +
+        (have.length ? '\n\nDocuments I have:\n- ' + have.map(name).join('\n- ') : '') +
+        (miss.length ? '\n\nStill missing:\n- ' + miss.map(name).join('\n- ') : '\n\nI have all the documents on the list.') +
+        '\n\nCan you tell me what else is needed?';
+      wa.href = 'https://wa.me/971566556645?text=' + encodeURIComponent(msg);
+      wa.textContent = have.length === n ? 'Send my documents list on WhatsApp' : 'Ask on WhatsApp what is missing';
+    }
+    boxes.forEach(function (b) { b.addEventListener('change', upd); }); upd();
   });
 
   // 404: search every page
