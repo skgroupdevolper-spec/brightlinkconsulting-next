@@ -1302,3 +1302,63 @@ body:is(.pv-8,.pv-10) .blc-sec :is(.blc-card,.blc-colcard,.blc-dcard):after{disp
 body.blc-content :is(.blc-card,.blc-colcard,.blc-dcard):after{left:auto!important;bottom:auto!important;top:12px!important;right:12px!important;width:24px!important;height:20px!important;inset:12px 12px auto auto!important}
 body.blc-content :is(.blc-card,.blc-colcard,.blc-dcard):nth-child(3n):after{width:22px!important;height:22px!important}
 body.blc-content :is(.blc-card,.blc-colcard,.blc-dcard)>:is(h3,h4):first-of-type{padding-right:26px}
+
+/* hero pictures: clear, no white veil (only a soft shade at the bottom for the tag) */
+body.pv .blc-hero .hx-photo:after{background:linear-gradient(180deg,transparent 62%,rgba(30,10,12,.22))!important;opacity:1!important}
+body.pv .blc-hero .hx-photo img{filter:none!important;opacity:1!important}
+/* hero words never run into the picture on its right */
+@media (min-width:1025px){
+ body.pv:not(.pv-1):not(.pv-2):not(.pv-3):not(.pv-5):not(.pv-6):not(.pv-8):not(.pv-9) .blc-hero :is(h1,.blc-hero-lead,.blc-post-meta){max-width:calc(100vw - min(38vw,530px) - 7.5vw - 170px)!important}
+ body.pv:not(.pv-1):not(.pv-2):not(.pv-3):not(.pv-5):not(.pv-6):not(.pv-8):not(.pv-9) .blc-hero h1{font-size:clamp(34px,4.4vw,64px)!important}
+}
+
+/* ===== visit our office ===== */
+.blc-office .of-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-bottom:28px}
+.blc-office .of-head h2{margin:8px 0 8px!important}
+.blc-office .of-head h2:before{display:none!important}
+.blc-office .of-head p{margin:0;max-width:560px;color:#5a4f52!important}
+.of-kick{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#C4121F;background:#FFF0F2;padding:6px 12px;border-radius:999px}
+.of-live{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;background:#fff;border:1px solid #f1dfe2;font-size:14px;font-weight:600;color:#3a3134}
+.of-live em{font-style:normal}
+.of-live i{width:10px;height:10px;border-radius:50%;background:#c9bdc0;position:relative}
+.of-live.is-open i{background:#16a34a}
+.of-live.is-open i:after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid #16a34a;animation:ofPulse 1.8s ease-out infinite}
+.of-live.is-closed i{background:#EB2433}
+@keyframes ofPulse{from{transform:scale(.6);opacity:1}to{transform:scale(1.6);opacity:0}}
+.of-grid{display:grid;grid-template-columns:1.25fr 1fr .9fr;gap:20px;align-items:stretch}
+.of-map{position:relative;border-radius:26px;overflow:hidden;min-height:380px;border:1px solid #f1dfe2;box-shadow:0 30px 60px -44px rgba(235,36,51,.55);background:#FFF5F6}
+.of-map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:saturate(.85)}
+.of-dir{position:absolute;left:14px;bottom:14px;display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;background:#EB2433;color:#fff!important;font-weight:600;font-size:14px;text-decoration:none!important;box-shadow:0 12px 26px -12px rgba(235,36,51,.8);transition:transform .25s}
+.of-dir *{color:#fff!important}
+.of-dir:hover{transform:translateY(-2px)}
+.of-info{display:grid;gap:12px;align-content:start}
+.of-card{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:20px;background:#fff;border:1px solid #f1e2e4;text-decoration:none!important;color:inherit!important;transition:transform .3s,border-color .3s,box-shadow .3s}
+a.of-card:hover{transform:translateX(4px);border-color:#EB2433;box-shadow:0 18px 36px -28px rgba(235,36,51,.6)}
+.of-card>div{min-width:0;flex:1}
+.of-card small,.of-hours small{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#9a8e91!important}
+.of-card p,.of-hours-h p{margin:2px 0 0!important;font-size:15.5px!important;font-weight:600;color:#1f1a1c!important;overflow-wrap:anywhere;line-height:1.4}
+.of-addr p{font-weight:500!important;font-size:14.5px!important;color:#3a3134!important}
+.of-ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#FFF0F2;color:#EB2433}
+.of-ic svg{color:#EB2433!important}
+.of-wa .of-ic{background:#EAF7EF;color:#15803d}.of-wa .of-ic svg{color:#15803d!important}
+.of-go{color:#c9b5b9;font-size:18px;transition:transform .3s,color .3s}
+a.of-card:hover .of-go{color:#EB2433;transform:translateX(3px)}
+.of-copy{margin-top:8px;padding:6px 12px;border-radius:999px;border:1px solid #f1d5da;background:#fff;color:#C4121F;font:600 12.5px 'Geist',sans-serif;cursor:pointer;transition:background .2s}
+.of-copy:hover{background:#FFF0F2}
+.of-hours{display:flex;flex-direction:column;padding:20px;border-radius:24px;background:linear-gradient(170deg,#fff,#FFF4F6);border:1px solid #f1e2e4}
+.of-hours-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.of-hours ul{list-style:none!important;margin:0 0 16px!important;padding:0!important;display:grid;gap:2px}
+.of-hours li{display:flex!important;justify-content:space-between;align-items:center;padding:9px 12px!important;border-radius:12px;font-size:14.5px;color:#4b4245;background:none!important;border:0!important;margin:0!important}
+.of-hours li:before{display:none!important}
+.of-hours li b{font-weight:600;color:#1f1a1c}
+.of-hours li[data-d="0"] b{color:#C4121F}
+.of-hours li.is-today{background:#fff!important;box-shadow:0 8px 20px -14px rgba(235,36,51,.6);color:#1f1a1c}
+.of-hours li.is-today span:after{content:"Today";margin-left:8px;font-size:11px;font-weight:700;color:#fff;background:#EB2433;padding:2px 8px;border-radius:999px}
+.of-book{margin-top:auto;justify-content:center;width:100%}
+@media (max-width:1100px){.of-grid{grid-template-columns:1fr 1fr}.of-map{grid-column:1/-1;min-height:300px}}
+@media (max-width:700px){.of-grid{grid-template-columns:1fr}.of-head{align-items:flex-start}}
+@media (min-width:1025px){
+ body.pv:not(.pv-1):not(.pv-2):not(.pv-5):not(.pv-6):not(.pv-9) .blc-hero{min-height:640px}
+ body.pv:not(.pv-1):not(.pv-2):not(.pv-5):not(.pv-6):not(.pv-9) .blc-hero .hx-photo{bottom:auto!important;top:150px!important;max-height:440px}
+ body.pv-10 .blc-hero h1{font-size:clamp(32px,3.8vw,56px)!important}
+}

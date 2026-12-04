@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '43'
+ASSETS_V = '45'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -843,6 +843,40 @@ def dedupe_ctas(html):
     return re.sub(r'<section class="blc-sec blc-ctasec"[^>]*>.*?</section>', fix, html, flags=re.S)
 
 
+def office_section(html):
+    """the old "Visit Our Office" block (map + three plain columns): a fresh office card with a live open/closed sign"""
+    from icons import svg as ic
+    def fix(m):
+        sec = m.group(0)
+        fr = re.search(r'<iframe [^>]*></iframe>', sec)
+        if not fr:
+            return sec
+        n = re.search(r'data-n="(\d+)"', sec)
+        days = [('Mon', 'Monday'), ('Tue', 'Tuesday'), ('Wed', 'Wednesday'), ('Thu', 'Thursday'), ('Fri', 'Friday'), ('Sat', 'Saturday'), ('Sun', 'Sunday')]
+        week = ''.join('<li data-d="%d"><span>%s</span><b>%s</b></li>' % ((i + 1) % 7, full, '9:00 – 18:00' if i < 6 else 'Closed') for i, (_, full) in enumerate(days))
+        addr = 'Office M08-27, M1 Floor, Crystal Tower, Millennium Central, Al Asayel Street, Business Bay, Dubai'
+        return (
+            '<section class="blc-sec blc-office"%s><div class="blc-wrap">'
+            '<div class="of-head"><div><span class="of-kick">%s Business Bay, Dubai</span><h2 id="visit-our-office">Visit our office</h2>'
+            '<p>Drop in for a chat about your plans, or book a time and an advisor will have your file ready.</p></div>'
+            '<span class="of-live" aria-live="polite"><i></i><em>Mon – Sat, 9:00 – 18:00</em></span></div>'
+            '<div class="of-grid">'
+            '<div class="of-map">%s<a class="of-dir" href="https://www.google.com/maps/dir/?api=1&amp;destination=Brightlink+Management+Consultancy+Crystal+Tower+Business+Bay+Dubai" target="_blank" rel="noopener">%s Get directions</a></div>'
+            '<div class="of-info">'
+            '<div class="of-card of-addr"><span class="of-ic">%s</span><div><small>Address</small><p>%s</p>'
+            '<button type="button" class="of-copy" data-copy="%s">Copy address</button></div></div>'
+            '<a class="of-card" href="tel:+971566556645"><span class="of-ic">%s</span><div><small>Call us</small><p>+971 56 655 6645</p></div><span class="of-go">&rarr;</span></a>'
+            '<a class="of-card" href="mailto:info@brightlinkconsulting.ae"><span class="of-ic">%s</span><div><small>Email</small><p>info@brightlinkconsulting.ae</p></div><span class="of-go">&rarr;</span></a>'
+            '<a class="of-card of-wa" href="https://wa.me/971566556645" target="_blank" rel="noopener"><span class="of-ic">%s</span><div><small>WhatsApp</small><p>Usually replies within the hour</p></div><span class="of-go">&rarr;</span></a>'
+            '</div>'
+            '<div class="of-hours"><div class="of-hours-h"><span class="of-ic">%s</span><div><small>Opening hours</small><p>Dubai time (GST)</p></div></div><ul>%s</ul>'
+            '<a class="blc-btn of-book" href="/contact-us/">Book an appointment</a></div>'
+            '</div></div></section>'
+        ) % (' data-n="%s"' % n.group(1) if n else '', ic('map-pin', 14), fr.group(0), ic('arrow', 16), ic('map-pin', 22), addr, addr,
+             ic('phone', 22), ic('chat', 22), ic('chat', 22), ic('clock', 22), week)
+    return re.sub(r'<section class="blc-sec"[^>]*><div class="blc-wrap"><h2[^>]*>\s*Visit Our Office\s*</h2>.*?</section>', fix, html, flags=re.S)
+
+
 def write(path, html):
     html = chapters(html)
     html = dedupe_lists(html)
@@ -882,6 +916,7 @@ def write(path, html):
     html = re.sub(r'<div class="blc-card-m"><img class="blc-card-i" src="https://visahouse\.ae/[^"]*Google[^"]*"[^>]*></div>', '<div class="blc-card-ic blc-google">%s</div>' % GOOGLE_G, html)
     html = iconize(resolve_paths(resolve_anchors(resolve_empty(html, path))))
     html = long_titles(editorial(merge_title_cols(group_cards(title_cards(unwrap_mixed_grids(tidy_visuals(number_rows(people(visual_panels(html, path))))))))))
+    html = office_section(html)
     html = balance_cols(html)
     html = dedupe_ctas(html)
     html = more_drawings(html, path)

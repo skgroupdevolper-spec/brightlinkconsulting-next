@@ -462,6 +462,35 @@
     boxes.forEach(function (x) { io.observe(x); });
   })();
 
+
+  // office: open / closed sign by Dubai time, today's row, copy address
+  (function () {
+    var box = d.querySelector('.blc-office'); if (!box) return;
+    var live = box.querySelector('.of-live'), em = live && live.querySelector('em');
+    function now() {
+      try {
+        var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date());
+        var o = {}; p.forEach(function (x) { o[x.type] = x.value; });
+        return { d: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(o.weekday), m: (+o.hour % 24) * 60 + +o.minute };
+      } catch (e) { var t = new Date(Date.now() + (new Date().getTimezoneOffset() + 240) * 60000); return { d: t.getDay(), m: t.getHours() * 60 + t.getMinutes() }; }
+    }
+    function upd() {
+      var t = now(), open = t.d !== 0 && t.m >= 540 && t.m < 1080;
+      [].forEach.call(box.querySelectorAll('.of-hours li'), function (li) { li.classList.toggle('is-today', +li.getAttribute('data-d') === t.d); });
+      if (!live) return;
+      live.classList.toggle('is-open', open); live.classList.toggle('is-closed', !open);
+      var left = 1080 - t.m;
+      em.textContent = open ? (left <= 60 ? 'Open now · closes in ' + left + ' min' : 'Open now · until 6:00 pm')
+        : (t.d === 6 && t.m >= 1080 || t.d === 0 ? 'Closed · opens Monday 9:00 am' : t.m < 540 ? 'Closed · opens today 9:00 am' : 'Closed · opens tomorrow 9:00 am');
+    }
+    upd(); setInterval(upd, 60000);
+    var c = box.querySelector('.of-copy');
+    if (c) c.addEventListener('click', function () {
+      var txt = c.getAttribute('data-copy'), done = function () { c.textContent = 'Copied ✓'; setTimeout(function () { c.textContent = 'Copy address'; }, 1800); };
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, done); else done();
+    });
+  })();
+
   // 404: search every page
   var q = d.getElementById('nf-q'), res = d.getElementById('nf-res');
   if (q && res) {
