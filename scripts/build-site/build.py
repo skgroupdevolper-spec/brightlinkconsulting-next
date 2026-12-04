@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '65'
+ASSETS_V = '66'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1027,6 +1027,9 @@ def size_cards(html):
 
 
 def write(path, html):
+    # content pages: start the footer's moving brand name (the main HTML pages start it with their own engine)
+    if '/blc/dc-runtime.js' not in html and 'data-3d=' in html and '/blc/dc-static.js' not in html:
+        html = html.replace('<script src="/blc/w-motion.js', '<script src="/blc/dc-static.js?v=%s" defer></script><script src="/blc/w-motion.js' % ASSETS_V, 1)
     html = chapters(html)
     html = dedupe_lists(html)
     # footer: glossary and sitemap links (every page)
