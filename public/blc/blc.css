@@ -1937,3 +1937,20 @@ body:is(.pv-2,.pv-5) .blc-hero .hx-photo.hx-draw{width:min(820px,86vw)!important
 body:is(.pv-2,.pv-5) .blc-hero .hx-photo.hx-draw .ill{max-height:min(400px,46vh)}
 body:is(.pv-2,.pv-5) .blc-hero .hx-photo.hx-draw{width:min(700px,86vw)!important;padding:14px 20px!important}
 body:is(.pv-2,.pv-5) .blc-hero .hx-photo.hx-draw .ill{max-height:min(460px,56vh)!important}
+
+/* card deck stays inside its own column */
+.blc-deck-stage{overflow:hidden;padding:18px 0 30px!important;contain:paint}
+/* picture badges sit inside the picture: never cut at the top, never over the text beside it */
+.blc-fig-badges .fb1{top:14px!important;left:14px!important}
+.blc-fig-badges .fb2{bottom:14px!important;right:14px!important}
+@media (max-width:700px){.blc-fig-badges .fb1{top:8px!important;left:8px!important}.blc-fig-badges .fb2{bottom:8px!important;right:8px!important}}
+/* buttons never touch the heading or text that follows */
+.blc-btns{margin-bottom:clamp(26px,3vw,40px)!important}
+.blc-btns + :is(h1,h2,h3,h4,h5,h6),.blc-btns + .blc-anchor + :is(h2,h3,h4){margin-top:clamp(40px,4.4vw,64px)!important}
+
+/* boxes inside a half-width column: one per row when the column is narrow, so words never break */
+.blc-cols>.blc-col{container-type:inline-size}
+@container (max-width:640px){
+ .blc-cards:not(.blc-deck){grid-template-columns:minmax(0,1fr)!important}
+ .blc-cards:not(.blc-deck)>*{grid-column:auto!important;max-width:none!important;flex:1 1 100%!important}
+}
