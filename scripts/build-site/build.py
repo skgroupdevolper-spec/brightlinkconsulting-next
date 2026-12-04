@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '32'
+ASSETS_V = '35'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -710,16 +710,36 @@ def rhythm(html, path):
     return html
 
 
-PAGE_STYLES = 10
+PAGE_STYLES = 12
+# pages next to each other (in the menu, in a family, in the blog list) never share a design:
+# designs are dealt out in order, like cards
+_ORDER = {}
+for _i, _p in enumerate(sorted(q['path'] for q in pages)):
+    _ORDER.setdefault(_p, _i)
+for _i, _p in enumerate(q['path'] for q in sorted(posts, key=lambda x: x.get('date', ''), reverse=True)):
+    _ORDER.setdefault(_p, _i * 5)   # 5 and 12 share no factor: the blog list walks through every design
 
 
 def page_style(path):
     """every content page gets its own look (one of the website's page designs), always the same one for that page"""
+    if path in _ORDER:
+        return _ORDER[path] % PAGE_STYLES
     import hashlib
     return int(hashlib.md5(path.encode()).hexdigest(), 16) % PAGE_STYLES
 
 
+def dedupe_lists(html):
+    """old pages repeat a point's sentence in a sub-list right under it: keep it once"""
+    def norm(t):
+        return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', t)).strip().lower()
+    def fix(m):
+        inner = norm(m.group(2))
+        return m.group(1) if inner and inner in norm(m.group(1)) else m.group(0)
+    return re.sub(r'(<li>(?:(?!</?li[ >]|<ul).)*?)<ul class="blc-list"><li>((?:(?!</?li[ >]|<ul).)*?)</li></ul>', fix, html, flags=re.S)
+
+
 def write(path, html):
+    html = dedupe_lists(html)
     # footer: glossary and sitemap links (every page)
     html = html.replace('>FAQs</a></div>', '>FAQs</a><a class="bl-flink" href="/glossary/" style="display: flex; align-items: center; gap: 8px">Glossary</a><a class="bl-flink" href="/sitemap/" style="display: flex; align-items: center; gap: 8px">Sitemap</a></div>')
     if 'blc-sec' in html:

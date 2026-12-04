@@ -396,6 +396,34 @@
   }
   d.readyState === 'loading' ? d.addEventListener('DOMContentLoaded', reveal) : reveal();
 
+
+  // scroll feeling: every section knows how far it has been read (--sp 0→1) and how far it has been left behind (--lv);
+  // the hero knows how far you have scrolled away from it (--hp). The page designs use these in blc.css.
+  (function () {
+    var b = d.body;
+    if (!b.classList.contains('pv') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var secs = [].slice.call(d.querySelectorAll('.blc-sec')), hero = d.querySelector('.blc-hero');
+    var rails = b.classList.contains('pv-6') && innerWidth > 1024 ? [].slice.call(d.querySelectorAll('.blc-cards')) : [];
+    var busy = false, cl = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+    function frame() {
+      busy = false;
+      var H = innerHeight;
+      if (hero) { var hr = hero.getBoundingClientRect(); hero.style.setProperty('--hp', cl(-hr.top / Math.max(1, hr.height)).toFixed(3)); }
+      secs.forEach(function (s) {
+        var r = s.getBoundingClientRect();
+        if (r.bottom < -200 || r.top > H + 200) return;
+        s.style.setProperty('--sp', cl((H - r.top) / (H + r.height)).toFixed(3));
+        s.style.setProperty('--lv', cl((H * .45 - r.bottom) / (H * .45)).toFixed(3));
+      });
+      rails.forEach(function (c) {
+        var m = c.scrollWidth - c.clientWidth; if (m < 8 || c.matches(':hover')) return;
+        var r = c.getBoundingClientRect(); c.scrollLeft = cl((H * .85 - r.top) / (H * .7)) * m;
+      });
+    }
+    function ask() { if (!busy) { busy = true; requestAnimationFrame(frame); } }
+    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); frame();
+  })();
+
   // 404: search every page
   var q = d.getElementById('nf-q'), res = d.getElementById('nf-res');
   if (q && res) {
