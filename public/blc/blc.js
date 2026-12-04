@@ -353,10 +353,32 @@
   if (d.fonts && d.fonts.ready) d.fonts.ready.then(fitHeader);
   setTimeout(fitHeader, 900); setTimeout(fitHeader, 2500);
 
+  // section headings come in word by word
+  (function () {
+    if (!d.body.classList.contains('blc-content') || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var hs = [].slice.call(d.querySelectorAll('.blc-sec h2, .blc-hero h1'));
+    var io4 = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('wr-in'); io4.unobserve(en.target); } }); }, { threshold: .3 });
+    hs.forEach(function (h) {
+      var k = 0;
+      (function walk(n) {
+        [].slice.call(n.childNodes).forEach(function (c) {
+          if (c.nodeType === 3) {
+            if (!c.textContent.trim()) return;
+            var f = d.createDocumentFragment();
+            c.textContent.split(/(\s+)/).forEach(function (w) { if (!w) return; if (/^\s+$/.test(w)) { f.appendChild(d.createTextNode(w)); return; } var sp = d.createElement('span'); sp.className = 'wr'; sp.style.setProperty('--i', k++); sp.textContent = w; f.appendChild(sp); });
+            c.parentNode.replaceChild(f, c);
+          } else if (c.nodeType === 1 && !/^(SVG|IMG|BR)$/i.test(c.tagName)) walk(c);
+        });
+      })(h);
+      h.classList.remove('blc-anim');
+      io4.observe(h);
+    });
+  })();
+
   // words and boxes come in as the page scrolls (as on the home page)
   function reveal() {
     if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var sel = '.blc-sec h2,.blc-sec h3,.blc-sec h4,.blc-sec h5,.blc-sec p,.blc-sec li,.blc-sec .blc-card,.blc-sec .blc-colcard,.blc-sec .blc-fig,.blc-sec .blc-btns,.blc-sec .blc-acc,.blc-sec .blc-table,.blc-sec .blc-quote,.blc-dir-head,.blc-hero-in>*';
+    var sel = '.blc-sec h3,.blc-sec h4,.blc-sec h5,.blc-sec p,.blc-sec li,.blc-sec .blc-card,.blc-sec .blc-colcard,.blc-sec .blc-fig,.blc-sec .blc-btns,.blc-sec .blc-acc,.blc-sec .blc-table,.blc-sec .blc-quote,.blc-dir-head,.blc-hero-in>*';
     var els = [].slice.call(d.querySelectorAll(sel)).filter(function (e) { return !e.closest('.blc-colcard,.blc-card,.blc-acc,.blc-table') || e.matches('.blc-colcard,.blc-card,.blc-acc,.blc-table'); });
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (en) {

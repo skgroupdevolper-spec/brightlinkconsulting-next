@@ -905,3 +905,15 @@ header nav[aria-label="Main"]{position:relative}
 .pv-0 .blc-chipsrow span{background:#fff!important;border-color:rgba(20,16,18,.1)!important;color:#141012!important}
 .pv-0 .blc-hero .blc-btn-2{background:#141012!important;color:#fff!important}
 .sm .sm-g h2.sm-h{font-size:20px!important;line-height:1.2!important;margin:0 0 12px!important}
+/* calmer type: fewer heavy words */
+.blc-content .blc-sec strong,.blc-content .blc-sec b{font-weight:600}
+.blc-content .blc-sec p strong{color:#141012}
+.blc-content .blc-sec h2{font-weight:700!important}
+.blc-content .blc-sec h3{font-weight:650}
+/* headings come in word by word */
+.wr{display:inline-block;opacity:0;transform:translateY(.45em) rotate(2deg);filter:blur(3px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1),filter .6s;transition-delay:calc(var(--i) * 45ms)}
+.wr-in .wr{opacity:1;transform:none;filter:none}
+/* pictures: gentle zoom on hover */
+.blc-sec .blc-fig{overflow:hidden;border-radius:28px}
+.blc-sec .blc-fig img.blc-img{transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.blc-sec .blc-fig:hover img.blc-img{transform:scale(1.04)}
