@@ -128,14 +128,25 @@
     // tilt
     frame.addEventListener('pointermove', (e) => { const r = frame.getBoundingClientRect(); const nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5; frame.style.setProperty('--dbk-ry', (nx * 6).toFixed(2) + 'deg'); frame.style.setProperty('--dbk-rx', (-ny * 5).toFixed(2) + 'deg'); });
     frame.addEventListener('pointerleave', () => { frame.style.setProperty('--dbk-ry', '0deg'); frame.style.setProperty('--dbk-rx', '0deg'); });
-    // zoom
+    // zoom: opens above everything; certificate scans show the real image, large
+    document.body.appendChild(lb);
     let zoom = 1;
+    const SCAN_AT = { 2: 'det', 4: 'vat', 6: 'chamber' };
     $('.dbk-zoom').addEventListener('click', () => {
       const k = Math.round(target); const P = pagesHTML(); const idx = k <= 0 ? 0 : k >= L ? 2 * L - 1 : 2 * k;
-      lbIn.innerHTML = P[idx]; zoom = 1; lbIn.style.transform = ''; lb.classList.add('on');
+      const left = k > 0 && k < L ? 2 * k - 1 : -1;
+      const pick = SCAN_AT[idx] ? idx : SCAN_AT[left] ? left : -1;
+      lb.classList.toggle('is-scan', pick > 0);
+      lbIn.innerHTML = pick > 0
+        ? `<img src="${scans[SCAN_AT[pick]]}" alt="${esc(DOCS[SCAN_AT[pick]].t)}"><span class="dbk-lb-ok">✓ Verified · ${esc(DOCS[SCAN_AT[pick]].t)}</span>`
+        : P[idx];
+      zoom = 1; lbIn.style.transform = ''; lb.classList.add('on'); document.documentElement.classList.add('dbk-lb-open');
     });
-    lb.addEventListener('click', (e) => { if (e.target === lb) lb.classList.remove('on'); else { zoom = zoom === 1 ? 1.7 : 1; lbIn.style.transform = `scale(${zoom})`; } });
-    const onEsc = (e) => { if (e.key === 'Escape') lb.classList.remove('on'); }; window.addEventListener('keydown', onEsc);
+    book.addEventListener('click', (e) => { if (e.target.closest('.dbk-scan')) $('.dbk-zoom').click(); });
+    const closeLb = () => { lb.classList.remove('on'); document.documentElement.classList.remove('dbk-lb-open'); };
+    lb.insertAdjacentHTML('beforeend', '<button class="dbk-lb-x" type="button" aria-label="Close">✕</button>');
+    lb.addEventListener('click', (e) => { if (e.target === lb || e.target.closest('.dbk-lb-x')) closeLb(); else if (!lb.classList.contains('is-scan')) { zoom = zoom === 1 ? 1.5 : 1; lbIn.style.transform = `scale(${zoom})`; } });
+    const onEsc = (e) => { if (e.key === 'Escape') closeLb(); }; window.addEventListener('keydown', onEsc);
     // import scans
     $('.dbk-file').addEventListener('change', (e) => {
       const files = [...e.target.files].filter((f) => f.type.startsWith('image/')).slice(0, 3);
@@ -145,7 +156,7 @@
     build(); fromScroll();
     window.__docsGo = (id) => { const k = { det: 1, vat: 2, chamber: 3 }[id] || 1; scrollToStep(k); };
     return function dispose() {
-      disposed = true; cancelAnimationFrame(raf); window.removeEventListener('scroll', fromScroll); window.removeEventListener('resize', fromScroll); window.removeEventListener('keydown', onKey); window.removeEventListener('keydown', onEsc);
+      disposed = true; lb.remove(); cancelAnimationFrame(raf); window.removeEventListener('scroll', fromScroll); window.removeEventListener('resize', fromScroll); window.removeEventListener('keydown', onKey); window.removeEventListener('keydown', onEsc);
       if (window.__docsGo) delete window.__docsGo;
     };
   }

@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '83'
+ASSETS_V = '84'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1184,6 +1184,58 @@ def real_documents(html):
     return re.sub(r'data-doc="(\w+)"(?:(?!</button>).)*?(<div class="fr-doc">(?:(?!</button>).)*?</div>)(?=</div></div>)', fix, html, flags=re.S)
 
 
+def prune_template(html):
+    """a template page carries every page's design; only the part for this page is kept (much smaller pages)"""
+    i = html.find('<template id="dc-template">')
+    m = re.search(r'__BL_PAGE="([a-z]+)"', html)
+    if i < 0 or not m:
+        return html
+    flags = {'home': 'isHome', 'about': 'isAbout', 'services': 'isServices', 'golden': 'isGolden', 'setup': 'isSetup',
+             'visas': 'isVisas', 'blog': 'isBlog', 'contact': 'isContact'}
+    keep = flags.get(m.group(1))
+    end = html.find('</template>', i)
+    head, tpl, tail = html[:i], html[i:], ''
+    for page, flag in flags.items():
+        if flag == keep:
+            continue
+        while True:
+            a = tpl.find('<sc-if value="{{ %s }}"' % flag)
+            if a < 0:
+                break
+            depth, p = 0, a
+            while True:
+                o = tpl.find('<sc-if', p + 1); c = tpl.find('</sc-if>', p + 1)
+                if c < 0:
+                    break
+                if 0 <= o < c:
+                    depth += 1; p = o
+                else:
+                    if depth == 0:
+                        tpl = tpl[:a] + tpl[c + 8:]
+                        break
+                    depth -= 1; p = c
+            if c < 0:
+                break
+    return head + tpl
+
+
+def only_needed_scripts(html):
+    """each page loads only the widget scripts it actually uses (faster pages)"""
+    used = set(re.findall(r'data-3d="([a-z0-9]+)"', prune_template(html)))
+    need = {'w-book.js': {'docs'}, 'w-team.js': {'team'}, 'w-golden.js': {'cine', 'cyl'},
+            'w-directory.js': {'herofx', 'svcdir', 'faqtabs', 'sand', 'sandcta'},
+            'w-globe.mjs': {'globe', 'heroglobe'}, 'w-library.mjs': {'shelf'}}
+    for name, kinds in need.items():
+        if not used & kinds:
+            html = re.sub(r'<script[^>]*src="/blc/%s\?v=[^"]*"[^>]*></script>\n?' % re.escape(name), '', html)
+    if not used & {'globe', 'heroglobe', 'shelf'}:
+        html = re.sub(r'<script type="importmap">.*?</script>\n?', '', html, flags=re.S)
+        html = re.sub(r'<link rel="preconnect" href="https://cdn.jsdelivr.net"[^>]*>\n?', '', html)
+    # the mouse-following smoke ran a WebGL simulation on every page: removed for speed
+    html = re.sub(r'<script[^>]*src="/blc/blc-smoke.js\?v=[^"]*"[^>]*></script>\n?', '', html)
+    return html
+
+
 def write(path, html):
     # content pages: start the footer's moving brand name (the main HTML pages start it with their own engine)
     if '/blc/dc-runtime.js' not in html and 'data-3d=' in html and '/blc/dc-static.js' not in html:
@@ -1242,6 +1294,8 @@ def write(path, html):
     html = no_outside_pictures(html, path)
     html = footer_extras(html)
     html = real_documents(html)
+    html = prune_template(html)
+    html = only_needed_scripts(html)
     for _ in range(6):
         html = re.sub(r'<mark>(\s*)<mark>((?:(?!<mark>).)*?)</mark>(\s*)</mark>', r'<mark>\1\2\3</mark>', html, flags=re.S)
     d = os.path.join(EN, path.strip('/'))

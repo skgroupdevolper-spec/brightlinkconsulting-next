@@ -222,7 +222,7 @@ export function mountShelf(host) {
   function buildBook(s, index) {
     const root = new THREE.Group(); const motion = new THREE.Group(); root.add(motion);
     const { w, h, d } = s; const board = 0.03;
-    const cover = coverTexture(s), spine = spineTexture(s), pages = pageTextures(s), endp = endpaperTexture(s);
+    const cover = coverTexture(s), spine = spineTexture(s), pages = Array.from({ length: 6 }, () => blankPage()), endp = endpaperTexture(s);
     const cloth = new THREE.MeshPhysicalMaterial({ color: s.color, roughness: 0.82, metalness: 0.02, sheen: 0.4, sheenRoughness: 0.7, sheenColor: new THREE.Color(s.foil), transparent: true });
     const coverMat = new THREE.MeshPhysicalMaterial({ map: cover, roughness: 0.78, metalness: 0.04, clearcoat: 0.12, clearcoatRoughness: 0.6, sheen: 0.3, sheenRoughness: 0.8, transparent: true });
     const spineMat = new THREE.MeshPhysicalMaterial({ map: spine, roughness: 0.8, metalness: 0.03, sheen: 0.3, transparent: true });
@@ -270,8 +270,11 @@ export function mountShelf(host) {
     const shMat = new THREE.MeshBasicMaterial({ color: 0x1a0c08, alphaMap: shadowTex, transparent: true, opacity: 0.35, depthWrite: false }); mats.push(shMat);
     const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), shMat); geos.push(shadow.geometry); shadow.rotation.x = -Math.PI / 2; shadow.scale.set(w * 1.3, d * 2.6, 1); shadow.position.y = -h / 2 - 0.012; root.add(shadow);
     const fade = [cloth, coverMat, spineMat, endMat, edgeMat, paperMat, ...pageMats];
-    return { s, root, motion, front, leaves, hit, shadow, fade, opacity: 1, lastOffset: null };
+    return { s, root, motion, front, leaves, hit, shadow, fade, pageMats, painted: false, opacity: 1, lastOffset: null };
   }
+  let blankTex = null;
+  function blankPage() { if (!blankTex) { const [c, g] = canvasOf(64, 96); g.fillStyle = '#f6f1e7'; g.fillRect(0, 0, 64, 96); blankTex = tex(c); } return blankTex; }
+  function paintPages(b) { if (b.painted) return; b.painted = true; const tx = pageTextures(b.s); b.pageMats.forEach((m, i) => { if (!tx[i]) return; m.map = tx[i]; m.emissiveMap = tx[i]; m.needsUpdate = true; }); }
 
   function bendLeaf(leaf, target, dt) {
     leaf.curve = dt > 0 ? damp(leaf.curve, target, 12, dt) : target;
@@ -350,7 +353,7 @@ export function mountShelf(host) {
     ui.wa.href = '/portal/apply?service=' + encodeURIComponent(s.title);
   }
   function openDetail() {
-    if (mode !== 'shelf') return; mode = 'opening'; t = 0; open = false; spread = 0; active = books[sel];
+    if (mode !== 'shelf') return; mode = 'opening'; t = 0; open = false; spread = 0; active = books[sel]; paintPages(active);
     fillDetail(active.s); updatePageUI(); root.classList.add('is-detail'); ui.detail.setAttribute('aria-hidden', 'false');
     active.root.updateWorldMatrix(true, true); active.root.matrixWorld.decompose(fromPos, fromQuat, fromScale);
     scene.add(active.root); active.root.position.copy(fromPos); active.root.quaternion.copy(fromQuat); active.root.scale.copy(fromScale); active.shadow.visible = false;

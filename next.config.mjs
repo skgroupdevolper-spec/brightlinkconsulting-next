@@ -37,6 +37,11 @@ const nextConfig = {
     return [
       ...versioned,
       { source: '/brand/:path*', headers: week },
+      // the new site's styles, scripts, drawings and pictures: versioned files for a year, the rest for a week
+      { source: '/blc/:path*', headers: week },
+      { source: '/blc/:path*', has: [{ type: 'query', key: 'v' }], headers: year },
+      { source: '/wp-content/:path*', headers: week },
+      { source: '/fonts/:path*', headers: year },
       { source: '/:path*', has: [{ type: 'host', value: '(staging\\..*|.*\\.1wp\\.site)' }], headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
     ];
   },
