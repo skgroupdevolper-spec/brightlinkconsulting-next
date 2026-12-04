@@ -491,6 +491,45 @@
     });
   })();
 
+
+  // stacked slides: each box sits a little lower than the one before
+  [].forEach.call(d.querySelectorAll('.blc-stack'), function (g) {
+    [].forEach.call(g.children, function (c, i) { c.style.setProperty('--k', i); c.setAttribute('data-step', ('0' + (i + 1)).slice(-2) + ' / ' + ('0' + g.children.length).slice(-2)); });
+  });
+  // fanned card deck: swipe, tap a side card, or use the arrow keys
+  [].forEach.call(d.querySelectorAll('.blc-cards.blc-deck'), function (g) {
+    var cards = [].slice.call(g.children), n = cards.length, at = Math.floor(n / 2);
+    var wrap = d.createElement('div'); wrap.className = 'blc-deck-wrap';
+    var stage = d.createElement('div'); stage.className = 'blc-deck-stage';
+    g.parentNode.insertBefore(wrap, g); stage.appendChild(g); wrap.appendChild(stage);
+    var nav = d.createElement('div'); nav.className = 'blc-deck-nav';
+    nav.innerHTML = '<button type="button" aria-label="Previous">&larr;</button><small>Swipe, tap or use &larr; &rarr; keys</small><button type="button" aria-label="Next">&rarr;</button>';
+    wrap.appendChild(nav);
+    cards.forEach(function (c) { if (!c.querySelector('.blc-deck-ok')) { var s = d.createElement('span'); s.className = 'blc-deck-ok'; s.textContent = '✓ We handle this'; c.appendChild(s); } });
+    function lay() {
+      var w = Math.min(innerWidth, 1200), step = w < 700 ? 46 : 150, H = 0;
+      cards.forEach(function (c, i) {
+        var o = i - at; if (o > n / 2) o -= n; if (o < -n / 2) o += n;
+        var a = Math.abs(o);
+        c.style.setProperty('transform', 'translateX(' + (o * step) + 'px) translateY(' + (a * 26) + 'px) rotate(' + (o * 7) + 'deg) scale(' + (1 - a * .07) + ')', 'important'); c.classList.remove('blc-anim');
+        c.style.zIndex = 20 - a; c.style.setProperty('opacity', a > 2 ? '0' : '1', 'important'); c.style.pointerEvents = a > 2 ? 'none' : 'auto';
+        c.classList.toggle('is-front', o === 0); c.setAttribute('aria-hidden', o === 0 ? 'false' : 'true');
+        H = Math.max(H, c.offsetHeight);
+      });
+      stage.style.setProperty('--dh', (H + 70) + 'px');
+    }
+    function go(k) { at = (at + k + n) % n; lay(); }
+    nav.firstChild.addEventListener('click', function () { go(-1); });
+    nav.lastChild.addEventListener('click', function () { go(1); });
+    cards.forEach(function (c, i) { c.addEventListener('click', function () { if (i !== at) { at = i; lay(); } }); });
+    wrap.tabIndex = 0;
+    wrap.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); });
+    var x0 = null;
+    stage.addEventListener('pointerdown', function (e) { x0 = e.clientX; });
+    stage.addEventListener('pointerup', function (e) { if (x0 !== null && Math.abs(e.clientX - x0) > 40) go(e.clientX < x0 ? 1 : -1); x0 = null; });
+    addEventListener('resize', lay); lay(); setTimeout(lay, 600);
+  });
+
   // 404: search every page
   var q = d.getElementById('nf-q'), res = d.getElementById('nf-res');
   if (q && res) {

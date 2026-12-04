@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '54'
+ASSETS_V = '65'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -831,7 +831,8 @@ def balance_cols(html):
         bal = all(x.count('<%s' % t) == x.count('</%s>' % t) for x in parts for t in ('li', 'ul', 'ol', 'p', 'blockquote', 'table'))
         if not bal or len(parts) < 4 or any(len(plain(x)) > 650 or '<div' in x or '<figure' in x for x in parts):
             return m.group(0)
-        return '<div class="blc-cards blc-h3cards">%s</div>' % ''.join('<div class="blc-card">%s</div>' % x for x in parts)
+        wide = ' blc-h3cards-wide' if max(len(plain(x)) for x in parts) > 300 else ''
+        return '<div class="blc-cards blc-h3cards%s">%s</div>' % (wide, ''.join('<div class="blc-card">%s</div>' % x for x in parts))
     html = re.sub(r'(?:<h3[ >](?:(?!<h2|<h3[ >]|<section|</section|<div|</div).)*){4,}', grid, html, flags=re.S)
     return html
 
@@ -908,8 +909,124 @@ def site_footer():
     return _FOOTER[0]
 
 
+def tidy_boxes(html, path=''):
+    """box rows sized by how much they hold: long boxes become wide panels (text in two columns),
+    medium ones two or three to a row; text-only sections get a centred reading column;
+    the empty space under a left-hand heading gets a small "ask an advisor" card"""
+    out, pos = [], 0
+    for m in re.finditer(r'<div class="blc-cols blc-cols-([3-6])">', html):
+        if m.start() < pos:
+            continue
+        end = div_end(html, m.start())
+        inner = html[m.end():end - 6]
+        cols, p = [], 0
+        while True:
+            k = inner.find('<div class="blc-col', p)
+            if k < 0:
+                break
+            e = div_end(inner, k)
+            cols.append(inner[k:e]); p = e
+        lens = [len(plain(c)) for c in cols] or [0]
+        media = '<img' in inner or 'class="ill"' in inner or 'blc-visual' in inner
+        cls = ''
+        if not media and max(lens) > 850:
+            cls = ' blc-cols-long'
+        elif not media and sum(lens) / len(lens) > 360:
+            cls = ' blc-cols-mid'
+        if cls:
+            out.append(html[pos:m.start()]); out.append('<div class="blc-cols blc-cols-%s%s">' % (m.group(1), cls)); pos = m.end()
+    out.append(html[pos:])
+    html = ''.join(out)
+    if 'blc-article' in html:
+        return html
+    # text-only sections: one centred reading column
+    def narrow(m):
+        body = m.group(2)
+        if re.search(r'blc-cols|blc-cards|blc-fig|<img|<iframe|<table|blc-edit-g|blc-steps|blc-vsteps|blc-dgrid|blc-flow|class="ill"|blc-office|blc-gs|gs-|sm-|blc-accs', body):
+            return m.group(0)
+        if len(plain(body)) < 220:
+            return m.group(0)
+        return m.group(1).replace('<div class="blc-wrap">', '<div class="blc-wrap blc-narrow">', 1) + body
+    html = re.sub(r'(<section class="blc-sec(?! blc-ctasec)[^"]*"[^>]*><div class="blc-wrap">)(.*?)(?=</div></section>)', narrow, html, flags=re.S)
+    # heading-left sections with a long text: a small advisor card under the heading (2 per page at most)
+    n = [0]
+    def card(m):
+        if n[0] >= 2 or 'class="ill"' in m.group(1) or len(plain(m.group(2))) < 900:
+            return m.group(0)
+        n[0] += 1
+        c = ('<div class="blc-askcard"><b>Questions about this?</b><p>An advisor answers on WhatsApp, usually within the hour.</p>'
+             '<div><a href="https://wa.me/971566556645" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+971566556645">Call</a></div></div>')
+        return m.group(1) + c + '</div>' + m.group(2)
+    html = re.sub(r'(<div class="blc-edit-h">(?:(?!</div>).)*?)</div>(<div class="blc-edit-b">(?:(?!<section).)*)', card, html, flags=re.S)
+    return html
+
+
+def showcase(html, path):
+    """the home page's best touches on content pages, a different one per design:
+    floating badges on the first picture, stacked slides that pile up as you scroll, and a fanned card deck"""
+    if 'blc-article' in html:
+        return html
+    v = page_style(path)
+    # floating badges on the first picture that sits beside text
+    html = re.sub(r'(<div class="blc-col"><figure class="blc-fig)(">.*?)(</figure>)',
+                  lambda m: m.group(1) + ' blc-fig-badges' + m.group(2) +
+                  '<span class="fb fb1"><i>★</i><span><b>Rated 4.9 / 5</b><small>Google reviews</small></span></span>'
+                  '<span class="fb fb2"><i>✓</i><span><b>5,500+ visas</b><small>issued for clients</small></span></span>' + m.group(3),
+                  html, count=1, flags=re.S)
+    def kids(start):
+        end = div_end(html, start)
+        inner = html[html.find('>', start) + 1:end - 6]
+        out, p = [], 0
+        while True:
+            k = inner.find('<div class="blc-card', p)
+            if k < 0:
+                break
+            e = div_end(inner, k)
+            out.append(inner[k:e]); p = e
+        return out
+    done = False
+    for m in re.finditer(r'<div class="blc-cards( blc-h3cards)?">', html):
+        cards = kids(m.start())
+        if not cards:
+            continue
+        lens = [len(plain(c)) for c in cards]
+        if v in (3, 8, 11) and 4 <= len(cards) <= 8 and max(lens) <= 280 and '<img' not in ''.join(cards):
+            cls = 'blc-deck'
+        elif v in (1, 4, 7, 10) and 3 <= len(cards) <= 8 and max(lens) <= 650 and min(lens) >= 110:
+            cls = 'blc-stack'
+        else:
+            continue
+        html = html[:m.start()] + m.group(0).replace('class="blc-cards', 'class="blc-cards ' + cls, 1) + html[m.end():]
+        done = True
+        break
+    return html
+
+
+def size_cards(html):
+    """card rows sized by what the cards hold: long cards two to a row, very long ones as wide panels"""
+    out, pos = [], 0
+    for m in re.finditer(r'<div class="blc-cards((?: [a-z0-9-]+)*)">', html):
+        if m.start() < pos or re.search(r'blc-deck|blc-stack|blc-h3cards', m.group(1)):
+            continue
+        end = div_end(html, m.start())
+        inner = html[m.end():end - 6]
+        lens, p = [], 0
+        while True:
+            k = inner.find('<div class="blc-card', p)
+            if k < 0:
+                break
+            e = div_end(inner, k)
+            lens.append(len(plain(inner[k:e]))); p = e
+        if not lens:
+            continue
+        cls = ' blc-cards-panel' if max(lens) > 900 else ' blc-cards-wide' if max(lens) > 300 else ''
+        if cls:
+            out.append(html[pos:m.start()]); out.append('<div class="blc-cards%s%s">' % (m.group(1), cls)); pos = m.end()
+    out.append(html[pos:])
+    return ''.join(out)
+
+
 def write(path, html):
-    html = re.sub(r'<footer\b.*?</footer>', lambda m: site_footer(), html, flags=re.S)
     html = chapters(html)
     html = dedupe_lists(html)
     # footer: glossary and sitemap links (every page)
@@ -953,6 +1070,9 @@ def write(path, html):
     html = balance_cols(html)
     html = dedupe_ctas(html)
     html = more_drawings(html, path)
+    html = tidy_boxes(html, path)
+    html = showcase(html, path)
+    html = size_cards(html)
     for _ in range(6):
         html = re.sub(r'<mark>(\s*)<mark>((?:(?!<mark>).)*?)</mark>(\s*)</mark>', r'<mark>\1\2\3</mark>', html, flags=re.S)
     d = os.path.join(EN, path.strip('/'))
