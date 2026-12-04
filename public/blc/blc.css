@@ -1411,3 +1411,71 @@ body.blc-content .blc-table table{width:100%}
 /* design 6: boxes in a full grid (the sliding rail showed half-cut boxes) */
 body.pv-6 .blc-cards{display:grid!important;flex-wrap:wrap!important;overflow:visible!important;-webkit-mask:none!important;mask:none!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))!important;padding:0!important}
 body.pv-6 .blc-cards>*{flex:none!important;width:auto!important}
+
+/* ===================== footer: white and soft red ===================== */
+footer.bf{position:relative;background:linear-gradient(180deg,#FFF6F7 0,#fff 260px)!important;color:#4b4245!important;border-top:1px solid #f4e1e4;padding:0 0 26px;font-family:'Geist',system-ui,sans-serif;overflow:hidden}
+.bf-in{max-width:1240px;margin:0 auto;padding:0 4vw}
+@media (min-width:901px){.bf-in{max-width:min(1240px,calc(100vw - 220px));padding:0}}
+.bf h2,.bf h3{font-family:'Geist',sans-serif;color:#1f1a1c!important;letter-spacing:-.01em}
+.bf-cta{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin:-1px 0 0;transform:translateY(0);padding:34px 38px;border-radius:0 0 28px 28px;background:linear-gradient(120deg,#EB2433,#d61d2c 60%,#ff5a66);color:#fff;box-shadow:0 24px 50px -34px rgba(235,36,51,.7)}
+.bf-cta h2{margin:0 0 6px!important;font-size:clamp(24px,2.6vw,34px)!important;font-weight:700!important;color:#fff!important}
+.bf-cta p{margin:0;color:rgba(255,255,255,.9)!important;max-width:620px;line-height:1.55}
+.bf-cta-b{display:flex;gap:12px;flex-wrap:wrap}
+.bf-btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:999px;background:#fff;color:#C4121F!important;font-weight:600;font-size:15px;text-decoration:none!important;transition:transform .25s,box-shadow .25s}
+.bf-btn *{color:#C4121F!important}
+.bf-btn:hover{transform:translateY(-2px);box-shadow:0 14px 26px -14px rgba(0,0,0,.35)}
+.bf-btn-2{background:transparent;border:1.5px solid rgba(255,255,255,.75);color:#fff!important}
+.bf-btn-2:hover{background:rgba(255,255,255,.12)}
+.bf-grid{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:34px;padding:54px 0 36px}
+.bf-logo img{height:44px;width:auto;display:block}
+.bf-brand p{margin:16px 0 16px;font-size:14.5px;line-height:1.6;color:#5a4f52!important;max-width:340px}
+.bf-badges{display:flex;flex-wrap:wrap;gap:8px}
+.bf-badge{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#fff;border:1px solid #f1e0e3;font-size:13px;color:#3a3134}
+.bf-badge b{color:#1f1a1c}.bf-badge svg{color:#EB2433}
+.bf-g{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;border:1px solid #eee;color:#EA4335!important;font-size:12px}
+.bf-stars{color:#f5a623;letter-spacing:1px;font-size:12px}
+.bf-socs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.bf-soc{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#FFF0F2;color:#C4121F!important;transition:background .25s,color .25s,transform .25s}
+.bf-soc svg{width:18px;height:18px;fill:currentColor}
+.bf-soc:hover{background:#EB2433;color:#fff!important;transform:translateY(-3px)}
+.bf-col h3{font-size:15px!important;font-weight:700!important;margin:6px 0 14px!important}
+.bf-col ul{list-style:none!important;margin:0!important;padding:0!important;display:grid;gap:9px}
+.bf-col li{margin:0!important;padding:0!important;background:none!important;border:0!important}
+.bf-col li:before{display:none!important}
+.bf-link{color:#5a4f52!important;font-size:14.5px;text-decoration:none!important;transition:color .2s,padding .2s;display:inline-block}
+.bf-link:hover{color:#EB2433!important;padding-left:4px}
+.bf-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:0 0 30px}
+.bf-card{display:flex;align-items:center;gap:12px;padding:15px 16px;border-radius:18px;background:#fff;border:1px solid #f1e2e4;text-decoration:none!important;transition:transform .25s,border-color .25s,box-shadow .25s;min-width:0}
+.bf-card:hover{transform:translateY(-3px);border-color:#EB2433;box-shadow:0 18px 34px -26px rgba(235,36,51,.6)}
+.bf-card-ic{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#FFF0F2;color:#EB2433}
+.bf-card-ic svg{color:#EB2433!important}
+.bf-card>span:last-child{min-width:0}
+.bf-card small{display:block;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#9a8e91}
+.bf-card b{display:block;font-size:14.5px;font-weight:600;color:#1f1a1c;overflow-wrap:anywhere}
+.bf-row{display:grid;grid-template-columns:1fr 1.3fr;gap:34px;padding:28px 0;border-top:1px solid #f3e4e6;border-bottom:1px solid #f3e4e6;align-items:start}
+.bf-news h3{font-size:17px!important;margin:0 0 6px!important}
+.bf-news p{margin:0 0 14px;font-size:14px;color:#6b6164!important}
+.bf-form{display:flex;gap:8px;padding:6px;border-radius:999px;background:#fff;border:1px solid #f0dadd;max-width:460px}
+.bf-form input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:8px 14px;font:15px 'Geist',sans-serif;color:#1f1a1c}
+.bf-sub{padding:10px 20px;border-radius:999px;background:#EB2433;color:#fff!important;font-weight:600;font-size:14px;text-decoration:none!important;white-space:nowrap}
+.bf-sub:hover{background:#C4121F}
+.bf-chips{display:grid;gap:14px}
+.bf-chips small{display:block;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#9a8e91;margin-bottom:8px}
+.bf-chips>div>div{display:flex;flex-wrap:wrap;gap:6px}
+.bf-chip{padding:5px 11px;border-radius:999px;background:#fff;border:1px solid #f1e2e4;font-size:12.5px;color:#4b4245}
+.bf-bottom{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:20px 0 8px;font-size:13px;color:#7a6f72}
+.bf-legal{display:flex;flex-wrap:wrap;gap:16px;margin-left:auto}
+.bf-legal .bf-link{font-size:13px}
+.bf-top{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#EB2433;color:#fff!important;transition:transform .25s}
+.bf-top:hover{transform:translateY(-3px)}
+.bf-disc{margin:6px 0 0;font-size:12px;line-height:1.55;color:#9a8e91!important;max-width:900px}
+@media (max-width:1100px){.bf-grid{grid-template-columns:1fr 1fr 1fr}.bf-brand{grid-column:1/-1}.bf-cards{grid-template-columns:1fr 1fr}}
+@media (max-width:700px){.bf-grid{grid-template-columns:1fr 1fr;gap:26px}.bf-cards,.bf-row{grid-template-columns:1fr}.bf-cta{padding:26px 22px;border-radius:0 0 22px 22px}.bf-legal{margin-left:0}}
+/* cost calculator: red header with white words (no black) */
+.wc-head{background:linear-gradient(135deg,#EB2433,#ff5a66)!important;color:#fff!important}
+.wc-kick{color:rgba(255,255,255,.85)!important}
+.wc-head b{color:#fff!important}
+.wc-x{background:rgba(255,255,255,.2)!important;color:#fff!important}
+/* footer contact cards: the email gets a little more room */
+@media (min-width:1101px){.bf-cards{grid-template-columns:1fr 1fr 1.35fr 1fr}}
+.bf-card b{overflow-wrap:normal;word-break:normal}

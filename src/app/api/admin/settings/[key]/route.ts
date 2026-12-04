@@ -3,7 +3,7 @@ import { requireStaff } from '@/lib/auth';
 import { getSetting, saveSetting } from '@/lib/settings';
 import { MASK, SECRET_FIELDS } from '@/lib/portal/config';
 
-const KEYS = ['site', 'header', 'footer', 'smtp', 'translation', 'design', 'estimate', 'payments', 'whatsapp', 'clientMail', 'pdf', 'steps', 'portal', 'popup', 'megamenu'] as const;
+const KEYS = ['site', 'header', 'footer', 'smtp', 'translation', 'design', 'estimate', 'payments', 'whatsapp', 'clientMail', 'pdf', 'steps', 'portal', 'popup', 'megamenu', 'sitefooter'] as const;
 // settings with keys or business details: only admins see and change them
 const ADMIN_ONLY = ['smtp', 'payments', 'whatsapp'];
 type Key = (typeof KEYS)[number];

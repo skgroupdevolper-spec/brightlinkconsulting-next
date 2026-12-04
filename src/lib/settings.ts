@@ -33,10 +33,12 @@ export type PopupSettings = { enabled: boolean; badge: string; title: string; te
 export const defaultPopup: PopupSettings = { enabled: false, badge: 'Limited offer', title: 'Free Golden Visa eligibility check', text: 'Tell us about your property, salary or talent — an advisor tells you which route fits and what it really costs. No obligation.', image: '', button: 'Check my eligibility', link: '/contact-us/', button2: 'WhatsApp us', link2: 'https://wa.me/971566556645', delaySec: 8, everyDays: 3, showOn: 'all', trigger: 'time' };
 
 import { defaultMega, type MegaMenu } from './vs/megamenu';
+import { defaultSiteFooter, type SiteFooter } from './vs/sitefooter';
 
 type Map = {
   popup: PopupSettings;
   megamenu: MegaMenu;
+  sitefooter: SiteFooter;
   site: SiteSettings;
   header: HeaderSettings;
   footer: FooterSettings;
@@ -54,6 +56,7 @@ type Map = {
 const DEFAULTS: Map = {
   popup: defaultPopup,
   megamenu: defaultMega,
+  sitefooter: defaultSiteFooter,
   site: defaultSite,
   header: defaultHeader,
   footer: defaultFooter,

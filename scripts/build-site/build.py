@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '52'
+ASSETS_V = '54'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -889,7 +889,22 @@ def empty_reviews(html):
     return re.sub(r'<section class="blc-sec(?: [^"]*)?"[^>]*>(?:(?!</section>).)*?<h2[^>]*>(?:(?!</h2>).)*(?:Happy Customers|Clients Are Saying|Our Clients Say|Testimonials|Customer Reviews)(?:(?!</section>).)*</section>', fix, html, flags=re.S | re.I)
 
 
+_FOOTER = []
+
+
+def site_footer():
+    """the light footer, built by the same code the running site uses (src/lib/vs/sitefooter-render.js)"""
+    if not _FOOTER:
+        import subprocess
+        js = ("import {footerHtml} from './src/lib/vs/sitefooter-render.js';"
+              "import fs from 'fs';const d=JSON.parse(fs.readFileSync('./src/lib/vs/sitefooter-default.json','utf8'));"
+              "process.stdout.write(footerHtml(d.footer,d.icons));")
+        _FOOTER.append(subprocess.run(['node', '--input-type=module', '-e', js], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
+    return _FOOTER[0]
+
+
 def write(path, html):
+    html = re.sub(r'<footer\b.*?</footer>', lambda m: site_footer(), html, flags=re.S)
     html = chapters(html)
     html = dedupe_lists(html)
     # footer: glossary and sitemap links (every page)

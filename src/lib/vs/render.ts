@@ -4,6 +4,7 @@
 // Changes from the admin (texts, page titles, styling, header/menu/footer, pages and posts) are applied on top, only when set.
 import { applyVisual, type PageVisual } from './visual-core';
 import { applyMega } from './megamenu';
+import { applyFooter } from './sitefooter';
 import fs from 'fs';
 import path from 'path';
 import { htmlToRich, richToHtml } from './rich';
@@ -467,6 +468,13 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
       .replace(/<template id="dc-template">[\s\S]*?<\/template>/, '')
       .replace(/<script src="\/blc\/dc-runtime\.js[^"]*"><\/script>/, '<script src="/blc/dc-static.js?v=1" defer></script>');
   }
+  // the footer saved in Admin → Footer
+  try {
+    const foot = await footCached();
+    if (foot) page = applyFooter(page, foot);
+  } catch {
+    /* the built footer stays */
+  }
   // the drop-down menu saved in Admin → Menu
   try {
     const mega = await megaCached();
@@ -476,6 +484,20 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
   }
   page = withAlternates(page, p === '/' ? '' : p);
   return { kind: 'html', status: 200, body: page };
+}
+
+let FOOT_AT = 0;
+let FOOT_V: any = null;
+async function footCached() {
+  if (Date.now() - FOOT_AT > 15000) {
+    FOOT_AT = Date.now();
+    try {
+      FOOT_V = await (await import('../settings')).getSetting('sitefooter');
+    } catch {
+      FOOT_V = null;
+    }
+  }
+  return FOOT_V && FOOT_V.custom ? FOOT_V : null;
 }
 
 let MEGA_AT = 0;
