@@ -104,6 +104,52 @@
     var t = e.target.closest('a[href="#top"]');
     if (t) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); }
   });
+  // promotion pop-up (set in the admin: Pop-up)
+  (function () {
+    if (/^\/(portal|admin)/.test(location.pathname)) return;
+    var KEY = 'blc-popup-closed';
+    function esc(x) { return String(x || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    fetch('/api/popup').then(function (r) { return r.json(); }).then(function (p) {
+      if (!p || !p.enabled) return;
+      var path = location.pathname.replace(/^\/[a-z]{2}(?=\/)/, '') || '/';
+      if (p.showOn === 'home' && path !== '/') return;
+      if (p.showOn === 'services' && !/^\/(services|business-setup|golden-visa)/.test(path)) return;
+      try { var t = +localStorage.getItem(KEY) || 0; if (t && Date.now() - t < (p.everyDays || 0) * 864e5) return; if (sessionStorage.getItem(KEY)) return; } catch (e) {}
+      var shown = false;
+      function show() {
+        if (shown) return; shown = true;
+        var w = d.createElement('div'); w.className = 'blc-pop'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', p.title || 'Offer');
+        w.innerHTML = '<div class="blc-pop-bg"></div><div class="blc-pop-box">' + (p.image ? '<div class="blc-pop-img"><img src="' + esc(p.image) + '" alt=""></div>' : '') +
+          '<div class="blc-pop-b"><button type="button" class="blc-pop-x" aria-label="Close">×</button>' + (p.badge ? '<span class="blc-pop-k">' + esc(p.badge) + '</span>' : '') +
+          '<b class="blc-pop-t">' + esc(p.title) + '</b><p>' + esc(p.text) + '</p><div class="blc-pop-btns">' +
+          (p.button ? '<a class="blc-btn" href="' + esc(p.link || '/contact-us/') + '">' + esc(p.button) + '</a>' : '') +
+          (p.button2 ? '<a class="blc-btn blc-btn-2" href="' + esc(p.link2 || '#') + '"' + (/^https?:/.test(p.link2 || '') ? ' target="_blank" rel="noopener"' : '') + '>' + esc(p.button2) + '</a>' : '') +
+          '</div><button type="button" class="blc-pop-no">No thanks</button></div></div>';
+        d.body.appendChild(w);
+        requestAnimationFrame(function () { w.classList.add('on'); });
+        function close() { w.classList.remove('on'); setTimeout(function () { w.remove(); }, 400); try { localStorage.setItem(KEY, String(Date.now())); sessionStorage.setItem(KEY, '1'); } catch (e) {} }
+        w.addEventListener('click', function (e) { if (e.target.closest('.blc-pop-x,.blc-pop-no,.blc-pop-bg')) close(); else if (e.target.closest('a')) { try { localStorage.setItem(KEY, String(Date.now())); } catch (er) {} } });
+        d.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); d.removeEventListener('keydown', k); } });
+      }
+      var ms = Math.max(0, (p.delaySec || 0) * 1000);
+      if (p.trigger === 'scroll') {
+        addEventListener('scroll', function f() { if (scrollY > (d.documentElement.scrollHeight - innerHeight) * .5) { removeEventListener('scroll', f); show(); } }, { passive: true });
+      } else if (p.trigger === 'exit' && !matchMedia('(pointer: coarse)').matches) {
+        d.addEventListener('mouseout', function f(e) { if (!e.relatedTarget && e.clientY < 10) { d.removeEventListener('mouseout', f); show(); } });
+      } else setTimeout(show, ms);
+    }).catch(function () {});
+  })();
+
+  // mega menu: the family under the pointer shows its pages
+  function mmTab(btn) {
+    var mm = btn.closest('.mm'); if (!mm) return;
+    var k = btn.getAttribute('data-tab');
+    [].forEach.call(mm.querySelectorAll('.mm-tab'), function (b) { b.classList.toggle('on', b === btn); });
+    [].forEach.call(mm.querySelectorAll('.mm-pane'), function (p) { p.classList.toggle('on', p.getAttribute('data-pane') === k); });
+  }
+  d.addEventListener('pointerover', function (e) { var b = e.target.closest && e.target.closest('.mm-tab'); if (b && !b.classList.contains('on')) mmTab(b); });
+  d.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.mm-tab'); if (b) { e.preventDefault(); mmTab(b); } });
+
   // any "Apply" link drawn by the page script: the application form
   d.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a');

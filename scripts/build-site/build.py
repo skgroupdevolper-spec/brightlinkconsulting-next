@@ -14,6 +14,7 @@ from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from icons import pick, svg
+from megamenu import panel as mega_panel
 from wpclean import convert, esc, attr, local_url, first_h1, parse, clean_text  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -22,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '25'
+ASSETS_V = '27'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -725,7 +726,17 @@ def write(path, html):
         return a + m.group(2)
     html = re.sub(r'(<a [^>]*href="(?:/contact-us/|#contact|/contact/)"[^>]*>)((?:<span[^>]*>)?\s*(?:Apply now|Apply →|Apply online|Apply)\b)', apply_fix, html)
     CHEV = ' <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px"><path d="m6 9 6 6 6-6"/></svg>'
-    html = re.sub(r'(<a href="/services/"(?: onClick="\{\{ go\.services \}\}")? style="[^"]*">Services)(</a>)', lambda m: '<div class="bl-dd blc-svc-dd">%s%s%s%s</div>' % (m.group(1), CHEV, m.group(2), services_mega()), html)
+    html = re.sub(r'(<a href="/services/"(?: onClick="\{\{ go\.services \}\}")? style="[^"]*">Services)(</a>)', lambda m: '<div class="bl-dd blc-svc-dd">%s%s%s%s</div>' % (m.group(1), CHEV, m.group(2), mega_panel('company')), html)
+    html = re.sub(r'(<a href="/services/visa-services/"(?: onClick="\{\{ go\.visas \}\}")? style="[^"]*">UAE Visas)(</a>)', lambda m: '<div class="bl-dd">%s%s%s%s</div>' % (m.group(1), CHEV, m.group(2), mega_panel('visa')), html)
+    # the Golden Visa and Business Setup drop-downs open the same panel at their family
+    def swap(m, tab):
+        return m.group(1) + mega_panel(tab)
+    for href, tab in (('/golden-visa/', 'golden'), ('/business-setup/', 'company')):
+        pat = r'(<div class="bl-dd" style="position: relative">\s*<a href="%s"[^>]*>[^<]*<svg(?:(?!</svg>).)*</svg></a>\s*)<div class="bl-ddm" style="[^"]*">' % re.escape(href)
+        for mm in list(re.finditer(pat, html, flags=re.S))[::-1]:
+            st = mm.end() - len(re.search(r'<div class="bl-ddm" style="[^"]*">$', mm.group(0)).group(0))
+            en = div_end(html, st)
+            html = html[:st] + mega_panel(tab) + html[en:]
     # notes the design template left for its author
     html = re.sub(r'<p[^>]*>\s*Milestone years are placeholders[^<]*</p>', '', html)
     html = re.sub(r'>[^<>]{0,80}\(live in HTML\)<', '><', html)

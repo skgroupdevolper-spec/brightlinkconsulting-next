@@ -39,6 +39,7 @@ import {
   ListChecks,
   Wallet,
   FileStack,
+  Megaphone,
 } from 'lucide-react';
 import { Toaster, toast } from './ui';
 import { UiTranslate, UI_LANGS } from '@/components/UiTranslate';
@@ -74,6 +75,7 @@ const NAV = [
     items: [
       { href: '/admin/site-pages', label: 'Pages', icon: FileText, adminOnly: true },
       { href: '/admin/site-layout', label: 'Header, menu & footer', icon: PanelBottom, adminOnly: true },
+      { href: '/admin/popup', label: 'Pop-up (promotion)', icon: Megaphone, adminOnly: true },
       { href: '/admin/site-posts', label: 'Posts & guides', icon: Newspaper, adminOnly: true },
       { href: '/admin/languages', label: 'Languages & auto-translate', icon: Languages, adminOnly: true },
       { href: '/admin/site-texts', label: 'Translations (texts)', icon: Languages, adminOnly: true },
