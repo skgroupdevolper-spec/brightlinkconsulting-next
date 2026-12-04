@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '39'
+ASSETS_V = '41'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -792,6 +792,56 @@ def more_drawings(html, path):
     return html
 
 
+def balance_cols(html):
+    """two columns where one is long and the other nearly empty: one flowing column instead (no big empty side);
+    a long run of short sub-headed parts becomes a grid of boxes"""
+    if 'blc-article' in html:
+        return html
+    out, pos = [], 0
+    for m in re.finditer(r'<div class="blc-cols blc-cols-2">', html):
+        if m.start() < pos:
+            continue
+        end = div_end(html, m.start())
+        inner = html[m.end():end - 6]
+        cols, p = [], 0
+        while True:
+            k = inner.find('<div class="blc-col', p)
+            if k < 0:
+                break
+            e = div_end(inner, k)
+            cols.append(inner[k:e]); p = e
+        if len(cols) == 2 and 'blc-visual' not in inner and '<img' not in inner:
+            a, b = (len(plain(c)) for c in cols)
+            lo, hi = sorted((a, b))
+            if hi > 1800 and lo * 5 < hi:
+                body = ''.join(re.sub(r'^<div class="blc-col[^"]*">|</div>$', '', c) for c in sorted(cols, key=lambda c: len(plain(c))))
+                out.append(html[pos:m.start()]); out.append('<div class="blc-flow">%s</div>' % body); pos = end
+    out.append(html[pos:])
+    html = ''.join(out)
+    def grid(m):
+        parts = re.split(r'(?=<h3[ >])', m.group(0))
+        parts = [x for x in parts if x.strip()]
+        if len(parts) < 4 or any(len(plain(x)) > 650 or '<div' in x or '<figure' in x for x in parts):
+            return m.group(0)
+        return '<div class="blc-cards blc-h3cards">%s</div>' % ''.join('<div class="blc-card">%s</div>' % x for x in parts)
+    html = re.sub(r'(?:<h3[ >](?:(?!<h2|<h3[ >]|<section|</section|<div|</div).)*){4,}', grid, html, flags=re.S)
+    return html
+
+
+def dedupe_ctas(html):
+    """the same call-to-action box twice on one page: keep the first"""
+    seen = set()
+    def fix(m):
+        h = re.search(r'<h2[^>]*>(.*?)</h2>', m.group(0), re.S)
+        key = plain(h.group(1))[:60].lower() if h else None
+        if key and key in seen:
+            return ''
+        if key:
+            seen.add(key)
+        return m.group(0)
+    return re.sub(r'<section class="blc-sec blc-ctasec"[^>]*>.*?</section>', fix, html, flags=re.S)
+
+
 def write(path, html):
     html = chapters(html)
     html = dedupe_lists(html)
@@ -831,6 +881,8 @@ def write(path, html):
     html = re.sub(r'<div class="blc-card-m"><img class="blc-card-i" src="https://visahouse\.ae/[^"]*Google[^"]*"[^>]*></div>', '<div class="blc-card-ic blc-google">%s</div>' % GOOGLE_G, html)
     html = iconize(resolve_paths(resolve_anchors(resolve_empty(html, path))))
     html = long_titles(editorial(merge_title_cols(group_cards(title_cards(unwrap_mixed_grids(tidy_visuals(number_rows(people(visual_panels(html, path))))))))))
+    html = balance_cols(html)
+    html = dedupe_ctas(html)
     html = more_drawings(html, path)
     for _ in range(6):
         html = re.sub(r'<mark>(\s*)<mark>((?:(?!<mark>).)*?)</mark>(\s*)</mark>', r'<mark>\1\2\3</mark>', html, flags=re.S)
