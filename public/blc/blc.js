@@ -210,14 +210,7 @@
       toggle: function () { on = !on; try { localStorage.setItem('blc-sound', on ? 'on' : 'off'); } catch (e) {} if (on) { unlocked = true; this.click(); } return on; }
     };
   })();
-  d.addEventListener('pointerover', function (e) {
-    if (matchMedia('(pointer: coarse)').matches) return;
-    var t = e.target.closest && e.target.closest('.blc-btn,.blc-dock-btn,.blc-dcard,.blc-colcard,.blc-colphoto,.blc-card,.blc-hub-t,.nf-tile,.blc-dtabs button');
-    if (t && !t.contains(e.relatedTarget)) SND.hover();
-  });
-  d.addEventListener('click', function (e) {
-    if (e.target.closest && e.target.closest('a,button,summary')) SND.click();
-  }, true);
+  // (interface sounds removed: they added nothing for visitors)
 
   // ---- the side dock: one glass capsule with the website's own icons ----
   function dock() {
@@ -238,24 +231,18 @@
       '<button type="button" class="blc-dock-btn is-main" data-tip="Setup cost calculator" aria-label="Setup cost calculator"><span class="blc-pulse"></span>' + I.calc + '</button>' +
       '<span class="blc-dock-sep"></span>' +
       '<a class="blc-dock-btn is-wa" data-tip="WhatsApp us" href="https://wa.me/971566556645" target="_blank" rel="noopener" aria-label="WhatsApp us">' + I.wa + '</a>' +
-      '<button type="button" class="blc-dock-btn is-chat" data-tip="Ask an advisor" aria-label="Ask an advisor">' + I.chat + '<span class="blc-dock-live"></span></button>' +
+      '<button type="button" class="blc-dock-btn is-chat" data-tip="Ask an advisor" aria-label="Ask an advisor"><span class="blc-ava"><img src="/wp-content/uploads/2026/09/cropped-brightlink-consulting-web-icon-192x192.png" alt="" width="30" height="30"></span><span class="blc-dock-live"></span><span class="blc-ava-hi" aria-hidden="true">Hi! Need help?</span></button>' +
       '<a class="blc-dock-btn" data-tip="Rate us on Google" href="https://g.page/r/CdQ9UxY-AOkxEAE/review" target="_blank" rel="noopener" aria-label="Rate us on Google">' + I.star + '</a>' +
       '<a class="blc-dock-btn" data-tip="Client portal" href="/portal" aria-label="Client portal">' + I.user + '</a>' +
-      '<span class="blc-dock-sep"></span>' +
-      '<button type="button" class="blc-dock-btn blc-dock-sound" data-tip="Sound on" aria-label="Sound">' + I.snd + '</button>';
+      '';
     d.body.appendChild(w);
     d.documentElement.classList.add('blc-has-dock');
     w.querySelector('.is-main').addEventListener('click', function () {
-      SND.open();
       var t = d.querySelector('.w-calc-tab'); if (t) t.click(); else location.href = lp + '/cost-calculator/';
     });
     w.querySelector('.is-chat').addEventListener('click', function () {
       var c = d.getElementById('chatBtn'); if (c) c.click(); else window.open('https://wa.me/971566556645', '_blank', 'noopener');
     });
-    var sb = w.querySelector('.blc-dock-sound');
-    function paint() { sb.innerHTML = SND.on ? I.snd : I.mute; sb.classList.toggle('off', !SND.on); sb.setAttribute('data-tip', SND.on ? 'Sound on' : 'Sound off'); }
-    sb.addEventListener('click', function (e) { e.stopPropagation(); SND.toggle(); paint(); });
-    paint();
   }
   if (!/^\/(portal|admin)/.test(location.pathname)) (d.readyState === 'loading' ? d.addEventListener('DOMContentLoaded', dock) : dock());
 
@@ -550,6 +537,52 @@
     }
     boxes.forEach(function (b) { b.addEventListener('change', upd); }); upd();
   });
+
+
+  // live opening hours (Dubai time): the header line, the footer card and the office section
+  (function () {
+    var OPEN = 540, CLOSE = 1080; // 9:00 to 18:00, Monday to Saturday
+    function now() {
+      try {
+        var p = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dubai', weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date()), o = {};
+        p.forEach(function (x) { o[x.type] = x.value; });
+        return { d: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(o.weekday), m: (+o.hour % 24) * 60 + +o.minute };
+      } catch (e) { var t = new Date(Date.now() + (new Date().getTimezoneOffset() + 240) * 60000); return { d: t.getDay(), m: t.getHours() * 60 + t.getMinutes() }; }
+    }
+    function left(min) { var h = Math.floor(min / 60), m = min % 60; return h ? h + 'h ' + (m ? m + 'm' : '') : m + ' min'; }
+    function status() {
+      var t = now(), open = t.d !== 0 && t.m >= OPEN && t.m < CLOSE, txt;
+      if (open) txt = (CLOSE - t.m) <= 60 ? 'Open now · closing in ' + (CLOSE - t.m) + ' min' : 'Open now · closes in ' + left(CLOSE - t.m).trim();
+      else if (t.d !== 0 && t.m < OPEN) txt = 'Closed · opens in ' + left(OPEN - t.m).trim();
+      else if (t.d === 6 || t.d === 0) txt = 'Closed · opens Monday 9:00 AM';
+      else txt = 'Closed · opens tomorrow 9:00 AM';
+      return { open: open, txt: txt, d: t.d, pct: open ? (t.m - OPEN) / (CLOSE - OPEN) * 100 : 0 };
+    }
+    // the header line "Mon–Sat · 9:00am–6:00pm" becomes a live sign (again if the page redraws its header)
+    function liveTop() {
+    var top = [].filter.call(d.querySelectorAll('span'), function (x) { return /Mon.Sat\s*·\s*9:00am.6:00pm/i.test(x.textContent) && x.children.length <= 1; })[0];
+    if (top && !top.querySelector('.bl-live')) {
+      var sv = top.querySelector('svg');
+      top.innerHTML = ''; if (sv) top.appendChild(sv);
+      var lv = d.createElement('span'); lv.className = 'bl-live bl-live-top'; lv.innerHTML = '<i></i><em></em>'; lv.title = 'Mon–Sat · 9:00am–6:00pm (Dubai time)';
+      top.appendChild(lv);
+    }
+    }
+    function upd() {
+      liveTop();
+      var s = status();
+      [].forEach.call(d.querySelectorAll('.bl-live'), function (l) {
+        if (l.closest('.blc-office')) return;
+        l.classList.toggle('is-open', s.open); l.classList.toggle('is-closed', !s.open);
+        var em = l.querySelector('em'); if (em) em.textContent = s.txt;
+      });
+      [].forEach.call(d.querySelectorAll('[data-hours]'), function (h) {
+        [].forEach.call(h.querySelectorAll('li[data-d]'), function (li) { li.classList.toggle('is-today', +li.getAttribute('data-d') === s.d); });
+        var bar = h.querySelector('.bl-fhours-bar i'); if (bar) bar.style.width = s.pct.toFixed(1) + '%';
+      });
+    }
+    upd(); setInterval(upd, 30000); setTimeout(upd, 1500);
+  })();
 
   // 404: search every page
   var q = d.getElementById('nf-q'), res = d.getElementById('nf-res');

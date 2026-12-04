@@ -1771,3 +1771,71 @@ body.blc-content .blc-deck>.blc-card:not(.is-front)>*:not(.blc-card-ic):not(.blc
 body.blc-content .blc-wrap:has(.gvc){max-width:min(1240px,calc(100vw - 220px))!important}
 @media (max-width:900px){body.blc-content .blc-wrap:has(.gvc){max-width:none!important}}
 @media (max-width:600px){.gv-routes{grid-template-columns:1fr 1fr}.gv-route{grid-template-columns:1fr;padding:12px}.gv-route i{grid-row:auto;margin-bottom:4px}.gv-route small{display:none}.gv-in,.gv-out{padding:18px;border-radius:22px}}
+.blc-ill-fig{display:block;padding:18px;border-radius:24px;background:linear-gradient(160deg,#fff,#FFF1F3);border:1px solid #f6dfe2}
+.blc-ill-fig .ill{display:block;width:100%;height:auto}
+
+/* ===== chat: a Brightlink avatar that is always gently alive ===== */
+.blc-dock .is-chat{overflow:visible!important}
+.blc-ava{position:relative;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff;animation:blcAvaBreath 3.2s ease-in-out infinite}
+.blc-ava:before{content:"";position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(from 0deg,#EB2433,#ff9aa3,#fff,#EB2433);z-index:-1;animation:blcAvaSpin 4s linear infinite}
+.blc-ava:after{content:"";position:absolute;inset:0;border-radius:50%;background:#fff;z-index:-1}
+.blc-ava img{position:relative;z-index:1;width:28px;height:28px;border-radius:50%;object-fit:contain}
+@keyframes blcAvaSpin{to{transform:rotate(360deg)}}
+@keyframes blcAvaBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.blc-dock .is-chat .blc-dock-live{right:4px;top:4px;z-index:2}
+.blc-ava-hi{position:absolute;right:calc(100% + 14px);top:50%;transform:translateY(-50%) translateX(8px);white-space:nowrap;padding:8px 12px;border-radius:14px 14px 4px 14px;background:#fff;color:#1f1a1c;font:600 13px/1 'Geist',sans-serif;box-shadow:0 12px 28px -14px rgba(60,20,25,.45);border:1px solid #f1dfe2;opacity:0;pointer-events:none;animation:blcAvaHi 9s ease-in-out 2.5s infinite}
+@keyframes blcAvaHi{0%,62%,100%{opacity:0;transform:translateY(-50%) translateX(8px)}68%,92%{opacity:1;transform:translateY(-50%) translateX(0)}}
+.blc-dock .is-chat:hover .blc-ava-hi{animation:none;opacity:1;transform:translateY(-50%)}
+.blc-dock .is-chat[data-tip]:hover:after{display:none!important}
+@media (prefers-reduced-motion:reduce){.blc-ava,.blc-ava:before{animation:none}}
+
+/* ===================== footer: every service, directions, live hours, payment logos ===================== */
+.bl-fall{margin:0 0 34px;padding:26px 28px;border-radius:26px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08)}
+.bl-fall-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.bl-fall-head b{font:700 17px 'Geist',sans-serif;color:#fff}
+.bl-fall-head .bl-flink{color:#ff8a93!important;font-size:14px}
+.bl-fall-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}
+.bl-fall-col h3{display:flex;align-items:center;gap:9px;margin:0 0 12px!important;font:700 14px 'Geist',sans-serif!important;color:#fff!important;letter-spacing:.01em}
+.bl-fall-ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:rgba(235,36,51,.16);color:#ff6b76}
+.bl-fall-ic svg{color:#ff6b76!important}
+.bl-fall-col ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.bl-fall-col li{margin:0;padding:0}
+.bl-fall-col .bl-flink{font-size:14px;color:rgba(255,255,255,.66)!important;text-decoration:none;transition:color .2s,padding .2s;display:inline-block}
+.bl-fall-col .bl-flink:hover{color:#fff!important;padding-left:4px}
+.bl-fvisit{display:grid;grid-template-columns:1fr 1.1fr;gap:20px;margin:0 0 34px}
+.bl-fvisit h3{display:flex;align-items:center;gap:9px;margin:0 0 10px!important;font:700 15px 'Geist',sans-serif!important;color:#fff!important}
+.bl-faddr{margin:0 0 14px!important;font-size:14px;line-height:1.6;color:rgba(255,255,255,.62)!important}
+.bl-fdir{display:flex;align-items:center;justify-content:center;gap:10px;padding:15px 22px;border-radius:18px;background:#fff;color:#1f1a1c!important;font:700 16px 'Geist',sans-serif;text-decoration:none!important;box-shadow:0 18px 36px -20px rgba(0,0,0,.6);transition:transform .2s}
+.bl-fdir:hover{transform:scale(1.02)}
+.bl-fdir svg:last-child{color:#5a4f52}
+.bl-fdir-note{display:flex;align-items:center;gap:6px;margin:9px 0 0!important;font-size:12.5px;color:rgba(255,255,255,.48)!important}
+.bl-fdir-note svg{color:rgba(255,255,255,.48)!important}
+.bl-fhours{padding:18px 18px 14px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.bl-fhours-h{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.bl-fhours-h b{font:700 15px 'Geist',sans-serif;color:#fff}
+.bl-fhours .bl-live{margin-left:auto}
+.bl-fhours-bar{height:5px;border-radius:5px;background:rgba(255,255,255,.08);margin:14px 0 10px;overflow:hidden}
+.bl-fhours-bar i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#22c55e,#86efac);transition:width .8s}
+.bl-fhours ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.bl-fhours li{display:flex;justify-content:space-between;gap:12px;padding:7px 10px;border-radius:10px;font-size:14px;color:rgba(255,255,255,.72);transition:background .2s}
+.bl-fhours li:hover{background:rgba(255,255,255,.05)}
+.bl-fhours li b{font-weight:600;color:#ff6b76}
+.bl-fhours li[data-d="0"] b{color:rgba(255,255,255,.45)}
+.bl-fhours li.is-today{background:rgba(235,36,51,.14);color:#fff}
+.bl-fhours li.is-today span:after{content:"Today";margin-left:8px;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#EB2433;color:#fff;vertical-align:1px}
+.bl-fhours-tz{display:block;margin-top:8px;font-size:11.5px;color:rgba(255,255,255,.4)}
+.bl-pay{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 12px;border-radius:10px;background:#fff;border:1px solid rgba(255,255,255,.15);transition:transform .2s}
+.bl-pay:hover{transform:translateY(-2px)}
+.bl-pay img{height:20px;width:auto;display:block}
+@media (max-width:1000px){.bl-fall-grid{grid-template-columns:1fr 1fr}.bl-fvisit{grid-template-columns:1fr}}
+@media (max-width:560px){.bl-fall{padding:20px}.bl-fall-grid{grid-template-columns:1fr 1fr;gap:20px 14px}}
+
+/* live "open now" sign (header line, footer, office) */
+.bl-live{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.bl-live i{position:relative;width:8px;height:8px;border-radius:50%;background:#9ca3af;flex:none}
+.bl-live.is-open i{background:#22c55e}
+.bl-live.is-open i:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #22c55e;animation:ofPulse 1.8s ease-out infinite}
+.bl-live.is-closed i{background:#EB2433}
+.bl-live em{font-style:normal}
+.bl-fhours .bl-live{padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.07);font-size:12.5px;font-weight:600;color:#fff}
+.bl-live-top em b{font-weight:700}

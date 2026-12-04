@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '77'
+ASSETS_V = '81'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1105,6 +1105,69 @@ def gv_calculator(html, path):
     return html
 
 
+def no_outside_pictures(html, path):
+    """pictures linked from other websites (they break when that site changes): our own drawing instead"""
+    from illus import KINDS, kind_for
+    k = kind_for(path)[0]
+    return re.sub(r'<img class="blc-img" src="https?://(?!(?:www\.)?brightlinkconsulting\.ae|beautiful-peak)[^"]+"[^>]*>',
+                  lambda m: '<span class="blc-ill blc-ill-fig">%s</span>' % KINDS[k](), html)
+
+
+_FOOTX = []
+
+
+def footer_extras(html):
+    """the website footer (same design): every service from the menu, Google directions, live opening hours,
+    real payment logos; no round "back to top" button (the page already has one)"""
+    if '<footer' not in html:
+        return html
+    if not _FOOTX:
+        from megamenu import TABS
+        from icons import svg as isvg
+        cols = []
+        for tab in TABS:
+            links = [l for g in tab[3] for l in g[2]]
+            cols.append('<div class="bl-fall-col"><h3><span class="bl-fall-ic">%s</span>%s</h3><ul>%s</ul></div>' % (
+                isvg(tab[2], 16), H.escape(tab[1]),
+                ''.join('<li><a class="bl-flink" href="%s">%s</a></li>' % (H.escape(l[1]), H.escape(l[0])) for l in links)))
+        g = ('<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>'
+             '<path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>'
+             '<path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2A12 12 0 0 1 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>'
+             '<path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>')
+        ext = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>'
+        days = [('Monday', '9:00 AM – 6:00 PM', 1), ('Tuesday', '9:00 AM – 6:00 PM', 2), ('Wednesday', '9:00 AM – 6:00 PM', 3), ('Thursday', '9:00 AM – 6:00 PM', 4),
+                ('Friday', '9:00 AM – 6:00 PM', 5), ('Saturday', '9:00 AM – 6:00 PM', 6), ('Sunday', 'Closed', 0)]
+        visit = ('<div class="bl-fvisit">'
+                 '<div class="bl-fvisit-a"><h3><span class="bl-fall-ic">%s</span>Visit us</h3>'
+                 '<p class="bl-faddr">Office M08-27, M1 Floor, Crystal Tower, Millennium Central, Al Asayel Street, Business Bay, Dubai, UAE</p>'
+                 '<a class="bl-fdir" href="https://www.google.com/maps/dir/?api=1&amp;destination=Brightlink+Management+Consultancy+Crystal+Tower+Business+Bay+Dubai" target="_blank" rel="noopener">%s<span>Get Directions</span>%s</a>'
+                 '<p class="bl-fdir-note">%s Live directions — opens in Google Maps</p></div>'
+                 '<div class="bl-fhours" data-hours><div class="bl-fhours-h"><span class="bl-fall-ic">%s</span><b>Business Hours</b><span class="bl-live"><i></i><em>Mon–Sat · 9:00 AM – 6:00 PM</em></span></div>'
+                 '<div class="bl-fhours-bar"><i></i></div>'
+                 '<ul>%s</ul><small class="bl-fhours-tz">Dubai time (GST, UTC+4)</small></div>'
+                 '</div>') % (isvg('map-pin', 16), g, ext, isvg('map-pin', 12), isvg('clock', 16),
+                              ''.join('<li data-d="%d"><span>%s</span><b>%s</b></li>' % (d, n, t) for n, t, d in days))
+        allsvc = '<div class="bl-fall"><div class="bl-fall-head"><b>All our services</b><a class="bl-flink" href="/sitemap/">Full sitemap →</a></div><div class="bl-fall-grid">%s</div></div>' % ''.join(cols)
+        pays = ''.join('<span class="bl-pay"><img src="/blc/pay/%s.svg" alt="%s" width="60" height="20" loading="lazy"></span>' % (f, n) for f, n in
+                       [('visa', 'Visa'), ('mastercard', 'Mastercard'), ('paypal', 'PayPal'), ('apple-pay', 'Apple Pay'), ('amex', 'American Express'), ('stripe', 'Stripe')])
+        _FOOTX.extend([allsvc + visit, pays])
+    extra, pays = _FOOTX
+    # 1) every service, directions and hours, right after the link columns (every copy of the footer on the page)
+    out, pos = [], 0
+    for m in re.finditer(r'<div class="bl-fgrid"', html):
+        if m.start() < pos:
+            continue
+        end = div_end(html, m.start())
+        out.append(html[pos:end]); out.append(extra); pos = end
+    out.append(html[pos:])
+    html = ''.join(out)
+    # 2) payment logos instead of words
+    html = re.sub(r'(<span[^>]*>WE ACCEPT</span>)(?:\s*<span[^>]*>[^<]*</span>)+', lambda m: m.group(1) + pays, html)
+    # 3) no round back-to-top button in the footer
+    html = re.sub(r'<a href="#top"[^>]*aria-label="Back to top"[^>]*>.*?</a>', '', html, flags=re.S)
+    return html
+
+
 def write(path, html):
     # content pages: start the footer's moving brand name (the main HTML pages start it with their own engine)
     if '/blc/dc-runtime.js' not in html and 'data-3d=' in html and '/blc/dc-static.js' not in html:
@@ -1160,6 +1223,8 @@ def write(path, html):
     html = fill_icons(html)
     html = apply_links(html, path)
     html = gv_calculator(html, path)
+    html = no_outside_pictures(html, path)
+    html = footer_extras(html)
     for _ in range(6):
         html = re.sub(r'<mark>(\s*)<mark>((?:(?!<mark>).)*?)</mark>(\s*)</mark>', r'<mark>\1\2\3</mark>', html, flags=re.S)
     d = os.path.join(EN, path.strip('/'))
