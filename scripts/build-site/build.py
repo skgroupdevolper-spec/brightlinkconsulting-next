@@ -31,6 +31,11 @@ pages = json.load(open(os.path.join(WP, 'pages.json')))
 posts = json.load(open(os.path.join(WP, 'posts.json')))
 from custom_pages import PAGES as CUSTOM_PAGES
 from glossary_data import TERMS as GLOSSARY, CATS as GLOSSARY_CATS
+from custom_posts import POSTS as CUSTOM_POSTS
+for _c in CUSTOM_POSTS:
+    posts.append({'id': 'cp-' + _c['slug'], 'date': _c['date'], 'modified': _c['date'], 'slug': _c['slug'], 'status': 'publish', 'link': '', 'author': '2',
+                  'featured_media': '0', 'template': '', 'categories': _c['cats'], 'tags': [], 'title': _c['title'], 'content': _c['content'],
+                  'excerpt': '<p>%s</p>' % _c['excerpt'], 'path': '/%s/' % _c['slug'], 'custom': True})
 for _k, _c in enumerate(CUSTOM_PAGES):
     pages.append({'id': 'c%d' % _k, 'path': _c['path'], 'title': _c['title'], 'excerpt': '<p>%s</p>' % _c['desc'], 'content': '', 'parent': '0', 'modified': '2026-12-04T00:00:00', 'custom': True, 'featured_media': '0'})
 pages.append({'id': 'glossary', 'path': '/glossary/', 'title': 'Glossary', 'excerpt': '<p>UAE business, visa and tax terms explained in plain words.</p>', 'content': '', 'parent': '0', 'modified': '2026-12-04T00:00:00', 'custom': True, 'featured_media': '0'})
