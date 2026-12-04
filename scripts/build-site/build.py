@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '85'
+ASSETS_V = '86'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1256,6 +1256,20 @@ def text_side(html, path):
     return re.sub(r'<section class="blc-sec(?: [^"]*)?"[^>]*><div class="blc-wrap[^"]*">(?:(?!</section>).)*?</div></section>', fix, html, flags=re.S)
 
 
+def keep_dirs(html):
+    """service directories keep their filter: the page engine must not redraw them after a click"""
+    def tag(part):
+        n = [0]
+        def add(m):
+            n[0] += 1
+            return m.group(1) + ('' if ' id=' in m.group(1) else ' id="blc-dir-%d"' % n[0]) + ' data-mounted="1"'
+        return re.sub(r'(<(?:section|div) class="blc-dir[ "][^>]*?)(?=>)', lambda m: m.group(0) if 'data-mounted' in m.group(0) else add(m), part)
+    i = html.find('<template id="dc-template">')
+    if i < 0:
+        return html
+    return tag(html[:i]) + tag(html[i:])
+
+
 def only_needed_scripts(html):
     """each page loads only the widget scripts it actually uses (faster pages)"""
     used = set(re.findall(r'data-3d="([a-z0-9]+)"', prune_template(html)))
@@ -1334,6 +1348,7 @@ def write(path, html):
     html = calc_links(html, path)
     html = text_side(html, path)
     html = prune_template(html)
+    html = keep_dirs(html)
     html = only_needed_scripts(html)
     for _ in range(6):
         html = re.sub(r'<mark>(\s*)<mark>((?:(?!<mark>).)*?)</mark>(\s*)</mark>', r'<mark>\1\2\3</mark>', html, flags=re.S)

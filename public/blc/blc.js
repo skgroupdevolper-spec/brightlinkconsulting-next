@@ -609,22 +609,31 @@
   }
 })();
 
-/* boxes: when the last row is not full, its boxes sit together in the middle — the same on every page */
+/* boxes: when the last row is not full, its boxes share the whole row (no lone box off to one side) — the same on every page */
 (function () {
   var SKIP = '.blc-accs,.dc-list,form,table,nav,header,footer,.bl-fgrid,.bl-fall,.lib,.dbk,.gvc,.of-grid,.blc-deck,.blc-stack,[data-3d]';
-  function reset(c) { c.style.gridTemplateColumns = c.__gtc || ''; [].forEach.call(c.children, function (k) { k.style.gridColumn = ''; }); c.removeAttribute('data-rows'); }
+  function reset(c) { c.style.gridTemplateColumns = ''; [].forEach.call(c.children, function (k) { k.style.gridColumn = ''; k.style.maxWidth = ''; k.style.flexGrow = ''; k.style.flexBasis = ''; }); c.removeAttribute('data-rows'); }
+  function fixFlex(c, kids) {
+    if (c.matches('.blc-btns,.blc-dtabs,.blc-chips,.hx-chips,.blc-tags') || !kids.every(function (k) { var r = k.getBoundingClientRect(); return r.width >= 140 && r.height >= 70; })) return;
+    var top = {}; kids.forEach(function (k) { var y = Math.round(k.offsetTop / 6); (top[y] = top[y] || []).push(k); });
+    var ys = Object.keys(top).map(Number).sort(function (a, b) { return a - b; }); if (ys.length < 2) return;
+    var first = top[ys[0]], last = top[ys[ys.length - 1]]; if (last.length >= first.length) return;
+    var w = first[0].getBoundingClientRect().width * first.length, gap = parseFloat(getComputedStyle(c).columnGap) || 0;
+    last.forEach(function (k) { k.style.maxWidth = 'none'; k.style.flexGrow = '1'; k.style.flexBasis = Math.floor((w + gap * (first.length - 1)) / last.length - gap) + 'px'; });
+    c.setAttribute('data-rows', '1');
+  }
   function fix(c) {
-    var kids = [].filter.call(c.children, function (k) { return getComputedStyle(k).display !== 'none' && getComputedStyle(k).position !== 'absolute'; });
-    if (kids.length < 3 || kids.length !== c.children.length) return;
-    var cols = getComputedStyle(c).gridTemplateColumns.split(' ').filter(Boolean).length;
-    if (cols < 2) return;
+    var kids = [].filter.call(c.children, function (k) { return !k.hidden && getComputedStyle(k).display !== 'none' && getComputedStyle(k).position !== 'absolute'; });
+    if (kids.length < 2) return;
+    var cs = getComputedStyle(c);
+    if (cs.display.indexOf('flex') >= 0) { if (cs.flexWrap === 'wrap' && cs.flexDirection.indexOf('row') === 0 && kids.length >= 3) fixFlex(c, kids); return; }
+    var cols = cs.gridTemplateColumns.split(' ').filter(Boolean).length;
+    if (cols < 2 || cols > 6) return;
     for (var i = 0; i < kids.length; i++) { var gc = getComputedStyle(kids[i]); if (gc.gridColumnStart !== 'auto' || gc.gridColumnEnd !== 'auto' || gc.gridRowEnd !== 'auto') return; }
     var rest = kids.length % cols;
     if (!rest) return;
-    c.__gtc = c.style.gridTemplateColumns;
-    c.style.gridTemplateColumns = 'repeat(' + cols * 2 + ',minmax(0,1fr))';
-    kids.forEach(function (k) { k.style.gridColumn = 'span 2'; });
-    kids[kids.length - rest].style.gridColumn = (cols - rest + 1) + ' / span 2';
+    c.style.gridTemplateColumns = 'repeat(' + cols * rest + ',minmax(0,1fr))';
+    kids.forEach(function (k, i) { k.style.gridColumn = 'span ' + (i >= kids.length - rest ? cols : rest); k.style.maxWidth = 'none'; });
     c.setAttribute('data-rows', '1');
   }
   function run() {
@@ -632,13 +641,16 @@
     var all = document.querySelectorAll('.blc-sec *, .bl-page section *, main section *');
     for (var i = 0; i < all.length; i++) {
       var c = all[i];
-      if (c.children.length < 3 || c.closest(SKIP)) continue;
-      if (getComputedStyle(c).display.indexOf('grid') < 0) continue;
+      if (c.children.length < 2 || c.closest(SKIP)) continue;
+      if (!/grid|flex/.test(getComputedStyle(c).display)) continue;
       fix(c);
     }
   }
+  window.__blcRows = run;
   var t; function later() { clearTimeout(t); t = setTimeout(run, 200); }
   if (document.readyState === "complete") later(); else window.addEventListener("load", later);
   setTimeout(run, 2500);
   window.addEventListener('resize', later);
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.blc-dtabs button')) setTimeout(run, 30); });
+  document.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('.blc-dsearch')) { clearTimeout(t); t = setTimeout(run, 120); } });
 })();
