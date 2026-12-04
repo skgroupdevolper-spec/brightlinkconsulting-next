@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '41'
+ASSETS_V = '43'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -821,7 +821,8 @@ def balance_cols(html):
     def grid(m):
         parts = re.split(r'(?=<h3[ >])', m.group(0))
         parts = [x for x in parts if x.strip()]
-        if len(parts) < 4 or any(len(plain(x)) > 650 or '<div' in x or '<figure' in x for x in parts):
+        bal = all(x.count('<%s' % t) == x.count('</%s>' % t) for x in parts for t in ('li', 'ul', 'ol', 'p', 'blockquote', 'table'))
+        if not bal or len(parts) < 4 or any(len(plain(x)) > 650 or '<div' in x or '<figure' in x for x in parts):
             return m.group(0)
         return '<div class="blc-cards blc-h3cards">%s</div>' % ''.join('<div class="blc-card">%s</div>' % x for x in parts)
     html = re.sub(r'(?:<h3[ >](?:(?!<h2|<h3[ >]|<section|</section|<div|</div).)*){4,}', grid, html, flags=re.S)
