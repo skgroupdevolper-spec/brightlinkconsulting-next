@@ -1621,3 +1621,22 @@ body.blc-content .blc-deck>.blc-card{height:auto!important;bottom:auto!important
 .of-dir{background:#EB2433!important;background-image:none!important;color:#fff!important}
 .of-copy,.of-card,.bf-btn,.bf-sub,.blc-deck-nav button{background-image:none!important}
 .blc-office .of-hours small{color:#7a6f72!important}
+
+/* every box has a clear edge (design 10 no longer uses open, borderless boxes) */
+body.pv-10 .blc-sec :is(.blc-card,.blc-dcard){background:#fff!important;background-image:none!important;border:1px solid #efdfe2!important;border-radius:18px!important;padding:22px!important;box-shadow:0 14px 30px -26px rgba(60,20,25,.35)!important}
+body.pv-10 .blc-sec :is(.blc-card,.blc-dcard):hover{border-color:#EB2433!important}
+body.pv-10 .blc-sec :is(.blc-card,.blc-colcard,.blc-dcard):after{display:block!important}
+/* Google icon: white tile with its own colours */
+body.blc-content .blc-card-ic.blc-google,body.blc-content .blc-google{background:#fff!important;background-image:none!important;border:1px solid #eee!important;box-shadow:0 8px 18px -12px rgba(0,0,0,.25)!important}
+body.blc-content .blc-card:has(.blc-google){border:1px solid #efdfe2!important;background:#fff!important;border-radius:18px!important}
+body:is(.pv-1,.pv-5) .blc-sec :is(.blc-card,.blc-colcard,.blc-dcard){border:1px solid #f3d6db!important}
+/* Google rating band */
+.blc-gband{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:22px auto 0;padding:20px 24px;border-radius:22px;background:#fff;border:1px solid #efdfe2;box-shadow:0 18px 40px -32px rgba(60,20,25,.4);max-width:760px;text-align:left}
+.blc-gband .g-l{display:flex;align-items:center;gap:14px}
+.blc-gband .g-logo{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;background:#fff;border:1px solid #eee}
+.blc-gband .g-logo svg{width:26px;height:26px}
+.blc-gband b{display:block;font-size:18px;color:#1f1a1c}
+.blc-gband .g-stars{color:#f5a623;letter-spacing:2px;font-size:15px}
+.blc-gband small{display:block;font-size:13px;color:#7a6f72}
+.blc-gband .g-r{display:flex;gap:10px;flex-wrap:wrap}
+.blc-gband .blc-btn{margin:0!important;padding:11px 20px!important;font-size:14.5px!important}

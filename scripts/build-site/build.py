@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '66'
+ASSETS_V = '69'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1026,6 +1026,17 @@ def size_cards(html):
     return ''.join(out)
 
 
+def review_band(html):
+    """the old "Write a Review / Learn more" leftover (its review widget is gone): a clear Google rating band"""
+    def fix(m):
+        g, href = m.group(1), m.group(2)
+        return ('<div class="blc-gband"><div class="g-l"><span class="g-logo">%s</span><div><b>4.9 out of 5</b>'
+                '<span class="g-stars" aria-hidden="true">★★★★★</span><small>Rated by our clients on Google</small></div></div>'
+                '<div class="g-r"><a class="blc-btn" href="%s" target="_blank" rel="noopener">Write a review</a>'
+                '<a class="blc-btn blc-btn-2" href="https://www.google.com/maps/search/?api=1&amp;query=Brightlink+Management+Consultancy+Business+Bay" target="_blank" rel="noopener">Read reviews</a></div></div>') % (g, href)
+    return re.sub(r'<div class="blc-card"><div class="blc-card-ic blc-google">(<svg.*?</svg>)</div><h3>Write a Review[^<]*</h3><a class="blc-more" href="([^"]+)">[^<]*</a></div>', fix, html, flags=re.S)
+
+
 def write(path, html):
     # content pages: start the footer's moving brand name (the main HTML pages start it with their own engine)
     if '/blc/dc-runtime.js' not in html and 'data-3d=' in html and '/blc/dc-static.js' not in html:
@@ -1076,6 +1087,7 @@ def write(path, html):
     html = tidy_boxes(html, path)
     html = showcase(html, path)
     html = size_cards(html)
+    html = review_band(html)
     for _ in range(6):
         html = re.sub(r'<mark>(\s*)<mark>((?:(?!<mark>).)*?)</mark>(\s*)</mark>', r'<mark>\1\2\3</mark>', html, flags=re.S)
     d = os.path.join(EN, path.strip('/'))
