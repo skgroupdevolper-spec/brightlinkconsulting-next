@@ -1640,3 +1640,10 @@ body:is(.pv-1,.pv-5) .blc-sec :is(.blc-card,.blc-colcard,.blc-dcard){border:1px 
 .blc-gband small{display:block;font-size:13px;color:#7a6f72}
 .blc-gband .g-r{display:flex;gap:10px;flex-wrap:wrap}
 .blc-gband .blc-btn{margin:0!important;padding:11px 20px!important;font-size:14.5px!important}
+/* icons that fill empty corners */
+body.blc-content .blc-auto-ic{margin-bottom:14px}
+.blc-hicon{display:grid;place-items:center;width:96px;height:96px;margin-top:26px;border-radius:30px;background:linear-gradient(150deg,#fff,#FFE9EC);border:1px solid #f6d9dd;color:#EB2433;box-shadow:0 18px 36px -26px rgba(235,36,51,.55);animation:fbFloat 6s ease-in-out infinite}
+.blc-hicon svg{color:#EB2433!important}
+@media (max-width:900px){.blc-hicon{display:none}}
+.pv-2 .blc-hicon{margin-left:auto;margin-right:auto}
+@media (min-width:901px){body.blc-content:not(.pv-0):not(.pv-10):not(.pv-11) .blc-flow{margin-left:auto!important;margin-right:auto!important}}

@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '69'
+ASSETS_V = '71'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1037,6 +1037,39 @@ def review_band(html):
     return re.sub(r'<div class="blc-card"><div class="blc-card-ic blc-google">(<svg.*?</svg>)</div><h3>Write a Review[^<]*</h3><a class="blc-more" href="([^"]+)">[^<]*</a></div>', fix, html, flags=re.S)
 
 
+def apply_links(html, path):
+    """content pages: "Book an Appointment" becomes "Apply now", and every Apply link opens the form
+    with this page's service already chosen (the main HTML pages keep their own links)"""
+    if '/blc/dc-runtime.js' in html:
+        return html
+    slug = path.strip('/').split('/')[-1] if path.strip('/') else ''
+    q = ('?service=' + slug) if slug and not re.match(r'^(category|articles|glossary|sitemap|contact-us|about-us|our-team|our-ventures)$', slug) else ''
+    html = re.sub(r'<a class="blc-btn blc-btn-2" href="[^"]*"(?: target="_blank" rel="noopener")?>\s*Book an Appointment\s*</a>',
+                  '<a class="blc-btn blc-btn-2" href="/portal/apply%s">Apply now</a>' % q, html)
+    if q:
+        html = html.replace('href="/portal/apply"', 'href="/portal/apply%s"' % q)
+    return html
+
+
+def fill_icons(html):
+    """no empty corners: every box gets an icon that fits its words, and a heading standing alone on the left
+    gets a large soft icon of its topic"""
+    from icons import pick, svg as isvg
+    def card(m):
+        rest = m.group(2)
+        if re.match(r'\s*<(?:div|span) class="(?:blc-card-ic|blc-ictile|blc-card-n|blc-card-m|blc-person|blc-dcard-ic)', rest) or re.match(r'\s*<(?:img|figure)', rest):
+            return m.group(0)
+        t = plain(rest[:300])
+        if len(t) < 3:
+            return m.group(0)
+        return m.group(1) + '<div class="blc-card-ic blc-auto-ic">%s</div>' % isvg(pick(t), 22) + rest
+    html = re.sub(r'(<div class="blc-card">)((?:(?!</div>).){0,300})', card, html, flags=re.S)
+    def head(m):
+        return m.group(1) + '<span class="blc-hicon" aria-hidden="true">%s</span>' % isvg(pick(plain(m.group(2))), 40) + m.group(3)
+    html = re.sub(r'(<div class="blc-edit-h">)(<h2[^>]*>(?:(?!</h2>).)*</h2>)(</div>)', lambda m: m.group(1) + m.group(2) + '<span class="blc-hicon" aria-hidden="true">%s</span>' % isvg(pick(plain(m.group(2))), 40) + m.group(3), html, flags=re.S)
+    return html
+
+
 def write(path, html):
     # content pages: start the footer's moving brand name (the main HTML pages start it with their own engine)
     if '/blc/dc-runtime.js' not in html and 'data-3d=' in html and '/blc/dc-static.js' not in html:
@@ -1088,6 +1121,8 @@ def write(path, html):
     html = showcase(html, path)
     html = size_cards(html)
     html = review_band(html)
+    html = fill_icons(html)
+    html = apply_links(html, path)
     for _ in range(6):
         html = re.sub(r'<mark>(\s*)<mark>((?:(?!<mark>).)*?)</mark>(\s*)</mark>', r'<mark>\1\2\3</mark>', html, flags=re.S)
     d = os.path.join(EN, path.strip('/'))

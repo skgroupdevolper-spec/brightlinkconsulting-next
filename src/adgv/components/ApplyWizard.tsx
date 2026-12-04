@@ -54,7 +54,22 @@ const SVC_ICON: Record<string, string> = {
 
 export function ApplyWizard({ services, me = null, base = '/portal' }: { services: ApplyService[]; me?: { name: string; email: string; phone: string } | null; base?: string }) {
   const APPLY_SERVICES = services;
-  const applyService = (id?: string | null) => services.find((x) => x.id === id || x.label === id) ?? null;
+  const applyService = (id?: string | null) => {
+    if (!id) return null;
+    const exact = services.find((x) => x.id === id || x.label === id);
+    if (exact) return exact;
+    // a page address or title (e.g. "dubai-mainland-company-formation"): the service sharing the most words with it
+    const words = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter((w) => w.length > 2 && !['uae', 'dubai', 'the', 'and', 'for', 'services', 'service', 'in'].includes(w));
+    const want = words(id);
+    let best: ApplyService | null = null;
+    let top = 0;
+    for (const x of services) {
+      const have = new Set(words(`${x.id} ${x.label}`));
+      const n = want.filter((w) => have.has(w) || [...have].some((h) => h.length > 4 && (h.startsWith(w) || w.startsWith(h)))).length;
+      if (n > top) { top = n; best = x; }
+    }
+    return top >= 1 ? best : null;
+  };
   const portalHome = () => `${base}/`;
   const portalLogin = () => `${base}/login`;
   const [step, setStep] = useState(0);
