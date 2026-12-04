@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '81'
+ASSETS_V = '82'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1168,6 +1168,22 @@ def footer_extras(html):
     return html
 
 
+def real_documents(html):
+    """the framed documents on the home page show the real licence, VAT and chamber certificates"""
+    if 'class="fr-doc"' not in html:
+        return html
+    pics = {'det': ('unified-license', 'Dubai DET unified licence 1053387'), 'vat': ('vat-registration', 'VAT registration certificate, TRN 104189336100003'),
+            'chamber': ('chamber-membership', 'Dubai Chamber membership certificate 456074')}
+    def fix(m):
+        key = m.group(1)
+        if key not in pics:
+            return m.group(0)
+        f, alt = pics[key]
+        return m.group(0)[:m.start(2) - m.start(0)] + ('<div class="fr-doc fr-real"><img class="fr-img" src="/blc/docs/%s.webp" alt="%s" loading="lazy" width="760" height="1060">'
+                '<span class="fr-ok"><i>✓</i>Verified</span></div>') % (f, alt) + m.group(0)[m.end(2) - m.start(0):]
+    return re.sub(r'data-doc="(\w+)"(?:(?!</button>).)*?(<div class="fr-doc">(?:(?!</button>).)*?</div>)(?=</div></div>)', fix, html, flags=re.S)
+
+
 def write(path, html):
     # content pages: start the footer's moving brand name (the main HTML pages start it with their own engine)
     if '/blc/dc-runtime.js' not in html and 'data-3d=' in html and '/blc/dc-static.js' not in html:
@@ -1225,6 +1241,7 @@ def write(path, html):
     html = gv_calculator(html, path)
     html = no_outside_pictures(html, path)
     html = footer_extras(html)
+    html = real_documents(html)
     for _ in range(6):
         html = re.sub(r'<mark>(\s*)<mark>((?:(?!<mark>).)*?)</mark>(\s*)</mark>', r'<mark>\1\2\3</mark>', html, flags=re.S)
     d = os.path.join(EN, path.strip('/'))

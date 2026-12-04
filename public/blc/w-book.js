@@ -4,7 +4,7 @@
    imported in the browser with "Add your scans". */
 (function () {
   // ▼ Put the paths of your real scanned documents here (jpg / png / webp).
-  const SCANS = { det: '', vat: '', chamber: '' };
+  const SCANS = { det: '/blc/docs/unified-license.webp', vat: '/blc/docs/vat-registration.webp', chamber: '/blc/docs/chamber-membership.webp' };
 
   const DOCS = {
     det: { k: 'UNIFIED LICENSE', t: 'Dubai DET Licence', s: 'Department of Economy and Tourism — Dubai', rows: [['Licence no.', '1053387'], ['Company', 'Brightlink Management Consultancy L.L.C'], ['Valid until', '09 Apr 2027']] },
@@ -19,7 +19,7 @@
   function summary(id, n) {
     const d = DOCS[id];
     return `<div class="dbk-page">${head(n, 'OFFICIAL DOCUMENTS')}
-      <div class="dbk-cert"><span class="dbk-seal">VERI-<br>FIED</span><span class="dbk-ck">${d.k}</span><span class="dbk-ct">${d.t}</span><span class="dbk-cs">${d.s}</span>
+      <div class="dbk-cert"><span class="dbk-seal">✓<br>VERIFIED</span><span class="dbk-ck">${d.k}</span><span class="dbk-ct">${d.t}</span><span class="dbk-cs">${d.s}</span>
       <dl class="dbk-dl">${d.rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></div>
       ${foot('DOCUMENT SUMMARY')}</div>`;
   }
