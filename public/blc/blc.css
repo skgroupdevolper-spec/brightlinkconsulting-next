@@ -1362,3 +1362,52 @@ a.of-card:hover .of-go{color:#EB2433;transform:translateX(3px)}
  body.pv:not(.pv-1):not(.pv-2):not(.pv-5):not(.pv-6):not(.pv-9) .blc-hero .hx-photo{bottom:auto!important;top:150px!important;max-height:440px}
  body.pv-10 .blc-hero h1{font-size:clamp(32px,3.8vw,56px)!important}
 }
+.bl-btn::before,.bl-btn::after,.hd-apply::before,.hd-apply::after,.blc-btn::before,.blc-btn::after{pointer-events:none!important}
+/* softer picture shadows everywhere */
+.blc-hero .hx-photo{box-shadow:0 18px 40px -26px rgba(60,20,25,.35)!important}
+.blc-sec .blc-fig,.blc-sec .blc-fig img,.blc-sec img.blc-img,.blc-article img{box-shadow:0 10px 26px -20px rgba(60,20,25,.32)!important}
+.blc-visual-in.blc-ill,.blc-ill-s{box-shadow:0 12px 30px -26px rgba(235,36,51,.35)!important}
+.of-map{box-shadow:0 12px 30px -26px rgba(235,36,51,.35)!important}
+
+/* ===================== pictures: whole picture, sharp, never cropped ===================== */
+/* no scroll zoom on content pictures (it cut their edges) */
+.pv .blc-sec .blc-fig img{scale:none!important;translate:none!important}
+.pv .blc-hero .hx-photo img{scale:none!important}
+/* content pictures keep their own shape */
+.blc-sec .blc-fig img.blc-img,.blc-article .blc-fig img{width:100%;height:auto!important;object-fit:contain!important;aspect-ratio:auto!important}
+.blc-colphoto>.blc-fig{aspect-ratio:auto!important;background:#FFF5F6}
+.blc-colphoto>.blc-fig img.blc-img{height:auto!important;object-fit:contain!important}
+.blc-card-m img{height:auto!important;aspect-ratio:3/2;object-fit:contain!important;background:#FFF5F6}
+/* hero picture: the whole picture in a card on the right, its own shape */
+@media (min-width:901px){
+ body.pv .blc-hero .hx-photo{aspect-ratio:auto!important;height:auto!important;max-height:none!important}
+ body.pv .blc-hero .hx-photo img{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;object-fit:contain!important;max-height:460px}
+ body:is(.pv-1,.pv-6,.pv-9) .blc-hero .hx-photo{position:absolute!important;inset:auto!important;top:150px!important;right:max(110px,4vw)!important;width:min(34vw,470px)!important;-webkit-mask:none!important;mask:none!important;z-index:1!important;border-radius:26px!important;transform:none!important;opacity:1!important;overflow:hidden}
+ body:is(.pv-1,.pv-6,.pv-9) .blc-hero :is(h1,.blc-hero-lead,.blc-post-meta){max-width:calc(100vw - min(34vw,470px) - 7.5vw - 170px)!important}
+ body:is(.pv-1,.pv-6,.pv-9) .blc-hero{min-height:640px}
+ body:is(.pv-2,.pv-5) .blc-hero .hx-photo{width:min(680px,72vw)!important;max-height:none!important}
+ body:is(.pv-2,.pv-5) .blc-hero .hx-photo img{max-height:none}
+}
+/* the shop-window tag never covers the picture's own words */
+body.pv .blc-hero .hx-tag{display:none!important}
+body.pv .blc-hero .hx-photo:after{display:none!important}
+body.pv .blc-hero .hx-draw{background:linear-gradient(160deg,#fff,#FFF1F3)!important;border:1px solid #f6dfe2;padding:18px;border-radius:28px!important;transform:none!important}
+body.pv .blc-hero .hx-draw .ill{display:block;width:100%;height:auto}
+/* rows of small boxes always fill the full width evenly */
+body.blc-content .blc-cols:is(.blc-cols-3,.blc-cols-4,.blc-cols-5,.blc-cols-6):has(>.blc-colcard){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important;gap:18px!important}
+body.blc-content .blc-cols:is(.blc-cols-3,.blc-cols-4,.blc-cols-5,.blc-cols-6):has(>.blc-colcard)>*{width:auto!important;max-width:none!important;flex:none!important;min-width:0}
+body.blc-content .blc-colcard>h6{font-size:16px!important;line-height:1.35;margin:14px 0 4px!important;color:#1f1a1c!important}
+/* heading-left layouts: wide content (box rows, tables) gets the full width under the heading */
+body.blc-content .blc-edit-g:has(.blc-edit-b :is(.blc-cols-3,.blc-cols-4,.blc-cols-5,.blc-cols-6,.blc-cards,.blc-table,.blc-steps-grid,.blc-vsteps)){display:block!important}
+body.blc-content .blc-edit-g:has(.blc-edit-b :is(.blc-cols-3,.blc-cols-4,.blc-cols-5,.blc-cols-6,.blc-cards,.blc-table,.blc-steps-grid,.blc-vsteps))>.blc-edit-h{position:static!important;margin-bottom:22px;max-width:880px}
+body.blc-content .blc-edit-g:has(.blc-edit-b :is(.blc-cols-3,.blc-cols-4,.blc-cols-5,.blc-cols-6,.blc-cards,.blc-table,.blc-steps-grid,.blc-vsteps))>.blc-edit-h .blc-ill-s{display:none}
+body.blc-content .blc-edit-b .blc-cols:is(.blc-cols-3,.blc-cols-4,.blc-cols-5,.blc-cols-6){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))!important;gap:16px!important}
+body.blc-content .blc-edit-b .blc-cols:is(.blc-cols-3,.blc-cols-4,.blc-cols-5,.blc-cols-6)>*{width:auto!important;min-width:0;max-width:none!important}
+/* two tables side by side: one under the other */
+body.blc-content .blc-cols:has(>.blc-col .blc-table){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))!important;gap:26px!important}
+body.blc-content .blc-cols:has(>.blc-col .blc-table)>.blc-col{width:auto!important;max-width:none!important;min-width:0}
+body.blc-content .blc-table{overflow-x:auto}
+body.blc-content .blc-table table{width:100%}
+/* design 6: boxes in a full grid (the sliding rail showed half-cut boxes) */
+body.pv-6 .blc-cards{display:grid!important;flex-wrap:wrap!important;overflow:visible!important;-webkit-mask:none!important;mask:none!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))!important;padding:0!important}
+body.pv-6 .blc-cards>*{flex:none!important;width:auto!important}

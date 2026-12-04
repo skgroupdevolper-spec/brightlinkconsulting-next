@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '45'
+ASSETS_V = '52'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -810,10 +810,12 @@ def balance_cols(html):
                 break
             e = div_end(inner, k)
             cols.append(inner[k:e]); p = e
-        if len(cols) == 2 and 'blc-visual' not in inner and '<img' not in inner:
+        media = lambda c: any(t in c for t in ('<img', '<iframe', 'class="ill"', 'blc-visual', '<video'))
+        empty_col = len(cols) == 2 and any(len(plain(c).strip()) < 3 and not media(c) for c in cols)
+        if empty_col or (len(cols) == 2 and 'blc-visual' not in inner and '<img' not in inner):
             a, b = (len(plain(c)) for c in cols)
             lo, hi = sorted((a, b))
-            if hi > 1800 and lo * 5 < hi:
+            if empty_col or (hi > 1800 and lo * 5 < hi):
                 body = ''.join(re.sub(r'^<div class="blc-col[^"]*">|</div>$', '', c) for c in sorted(cols, key=lambda c: len(plain(c))))
                 out.append(html[pos:m.start()]); out.append('<div class="blc-flow">%s</div>' % body); pos = end
     out.append(html[pos:])
@@ -877,6 +879,16 @@ def office_section(html):
     return re.sub(r'<section class="blc-sec"[^>]*><div class="blc-wrap"><h2[^>]*>\s*Visit Our Office\s*</h2>.*?</section>', fix, html, flags=re.S)
 
 
+def empty_reviews(html):
+    """old "what our customers say" blocks whose review widget is gone: only a heading and a "write a review" link left"""
+    def fix(m):
+        sec = m.group(0)
+        body = re.sub(r'<h2[^>]*>.*?</h2>', '', sec, flags=re.S)
+        body = re.sub(r'Write a Review[^<]*|Learn more[^<]*|See what our clients[^<]*', '', body, flags=re.I)
+        return '' if len(plain(body).strip()) < 120 else sec
+    return re.sub(r'<section class="blc-sec(?: [^"]*)?"[^>]*>(?:(?!</section>).)*?<h2[^>]*>(?:(?!</h2>).)*(?:Happy Customers|Clients Are Saying|Our Clients Say|Testimonials|Customer Reviews)(?:(?!</section>).)*</section>', fix, html, flags=re.S | re.I)
+
+
 def write(path, html):
     html = chapters(html)
     html = dedupe_lists(html)
@@ -917,6 +929,7 @@ def write(path, html):
     html = iconize(resolve_paths(resolve_anchors(resolve_empty(html, path))))
     html = long_titles(editorial(merge_title_cols(group_cards(title_cards(unwrap_mixed_grids(tidy_visuals(number_rows(people(visual_panels(html, path))))))))))
     html = office_section(html)
+    html = empty_reviews(html)
     html = balance_cols(html)
     html = dedupe_ctas(html)
     html = more_drawings(html, path)
@@ -986,10 +999,12 @@ def default_img(path, title=''):
 
 
 def hero(title_html, lead_html, crumb_items, image=None, extra=''):
-    if not image and crumb_items:
-        image = default_img(crumb_items[-1][1], plain(title_html))
     img = ''
-    if image:
+    if not image and crumb_items:
+        # no picture of its own: a light drawing that fits the topic (not a dark stock poster)
+        from illus import KINDS, kind_for
+        img = '<div class="hx-img hx-photo hx-draw blc-ill" aria-hidden="true">%s</div>' % KINDS[kind_for(crumb_items[-1][1] + ' ' + plain(title_html))[0]]()
+    elif image:
         img = '<div class="hx-img hx-photo" aria-hidden="true"%s><img src="%s" alt=""><span class="hx-tag">Brightlink · Business Bay, Dubai</span></div>' % (img_ratio_style(image), attr(image))
     return ('<section class="hx blc-hero" style="%s"><div style="position: absolute; inset: 0; z-index: -1; opacity: .6; background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 1px, transparent 1px 110px)" aria-hidden="true"></div>%s'
             '<div style="max-width: 1240px; margin: 0 auto; position: relative">%s'

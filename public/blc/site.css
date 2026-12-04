@@ -974,4 +974,5 @@ input[type=range]{accent-color:#EB2433}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 html{scroll-behavior:smooth} #dc-root{min-height:100vh} @media (max-width:760px){header nav .bl-nav{display:none!important} header nav > div:last-child .bl-btn{display:none!important} body{padding-bottom:90px} .bl-tabbar{display:flex!important} a[aria-label='Chat on WhatsApp']{bottom:100px!important}}
-@keyframes bl-why-zoom{from{transform:scale(1)}to{transform:scale(1.08)}}
+@keyframes bl-why-zoom{from{transform:scale(1)}to{transform:scale(1.08)}}/* decorative layers of buttons never catch clicks (the Apply shine sat over "Contact") */
+.bl-btn::before,.bl-btn::after,.hd-apply::before,.hd-apply::after,.blc-btn::before,.blc-btn::after{pointer-events:none}

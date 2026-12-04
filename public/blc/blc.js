@@ -403,7 +403,7 @@
     var b = d.body;
     if (!b.classList.contains('pv') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var secs = [].slice.call(d.querySelectorAll('.blc-sec,.blc-chap')), hero = d.querySelector('.blc-hero');
-    var rails = b.classList.contains('pv-6') && innerWidth > 1024 ? [].slice.call(d.querySelectorAll('.blc-cards')) : [];
+    var rails = [];
     var busy = false, cl = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
     function frame() {
       busy = false;
