@@ -283,6 +283,21 @@
     });
   }
 
+  // numbers count up when they come into view (data-count="5000")
+  (function () {
+    var els = [].slice.call(d.querySelectorAll('[data-count]'));
+    if (!els.length || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var io3 = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        io3.unobserve(en.target);
+        var el = en.target, to = parseFloat(el.getAttribute('data-count')) || 0, dec = (String(el.getAttribute('data-count')).split('.')[1] || '').length, t0 = performance.now(), dur = 1600;
+        (function step(t) { var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = (to * e).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }); if (k < 1) requestAnimationFrame(step); })(t0);
+      });
+    }, { threshold: .4 });
+    els.forEach(function (el) { el.textContent = '0'; io3.observe(el); });
+  })();
+
   // numbered steps light up one after another as they come into view
   d.documentElement.classList.add('blc-js');
   (function () {

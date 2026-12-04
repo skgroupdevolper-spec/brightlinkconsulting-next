@@ -66,7 +66,12 @@ export function splitPage(html: string) {
   let els = topElements(html, start, end);
   // the website's pages keep all their sections inside one <main> (or one wrapper): the sections are its children
   for (let depth = 0; depth < 4; depth++) {
-    const real = els.filter((e) => !/^<(script|style|template|link|noscript)\b/i.test(html.slice(e.a, e.a + 12)));
+    // menus, panels and buttons that float over the page (phone menu, side dock…) are not sections
+    const real = els.filter((e) => {
+      const open = html.slice(e.a, Math.min(e.b, e.a + 400)).match(/^<[^>]*>/)?.[0] || '';
+      return !/^<(script|style|template|link|noscript)\b/i.test(open) && !/\shidden(?=[\s>=/])|class="[^"]*\b(blc-mpanel|bl-dock|blc-dock|w-calc|bl-tabbar)\b|position:\s*fixed/i.test(open);
+    });
+    if (real.length) els = real;
     if (real.length !== 1) break;
     const w = real[0];
     // a real section is never opened up
@@ -117,7 +122,7 @@ export function sectionLabel(el: string) {
 
 /** A new section written in the editor format, in the website design */
 export function textSection(innerHtml: string, sand = false) {
-  return `<section${sand ? ' style="background:var(--sand)"' : ''}><div class="wrap"><div class="article">\n${innerHtml}\n</div></div></section>`;
+  return `<section class="blc-sec" style="background:${sand ? '#FAF7F5' : '#fff'}"><div class="blc-wrap">\n${innerHtml}\n</div></section>`;
 }
 
 /* ---------------------------------------------------------------- pictures */

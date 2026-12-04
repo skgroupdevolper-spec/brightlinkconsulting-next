@@ -91,7 +91,8 @@ def panel(active):
             '<div class="mm-stats"><div><b>%s</b><small>%s</small></div><div><b>%s</b><small>%s</small></div></div>'
             '<a class="mm-card-btn" href="%s">%s %s</a><small class="mm-card-f">Free consultation with a specialist</small></div></div>' % (
                 ' on' if k == active else '', k, cols, svg('shield', 13), E(kick), E(title), E(text), E(s1[0]), E(s1[1]), E(s2[0]), E(s2[1]), href, E(btn), svg('arrow', 16)))
-    return ('<div class="bl-ddm mm"><div class="mm-in">'
+    return ('<div class="bl-ddm mm" data-active="%s"><div class="mm-in">' % active +
+            ''
             '<aside class="mm-rail"><span class="mm-cap">Our services</span>%s<span class="mm-cap mm-cap2">Quick links</span><div class="mm-quick">%s</div></aside>'
             '<div class="mm-main">%s<div class="mm-foot"><div><small>Email</small><a href="mailto:visa@brightlinkconsulting.ae">visa@brightlinkconsulting.ae</a></div>'
             '<div><small>Phone</small><a href="tel:+971566556645">+971 56 655 6645</a></div>'

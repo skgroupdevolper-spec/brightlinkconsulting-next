@@ -1,0 +1,371 @@
+{
+ "icons": {
+  "arrow": "<path d=\"M5 12h14M13 6l6 6-6 6\"/>",
+  "bank": "<path d=\"M3 9.5 12 4l9 5.5M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18\"/>",
+  "briefcase": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18\"/>",
+  "building": "<path d=\"M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\"/><path d=\"M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h4M8 11h4M8 15h4\"/>",
+  "calculator": "<rect x=\"5\" y=\"2.5\" width=\"14\" height=\"19\" rx=\"2\"/><path d=\"M8 6.5h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h3.5\"/>",
+  "calendar": "<rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16.5\" rx=\"2\"/><path d=\"M3 9.5h18M8 2.5v4M16 2.5v4M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01\"/>",
+  "chat": "<path d=\"M21 12a8 8 0 0 1-11.5 7.2L4 20.5l1.3-4.7A8 8 0 1 1 21 12Z\"/><path d=\"M8.5 12h.01M12 12h.01M15.5 12h.01\"/>",
+  "check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12.5 2.8 2.8L16.5 9.5\"/>",
+  "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>",
+  "coins": "<ellipse cx=\"9\" cy=\"7\" rx=\"6\" ry=\"3\"/><path d=\"M3 7v4c0 1.7 2.7 3 6 3s6-1.3 6-3V7\"/><path d=\"M9 14v3c0 1.7 2.7 3 6 3s6-1.3 6-3v-6c0-1.7-2.7-3-6-3\"/>",
+  "crown": "<path d=\"m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5Z\"/><path d=\"M5 19h14\"/>",
+  "document": "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z\"/><path d=\"M14 3v5h5M9 13h6M9 17h6\"/>",
+  "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18\"/>",
+  "graduation": "<path d=\"M2 9 12 4l10 5-10 5Z\"/><path d=\"M6 11v5c2 2 10 2 12 0v-5M22 9v6\"/>",
+  "heart": "<path d=\"M12 20s-7-4.4-8.6-9A4.7 4.7 0 0 1 12 6.6 4.7 4.7 0 0 1 20.6 11C19 15.6 12 20 12 20Z\"/>",
+  "home": "<path d=\"M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z\"/>",
+  "idcard": "<rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2\"/><circle cx=\"8.5\" cy=\"11\" r=\"2.4\"/><path d=\"M5 16c.6-1.6 1.9-2.4 3.5-2.4S11.4 14.4 12 16M14.5 10h4M14.5 13.5h3\"/>",
+  "key": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"m11 12 9-9M17 6l3 3M14.5 8.5l2 2\"/>",
+  "layers": "<path d=\"m12 3 9 5-9 5-9-5Z\"/><path d=\"m3 13 9 5 9-5\"/>",
+  "map-pin": "<path d=\"M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/>",
+  "passport": "<rect x=\"5\" y=\"2.5\" width=\"14\" height=\"19\" rx=\"2\"/><circle cx=\"12\" cy=\"10\" r=\"3.2\"/><path d=\"M8.8 10h6.4M12 6.8c1 1 1.5 2 1.5 3.2S13 12.2 12 13.2M12 6.8c-1 1-1.5 2-1.5 3.2s.5 2.2 1.5 3.2M9 17.5h6\"/>",
+  "pen": "<path d=\"M4 20h4L19.5 8.5a2.8 2.8 0 0 0-4-4L4 16Z\"/><path d=\"m13.5 6.5 4 4\"/>",
+  "plane": "<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2Z\"/>",
+  "receipt": "<path d=\"M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2Z\"/><path d=\"M9 8h6M9 12h6M9 16h3\"/>",
+  "scale": "<path d=\"M12 3v18M5 21h14M6 7h12M6 7l-3 6a3 3 0 0 0 6 0Zm12 0-3 6a3 3 0 0 0 6 0Z\"/>",
+  "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.6-3.6\"/>",
+  "shield": "<path d=\"M12 3 4.5 6v6c0 4.4 3.2 7.9 7.5 9 4.3-1.1 7.5-4.6 7.5-9V6Z\"/><path d=\"m9 12 2 2 4-4\"/>",
+  "stamp": "<path d=\"M9 3h6l-1 7h-4Z\"/><path d=\"M5 14h14v3H5zM7 21h10M12 10v4\"/>",
+  "star": "<path d=\"m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9Z\"/>",
+  "users": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 14.2c2 .7 3.5 2.6 3.5 5.8\"/>"
+ },
+ "menu": {
+  "custom": false,
+  "tabs": [
+   {
+    "key": "company",
+    "label": "Company Formation",
+    "icon": "building",
+    "groups": [
+     {
+      "title": "Setup services",
+      "icon": "home",
+      "links": [
+       {
+        "label": "Mainland Licence",
+        "href": "/business-setup/mainland-company-formation-in-uae/",
+        "badge": ""
+       },
+       {
+        "label": "Free Zone Licence",
+        "href": "/business-setup/free-zone-company-formation/",
+        "badge": ""
+       },
+       {
+        "label": "Offshore Company Setup",
+        "href": "/business-setup/offshore-company-formation-in-uae/",
+        "badge": ""
+       }
+      ]
+     },
+     {
+      "title": "Licence management",
+      "icon": "pen",
+      "links": [
+       {
+        "label": "Trade Licence Renewal",
+        "href": "/services/trade-license-renewal/",
+        "badge": ""
+       },
+       {
+        "label": "Trade Licence Amendment",
+        "href": "/services/trade-license-amendment-uae/",
+        "badge": "New"
+       },
+       {
+        "label": "Company Liquidation",
+        "href": "/services/company-liquidation-in-uae/",
+        "badge": ""
+       }
+      ]
+     },
+     {
+      "title": "Business support",
+      "icon": "briefcase",
+      "links": [
+       {
+        "label": "Business Bank Account",
+        "href": "/services/corporate-bank-account-opening-uae/",
+        "badge": ""
+       },
+       {
+        "label": "Office Setup",
+        "href": "/services/office-space-solutions/",
+        "badge": ""
+       }
+      ]
+     }
+    ],
+    "card": {
+     "kicker": "Setup cost",
+     "title": "What will your company cost?",
+     "text": "Pick the emirate, licence and visas — see the full price in one minute, before you speak to anyone.",
+     "s1v": "Free",
+     "s1l": "Estimate",
+     "s2v": "2 min",
+     "s2l": "To answer",
+     "button": "Open the calculator",
+     "href": "/cost-calculator/"
+    }
+   },
+   {
+    "key": "visa",
+    "label": "Visa & Immigration",
+    "icon": "passport",
+    "groups": [
+     {
+      "title": "Residency & work",
+      "icon": "calendar",
+      "links": [
+       {
+        "label": "UAE Residence Visa",
+        "href": "/services/uae-residence-visa/",
+        "badge": ""
+       },
+       {
+        "label": "UAE Golden Visa",
+        "href": "/golden-visa/",
+        "badge": "Popular"
+       },
+       {
+        "label": "Work Permit",
+        "href": "/services/employment-visas/",
+        "badge": ""
+       },
+       {
+        "label": "Visa Cancellation",
+        "href": "/services/visa-renewal-and-cancellation/",
+        "badge": ""
+       }
+      ]
+     },
+     {
+      "title": "Legalisation",
+      "icon": "document",
+      "links": [
+       {
+        "label": "MOFA & Embassy Attestation",
+        "href": "/services/embassy-and-mofa-attestation-uae/",
+        "badge": ""
+       },
+       {
+        "label": "Notary & Power of Attorney",
+        "href": "/services/poa-services-uae/",
+        "badge": ""
+       },
+       {
+        "label": "Document Clearing",
+        "href": "/services/document-clearance-and-government-liaison/",
+        "badge": ""
+       },
+       {
+        "label": "Legal Translation",
+        "href": "/services/legal-translation-dubai/",
+        "badge": ""
+       }
+      ]
+     },
+     {
+      "title": "ID & medical",
+      "icon": "users",
+      "links": [
+       {
+        "label": "Emirates ID Application",
+        "href": "/services/emirates-id-and-medical-typing/",
+        "badge": ""
+       },
+       {
+        "label": "Medical Fitness Test",
+        "href": "/services/medical-fitness-test-uae/",
+        "badge": ""
+       }
+      ]
+     }
+    ],
+    "card": {
+     "kicker": "Visa check",
+     "title": "Not sure which visa fits you?",
+     "text": "Tell us your nationality and plans — an advisor replies with the right visa, the papers and the real cost.",
+     "s1v": "Same day",
+     "s1l": "Reply",
+     "s2v": "21",
+     "s2l": "Languages",
+     "button": "Ask an advisor",
+     "href": "/contact-us/"
+    }
+   },
+   {
+    "key": "tax",
+    "label": "Corporate Taxation",
+    "icon": "receipt",
+    "groups": [
+     {
+      "title": "Taxation services",
+      "icon": "coins",
+      "links": [
+       {
+        "label": "Tax Registration & Returns",
+        "href": "/services/corporate-tax-registration-in-uae/",
+        "badge": ""
+       },
+       {
+        "label": "Tax Advisory & Refund",
+        "href": "/services/vat-refund-tax-advisory-uae/",
+        "badge": ""
+       },
+       {
+        "label": "VAT Services",
+        "href": "/services/vat-registration-de-registration-uae/",
+        "badge": "New"
+       },
+       {
+        "label": "VAT Return Filing",
+        "href": "/services/vat-return-filing-uae/",
+        "badge": ""
+       },
+       {
+        "label": "Tax Residency Certificate",
+        "href": "/services/tax-residency-certificate-trc-uae/",
+        "badge": ""
+       }
+      ]
+     }
+    ],
+    "card": {
+     "kicker": "VAT expert",
+     "title": "VAT registration & filing",
+     "text": "Registration, quarterly returns and de-registration on EmaraTax, prepared and filed for you.",
+     "s1v": "5%",
+     "s1l": "VAT rate",
+     "s2v": "9%",
+     "s2l": "Corporate tax",
+     "button": "Get VAT help",
+     "href": "/services/vat-registration-de-registration-uae/"
+    }
+   },
+   {
+    "key": "golden",
+    "label": "Golden Visa",
+    "icon": "crown",
+    "groups": [
+     {
+      "title": "10-year residency",
+      "icon": "crown",
+      "links": [
+       {
+        "label": "Dubai Golden Visa",
+        "href": "/golden-visa/dubai-golden-visa/",
+        "badge": "Popular"
+       },
+       {
+        "label": "Property Golden Visa",
+        "href": "/golden-visa/property-golden-visa/",
+        "badge": ""
+       },
+       {
+        "label": "Abu Dhabi Golden Visa",
+        "href": "/golden-visa/abu-dhabi-golden-visa/",
+        "badge": ""
+       },
+       {
+        "label": "RAK Golden Visa",
+        "href": "/golden-visa/rak-golden-visa/",
+        "badge": ""
+       }
+      ]
+     },
+     {
+      "title": "Other routes",
+      "icon": "star",
+      "links": [
+       {
+        "label": "Skilled Professionals",
+        "href": "/uae-golden-visa-for-skilled-professionals/",
+        "badge": ""
+       },
+       {
+        "label": "Entrepreneurs",
+        "href": "/golden-visa-uae-for-entrepreneurs/",
+        "badge": ""
+       },
+       {
+        "label": "Outstanding Students",
+        "href": "/golden-visa-for-outstanding-students-and-graduates/",
+        "badge": ""
+       },
+       {
+        "label": "Dependents & Family",
+        "href": "/uae-golden-visa-for-dependents/",
+        "badge": ""
+       }
+      ]
+     },
+     {
+      "title": "5 & 2 year visas",
+      "icon": "clock",
+      "links": [
+       {
+        "label": "Retirement Visa 5 Years",
+        "href": "/golden-visa/five-year-retirement-visa/",
+        "badge": ""
+       },
+       {
+        "label": "Property Investor 2 Years",
+        "href": "/golden-visa/property-investor-visa/",
+        "badge": ""
+       },
+       {
+        "label": "Golden Visa Cost Calculator",
+        "href": "/golden-visa-cost-calculator/",
+        "badge": ""
+       }
+      ]
+     }
+    ],
+    "card": {
+     "kicker": "Free check",
+     "title": "Am I eligible for a Golden Visa?",
+     "text": "Answer a few questions about property, salary or talent — we tell you which route fits and what it costs.",
+     "s1v": "10",
+     "s1l": "Years",
+     "s2v": "0",
+     "s2l": "Sponsor needed",
+     "button": "Check my eligibility",
+     "href": "/contact-us/"
+    }
+   }
+  ],
+  "quick": [
+   {
+    "label": "Home",
+    "href": "/"
+   },
+   {
+    "label": "About us",
+    "href": "/about-us/"
+   },
+   {
+    "label": "Contact",
+    "href": "/contact-us/"
+   },
+   {
+    "label": "Insights",
+    "href": "/articles/"
+   },
+   {
+    "label": "Glossary",
+    "href": "/glossary/"
+   },
+   {
+    "label": "Sitemap",
+    "href": "/sitemap/"
+   }
+  ],
+  "email": "visa@brightlinkconsulting.ae",
+  "phone": "+971 56 655 6645",
+  "trustTitle": "4.9 on Google",
+  "trustText": "Trusted by founders & families"
+ }
+}

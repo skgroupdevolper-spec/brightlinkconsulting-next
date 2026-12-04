@@ -850,3 +850,9 @@ header nav[aria-label="Main"]{position:relative}
   header nav[aria-label="Main"]>a:first-child img{max-height:32px}
 }
 @media (max-width:1024px){html body header nav[aria-label="Main"] > div:last-child .hd-apply.bl-btn{display:inline-flex!important}}
+/* numbers that count up */
+.blc-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:26px 0}
+.blc-stat{position:relative;overflow:hidden;padding:26px 24px;border-radius:24px;background:#fff;border:1px solid rgba(20,16,18,.07);box-shadow:0 24px 50px -44px rgba(20,16,18,.55)}
+.blc-stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#EB2433,#ff8a93)}
+.blc-stat b{display:block;font:800 clamp(38px,4vw,54px)/1 'Geist',sans-serif;letter-spacing:-.04em;color:#141012;font-variant-numeric:tabular-nums}
+.blc-stat span{display:block;margin-top:8px;color:#6B6164;font-size:15px}

@@ -3,6 +3,7 @@
 // made from the English page with the translations (Admin → Translations).
 // Changes from the admin (texts, page titles, styling, header/menu/footer, pages and posts) are applied on top, only when set.
 import { applyVisual, type PageVisual } from './visual-core';
+import { applyMega } from './megamenu';
 import fs from 'fs';
 import path from 'path';
 import { htmlToRich, richToHtml } from './rich';
@@ -451,12 +452,44 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
   else page = applyEditsEn(page, await src.edits('en'));
   page = applyStyling(page, p, styling);
   if (changed && ex.chrome?.rules?.length) page = applyRules(page, ex.chrome.rules);
+  let visualEdited = false;
   if (src.visual) {
     const v = (await src.visual())[p];
-    if (v) page = applyVisual(page, v, reqLang || 'en');
+    if (v) {
+      page = applyVisual(page, v, reqLang || 'en');
+      visualEdited = true;
+    }
+  }
+  // a main page edited in the admin (sections or visual editor): show it as saved — the page engine would
+  // otherwise redraw it from its built-in design and the changes would not appear
+  if ((visualEdited || (changed && ex.html[p])) && page.includes('/blc/dc-runtime.js')) {
+    page = page
+      .replace(/<template id="dc-template">[\s\S]*?<\/template>/, '')
+      .replace(/<script src="\/blc\/dc-runtime\.js[^"]*"><\/script>/, '<script src="/blc/dc-static.js?v=1" defer></script>');
+  }
+  // the drop-down menu saved in Admin → Menu
+  try {
+    const mega = await megaCached();
+    if (mega) page = applyMega(page, mega);
+  } catch {
+    /* the built menu stays */
   }
   page = withAlternates(page, p === '/' ? '' : p);
   return { kind: 'html', status: 200, body: page };
+}
+
+let MEGA_AT = 0;
+let MEGA_V: any = null;
+async function megaCached() {
+  if (Date.now() - MEGA_AT > 15000) {
+    MEGA_AT = Date.now();
+    try {
+      MEGA_V = await (await import('../settings')).getSetting('megamenu');
+    } catch {
+      MEGA_V = null;
+    }
+  }
+  return MEGA_V && MEGA_V.custom ? MEGA_V : null;
 }
 
 const POST_RE = new RegExp('^' + POSTS_BASE.replace(/\//g, '\\/') + '\\/([a-z0-9-]+)$');

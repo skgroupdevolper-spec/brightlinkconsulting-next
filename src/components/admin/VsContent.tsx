@@ -1,4 +1,5 @@
 'use client';
+import { BLOCKS } from '@/lib/vs/blocks';
 // Admin screens for the brightlinkconsulting.ae website content:
 //   Pages        – the website's own pages (texts, browser title, Google description, hide, HTML) and new pages
 //   Posts        – the built-in guides and new posts (add, edit, hide, delete)
@@ -2162,11 +2163,12 @@ export function SectionsPanel({ path, onChanged, pages }: { path: string; onChan
 }
 
 function AddSectionModal({ at, path, pages, onClose, onDone }: { at: number | null; path: string; pages: { path: string; title: string }[]; onClose: () => void; onDone: () => void }) {
-  const [mode, setMode] = useState<'copy' | 'text' | 'html'>('copy');
+  const [mode, setMode] = useState<'blocks' | 'copy' | 'text' | 'html'>('blocks');
+  const [block, setBlock] = useState(BLOCKS[0].id);
   const [pq, setPq] = useState('');
   const [body, setBody] = useState('## New section\n\nWrite the text here.');
   const [sand, setSand] = useState(false);
-  const [html, setHtml] = useState('<section><div class="wrap">\n  <h2>New section</h2>\n  <p>Text</p>\n</div></section>');
+  const [html, setHtml] = useState('<section class="blc-sec" style="background:#fff"><div class="blc-wrap">\n  <h2>New section</h2>\n  <p>Text</p>\n</div></section>');
   const [from, setFrom] = useState(path);
   const [fromList, setFromList] = useState<SectionRow[]>([]);
   const [fromI, setFromI] = useState(0);
@@ -2184,7 +2186,8 @@ function AddSectionModal({ at, path, pages, onClose, onDone }: { at: number | nu
     setBusy(true);
     try {
       const i = at === -1 ? -1 : at;
-      if (mode === 'text') await api(`${C}/section`, 'POST', { path, i, op: 'add-text', body, sand });
+      if (mode === 'blocks') await api(`${C}/section`, 'POST', { path, i, op: 'add-html', html: BLOCKS.find((b) => b.id === block)!.html });
+      else if (mode === 'text') await api(`${C}/section`, 'POST', { path, i, op: 'add-text', body, sand });
       else if (mode === 'html') await api(`${C}/section`, 'POST', { path, i, op: 'add-html', html });
       else await api(`${C}/section`, 'POST', { path, i, op: 'add-copy', fromPath: from, fromI: fromList[fromI]?.i });
       toast('Section added — live on the website');
@@ -2211,6 +2214,7 @@ function AddSectionModal({ at, path, pages, onClose, onDone }: { at: number | nu
         <div className="flex flex-wrap gap-2">
           {(
             [
+              ['blocks', 'Ready-made designs'],
               ['copy', 'Choose a section from the website'],
               ['text', 'Write a new text section'],
               ['html', 'HTML'],
@@ -2221,6 +2225,17 @@ function AddSectionModal({ at, path, pages, onClose, onDone }: { at: number | nu
             </button>
           ))}
         </div>
+        {mode === 'blocks' && (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {BLOCKS.map((b) => (
+              <button key={b.id} type="button" onClick={() => setBlock(b.id)} className={cn('rounded-2xl p-4 text-left ring-1 transition', block === b.id ? 'bg-[#fff1f1] ring-2 ring-[#e31e25]' : 'bg-white ring-gray-200 hover:ring-[#e31e25]/50')}>
+                <span className="block text-sm font-bold">{b.name}</span>
+                <span className="mt-1 block text-xs text-gray-500">{b.note}</span>
+              </button>
+            ))}
+            <p className="col-span-full text-xs text-gray-500">The section is added with example words and a placeholder picture. Change them afterwards in the visual editor: click a text to rewrite it, click a picture to replace it.</p>
+          </div>
+        )}
         {mode === 'text' && (
           <>
             <RichEditor value={body} onChange={setBody} minH={280} />
