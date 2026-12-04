@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '74'
+ASSETS_V = '77'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1094,6 +1094,17 @@ def doc_checklist(html, path):
     return pat.sub(fix, html, count=1)
 
 
+def gv_calculator(html, path):
+    """the Golden Visa cost page: the working calculator under "Calculate Your Golden Visa Cost" """
+    if path.rstrip('/') != '/golden-visa-cost-calculator':
+        return html
+    html, n = re.subn(r'(<h2[^>]*>(?:(?!</h2>).)*Calculate Your Golden Visa Cost(?:(?!</h2>).)*</h2>)',
+                      r'\1<div id="gvc" class="gvc" aria-live="polite"><noscript>Please turn on JavaScript to use the calculator.</noscript></div>', html, count=1, flags=re.S)
+    if n:
+        html = html.replace('</body>', '<script src="/blc/gv-calc.js?v=%s" defer></script></body>' % ASSETS_V, 1)
+    return html
+
+
 def write(path, html):
     # content pages: start the footer's moving brand name (the main HTML pages start it with their own engine)
     if '/blc/dc-runtime.js' not in html and 'data-3d=' in html and '/blc/dc-static.js' not in html:
@@ -1148,6 +1159,7 @@ def write(path, html):
     html = doc_checklist(html, path)
     html = fill_icons(html)
     html = apply_links(html, path)
+    html = gv_calculator(html, path)
     for _ in range(6):
         html = re.sub(r'<mark>(\s*)<mark>((?:(?!<mark>).)*?)</mark>(\s*)</mark>', r'<mark>\1\2\3</mark>', html, flags=re.S)
     d = os.path.join(EN, path.strip('/'))

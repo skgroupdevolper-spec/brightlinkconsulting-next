@@ -1696,3 +1696,78 @@ body.blc-content .blc-hero .hx-photo{animation:blcPicIn 1.1s cubic-bezier(.2,.8,
 /* card deck: words only on the front card (no half-hidden text on the cards behind) */
 body.blc-content .blc-deck>.blc-card>*:not(.blc-card-ic):not(.blc-ictile):not(.blc-card-n){transition:opacity .35s}
 body.blc-content .blc-deck>.blc-card:not(.is-front)>*:not(.blc-card-ic):not(.blc-ictile):not(.blc-card-n){opacity:0}
+
+/* ===================== Golden Visa cost calculator ===================== */
+.gvc{margin:26px 0 10px;text-align:left}
+.gv-grid{display:grid;grid-template-columns:1.25fr .9fr;gap:22px;align-items:start}
+.gv-in,.gv-out{background:#fff;border:1px solid #f0dde0;border-radius:26px;padding:24px;box-shadow:0 24px 50px -40px rgba(60,20,25,.45)}
+.gv-out{position:sticky;top:110px;background:linear-gradient(170deg,#fff,#FFF5F6)}
+.gv-q{display:flex;align-items:center;gap:10px;margin:22px 0 12px}
+.gv-q:first-child{margin-top:0}
+.gv-q b{font-size:16px;color:#1f1a1c}
+.gv-n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#EB2433;color:#fff;font-size:13px;font-weight:700}
+.gv-big{margin-left:auto;font:700 20px/1 'Geist',sans-serif;color:#C4121F}
+.gv-routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.gv-route{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:start;text-align:left;padding:14px;border-radius:16px;border:1.5px solid #f0dde0;background:#fff;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s;font-family:inherit}
+.gv-route i{grid-row:1/span 2;font-style:normal;font-size:20px;line-height:1.2}
+.gv-route b{font-size:14.5px;color:#1f1a1c}
+.gv-route small{font-size:12.5px;color:#7a6f72;line-height:1.35;margin-top:2px}
+.gv-route:hover{border-color:#EB2433;transform:translateY(-2px)}
+.gv-route.on{border-color:#EB2433;background:#FFF3F5;box-shadow:0 12px 26px -18px rgba(235,36,51,.6)}
+.gv-range{width:100%;accent-color:#EB2433;height:28px}
+.gv-ticks{display:flex;justify-content:space-between;font-size:12px;color:#9a8e91;margin-top:-2px}
+.gv-check{display:flex;gap:12px;margin:16px 0 4px;padding:14px 16px;border-radius:16px;border:1px solid}
+.gv-check i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff}
+.gv-check b{display:block;font-size:15px}
+.gv-check p{margin:3px 0 0!important;font-size:13.5px!important;line-height:1.5}
+.gv-check.ok{background:#EFFAF3;border-color:#bfe8cd}.gv-check.ok i{background:#16a34a}.gv-check.ok b{color:#14532d}.gv-check.ok p{color:#2f5d3f!important}
+.gv-check.no{background:#FFF4E8;border-color:#fcd9b0}.gv-check.no i{background:#ea8a1a}.gv-check.no b{color:#7a3e05}.gv-check.no p{color:#6b4a2a!important}
+.gv-check.mid{background:#FFF5F6;border-color:#f6d9dd}.gv-check.mid i{background:#EB2433}.gv-check.mid b{color:#1f1a1c}.gv-check.mid p{color:#5a4f52!important}
+.gv-step{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #f6e8ea}
+.gv-step b{display:block;font-size:15px;color:#1f1a1c}
+.gv-step small{font-size:12.5px;color:#8a7f82}
+.gv-num{display:flex;align-items:center;gap:6px}
+.gv-num button{width:36px;height:36px;border-radius:12px;border:1px solid #f0d3d8;background:#fff;color:#C4121F;font-size:18px;cursor:pointer;transition:background .2s}
+.gv-num button:hover{background:#FFF0F2}
+.gv-num output{min-width:26px;text-align:center;font:700 17px 'Geist',sans-serif;color:#1f1a1c}
+.gv-opts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.gv-tog{display:inline-flex;align-items:center;gap:10px;padding:9px 14px;border-radius:999px;border:1px solid #f0dde0;background:#fff;font-size:14px;color:#2a2326;cursor:pointer}
+.gv-tog input{position:absolute;opacity:0}
+.gv-tog span{width:34px;height:20px;border-radius:999px;background:#ead6d9;position:relative;transition:background .2s}
+.gv-tog span:after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
+.gv-tog input:checked+span{background:#EB2433}
+.gv-tog input:checked+span:after{transform:translateX(14px)}
+.gv-tog input:focus-visible+span{outline:3px solid rgba(235,36,51,.3)}
+.gv-cur{display:inline-flex;border:1px solid #f0dde0;border-radius:999px;overflow:hidden;margin-left:auto}
+.gv-cur button{padding:8px 14px;border:0;background:#fff;font:600 13px 'Geist',sans-serif;color:#7a6f72;cursor:pointer}
+.gv-cur button.on{background:#EB2433;color:#fff}
+.gv-k{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#9a8e91}
+.gv-total{font:800 clamp(32px,3.4vw,44px)/1.1 'Geist',sans-serif;color:#1f1a1c;margin:6px 0 2px;letter-spacing:-.02em}
+.gv-sub{font-size:13px;color:#7a6f72}
+.gv-bar{display:flex;height:10px;border-radius:10px;overflow:hidden;margin:18px 0 12px;background:#f6e6e8}
+.gv-bar i{display:block;height:100%;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.gv-leg{list-style:none!important;margin:0 0 14px!important;padding:0!important;display:grid;gap:6px}
+.gv-leg li{display:flex!important;align-items:center;gap:8px;font-size:13.5px;color:#4b4245;margin:0!important;padding:0!important;background:none!important;border:0!important}
+.gv-leg li:before{display:none!important}
+.gv-leg li i{width:10px;height:10px;border-radius:3px}
+.gv-leg li b{margin-left:auto;color:#1f1a1c;font-weight:600}
+.gv-people{display:grid;gap:8px;margin-bottom:16px}
+.gv-people details{border:1px solid #f1e2e4;border-radius:14px;background:#fff;overflow:hidden}
+.gv-people summary{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;cursor:pointer;font-size:14.5px;color:#1f1a1c;list-style:none}
+.gv-people summary::-webkit-details-marker{display:none}
+.gv-people summary b{color:#C4121F}
+.gv-people ul{list-style:none!important;margin:0!important;padding:4px 14px 10px!important;border-top:1px solid #f6e8ea}
+.gv-people li{display:flex!important;justify-content:space-between;gap:10px;font-size:13.5px;color:#5a4f52;padding:5px 0!important;margin:0!important;background:none!important;border:0!important}
+.gv-people li:before{display:none!important}
+.gv-acts{display:grid;gap:8px}
+.gv-acts a,.gv-acts button{display:flex;justify-content:center;align-items:center;padding:13px 18px;border-radius:999px;font:600 14.5px 'Geist',sans-serif;text-decoration:none!important;background-image:none!important;cursor:pointer;border:0;transition:transform .2s}
+.gv-acts a:hover,.gv-acts button:hover{transform:translateY(-2px)}
+.gv-apply{background:#EB2433!important;color:#fff!important}
+.gv-wa{background:#15803d!important;color:#fff!important}
+.gv-print{background:#fff!important;color:#C4121F!important;border:1px solid #f0d3d8!important}
+.gv-note{margin:14px 0 0!important;font-size:12px!important;line-height:1.5;color:#8a7f82!important}
+@media (max-width:980px){.gv-grid{grid-template-columns:1fr}.gv-out{position:static}}
+@media print{header,footer,.blc-dock,.w-top,.blc-hero,.gv-acts,.blc-sec:not(:has(.gvc)){display:none!important}.gv-in,.gv-out{box-shadow:none}}
+body.blc-content .blc-wrap:has(.gvc){max-width:min(1240px,calc(100vw - 220px))!important}
+@media (max-width:900px){body.blc-content .blc-wrap:has(.gvc){max-width:none!important}}
+@media (max-width:600px){.gv-routes{grid-template-columns:1fr 1fr}.gv-route{grid-template-columns:1fr;padding:12px}.gv-route i{grid-row:auto;margin-bottom:4px}.gv-route small{display:none}.gv-in,.gv-out{padding:18px;border-radius:22px}}
