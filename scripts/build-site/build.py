@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '35'
+ASSETS_V = '39'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -522,7 +522,7 @@ def tidy_visuals(html):
     def sec(m):
         body = m.group(0)
         if body.count('blc-visual-in') > 1:
-            body = re.sub(r'<div class="blc-col blc-visual"><div class="blc-visual-in">(?:(?!</div></div>).)*</div></div>', '', body, flags=re.S)
+            body = re.sub(r'<div class="blc-col blc-visual"><div class="blc-visual-in[^"]*">(?:(?!</div></div>).)*</div></div>', '', body, flags=re.S)
         body = re.sub(r'<div class="blc-cols blc-cols-2"><div class="blc-col">(<div class="blc-vstep">(?:(?!<div class="blc-vstep">).)*?</div></div>)</div></div>', r'\1', body, flags=re.S)
         body = re.sub(r'((?:<div class="blc-vstep">(?:(?!<div class="blc-vstep">).)*?</div></div>\s*){3,})', lambda x: '<div class="blc-vsteps">%s</div>' % x.group(1), body, flags=re.S)
         return body
@@ -614,12 +614,16 @@ def editorial(html):
     return re.sub(r'<section class="blc-sec"([^>]*)><div class="blc-wrap">((?:(?!<section).)*?)</div></section>', fix, html, flags=re.S)
 
 
-def visual_panels(html):
-    """a column that only held a decorative WordPress picture: a large brand panel with the icon"""
+def visual_panels(html, path=''):
+    """a column that only held a decorative WordPress picture: a drawing made in code that fits the page
+    (visa card and plane, attested document, trade licence, tax invoice), a different one each time on the page"""
+    from illus import KINDS, kind_for
+    order = kind_for(path)
+    n = [0]
     def fix(m):
-        ic = m.group(1).replace('width="24" height="24"', 'width="64" height="64"')
-        return ('<div class="blc-col blc-visual"><div class="blc-visual-in"><span class="blc-visual-r r1"></span><span class="blc-visual-r r2"></span>'
-                '<span class="blc-visual-ic">%s</span><span class="blc-visual-b">Brightlink · Dubai</span></div></div>') % ic
+        k = order[n[0] % len(order)]
+        n[0] += 1
+        return '<div class="blc-col blc-visual"><div class="blc-visual-in blc-ill">%s</div></div>' % KINDS[k]()
     return re.sub(r'<div class="blc-col blc-colcard"><div class="blc-card-ic blc-ictile">(<svg(?:(?!</svg>).)*</svg>)</div></div>', fix, html, flags=re.S)
 
 
@@ -738,7 +742,58 @@ def dedupe_lists(html):
     return re.sub(r'(<li>(?:(?!</?li[ >]|<ul).)*?)<ul class="blc-list"><li>((?:(?!</?li[ >]|<ul).)*?)</li></ul>', fix, html, flags=re.S)
 
 
+def chapters(html):
+    """long articles: each h2 starts a chapter of its own, so every article can be laid out and animated by chapter;
+    short one-line lists become small tags"""
+    a = html.find('<article class="blc-article">')
+    if a < 0:
+        return html
+    b = html.find('</article>', a)
+    if b < 0:
+        return html
+    start = a + len('<article class="blc-article">')
+    body = html[start:b]
+    tag = 'h2' if re.search(r'<h2[ >]', body) else 'h3'
+    parts = re.split(r'(?=<%s[ >])' % tag, body)
+    out = []
+    for i, part in enumerate(parts):
+        if not part.strip():
+            continue
+        if i == 0 and not part.startswith('<' + tag):
+            out.append('<div class="blc-chap blc-chap-0">%s</div>' % part)
+        else:
+            out.append('<section class="blc-chap" data-c="%02d">%s</section>' % (len(out) + (0 if out and 'blc-chap-0' in out[0] else 1), part))
+    body = ''.join(out)
+    def chips(m):
+        items = re.findall(r'<li>(.*?)</li>', m.group(1), re.S)
+        plain_items = [re.sub(r'<[^>]+>', '', x).strip() for x in items]
+        if len(items) >= 4 and all(0 < len(x) <= 42 and '<ul' not in y for x, y in zip(plain_items, items)):
+            return '<ul class="blc-list blc-tags">%s</ul>' % m.group(1)
+        return m.group(0)
+    body = re.sub(r'<ul class="blc-list">((?:(?!</?ul).)*?)</ul>', chips, body, flags=re.S)
+    return html[:start] + body + html[b:]
+
+
+def more_drawings(html, path):
+    """service pages: the empty space under a lonely heading gets one of the code drawings (two per page at most)"""
+    if 'blc-article' in html:
+        return html
+    from illus import KINDS, kind_for
+    order = kind_for(path)
+    have = html.count('class="ill"')
+    n = [have]
+    def add(m):
+        if n[0] >= 2:
+            return m.group(0)
+        k = order[n[0] % len(order)]
+        n[0] += 1
+        return m.group(1) + '<div class="blc-ill blc-ill-s">%s</div>' % KINDS[k]() + m.group(2)
+    html = re.sub(r'(<div class="(?:blc-col|blc-edit-h)"><h2[^>]*>(?:(?!</h2>|<div).)*</h2>)(</div>)', add, html, flags=re.S)
+    return html
+
+
 def write(path, html):
+    html = chapters(html)
     html = dedupe_lists(html)
     # footer: glossary and sitemap links (every page)
     html = html.replace('>FAQs</a></div>', '>FAQs</a><a class="bl-flink" href="/glossary/" style="display: flex; align-items: center; gap: 8px">Glossary</a><a class="bl-flink" href="/sitemap/" style="display: flex; align-items: center; gap: 8px">Sitemap</a></div>')
@@ -775,7 +830,8 @@ def write(path, html):
     html = cta_bands(html)
     html = re.sub(r'<div class="blc-card-m"><img class="blc-card-i" src="https://visahouse\.ae/[^"]*Google[^"]*"[^>]*></div>', '<div class="blc-card-ic blc-google">%s</div>' % GOOGLE_G, html)
     html = iconize(resolve_paths(resolve_anchors(resolve_empty(html, path))))
-    html = long_titles(editorial(merge_title_cols(group_cards(title_cards(unwrap_mixed_grids(tidy_visuals(number_rows(people(visual_panels(html))))))))))
+    html = long_titles(editorial(merge_title_cols(group_cards(title_cards(unwrap_mixed_grids(tidy_visuals(number_rows(people(visual_panels(html, path))))))))))
+    html = more_drawings(html, path)
     for _ in range(6):
         html = re.sub(r'<mark>(\s*)<mark>((?:(?!<mark>).)*?)</mark>(\s*)</mark>', r'<mark>\1\2\3</mark>', html, flags=re.S)
     d = os.path.join(EN, path.strip('/'))

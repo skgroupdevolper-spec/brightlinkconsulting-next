@@ -626,15 +626,6 @@ body.blc-content{counter-reset:blcsec}
 .pv-0 .blc-sec[style*="FAF7F5"]{background:#fff!important;border-top:1px solid rgba(20,16,18,.08)}
 
 /* ---- pv-1 · "Midnight": dark page, glowing red cards ---- */
-.pv-1 .blc-sec{background:#141012!important;color:#e9e1e3}
-.pv-1 .blc-sec[style*="FAF7F5"]{background:#1b1517!important}
-.pv-1 .blc-sec h2,.pv-1 .blc-sec h3,.pv-1 .blc-sec h4,.pv-1 .blc-sec h5,.pv-1 .blc-sec strong,.pv-1 .blc-sec b{color:#fff!important}
-.pv-1 .blc-sec p,.pv-1 .blc-sec li,.pv-1 .blc-sec td{color:rgba(255,255,255,.72)!important}
-.pv-1 .blc-card,.pv-1 .blc-colcard,.pv-1 .blc-step,.pv-1 .blc-vstep-b,.pv-1 .blc-acc,.pv-1 .blc-colphoto{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:none!important}
-.pv-1 .blc-card:hover,.pv-1 .blc-colcard:hover{border-color:rgba(235,36,51,.7)!important;box-shadow:0 0 40px -10px rgba(235,36,51,.5)!important}
-.pv-1 .blc-sec ul:not([class])>li{background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important}
-.pv-1 .blc-acc summary{color:#fff!important}.pv-1 .blc-table{background:#1b1517!important;border-color:rgba(255,255,255,.1)!important}.pv-1 .blc-table tr:nth-child(even) td{background:rgba(255,255,255,.03)!important}
-.pv-1 .blc-dir{background:#141012!important}.pv-1 .blc-dir h2{color:#fff}
 
 /* ---- pv-2 · "Rose": soft pink sections, rounded pill cards, centred headings ---- */
 .pv-2 .blc-sec[style*="FAF7F5"]{background:linear-gradient(180deg,#FFF1F2,#FFF8F8)!important}
@@ -951,7 +942,6 @@ header nav[aria-label="Main"]{position:relative}
 .pv .blc-anim.blc-in{transform:none!important;filter:none!important;clip-path:inset(0 0 0 0)!important;opacity:1}
 
 /* ---- section depth: the section you leave steps back (designs 1, 5, 10) ---- */
-.pv-1 .blc-sec:not(.blc-ctasec),.pv-5 .blc-sec:not(.blc-ctasec),.pv-10 .blc-sec:not(.blc-ctasec){transform:scale(calc(1 - var(--lv,0) * .07));transform-origin:50% 100%;filter:brightness(calc(1 - var(--lv,0) * .25));border-radius:calc(var(--lv,0) * 40px)}
 
 @media (min-width:1025px){
  /* design 0 · side index: heading stays on the left while you read the right */
@@ -997,11 +987,6 @@ header nav[aria-label="Main"]{position:relative}
 /* ---- design 10 · ink colours ---- */
 .pv-10 .blc-hero{background:#0b0909!important}
 .pv-10 .blc-hero h1{font-weight:300!important;letter-spacing:-.035em!important}
-.pv-10 .blc-sec[style*="#fff"]:not(.blc-ctasec){background:#141012!important;color:#e9e1e3}
-.pv-10 .blc-sec[style*="#fff"]:not(.blc-ctasec) :is(h2,h3,h4,h5,strong,b,summary){color:#fff!important}
-.pv-10 .blc-sec[style*="#fff"]:not(.blc-ctasec) :is(p,li,td){color:rgba(255,255,255,.72)!important}
-.pv-10 .blc-sec[style*="#fff"]:not(.blc-ctasec) :is(.blc-card,.blc-colcard,.blc-step,.blc-acc,.blc-dcard,.blc-vstep-b){background:transparent!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:none!important}
-.pv-10 .blc-sec[style*="#fff"]:not(.blc-ctasec) ul:not([class])>li{background:rgba(255,255,255,.04)!important;border-color:rgba(255,255,255,.1)!important}
 .pv-10 .blc-sec[style*="FAF7F5"]{background:#fff!important}
 .pv-10 .blc-sec:not(.blc-ctasec):after{background:radial-gradient(circle,rgba(235,36,51,.16),transparent 65%)}
 
@@ -1065,3 +1050,165 @@ body.pv .blc-visual-in{background:radial-gradient(420px 300px at 70% 20%,rgba(23
 body.pv .blc-visual-r{border-color:rgba(235,36,51,.18)!important}
 body.pv .blc-sec .blc-btn-2{background:#fff!important;color:#EB2433!important;border:1.5px solid rgba(235,36,51,.4)!important;box-shadow:none!important}
 body.pv .blc-sec .blc-btn-2:hover{background:#FFF0F1!important}
+
+/* ===== drop-down menu: white, quiet, tidy ===== */
+.mm-in{color:#1f1a1c!important;background:#fff!important;border:1px solid #f1e4e6!important;box-shadow:0 40px 80px -40px rgba(60,20,25,.28),0 2px 6px rgba(60,20,25,.05)!important;border-radius:22px!important}
+.mm-rail{background:#FFF6F7!important;border-right:1px solid #f4e3e5!important}
+.mm-cap{color:#C4121F!important}
+.mm-cap2{border-top-color:#f1dfe2!important;color:#9a8e91!important}
+.mm-tab{color:#4b4245!important;border-radius:12px!important}
+.mm-tab-ic{background:#fff!important;color:#C4121F!important;border:1px solid #f1dfe2;box-shadow:none!important}
+.mm-tab:hover{background:#fff!important;color:#1f1a1c!important}
+.mm-tab.on{background:#fff!important;color:#1f1a1c!important;box-shadow:0 6px 18px -10px rgba(60,20,25,.25)}
+.mm-tab.on .mm-tab-ic{background:#EB2433!important;color:#fff!important;border-color:#EB2433;box-shadow:none!important}
+.mm-quick a{color:#6b6164!important}.mm-quick a:hover{color:#EB2433!important}
+.mm-gh{color:#9a8e91!important}
+.mm-gi{background:#FFF0F1!important;color:#EB2433!important}
+.mm-link{color:#2a2326!important;font-weight:500!important}
+.mm-link:before{background:#e6d3d6!important}
+.mm-link:hover{background:#FFF4F5!important;color:#EB2433!important}
+.mm-link:hover:before{background:#EB2433!important}
+.mm-badge{background:#FFE7EA!important;color:#C4121F!important}
+.mm-card{background:#FFF4F5!important;color:#1f1a1c!important;border:1px solid #f6dde0;box-shadow:none!important}
+.mm-card:after{display:none}
+.mm-card-k{background:#fff!important;color:#C4121F!important;border:1px solid #f6dde0}
+.mm-card-t{color:#1f1a1c!important;font-weight:700!important}
+.mm-card p{color:#5a4f52!important}
+.mm-stats{border-color:#f1dadd!important}.mm-stats b{color:#EB2433}.mm-stats small{color:#7a6f72!important}
+.mm-card-btn{background:#EB2433!important;color:#fff!important}
+.mm-card-btn:hover{background:#C4121F!important}
+.mm-card-f{color:#8a7f82!important}
+.mm-foot{border-top-color:#f3e6e8!important}
+.mm-foot small{color:#9a8e91!important}
+.mm-foot a{color:#1f1a1c!important}.mm-foot a:hover{color:#EB2433!important}
+.mm-g{border:1px solid #eee}
+.mm-trust b{color:#1f1a1c}.mm-trust small{color:#7a6f72!important}
+.blc-mega{background:#fff!important}
+
+/* ===== cleaner: no floating glow blobs ===== */
+.pv .blc-sec:not(.blc-ctasec):after{display:none!important}
+
+/* ===== articles: chapters, each article laid out its own way ===== */
+.blc-chap{position:relative;padding:6px 0 14px}
+.blc-chap>h2:first-child{margin-top:34px}
+.blc-tags{display:flex!important;flex-wrap:wrap;gap:8px;list-style:none!important;padding:0!important;margin:14px 0 22px!important}
+.blc-tags>li{margin:0!important;padding:7px 14px!important;border-radius:999px;background:#fff!important;border:1px solid #f0d9dc!important;font-size:14.5px;color:#3a3134!important;transition:border-color .2s,color .2s}
+.blc-tags>li:before{display:none!important}
+.blc-tags>li:hover{border-color:#EB2433!important;color:#EB2433!important}
+.blc-article .blc-fig{margin:26px 0}
+.blc-article .blc-fig img{border-radius:18px}
+
+/* 0 · margin notes */
+@media (min-width:1025px){.pv-0 .blc-chap[data-c]:before{content:attr(data-c);position:absolute;left:-56px;top:40px;font:400 italic 26px/1 'Instrument Serif',serif;color:#EB2433}}
+.pv-0 .blc-chap>h2:first-child{padding-top:26px;border-top:1px solid #f0dfe1}
+/* 1 · chapter cards on a soft pink page */
+.pv-1 .blc-post-s{background:#FFF5F6!important}
+.pv-1 .blc-chap{background:#fff;border:1px solid #f3e1e3;border-radius:22px;padding:6px clamp(20px,3vw,38px) 22px;margin:0 0 18px}
+.pv-1 .blc-chap-0{background:none;border:0;padding:0}
+/* 2 · centred chapter titles */
+.pv-2 .blc-chap>h2:first-child{text-align:center;max-width:700px;margin-left:auto;margin-right:auto}
+.pv-2 .blc-chap>h2:first-child:after{content:"";display:block;width:40px;height:2px;margin:16px auto 0;background:#EB2433}
+/* 3 · red edge on headings */
+.pv-3 .blc-chap>h2:first-child{border-left:4px solid #EB2433;padding-left:18px}
+/* 4 · time-line that fills while you read */
+.pv-4 .blc-chap[data-c]{padding-left:40px}
+.pv-4 .blc-chap[data-c]:before{content:"";position:absolute;left:9px;top:0;bottom:0;width:2px;background:linear-gradient(#EB2433,#EB2433) 0 0/100% calc(var(--sp,0) * 100%) no-repeat,#f3dfe2}
+.pv-4 .blc-chap[data-c]:after{content:"";position:absolute;left:2px;top:42px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #EB2433}
+/* 5 · large chapter numbers */
+.pv-5 .blc-chap[data-c]>h2:first-child:before{content:attr(data-c);display:block;font:800 64px/1 'Geist',sans-serif;color:transparent;-webkit-text-stroke:1.5px #f0b9bf;margin-bottom:6px;width:auto!important;height:auto!important;background:none!important}
+.pv-5 .blc-chap[data-c]>h2:first-child:before{content:counter(blcchap,decimal-leading-zero)}
+.pv-5 .blc-article{counter-reset:blcchap}.pv-5 .blc-chap[data-c]{counter-increment:blcchap}
+/* 6 · every other chapter on a pink band */
+.pv-6 .blc-chap[data-c]:nth-of-type(even){background:#FFF4F5;border-radius:24px;padding:4px clamp(18px,3vw,34px) 20px;margin:12px 0}
+/* 7 · magazine: serif titles, first lines larger */
+.pv-7 .blc-chap>h2:first-child{font-family:'Instrument Serif',serif!important;font-weight:400!important;font-size:clamp(32px,3.4vw,46px)!important}
+.pv-7 .blc-chap>h2:first-child+p{font-size:1.14em;line-height:1.6;color:#2a2326!important}
+/* 8 · numbered square badge */
+.pv-8 .blc-article{counter-reset:blcchap}.pv-8 .blc-chap[data-c]{counter-increment:blcchap}
+.pv-8 .blc-chap[data-c]>h2:first-child{display:flex;gap:14px;align-items:flex-start}
+.pv-8 .blc-chap[data-c]>h2:first-child:before{content:counter(blcchap)!important;flex:none;display:grid!important;place-items:center;width:38px!important;height:38px!important;margin:2px 0 0!important;border-radius:10px;background:#FFE9EC!important;color:#C4121F;font:700 17px/1 'Geist',sans-serif}
+/* 9 · notebook sheets that straighten as they arrive */
+.pv-9 .blc-post-s{background:#FFF3F4!important}
+.pv-9 .blc-chap[data-c]{background:#fff;border-radius:6px;padding:4px clamp(18px,3vw,34px) 20px;margin:0 0 22px;box-shadow:0 1px 0 #f0dcdf,0 24px 40px -34px rgba(120,30,40,.35)}
+/* 10 · underline grows as you read */
+.pv-10 .blc-chap>h2:first-child{padding-bottom:12px;background:linear-gradient(#EB2433,#EB2433) 0 100%/calc(var(--sp,0) * 100%) 2px no-repeat,linear-gradient(#f3e3e5,#f3e3e5) 0 100%/100% 2px no-repeat}
+/* 11 · book: serif titles, a drop letter each chapter */
+.pv-11 .blc-chap>h2:first-child{font-family:'Instrument Serif',serif!important;font-weight:400!important;font-style:italic}
+.pv-11 .blc-chap>h2:first-child+p:first-letter{font:400 3em/.8 'Instrument Serif',serif;float:left;margin:6px 10px 0 0;color:#EB2433}
+
+/* chapters slide in, a different way per article design */
+.blc-chap.ch-off{opacity:0;transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.pv-0 .blc-chap.ch-off,.pv-6 .blc-chap.ch-off{transform:translateY(40px)}
+.pv-3 .blc-chap.ch-off:nth-of-type(odd){transform:translateX(-60px)}.pv-3 .blc-chap.ch-off:nth-of-type(even){transform:translateX(60px)}
+.pv-1 .blc-chap.ch-off,.pv-5 .blc-chap.ch-off{transform:scale(.94)}
+.pv-7 .blc-chap.ch-off,.pv-11 .blc-chap.ch-off{transform:perspective(900px) rotateX(-12deg) translateY(30px);transform-origin:50% 0}
+.pv-2 .blc-chap.ch-off,.pv-8 .blc-chap.ch-off,.pv-10 .blc-chap.ch-off,.pv-4 .blc-chap.ch-off{transform:translateX(40px)}
+.pv-9 .blc-chap.ch-off{transform:translateY(60px)}
+@media (prefers-reduced-motion:reduce){.blc-chap.ch-off{opacity:1;transform:none}.pv-9 .blc-chap[data-c]{transform:none}}
+
+/* no "01 —" numbers over every heading (too template-like); a short red line stays on plain sections */
+body.pv .blc-sec[data-n] h2:before{content:none!important}
+body.pv .blc-sec>.blc-wrap>h2:first-child:before{content:""!important}
+body.pv-5 .blc-chap[data-c]>h2:first-child:before{content:counter(blcchap,decimal-leading-zero)!important}
+body.pv-8 .blc-chap[data-c]>h2:first-child:before{content:counter(blcchap)!important}
+body.pv-1 .blc-sec.blc-post-s{background:#FFF5F6!important}
+body.pv-9 .blc-sec.blc-post-s{background:#FFF3F4!important}
+/* article lists: small red dashes, tidy spacing */
+.blc-article ul.blc-list:not(.blc-tags){list-style:none;padding-left:4px}
+.blc-article ul.blc-list:not(.blc-tags)>li{position:relative;padding-left:22px;margin:8px 0}
+.blc-article ul.blc-list:not(.blc-tags)>li:before{content:"";position:absolute;left:0;top:.72em;width:10px;height:2px;border-radius:2px;background:#EB2433}
+.blc-chap>h3:first-child{margin-top:30px;font-size:clamp(22px,2.2vw,28px)}
+.pv-2 .blc-chap>h3:first-child{text-align:center}
+.pv-3 .blc-chap>h3:first-child{border-left:4px solid #EB2433;padding-left:16px}
+.pv-10 .blc-chap>h3:first-child{padding-bottom:10px;background:linear-gradient(#EB2433,#EB2433) 0 100%/calc(var(--sp,0) * 100%) 2px no-repeat,linear-gradient(#f3e3e5,#f3e3e5) 0 100%/100% 2px no-repeat}
+.pv-7 .blc-chap>h3:first-child,.pv-11 .blc-chap>h3:first-child{font-family:'Instrument Serif',serif!important;font-weight:400!important;font-size:clamp(28px,2.8vw,38px)!important}
+.mm-link{display:block!important}
+.mm-badge{display:inline-block;margin-left:8px;vertical-align:2px;font-size:9.5px!important;padding:2px 7px!important}
+
+/* ===== floating buttons never sit on words or pictures: content keeps clear gutters ===== */
+@media (min-width:901px){
+ body.blc-content .blc-wrap{max-width:min(1240px,calc(100vw - 220px))}
+ body.blc-content .blc-hero>div:last-of-type{max-width:min(1240px,calc(100vw - 220px))!important}
+ body.blc-content .blc-hero .hx-photo{right:max(110px,4vw)!important}
+}
+
+/* ===== drawings made in code ===== */
+.blc-visual-in.blc-ill{background:linear-gradient(160deg,#fff,#FFF2F4)!important;border:1px solid #f6dfe2!important;box-shadow:0 30px 60px -48px rgba(235,36,51,.5)!important;display:grid!important;place-items:center;padding:18px!important;min-height:0!important;height:auto!important;aspect-ratio:auto!important}
+.blc-visual-in.blc-ill:before,.blc-visual-in.blc-ill:after{display:none!important}
+.blc-ill .ill{display:block;width:100%;max-width:440px;height:auto;overflow:visible}
+.blc-ill-s{max-width:330px;margin:26px 0 0;padding:12px;border-radius:24px;background:linear-gradient(160deg,#fff,#FFF4F5);border:1px solid #f6e1e4}
+.pv-2 .blc-ill-s{margin-left:auto;margin-right:auto}
+.ill-tick{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .55s ease calc(var(--i,0) * .35s + .25s)}
+.ill-on .ill-tick{stroke-dashoffset:0}
+.ill-plane{transition:transform .12s linear}
+@media (prefers-reduced-motion:reduce){.ill-tick{stroke-dashoffset:0;transition:none}}
+
+/* ===== list ticks pop in one after another as you scroll ===== */
+.blc-sec li.blc-anim:before{transform:scale(0) rotate(-40deg);transition:transform .5s cubic-bezier(.3,1.7,.5,1) .3s}
+.blc-sec li.blc-anim.blc-in:before{transform:none}
+
+/* ===== red backgrounds always carry white words ===== */
+.blc-btn:not(.blc-btn-2):not(.blc-btn-wa),.blc-btn:not(.blc-btn-2):not(.blc-btn-wa) *{color:#fff!important}
+body.pv-5 .blc-cards>.blc-card:first-child,body.pv-5 .blc-cards>.blc-card:first-child :is(h2,h3,h4,p,li,strong,b,span,a,mark,em){color:#fff!important}
+body.pv-5 .blc-cards>.blc-card:first-child{background:linear-gradient(150deg,#EB2433,#C4121F)!important;border:0!important}
+:is(.blc-card-ic,.blc-ictile,.blc-card-n,.blc-vstep-n,.mm-badge-red),:is(.blc-card-ic,.blc-ictile,.blc-card-n,.blc-vstep-n) *{color:#fff!important}
+.blc-visual-b{color:#fff!important}
+body.pv .blc-cta-band .blc-btn,body.pv .blc-cta-band .blc-btn *{color:#EB2433!important}
+
+/* WhatsApp buttons: deeper green so white words read well */
+.blc-btn-wa{background:#15803d!important;color:#fff!important}
+.blc-btn-wa:hover{background:#166534!important}
+/* side card words always dark on its white card */
+.blc-side-card :is(h3,p,li,b,strong,span:not(.blc-kicker)){color:#3a3134!important}
+.blc-side-card h3{color:#1f1a1c!important}
+/* table headings: soft pink, dark words (no black) */
+body.blc-content .blc-table tr:first-child td,body.blc-content .blc-table th{background:#FFE9EC!important;color:#1f1a1c!important;border-bottom:1px solid #f6d3d8!important}
+body.blc-content .blc-table tr:first-child td *,body.blc-content .blc-table th *{color:#1f1a1c!important}
+/* breadcrumbs readable on pink */
+body.pv .blc-crumbs,body.pv .blc-crumbs a{color:#5f5558!important}
+/* wide-picture heroes (designs 1, 6, 9): picture on the right half fading into white, words on clean white */
+@media (min-width:1025px){
+ body.pv-1 .blc-hero .hx-photo,body.pv-6 .blc-hero .hx-photo,body.pv-9 .blc-hero .hx-photo{inset:0 0 0 auto!important;width:52%!important;opacity:1!important;-webkit-mask:linear-gradient(90deg,transparent,#000 38%);mask:linear-gradient(90deg,transparent,#000 38%)}
+ body.pv-1 .blc-hero .hx-photo:after,body.pv-6 .blc-hero .hx-photo:after,body.pv-9 .blc-hero .hx-photo:after{display:none!important}
+ body.pv-1 .blc-hero h1,body.pv-6 .blc-hero h1,body.pv-9 .blc-hero h1,body.pv-1 .blc-hero-lead,body.pv-6 .blc-hero-lead,body.pv-9 .blc-hero-lead{max-width:min(640px,46vw)!important}
+}
