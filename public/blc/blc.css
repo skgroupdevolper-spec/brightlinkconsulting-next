@@ -1902,3 +1902,38 @@ html.dbk-lb-open{overflow:hidden}
   .dbk-dl dd{text-align:left!important;font-family:Geist,sans-serif!important;margin-bottom:6px!important;word-break:normal!important}
 }
 .dbk-scan{cursor:zoom-in}
+
+/* pictures never touch the buttons or text around them */
+.blc-wrap > :not(.blc-anchor) + .blc-fig,.blc-wrap > * + .blc-anchor + .blc-fig,.blc-flow > * + .blc-fig{margin-top:clamp(34px,4vw,52px)!important}
+.blc-wrap > .blc-fig + :not(.blc-anchor),.blc-flow > .blc-fig + *{margin-top:clamp(28px,3.4vw,44px)!important}
+.blc-btns + .blc-fig,.blc-btns + .blc-anchor + .blc-fig{margin-top:clamp(40px,4.6vw,60px)!important}
+.blc-fig.blc-anim{transform-origin:50% 0}
+
+/* text lines up: every paragraph, list and heading starts on the same line (no pushed-right blocks) */
+body.blc-content:not(.pv-0) .blc-sec:not(.blc-ctasec)>.blc-wrap>:is(p,ul,ol,h3,h4,h5,h6,.blc-flow,blockquote){margin-left:0!important;margin-right:auto!important}
+body.blc-content:not(.pv-0) .blc-sec:not(.blc-ctasec)>.blc-wrap>.blc-flow>:is(p,ul,ol,h3,h4,h5,h6){margin-left:0!important}
+body.blc-content:not(.pv-0) .blc-sec:not(.blc-ctasec)>.blc-wrap>:is(p,ul,ol){max-width:78ch}
+/* long text sections: text on the left, a drawn picture and a help card on the right */
+@media (min-width:1000px){
+ body.blc-content .blc-sec.blc-textsec>.blc-wrap{display:grid!important;grid-template-columns:minmax(0,1fr) clamp(260px,24vw,320px);column-gap:clamp(36px,4vw,64px);align-items:start;max-width:min(1200px,calc(100vw - 230px))!important}
+ body.blc-content .blc-sec.blc-textsec>.blc-wrap>:not(.blc-side){grid-column:1;max-width:none!important;margin-left:0!important}
+ body.blc-content .blc-sec.blc-textsec>.blc-wrap>.blc-side{grid-column:2;grid-row:1/span 60;position:sticky;top:120px;align-self:start}
+}
+.blc-side{display:none}
+@media (min-width:1000px){.blc-side{display:block}}
+.blc-side-card{border:1px solid #f3dde0;border-radius:20px;background:linear-gradient(180deg,#fff,#FFF6F7);padding:18px 18px 20px;display:grid;gap:10px;box-shadow:0 22px 44px -30px rgba(196,18,31,.35)}
+.blc-side-ill{display:block;border-radius:14px;background:#fff;overflow:hidden}
+.blc-side-ill svg{display:block;width:100%;height:auto}
+.blc-side-card b{font-size:18px;color:#141012;line-height:1.25}
+.blc-side-card p{margin:0!important;font-size:14.5px!important;color:#4a3f42!important;line-height:1.5!important;max-width:none!important}
+.blc-side-card .blc-btn{justify-content:center;width:100%;margin:4px 0 0!important}
+.blc-side-wa{display:block;text-align:center;font-weight:700;font-size:14px;color:#15803d!important;text-decoration:none;padding:6px}
+.blc-side-wa:hover{text-decoration:underline}
+
+/* hero drawings: full drawing, never cut; in centred heroes as wide as the title block */
+body.pv .blc-hero .hx-draw{height:auto!important;max-height:none!important;overflow:visible!important;display:grid!important;place-items:center}
+body.pv .blc-hero .hx-draw .ill{width:100%!important;height:auto!important;max-height:min(420px,52vh);margin:0 auto}
+body:is(.pv-2,.pv-5) .blc-hero .hx-photo.hx-draw{width:min(820px,86vw)!important;margin:40px auto 64px!important;padding:22px 28px!important}
+body:is(.pv-2,.pv-5) .blc-hero .hx-photo.hx-draw .ill{max-height:min(400px,46vh)}
+body:is(.pv-2,.pv-5) .blc-hero .hx-photo.hx-draw{width:min(700px,86vw)!important;padding:14px 20px!important}
+body:is(.pv-2,.pv-5) .blc-hero .hx-photo.hx-draw .ill{max-height:min(460px,56vh)!important}

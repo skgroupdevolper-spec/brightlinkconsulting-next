@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '84'
+ASSETS_V = '85'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -882,7 +882,11 @@ def office_section(html):
             '</div></div></section>'
         ) % (' data-n="%s"' % n.group(1) if n else '', ic('map-pin', 14), fr.group(0), ic('arrow', 16), ic('map-pin', 22), addr, addr,
              ic('phone', 22), ic('chat', 22), ic('chat', 22), ic('clock', 22), week)
-    return re.sub(r'<section class="blc-sec"[^>]*><div class="blc-wrap"><h2[^>]*>\s*Visit Our Office\s*</h2>.*?</section>', fix, html, flags=re.S)
+    html = re.sub(r'<section class="blc-sec"[^>]*><div class="blc-wrap"><h2[^>]*>\s*Visit Our Office\s*</h2>.*?</section>', fix, html, flags=re.S)
+    # the same block sitting at the end of a longer section: close that section, then the new office card
+    def tail(m):
+        return '</div></section>' + fix(m)
+    return re.sub(r'<h2[^>]*>\s*Visit Our (?:<mark>)?Office(?:</mark>)?\s*</h2>\s*<div class="blc-cols blc-cols-3">(?:(?!</section>).)*?</div></section>', tail, html, flags=re.S)
 
 
 def empty_reviews(html):
@@ -1219,6 +1223,39 @@ def prune_template(html):
     return head + tpl
 
 
+def calc_links(html, path):
+    """"Calculate cost" buttons open our calculator page, not WhatsApp"""
+    calc = '/business-setup-cost-calculator-dubai/' if re.search(r'business|company|setup|licen|mainland|free-zone|freezone', path) else '/golden-visa-cost-calculator/'
+    def fix(m):
+        return '<a class="blc-btn" href="%s">%s</a>' % (calc, m.group(1))
+    return re.sub(r'<a class="blc-btn[^"]*" href="(?:https://[^"]*(?:wa\.me|whatsapp)[^"]*|/contact-us/)"[^>]*>((?:Calculate[^<]*|Cost Calculator))</a>', fix, html)
+
+
+def text_side(html, path):
+    """long text-only sections: text starts on one line, and a drawn picture with an "Apply now" card fills the side"""
+    from illus import KINDS, kind_for
+    pv = re.search(r'class="blc blc-content pv pv-(\d+)"', html)
+    if not pv or pv.group(1) == '0' or not path.strip('/') or 'blc-with-side' in html:
+        return html
+    kinds = kind_for(path)
+    slug = path.strip('/').split('/')[-1]
+    n = [0]
+    def fix(m):
+        sec = m.group(0)
+        if re.search(r'<figure|blc-cards|<table|<iframe|blc-cols|blc-steps|blc-doccheck|blc-accs|blc-ill|blc-office|blc-gband|<form|blc-vsteps|blc-deck|blc-stack|blc-showcase', sec):
+            return sec
+        if len(plain(sec)) < 650 or sec.count('<p') < 2:
+            return sec
+        k = kinds[n[0] % len(kinds)]; n[0] += 1
+        side = ('<aside class="blc-side" aria-label="Get help"><div class="blc-side-card"><span class="blc-side-ill">%s</span>'
+                '<b>Need help with this?</b><p>An advisor checks your case and tells you the next step, free.</p>'
+                '<a class="blc-btn" href="/portal/apply?service=%s">Apply now</a>'
+                '<a class="blc-side-wa" href="https://wa.me/971566556645" target="_blank" rel="noopener">Ask on WhatsApp</a></div></aside>') % (KINDS[k](), slug)
+        sec = sec.replace('<section class="blc-sec', '<section class="blc-sec blc-textsec', 1)
+        return sec[:-len('</div></section>')] + side + '</div></section>'
+    return re.sub(r'<section class="blc-sec(?: [^"]*)?"[^>]*><div class="blc-wrap[^"]*">(?:(?!</section>).)*?</div></section>', fix, html, flags=re.S)
+
+
 def only_needed_scripts(html):
     """each page loads only the widget scripts it actually uses (faster pages)"""
     used = set(re.findall(r'data-3d="([a-z0-9]+)"', prune_template(html)))
@@ -1294,6 +1331,8 @@ def write(path, html):
     html = no_outside_pictures(html, path)
     html = footer_extras(html)
     html = real_documents(html)
+    html = calc_links(html, path)
+    html = text_side(html, path)
     html = prune_template(html)
     html = only_needed_scripts(html)
     for _ in range(6):

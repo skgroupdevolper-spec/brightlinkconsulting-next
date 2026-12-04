@@ -608,3 +608,37 @@
     d.addEventListener('click', function (e) { if (!e.target.closest('.nf-search')) res.hidden = true; });
   }
 })();
+
+/* boxes: when the last row is not full, its boxes sit together in the middle — the same on every page */
+(function () {
+  var SKIP = '.blc-accs,.dc-list,form,table,nav,header,footer,.bl-fgrid,.bl-fall,.lib,.dbk,.gvc,.of-grid,.blc-deck,.blc-stack,[data-3d]';
+  function reset(c) { c.style.gridTemplateColumns = c.__gtc || ''; [].forEach.call(c.children, function (k) { k.style.gridColumn = ''; }); c.removeAttribute('data-rows'); }
+  function fix(c) {
+    var kids = [].filter.call(c.children, function (k) { return getComputedStyle(k).display !== 'none' && getComputedStyle(k).position !== 'absolute'; });
+    if (kids.length < 3 || kids.length !== c.children.length) return;
+    var cols = getComputedStyle(c).gridTemplateColumns.split(' ').filter(Boolean).length;
+    if (cols < 2) return;
+    for (var i = 0; i < kids.length; i++) { var gc = getComputedStyle(kids[i]); if (gc.gridColumnStart !== 'auto' || gc.gridColumnEnd !== 'auto' || gc.gridRowEnd !== 'auto') return; }
+    var rest = kids.length % cols;
+    if (!rest) return;
+    c.__gtc = c.style.gridTemplateColumns;
+    c.style.gridTemplateColumns = 'repeat(' + cols * 2 + ',minmax(0,1fr))';
+    kids.forEach(function (k) { k.style.gridColumn = 'span 2'; });
+    kids[kids.length - rest].style.gridColumn = (cols - rest + 1) + ' / span 2';
+    c.setAttribute('data-rows', '1');
+  }
+  function run() {
+    document.querySelectorAll('[data-rows]').forEach(reset);
+    var all = document.querySelectorAll('.blc-sec *, .bl-page section *, main section *');
+    for (var i = 0; i < all.length; i++) {
+      var c = all[i];
+      if (c.children.length < 3 || c.closest(SKIP)) continue;
+      if (getComputedStyle(c).display.indexOf('grid') < 0) continue;
+      fix(c);
+    }
+  }
+  var t; function later() { clearTimeout(t); t = setTimeout(run, 200); }
+  if (document.readyState === "complete") later(); else window.addEventListener("load", later);
+  setTimeout(run, 2500);
+  window.addEventListener('resize', later);
+})();
