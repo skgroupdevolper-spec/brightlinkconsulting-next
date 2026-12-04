@@ -23,12 +23,17 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '28'
+ASSETS_V = '31'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
 pages = json.load(open(os.path.join(WP, 'pages.json')))
 posts = json.load(open(os.path.join(WP, 'posts.json')))
+from custom_pages import PAGES as CUSTOM_PAGES
+from glossary_data import TERMS as GLOSSARY, CATS as GLOSSARY_CATS
+for _k, _c in enumerate(CUSTOM_PAGES):
+    pages.append({'id': 'c%d' % _k, 'path': _c['path'], 'title': _c['title'], 'excerpt': '<p>%s</p>' % _c['desc'], 'content': '', 'parent': '0', 'modified': '2026-12-04T00:00:00', 'custom': True, 'featured_media': '0'})
+pages.append({'id': 'glossary', 'path': '/glossary/', 'title': 'Glossary', 'excerpt': '<p>UAE business, visa and tax terms explained in plain words.</p>', 'content': '', 'parent': '0', 'modified': '2026-12-04T00:00:00', 'custom': True, 'featured_media': '0'})
 cats = json.load(open(os.path.join(WP, 'categories.json')))
 media = json.load(open(os.path.join(WP, 'media.json')))
 seo = json.load(open(os.path.join(WP, 'seo.json'))) if os.path.exists(os.path.join(WP, 'seo.json')) else {}
@@ -715,6 +720,8 @@ def page_style(path):
 
 
 def write(path, html):
+    # footer: glossary and sitemap links (every page)
+    html = html.replace('>FAQs</a></div>', '>FAQs</a><a class="bl-flink" href="/glossary/" style="display: flex; align-items: center; gap: 8px">Glossary</a><a class="bl-flink" href="/sitemap/" style="display: flex; align-items: center; gap: 8px">Sitemap</a></div>')
     if 'blc-sec' in html:
         html = rhythm(html, path)
     html = html.replace('<body class="blc blc-content">', '<body class="blc blc-content pv pv-%d">' % page_style(path), 1)
@@ -982,12 +989,12 @@ def build_post(p):
 GROUPS = [
     ('golden', 'Golden Visa', 'crown', r'golden|retire|property-(golden|visa|investor)|outstanding-student|dependents|skilled-professionals|frontline|humanitarian|scientists|innovators|creative|athletes|artists|influencers|entrepreneurs|investor-in|tax-investors|fixed-term|graduates'),
     ('setup', 'Business Setup', 'building', r'business-setup|company-formation|mainland|free-?zone|liquidation|trade-license|office|ejari|legal-structures|unified-licen|start-a-business|invest-in-uae|how-to-invest'),
-    ('visa', 'Visa Services', 'passport', r'visa|emirates-id|labor-and-immigration|employment'),
+    ('visa', 'Visa Services', 'passport', r'visa|emirates-id|labor-and-immigration|employment|medical-fitness'),
     ('tax', 'Tax, Banking & Compliance', 'receipt', r'tax|vat|trc|ubo|regulations|bank-account'),
-    ('legal', 'Attestation & Legal', 'stamp', r'attestation|notary|poa|trademark|legalization|moa'),
+    ('legal', 'Attestation & Legal', 'stamp', r'attestation|notary|poa|trademark|legalization|moa|translat'),
     ('pro', 'PRO & Government Services', 'shield', r'pro-|document-clearance|dubai-economy|iloe|sponsor|nominee'),
 ]
-SKIP_DIR = {'/', '/sitemap/', '/privacy-policy/', '/contact-us/', '/about-us/', '/articles/', '/our-team/', '/our-ventures/', '/cost-calculator2/'}
+SKIP_DIR = {'/glossary/', '/', '/sitemap/', '/privacy-policy/', '/contact-us/', '/about-us/', '/articles/', '/our-team/', '/our-ventures/', '/cost-calculator2/'}
 
 
 def group_of(path):
@@ -1099,6 +1106,105 @@ def build_category(c):
     write(path, page_html(path, meta, top + cards_grid(items) + CTA))
 
 
+PH = '/blc/placeholder.svg'
+
+
+def custom_block(b, i):
+    kind = b[0]
+    bg = '#fff' if i % 2 == 0 else '#FAF7F5'
+    if kind == 'split':
+        _, h, paras, items = b
+        txt = ''.join('<p>%s</p>' % esc(x) for x in paras) + ('<ul>%s</ul>' % ''.join('<li>%s</li>' % esc(x) for x in items) if items else '')
+        img = '<div class="blc-col"><figure class="blc-fig"><img class="blc-img" src="%s" alt="%s" width="1200" height="800" loading="lazy"></figure></div>' % (PH, attr(h))
+        cols = ('<div class="blc-col"><h2>%s</h2>%s</div>' % (esc(h), txt)) + img
+        return '<section class="blc-sec" style="background:%s"><div class="blc-wrap"><div class="blc-cols blc-cols-2">%s</div></div></section>' % (bg, cols)
+    if kind == 'cards':
+        _, h, cards = b
+        inner = ''.join('<div class="blc-card"><div class="blc-card-ic">%s</div><h3>%s</h3><p>%s</p></div>' % (svg(ic), esc(t), esc(d)) for ic, t, d in cards)
+        return '<section class="blc-sec" style="background:%s"><div class="blc-wrap"><h2>%s</h2><div class="blc-cards">%s</div></div></section>' % (bg, esc(h), inner)
+    if kind == 'steps':
+        _, h, steps = b
+        inner = ''.join('<div class="blc-card blc-step"><div class="blc-card-n">%d</div><h3>%s</h3><p>%s</p></div>' % (k + 1, esc(t), esc(d)) for k, (t, d) in enumerate(steps))
+        return '<section class="blc-sec" style="background:%s"><div class="blc-wrap"><h2>%s</h2><div class="blc-steps-grid">%s</div></div></section>' % (bg, esc(h), inner)
+    if kind == 'docs':
+        _, h, items = b
+        return ('<section class="blc-sec" style="background:%s"><div class="blc-wrap"><div class="blc-cols blc-cols-2"><div class="blc-col"><h2>%s</h2>'
+                '<p>Every case is a little different — after a short call we send you the exact list for your situation.</p>'
+                '<div class="blc-btns"><a class="blc-btn" href="/portal/apply">Apply online</a><a class="blc-btn blc-btn-2" href="https://wa.me/971566556645" target="_blank" rel="noopener">Ask on WhatsApp</a></div></div>'
+                '<div class="blc-col"><ul>%s</ul></div></div></div></section>') % (bg, esc(h), ''.join('<li>%s</li>' % esc(x) for x in items))
+    if kind == 'faq':
+        _, qa = b
+        inner = ''.join('<details class="blc-acc"><summary>%s</summary><div class="blc-acc-b"><p>%s</p></div></details>' % (esc(q), esc(a)) for q, a in qa)
+        return '<section class="blc-sec" style="background:%s"><div class="blc-wrap"><h2>Questions we hear often</h2><div class="blc-accs">%s</div></div></section>' % (bg, inner)
+    return ''
+
+
+def build_custom(c):
+    path = c['path']
+    crumb = [('Home', '/'), c['crumb'], (c['title'], path)]
+    chips = '<div class="blc-chipsrow">%s</div>' % ''.join('<span>%s %s</span>' % (svg('check', 16), esc(x)) for x in c.get('chips', []))
+    lead = '<div class="blc-hero-lead"><p>%s</p><div class="blc-btns"><a class="blc-btn" href="/portal/apply">Apply online</a><a class="blc-btn blc-btn-2" href="https://wa.me/971566556645" target="_blank" rel="noopener">WhatsApp an advisor</a></div>%s</div>' % (esc(c['lead']), chips)
+    words = c['title'].split(' ')
+    h1 = '%s <em>%s</em>' % (esc(' '.join(words[:-2])), esc(' '.join(words[-2:]))) if len(words) > 3 else esc(c['title'])
+    top = hero(h1, lead, crumb, None)
+    body = ''.join(custom_block(b, i) for i, b in enumerate(c['blocks']))
+    qa = [b[1] for b in c['blocks'] if b[0] == 'faq']
+    meta = {'title': c['seo_title'] + ' | Brightlink', 'description': c['desc']}
+    if qa:
+        meta['extraSchema'] = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in qa[0]]}
+    pseudo = next(q for q in pages if q['path'] == path)
+    write(path, page_html(path, meta, top + body + related(pseudo) + CTA))
+
+
+def build_glossary():
+    path = '/glossary/'
+    by_link = {}
+    terms = sorted(GLOSSARY, key=lambda t: t[0].lower())
+    letters = sorted(set(t[0][0].upper() for t in terms))
+    cat_name = dict(GLOSSARY_CATS)
+    def slug(t):
+        return re.sub(r'[^a-z0-9]+', '-', t.lower()).strip('-')
+    rows = []
+    for L in letters:
+        items = []
+        for term, short, cat, d, link in terms:
+            if term[0].upper() != L:
+                continue
+            more = ('<a class="gs-more" href="%s">Our service %s</a>' % (attr(link), svg('arrow', 14))) if link else ''
+            items.append('<article class="gs-item" id="%s" data-cat="%s" data-q="%s"><div class="gs-h"><h3>%s%s</h3><span class="gs-cat">%s</span></div><p>%s</p>%s</article>' % (
+                slug(term), cat, attr((term + ' ' + short + ' ' + d).lower()), esc(term), (' <small>(%s)</small>' % esc(short)) if short and short not in term else '', esc(cat_name[cat]), esc(d), more))
+        rows.append('<div class="gs-letter" id="letter-%s"><div class="gs-L">%s</div><div class="gs-list">%s</div></div>' % (L.lower(), L, ''.join(items)))
+    az = ''.join('<a href="#letter-%s">%s</a>' % (L.lower(), L) for L in letters)
+    tabs = '<button class="on" data-cat="">All <i>%d</i></button>' % len(terms) + ''.join('<button data-cat="%s">%s <i>%d</i></button>' % (k, esc(n), sum(1 for t in terms if t[2] == k)) for k, n in GLOSSARY_CATS)
+    lead = '<div class="blc-hero-lead"><p>The words you meet when you set up a company, apply for a visa or file tax in the UAE — explained in plain English by our advisors. %d terms, with links to the service behind each one.</p></div>' % len(terms)
+    top = hero('UAE business <em>glossary</em>', lead, [('Home', '/'), ('Glossary', path)], '/blc/img/c010a5cf238c.webp')
+    body = ('<section class="blc-sec gs" style="background:#fff"><div class="blc-wrap">'
+            '<div class="gs-bar"><label class="blc-dsearch">%s<input type="search" id="gs-q" placeholder="Search a term — e.g. Ejari, QFZP, MOHRE" aria-label="Search the glossary"></label>'
+            '<div class="blc-dtabs gs-tabs">%s</div><nav class="gs-az" aria-label="A to Z">%s</nav><p class="gs-count"><b id="gs-n">%d</b> of %d terms</p></div>'
+            '<div class="gs-body">%s</div><p class="gs-none" hidden>No term matches — <a href="/contact-us/">ask an advisor</a>.</p></div></section>') % (svg('search', 20), tabs, az, len(terms), len(terms), ''.join(rows))
+    schema = {'@context': 'https://schema.org', '@type': 'DefinedTermSet', 'name': 'UAE business glossary', 'hasDefinedTerm': [{'@type': 'DefinedTerm', 'name': t[0], 'description': t[3]} for t in terms]}
+    meta = {'title': 'UAE Business Glossary: Company, Visa & Tax Terms Explained | Brightlink', 'description': 'Plain-language definitions of %d UAE business terms: trade licences, free zones, visas, Emirates ID, VAT, corporate tax, attestation and banking.' % len(terms), 'extraSchema': schema}
+    write(path, page_html(path, meta, top + body + CTA))
+
+
+def build_sitemap_page():
+    path = '/sitemap/'
+    main_titles = {'/': 'Home', '/about-us/': 'About us', '/services/': 'All services', '/golden-visa/': 'Golden Visa', '/business-setup/': 'Business setup', '/services/visa-services/': 'UAE visas', '/articles/': 'Insights', '/contact-us/': 'Contact us', '/glossary/': 'Glossary'}
+    sections = [('Main pages', 'home', [(t, p) for p, t in main_titles.items()])]
+    names = {'golden': ('Golden Visa', 'crown'), 'setup': ('Business setup', 'building'), 'visa': ('Visas', 'passport'), 'tax': ('Tax & banking', 'receipt'), 'legal': ('Attestation & legal', 'stamp'), 'pro': ('PRO & other services', 'shield')}
+    items = dir_items()
+    for k, (n, ic) in names.items():
+        sections.append((n, ic, [(plain(q['title']), q['path']) for g, q in items if g == k]))
+    sections.append(('Insights by topic', 'list', [(u(c['name']), c['path']) for c in cats if c['count']]))
+    sections.append(('Latest articles', 'document', [(plain(p['title']), p['path']) for p in sorted(posts, key=lambda x: x.get('date', ''), reverse=True)]))
+    total = sum(len(x[2]) for x in sections)
+    blocks = ''.join('<div class="sm-g%s"><h2 class="sm-h"><span class="sm-ic">%s</span>%s <i>%d</i></h2><ul>%s</ul></div>' % (' sm-wide' if len(lst) > 40 else '', svg(ic, 18), esc(n), len(lst), ''.join('<li><a href="%s">%s</a></li>' % (attr(h), esc(t)) for t, h in lst)) for n, ic, lst in sections if lst).replace('<ul>', '<ul class="sm-ul">')
+    lead = '<div class="blc-hero-lead"><p>Every page of the website in one place — %d pages, grouped by service.</p></div>' % total
+    top = hero('Site<em>map</em>', lead, [('Home', '/'), ('Sitemap', path)], None)
+    body = '<section class="blc-sec sm" style="background:#fff"><div class="blc-wrap"><div class="sm-grid">%s</div></div></section>' % blocks
+    write(path, page_html(path, {'title': 'Sitemap — All Pages | Brightlink Consulting', 'description': 'All pages of brightlinkconsulting.ae: Golden Visa, business setup, visas, tax, attestation and insights.'}, top + body + CTA))
+
+
 def build_404():
     """the page shown for an address that does not exist: search over every page + the main routes"""
     kind = {'golden': 'Golden Visa', 'setup': 'Business Setup', 'visa': 'Visa', 'tax': 'Tax & Banking', 'legal': 'Attestation', 'pro': 'PRO Services'}
@@ -1142,10 +1248,16 @@ def main():
     main_paths = set(VIEW_PATH.values())
     n = 0
     for p in pages:
-        if p['path'] in main_paths:
+        if p['path'] in main_paths or p.get('custom') or p['path'] == '/sitemap/':
             continue
         build_wp_page(p)
         n += 1
+    for c in CUSTOM_PAGES:
+        build_custom(c)
+        n += 1
+    build_glossary()
+    build_sitemap_page()
+    n += 2
     for p in posts:
         build_post(p)
         n += 1

@@ -140,6 +140,20 @@
     }).catch(function () {});
   })();
 
+  // glossary: search, family filter and A–Z
+  (function () {
+    var q = d.getElementById('gs-q'); if (!q) return;
+    var items = [].slice.call(d.querySelectorAll('.gs-item')), letters = [].slice.call(d.querySelectorAll('.gs-letter')), cat = '';
+    function run() {
+      var v = q.value.trim().toLowerCase(), n = 0;
+      items.forEach(function (it) { var ok = (!cat || it.getAttribute('data-cat') === cat) && (!v || v.split(/\s+/).every(function (w) { return it.getAttribute('data-q').indexOf(w) >= 0; })); it.hidden = !ok; if (ok) n++; });
+      letters.forEach(function (L) { var any = L.querySelector('.gs-item:not([hidden])'); L.hidden = !any; var a = d.querySelector('.gs-az a[href="#' + L.id + '"]'); if (a) a.classList.toggle('off', !any); });
+      d.getElementById('gs-n').textContent = n; d.querySelector('.gs-none').hidden = n > 0;
+    }
+    q.addEventListener('input', run);
+    [].forEach.call(d.querySelectorAll('.gs-tabs button'), function (b) { b.addEventListener('click', function () { cat = b.getAttribute('data-cat'); [].forEach.call(d.querySelectorAll('.gs-tabs button'), function (x) { x.classList.toggle('on', x === b); }); run(); }); });
+  })();
+
   // mega menu: the family under the pointer shows its pages
   function mmTab(btn) {
     var mm = btn.closest('.mm'); if (!mm) return;
