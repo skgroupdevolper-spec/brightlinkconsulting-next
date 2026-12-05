@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '124'
+ASSETS_V = '125'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -312,6 +312,7 @@ SCRIPTS = '\n'.join([
     '<script src="/blc/blc-reviews.js?v=%s" defer></script>' % ASSETS_V,
     '<script src="/blc/blc-planner.js?v=%s" defer></script>' % ASSETS_V,
     '<script src="/blc/blc-zones.js?v=%s" defer></script>' % ASSETS_V,
+    '<script src="/blc/blc-mainland.js?v=%s" defer></script>' % ASSETS_V,
     '<script src="/blc/blc-clock.js?v=%s" defer></script>' % ASSETS_V,
     '<script src="/blc/blc-svcfaq.js?v=%s" defer></script>' % ASSETS_V,
     '<script src="/blc/blc-smoke.js?v=%s" defer></script>' % ASSETS_V,
