@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '100'
+ASSETS_V = '102'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -980,7 +980,7 @@ def showcase(html, path):
     html = re.sub(r'(<div class="blc-col"><figure class="blc-fig)(">.*?)(</figure>)',
                   lambda m: m.group(1) + ' blc-fig-badges' + m.group(2) +
                   '<span class="fb fb1"><i>★</i><span><b>Rated 4.9 / 5</b><small>Google reviews</small></span></span>'
-                  '<span class="fb fb2"><i>✓</i><span><b>5,500+ visas</b><small>issued for clients</small></span></span>' + m.group(3),
+                  '<span class="fb fb2"><i>✓</i><span><b>DET licensed</b><small>Licence no. 1053387</small></span></span>' + m.group(3),
                   html, count=1, flags=re.S)
     def kids(start):
         end = div_end(html, start)

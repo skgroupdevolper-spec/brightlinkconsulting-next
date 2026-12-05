@@ -88,11 +88,11 @@
     var prev = g.previousElementSibling, lab = '';
     for (var k = 0; prev && k < 4; k++, prev = prev.previousElementSibling) { if (/^(H2|H3|H4)$/.test(prev.tagName) || prev.querySelector && prev.querySelector('h2,h3')) { lab = txt(prev); break; } }
     if (/document|require|need|checklist|paper/i.test(lab)) return;
-    var data = steps.map(function (s) { var h = s.querySelector('h3,h4'); var body = s.cloneNode(true); [].forEach.call(body.querySelectorAll('.blc-card-n,h3,h4,.blc-card-ic,.m3-glare'), function (x) { x.remove(); }); return { t: txt(h), h: body.innerHTML }; });
+    var data = steps.map(function (s) { var h = s.querySelector('h3,h4'); var body = s.cloneNode(true); [].forEach.call(body.querySelectorAll('.blc-card-n,h3,h4,.blc-card-ic,.m3-glare'), function (x) { x.remove(); }); [].forEach.call(body.querySelectorAll('*'), function (x) { x.classList.remove('blc-anim', 'blc-in', 'm3', 'm3-in'); }); return { t: txt(h), h: body.innerHTML }; });
     var w = d.createElement('div'); w.className = 'kt-steps' + (data.length > 5 ? ' kt-steps-v' : '');
     w.innerHTML = '<div class="kt-tabs" role="tablist">' + data.map(function (s, i) { return '<button type="button" role="tab" class="kt-tab" data-i="' + i + '"><i>' + (i + 1) + '</i><span><small>Step ' + (i + 1) + '</small>' + esc(s.t) + '</span></button>'; }).join('') +
       '<span class="kt-line"><b></b></span></div><div class="kt-panel" role="tabpanel"></div>';
-    g.parentNode.insertBefore(w, g); g.classList.add('kt-hidden');
+    g.parentNode.insertBefore(w, g); g.classList.add('kt-hidden'); g.style.setProperty('display', 'none', 'important');
     var tabs = [].slice.call(w.querySelectorAll('.kt-tab')), pan = w.querySelector('.kt-panel'), line = w.querySelector('.kt-line b'), cur = -1;
     function show(i) {
       if (i === cur) return; cur = i;
@@ -179,19 +179,21 @@
   /* ---------- 8. option sections: pick one, see what it means for you ---------- */
   [].forEach.call(d.querySelectorAll('.blc-sec'), function (s) {
     var h2 = s.querySelector('h2'); if (!h2 || /^why/i.test(txt(h2)) || !/type|option|categor|which|choose|route|structure|kinds|forms? of|compar/i.test(txt(h2))) return;
-    var grid = s.querySelector('.blc-cards:not(.blc-deck):not(.blc-stack):not(.blc-steps-grid)'); if (!grid || grid.closest('.kt-choose')) return;
-    var cards = [].filter.call(grid.children, function (c) { return c.classList.contains('blc-card') && c.querySelector('h3,h4'); });
-    if (cards.length < 3 || cards.length > 8 || cards.length !== grid.children.length) return;
+    var grid = s.querySelector('.blc-cards:not(.blc-deck):not(.blc-stack):not(.blc-steps-grid)'), cards, data;
+    var titleOf = function (c) { var h = c.querySelector('h3,h4'); if (h) return h; var p = c.querySelector('p'); return p && p.querySelector('strong,b') && txt(p) === txt(p.querySelector('strong,b')) && txt(p).length < 90 ? p : null; };
+    if (grid && !grid.closest('.kt-choose')) { cards = [].filter.call(grid.children, function (c) { return c.classList.contains('blc-card') && c.querySelector('h3,h4'); }); if (cards.length !== grid.children.length) cards = []; }
+    if (!cards || cards.length < 3) { grid = s.querySelector('.blc-cols'); if (!grid || grid.closest('.kt-choose')) return; cards = [].filter.call(grid.children, function (c) { return c.classList.contains('blc-col') && titleOf(c); }); if (cards.length !== grid.children.length) return; }
+    if (cards.length < 3 || cards.length > 8) return;
     var icons = ['biz', 'star', 'map', 'globe', 'fam', 'job', 'laptop', 'doc'];
-    var data = cards.map(function (c) { var h = c.querySelector('h3,h4'); var body = c.cloneNode(true); [].forEach.call(body.querySelectorAll('h3,h4,.blc-card-ic,.blc-card-n,.m3-glare,.kt-apply,svg'), function (x) { x.remove(); }); return { t: txt(h).replace(/^\d+[.)]\s*/, ''), h: body.innerHTML.trim(), pts: [].map.call(body.querySelectorAll('li'), txt) }; });
+    data = cards.map(function (c) { var h = titleOf(c); var img = c.querySelector('img'); var body = c.cloneNode(true); var hh = titleOf(body); if (hh) hh.remove(); [].forEach.call(body.querySelectorAll('.blc-card-ic,.blc-card-n,.m3-glare,.kt-apply,svg,figure'), function (x) { x.remove(); }); [].forEach.call(body.querySelectorAll('*'), function (x) { x.classList.remove('blc-anim', 'blc-in', 'm3', 'm3-in', 'bl-rv'); x.removeAttribute('style'); }); return { t: txt(h).replace(/^\d+[.)]\s*/, ''), h: body.innerHTML.trim(), img: img ? img.getAttribute('src') : '' }; });
     var w = d.createElement('div'); w.className = 'kt-choose';
     w.innerHTML = '<div class="kt-cl" role="tablist">' + data.map(function (x, i) { return '<button type="button" role="tab" class="kt-co" data-i="' + i + '"><i>' + ic(icons[i % icons.length], 20) + '</i><span>' + esc(x.t) + '</span></button>'; }).join('') + '</div><div class="kt-cp" role="tabpanel"></div>';
-    grid.parentNode.insertBefore(w, grid); grid.classList.add('kt-hidden');
+    grid.parentNode.insertBefore(w, grid); grid.classList.add('kt-hidden'); grid.style.setProperty('display', 'none', 'important');
     var bs = [].slice.call(w.querySelectorAll('.kt-co')), p = w.querySelector('.kt-cp');
     function show(i) {
       bs.forEach(function (b, j) { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', j === i); });
       var x = data[i];
-      p.innerHTML = '<div class="kt-cph"><i>' + ic(icons[i % icons.length], 26) + '</i><div><small>Option ' + (i + 1) + ' of ' + data.length + '</small><h3>' + esc(x.t) + '</h3></div></div><div class="kt-cpt">' + x.h + '</div>' +
+      p.innerHTML = '<div class="kt-cph"><i>' + ic(icons[i % icons.length], 26) + '</i><div><small>Option ' + (i + 1) + ' of ' + data.length + '</small><h3>' + esc(x.t) + '</h3></div></div><div class="kt-cpw">' + (x.img ? '<img class="kt-cpi" src="' + x.img + '" alt="" loading="lazy">' : '') + '<div class="kt-cpt">' + x.h + '</div></div>' +
         '<div class="kt-cpf"><span>' + ic('check', 16) + ' Not sure this one fits? An advisor confirms it free.</span><div><a class="kt-wa" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hi Brightlink, is "' + x.t + '" right for me? (' + title + ')') + '">' + ic('wa', 16) + ' Ask</a><a class="kt-go" href="/portal/apply?service=' + encodeURIComponent(x.t) + '">Choose ' + esc(x.t.length > 26 ? 'this' : x.t) + ' ' + ic('arrow', 16) + '</a></div></div>';
       p.classList.remove('kt-pop'); void p.offsetWidth; p.classList.add('kt-pop');
     }
