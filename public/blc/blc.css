@@ -1962,7 +1962,6 @@ body:is(.pv-2,.pv-5) .blc-hero .hx-photo.hx-draw .ill{max-height:min(460px,56vh)
 .m3-in.m3-tilt{transition:transform .12s linear!important}
 .m3-in:not(.m3-tilt){--m3x:0deg;--m3y:0deg}
 .m3-tilt{position:relative;box-shadow:0 30px 60px -34px rgba(196,18,31,.38)!important}
-.m3-tilt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--m3gx,50%) var(--m3gy,50%),rgba(255,255,255,.55),transparent 42%);mix-blend-mode:soft-light;z-index:2}
 .m3-tilt .blc-card-ic,.m3-tilt .blc-auto-ic,.m3-tilt [class*="-ic"]{transform:translateZ(28px) scale(1.06);transition:transform .3s}
 .mw-h .mw{display:inline-block;opacity:0;transform:translateY(.55em) rotateX(-55deg);transform-origin:50% 100%;filter:blur(3px)}
 .mw-h.mw-in .mw{opacity:1;transform:none;filter:none;transition:opacity .6s ease var(--mwd),transform .8s cubic-bezier(.16,1,.3,1) var(--mwd),filter .6s ease var(--mwd)}
@@ -2089,3 +2088,26 @@ body:is(.pv-2,.pv-5) .blc-hero .hx-photo.hx-draw .ill{max-height:min(460px,56vh)
 .ch-off{transition-duration:.4s!important}
 .ch-off,.pv-6 .blc-chap.ch-off,.ch-off:nth-of-type(odd),.ch-off:nth-of-type(even){transform:translateY(18px)!important}
 .wr{filter:none!important;transition-duration:.3s!important;transition-delay:calc(var(--i,0) * 22ms)!important}
+
+/* boxes keep their own hover icon; the soft light is its own layer */
+.m3-glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;opacity:0;transition:opacity .25s;background:radial-gradient(380px circle at var(--m3gx,50%) var(--m3gy,50%),rgba(255,255,255,.5),transparent 45%);mix-blend-mode:soft-light}
+.m3-tilt>.m3-glare{opacity:1}
+/* chapter rail: no progress bar; read sections get a tick, the current one glows */
+.m3-rail-bar{display:none!important}
+.m3-rail a i{position:relative;width:20px;height:20px;line-height:20px;border-radius:50%;flex:0 0 20px;transition:background .35s,color .35s,transform .35s}
+.m3-rail a.done i{background:#fff1f2;color:transparent}
+.m3-rail a.done i::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#16a34a;font:900 11px/1 Geist,sans-serif}
+.m3-rail a.on i{background:#EB2433;color:#fff;transform:scale(1.12);box-shadow:0 0 0 5px rgba(235,36,51,.14);animation:m3Pulse 2.2s ease-in-out infinite}
+.m3-rail a.done{color:#2b2124}
+@keyframes m3Pulse{50%{box-shadow:0 0 0 9px rgba(235,36,51,.06)}}
+/* line design: the line no longer fills like a gauge; each read chapter's dot becomes a tick */
+.pv-4 .blc-chap[data-c]:before{background:#f3dfe2!important}
+.pv-4 .blc-sec:not(.blc-ctasec)>.blc-wrap:after{box-shadow:0 0 0 6px rgba(235,36,51,.10)!important;border-color:#EB2433!important;transition:background .35s,box-shadow .35s}
+.pv-4 .blc-sec.is-now:not(.blc-ctasec)>.blc-wrap:after{box-shadow:0 0 0 10px rgba(235,36,51,.16)!important}
+.pv-4 .blc-sec.is-read:not(.blc-ctasec)>.blc-wrap:after,.pv-4 .blc-chap.is-read[data-c]:after{content:"✓";display:grid;place-items:center;background:#EB2433;color:#fff;font:900 11px/1 Geist,sans-serif}
+
+/* hover badge: a clean white circle with the red icon (plane, visa card or tick), on every page and every box colour */
+body.blc-content :is(.blc-card,.blc-colcard,.blc-dcard):not(.blc-stack>*):not(.blc-deck>*):not(:has(.blc-doccheck,table,form,.blc-ill)):after{display:block!important;filter:none!important;inset:12px 12px auto auto!important;width:34px!important;height:34px!important;border-radius:50%!important;background-color:#fff!important;background-size:20px auto!important;background-position:center!important;background-repeat:no-repeat!important;box-shadow:0 8px 18px -8px rgba(120,20,30,.45),0 0 0 1px rgba(235,36,51,.12)!important;opacity:0!important;transform:scale(.5) rotate(-25deg)!important;transition:opacity .25s,transform .45s cubic-bezier(.34,1.56,.64,1)!important;z-index:3}
+body.blc-content :is(.blc-card,.blc-colcard,.blc-dcard):not(.blc-stack>*):not(.blc-deck>*):not(:has(.blc-doccheck,table,form,.blc-ill)):hover:after{opacity:1!important;transform:none!important}
+@media (hover:none){body.blc-content :is(.blc-card,.blc-colcard,.blc-dcard):after{display:none!important}}
+body.blc-content :is(.blc-card,.blc-colcard,.blc-dcard)>:is(h3,h4,b,strong):first-of-type{padding-right:34px}

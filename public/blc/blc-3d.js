@@ -39,7 +39,7 @@
     d.addEventListener('pointermove', function (e) {
       var t = e.target.closest && e.target.closest(BOX);
       if (t && !ok(t)) t = null;
-      if (t !== cur) { if (cur) cur.classList.remove('m3-tilt'); cur = t; if (cur) cur.classList.add('m3-tilt'); }
+      if (t !== cur) { if (cur) cur.classList.remove('m3-tilt'); cur = t; if (cur) { cur.classList.add('m3-tilt'); if (!cur.querySelector(':scope>.m3-glare')) { var g = d.createElement('span'); g.className = 'm3-glare'; g.setAttribute('aria-hidden', 'true'); cur.appendChild(g); } } }
       px = e.clientX; py = e.clientY; if (cur && !raf) raf = requestAnimationFrame(paint);
     }, { passive: true });
     d.addEventListener('pointerleave', function () { if (cur) cur.classList.remove('m3-tilt'); cur = null; });
@@ -89,9 +89,17 @@
     scroll();
   }
 
+  /* 4b. sections that have been read are marked done */
+  (function () {
+    var secs = [].slice.call(d.querySelectorAll('.blc-chap,.blc-sec:not(.blc-ctasec)'));
+    if (!secs.length) return; var t3 = 0;
+    function mark() { t3 = 0; var H = innerHeight; secs.forEach(function (x) { var r = x.getBoundingClientRect(); x.classList.toggle('is-read', r.bottom < H * 0.55); x.classList.toggle('is-now', r.top < H * 0.55 && r.bottom >= H * 0.55); }); }
+    addEventListener('scroll', function () { if (!t3) t3 = requestAnimationFrame(mark); }, { passive: true }); mark();
+  })();
+
   /* 5. the page tells its story: a chapter rail with every section, the current one lit */
   (function () {
-    if (!b.classList.contains('blc-content')) return;
+    if (!b.classList.contains('blc-content') || /\bpv-(0|4|5|8)\b/.test(b.className)) return;
     var heads = [].filter.call(d.querySelectorAll('.blc-sec h2'), function (h) { return ok(h) && !h.closest('.blc-ctasec') && h.textContent.trim().length > 2 && h.offsetParent; });
     if (heads.length < 4) return;
     heads = heads.slice(0, 12);
@@ -102,15 +110,14 @@
       var t = h.textContent.replace(/\s+/g, ' ').trim(); if (t.length > 46) t = t.slice(0, 44).replace(/\s\S*$/, '') + '…';
       list += '<li><a href="#' + h.id + '"><i>' + (i < 9 ? '0' : '') + (i + 1) + '</i><span>' + t.replace(/</g, '&lt;') + '</span></a></li>';
     });
-    rail.innerHTML = list + '</ol><span class="m3-rail-bar"><b></b></span>';
+    rail.innerHTML = list + '</ol>';
     b.appendChild(rail);
-    var links = [].slice.call(rail.querySelectorAll('a')), bar = rail.querySelector('.m3-rail-bar b'), on = -1, t2 = 0;
+    var links = [].slice.call(rail.querySelectorAll('a')), on = -1, t2 = 0;
     function upd() {
       t2 = 0; var k = -1;
       heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < innerHeight * 0.45) k = i; });
-      if (k !== on) { if (links[on]) links[on].classList.remove('on'); on = k; if (links[on]) links[on].classList.add('on'); }
+      if (k !== on) { on = k; links.forEach(function (a, i) { a.classList.toggle('on', i === k); a.classList.toggle('done', i < k); }); }
       var max = d.documentElement.scrollHeight - innerHeight;
-      bar.style.transform = 'scaleY(' + (max > 0 ? Math.min(1, scrollY / max) : 0).toFixed(3) + ')';
       rail.classList.toggle('show', scrollY > innerHeight * 0.6 && scrollY < max - innerHeight * 0.5);
     }
     addEventListener('scroll', function () { if (!t2) t2 = requestAnimationFrame(upd); }, { passive: true });
