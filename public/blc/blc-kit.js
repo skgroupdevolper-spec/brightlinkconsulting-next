@@ -104,8 +104,29 @@
         (last ? '<a class="kt-go" href="/portal/apply?service=' + encodeURIComponent(slug) + '">Start now ' + ic('arrow', 16) + '</a>' : '<button type="button" class="kt-next">Next: ' + esc(data[i + 1].t) + ' ' + ic('arrow', 16) + '</button>') + '</div></div>';
       pan.classList.remove('kt-pop'); void pan.offsetWidth; pan.classList.add('kt-pop');
     }
-    w.addEventListener('click', function (e) { var t = e.target.closest('button'); if (!t) return; if (t.classList.contains('kt-tab')) show(+t.getAttribute('data-i')); else if (t.classList.contains('kt-next')) show(cur + 1); else if (t.classList.contains('kt-prev')) show(cur - 1); });
+    // long processes on desktop: the steps stay in view and change by themselves while the reader scrolls
+    var outer = null, total = 0, RMq = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (w.classList.contains('kt-steps-v')) {
+      outer = d.createElement('div'); outer.className = 'kt-scroll'; w.parentNode.insertBefore(outer, w); outer.appendChild(w);
+      var sz = function () {
+        if (innerWidth > 860 && !RMq) { outer.classList.add('on'); outer.style.height = ''; total = (data.length - 1) * Math.max(220, innerHeight * 0.32); outer.style.height = (w.offsetHeight + total) + 'px'; }
+        else { outer.classList.remove('on'); outer.style.height = ''; total = 0; }
+      };
+      var follow = function () {
+        if (!total) return; var r = outer.getBoundingClientRect(), p = Math.min(1, Math.max(0, (110 - r.top) / total));
+        show(Math.min(data.length - 1, Math.floor(p * data.length)));
+      };
+      var go = function (i) { if (!total) return show(i); scrollTo({ top: outer.getBoundingClientRect().top + scrollY - 110 + (i + 0.5) / data.length * total, behavior: 'smooth' }); };
+      var tk = 0; addEventListener('scroll', function () { if (!tk) tk = requestAnimationFrame(function () { tk = 0; follow(); }); }, { passive: true });
+      addEventListener('resize', function () { sz(); follow(); });
+    }
+    w.addEventListener('click', function (e) {
+      var t = e.target.closest('button'); if (!t) return;
+      var to = t.classList.contains('kt-tab') ? +t.getAttribute('data-i') : t.classList.contains('kt-next') ? cur + 1 : t.classList.contains('kt-prev') ? cur - 1 : -1;
+      if (to < 0) return; if (outer && total) go(to); else show(to);
+    });
     show(0);
+    if (outer) { sz(); follow(); }
   });
 
   /* ---------- 3. FAQ: questions on the left, the answer large on the right ---------- */

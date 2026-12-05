@@ -97,31 +97,47 @@
     addEventListener('scroll', function () { if (!t3) t3 = requestAnimationFrame(mark); }, { passive: true }); mark();
   })();
 
-  /* 5. the page tells its story: a chapter rail with every section, the current one lit */
+  /* 5. "On this page": every section listed, done ones ticked, the current one lit (sidebar card, floating card on wide screens, or a card under the hero) */
   (function () {
-    if (!b.classList.contains('blc-content') || /\bpv-(0|4|5|8)\b/.test(b.className) || d.querySelector('.blc-with-side, .blc-post-s')) return;
-    var heads = [].filter.call(d.querySelectorAll('.blc-sec h2'), function (h) { return ok(h) && !h.closest('.blc-ctasec') && h.textContent.trim().length > 2 && h.offsetParent; });
-    if (heads.length < 4) return;
-    heads = heads.slice(0, 12);
-    var rail = d.createElement('nav'); rail.className = 'm3-rail'; rail.setAttribute('aria-label', 'On this page');
-    var list = '<span class="m3-rail-t">On this page</span><ol>';
+    if (!b.classList.contains('blc-content')) return;
+    var post = d.querySelector('.blc-post-s .blc-toc');
+    var heads, box;
+    if (post) {
+      heads = [].map.call(post.querySelectorAll('a'), function (a) { return d.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
+      box = post;
+      var side = post.parentNode; side.insertBefore(post, side.firstChild);
+    } else {
+      heads = [].filter.call(d.querySelectorAll('.blc-sec h2'), function (h) { return ok(h) && !h.closest('.blc-ctasec, .rv-sec, .ml-sec, .pl-sec, .fz-sec, .kt-svcfaq') && h.textContent.trim().length > 2 && h.offsetParent; }).slice(0, 12);
+      if (heads.length < 3) return;
+      box = d.createElement('nav'); box.setAttribute('aria-label', 'On this page');
+    }
+    var list = '<span class="tc-k">On this page</span><ol>';
     heads.forEach(function (h, i) {
       if (!h.id) h.id = 'ch-' + (i + 1);
-      var t = h.textContent.replace(/\s+/g, ' ').trim(); if (t.length > 90) t = t.slice(0, 88).replace(/\s\S*$/, '') + '…';
+      var t = h.textContent.replace(/\s+/g, ' ').replace(/^\d+[.)]\s*/, '').trim(); if (t.length > 80) t = t.slice(0, 78).replace(/\s\S*$/, '') + '…';
       list += '<li><a href="#' + h.id + '"><i>' + (i < 9 ? '0' : '') + (i + 1) + '</i><span>' + t.replace(/</g, '&lt;') + '</span></a></li>';
     });
-    rail.innerHTML = list + '</ol>';
-    b.appendChild(rail);
-    var links = [].slice.call(rail.querySelectorAll('a')), on = -1, t2 = 0;
+    box.innerHTML = list + '</ol>';
+    box.classList.add('tc');
+    if (!post) {
+      var sideEl = d.querySelector('.blc-with-side .blc-side');
+      if (sideEl) { box.classList.add('tc-side'); sideEl.insertBefore(box, sideEl.firstChild); }
+      else if ((function () { var w = d.querySelector('.blc-sec .blc-wrap'); return w && w.getBoundingClientRect().left >= 300; })()) { box.classList.add('tc-float'); b.appendChild(box); }
+      else {
+        var h1 = d.querySelector('h1'), first = (h1 && h1.closest('section')) || d.querySelector('.blc-hero, .blc-sec'); if (!first) return;
+        var wrap = d.createElement('section'); wrap.className = 'tc-inline-sec'; wrap.innerHTML = '<div class="blc-wrap"></div>';
+        box.classList.add('tc-inline'); wrap.firstChild.appendChild(box); first.parentNode.insertBefore(wrap, first.nextSibling);
+      }
+    }
+    var links = [].slice.call(box.querySelectorAll('a')), on = -2, t2 = 0;
     function upd() {
       t2 = 0; var k = -1;
-      heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < innerHeight * 0.45) k = i; });
+      heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < innerHeight * 0.4) k = i; });
       if (k !== on) { on = k; links.forEach(function (a, i) { a.classList.toggle('on', i === k); a.classList.toggle('done', i < k); }); }
-      var max = d.documentElement.scrollHeight - innerHeight;
-      rail.classList.toggle('show', scrollY > innerHeight * 0.6 && scrollY < max - innerHeight * 0.5);
+      if (box.classList.contains('tc-float')) { var max = d.documentElement.scrollHeight - innerHeight; box.classList.toggle('show', scrollY > innerHeight * 0.6 && scrollY < max - innerHeight * 0.6); }
     }
     addEventListener('scroll', function () { if (!t2) t2 = requestAnimationFrame(upd); }, { passive: true });
     upd();
-    links.forEach(function (a) { a.addEventListener('click', function (e) { var h = d.getElementById(a.getAttribute('href').slice(1)); if (!h) return; e.preventDefault(); scrollTo({ top: h.getBoundingClientRect().top + scrollY - 120, behavior: RM ? 'auto' : 'smooth' }); }); });
+    links.forEach(function (a) { a.addEventListener('click', function (e) { var h = d.getElementById(a.getAttribute('href').slice(1)); if (!h) return; e.preventDefault(); scrollTo({ top: h.getBoundingClientRect().top + scrollY - 110, behavior: RM ? 'auto' : 'smooth' }); }); });
   })();
 })();
