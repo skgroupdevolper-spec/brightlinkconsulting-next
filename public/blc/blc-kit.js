@@ -164,4 +164,35 @@
       c.appendChild(a); c.classList.add('kt-has-apply');
     });
   });
+  /* ---------- 6. fee tables become an estimate builder (the page's own numbers only) ---------- */
+  [].forEach.call(d.querySelectorAll('.blc-sec table'), function (t, ti) {
+    var rows = [].slice.call(t.querySelectorAll('tr')).filter(function (r) { return r.querySelector('td') && !r.classList.contains('t-head'); });
+    if (rows.length < 3) return;
+    var head = txt(t.querySelector('tr')).toLowerCase() + ' ' + txt((t.closest('.blc-sec') || d).querySelector('h2'));
+    if (!/cost|fee|price|aed|charge|amount|budget/.test(head)) return;
+    function nums(r) {
+      var cells = [].slice.call(r.querySelectorAll('td')); var best = null;
+      cells.slice(1).forEach(function (c) { var s = txt(c).replace(/aed/ig, ''); if (/%|per cent|month|year/i.test(s) && !/^\s*[\d,.]+\s*[–-]\s*[\d,.]+\s*$/.test(s)) return; var m = s.match(/[\d][\d,]*(?:\.\d+)?/g); if (!m || best) return; var v = m.slice(0, 2).map(function (x) { return parseFloat(x.replace(/,/g, '')); }).filter(function (v) { return v >= 0 && v < 5e6; }); if (v.length) best = [v[0], v[1] || v[0]]; });
+      return best;
+    }
+    var data = rows.map(function (r) { return { r: r, v: nums(r), n: txt(r.querySelector('td')) }; }).filter(function (x) { return x.v; });
+    if (data.length < 3) return;
+    t.classList.add('kt-costt');
+    data.forEach(function (x, i) {
+      var td = x.r.querySelector('td'); var lab = d.createElement('label'); lab.className = 'kt-ck';
+      lab.innerHTML = '<input type="checkbox" checked data-i="' + i + '"><span></span>'; td.insertBefore(lab, td.firstChild);
+    });
+    var bar = d.createElement('div'); bar.className = 'kt-total';
+    bar.innerHTML = '<div><small>Your estimate · tick what applies</small><b class="kt-sum"></b><em>From the figures on this page. Your advisor confirms the final quote.</em></div><div class="kt-tb"><a class="kt-wa" target="_blank" rel="noopener" href="#">' + ic('wa', 16) + ' Send me this estimate</a><a class="kt-go" href="/portal/apply?service=' + encodeURIComponent(slug) + '">Apply ' + ic('arrow', 16) + '</a></div>';
+    var holder = t.closest('.blc-table') || t; holder.parentNode.insertBefore(bar, holder.nextSibling);
+    var fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
+    function upd() {
+      var lo = 0, hi = 0, picked = [];
+      data.forEach(function (x, i) { var on = x.r.querySelector('input').checked; x.r.classList.toggle('kt-off', !on); if (on) { lo += x.v[0]; hi += x.v[1]; picked.push(x.n); } });
+      bar.querySelector('.kt-sum').textContent = picked.length ? 'AED ' + fmt(lo) + (hi > lo ? ' – ' + fmt(hi) : '') : 'Tick an item';
+      bar.querySelector('.kt-wa').href = WA + encodeURIComponent('Hi Brightlink, please confirm my estimate for ' + title + ': ' + picked.join(', ') + ' — about AED ' + fmt(lo) + (hi > lo ? ' to ' + fmt(hi) : '') + '.');
+      bar.classList.remove('kt-pop'); void bar.offsetWidth; bar.classList.add('kt-pop');
+    }
+    t.addEventListener('change', upd); upd();
+  });
 })();

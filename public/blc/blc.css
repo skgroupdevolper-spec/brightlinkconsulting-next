@@ -2220,3 +2220,25 @@ body.blc-content :is(.blc-card,.blc-colcard,.blc-dcard)>:is(h3,h4,b,strong):firs
 .kt-has-apply>.kt-apply{margin-top:14px}
 .kt-has-apply:hover .kt-apply,.kt-apply:hover{background:#EB2433;color:#fff!important;transform:translateX(3px)}
 @media (max-width:860px){.kt-tl{grid-auto-flow:row!important;grid-auto-columns:auto!important;grid-template-columns:minmax(0,1fr)!important;overflow:visible!important}.kt-tt{white-space:normal!important}}
+/* 6. estimate builder */
+.kt-costt tr.kt-on td{background:#fff}
+.kt-costt tr:not(.kt-on) td{opacity:.5}
+.kt-ck{display:inline-grid;vertical-align:middle;margin-right:10px;cursor:pointer}
+.kt-ck input{position:absolute;opacity:0;width:1px;height:1px}
+.kt-ck span{width:22px;height:22px;border-radius:7px;border:2px solid #f3b9c0;background:#fff;display:grid;place-items:center;transition:all .2s}
+.kt-ck input:checked+span{background:#EB2433;border-color:#EB2433}
+.kt-ck input:checked+span::after{content:"✓";color:#fff;font:900 12px/1 Geist,sans-serif}
+.kt-ck input:focus-visible+span{outline:2px solid #EB2433;outline-offset:2px}
+.kt-total{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:14px 0 6px;padding:18px 22px;border-radius:22px;background:linear-gradient(135deg,#1d1416,#3a1a1f);color:#fff;box-shadow:0 30px 60px -40px rgba(120,20,30,.7);position:sticky;bottom:14px;z-index:5}
+.kt-total small{display:block;font:800 11.5px Geist,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ffb3b9}
+.kt-total b{display:block;font:800 clamp(24px,2.6vw,32px)/1.15 Geist,sans-serif;margin:4px 0}
+.kt-total em{font-style:normal;font-size:12.5px;color:rgba(255,255,255,.72)}
+.kt-tb{display:flex;gap:10px;flex-wrap:wrap}
+.kt-total .kt-wa{background:#16a34a;border-color:#16a34a;color:#fff!important}
+@media (max-width:640px){.kt-total{bottom:84px;padding:14px 16px}.kt-tb{width:100%}.kt-tb a{flex:1;justify-content:center}}
+.kt-costt tr:not(.kt-on) td{opacity:1}
+.kt-costt tr.kt-off td{opacity:.45}
+.kt-total b.kt-sum{color:#fff!important}
+.kt-total .kt-wa{background:#16a34a!important;border-color:#16a34a!important;color:#fff!important}
+.kt-total .kt-go{background:#EB2433!important;color:#fff!important}
+html body .kt-total b.kt-sum{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}
