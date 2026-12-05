@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '126'
+ASSETS_V = '128'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -2154,7 +2154,10 @@ def build_view(v):
         chips = '<div class="blc-chips"><button class="on" data-cat="">All</button>%s</div>' % ''.join('<button data-cat="%s">%s</button>' % (attr(c['slug']), esc(u(c['name']))) for c in cats if c['count'])
         allposts = sorted(posts, key=lambda x: x.get('date', ''), reverse=True)
         grid = cards_grid(allposts, 'blc-filter')
-        grid = grid.replace('<div class="blc-post-grid', '<div class="blc-wrap" style="padding:0 0 26px">%s</div><div class="blc-post-grid' % chips, 1)
+        search = ('<div class="bs-bar"><label class="bs-box"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
+                  '<input type="search" class="bs-in" placeholder="Search %d guides…" aria-label="Search the guides"><button type="button" class="bs-x" aria-label="Clear search" hidden>\u00d7</button></label>'
+                  '<p class="bs-count" aria-live="polite"><b>%d</b> guides</p></div><p class="bs-none" hidden>No guide matches that yet. <a href="https://wa.me/971566556645" target="_blank" rel="noopener">Ask an advisor on WhatsApp</a></p>') % (len(allposts), len(allposts))
+        grid = grid.replace('<div class="blc-post-grid', '<div class="blc-wrap" style="padding:0 0 26px">%s%s</div><div class="blc-post-grid' % (search, chips), 1)
         body = body[:i] + grid + body[j:]
         VIEW_EXTRA.setdefault(v, {})['replace'] = ('<section style="padding: 90px 4vw 110px; background: #FAF7F5">', grid)
     if v in DIR_FOR:

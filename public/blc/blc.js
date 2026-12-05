@@ -1,19 +1,25 @@
 /* Brightlink — small helpers for the finished pages: phone menu, blog filter, reading progress, reveal on scroll */
 (function () {
   var d = document;
-  // blog: filter the articles by category
-  var chips = d.querySelector('.blc-chips');
-  if (chips) {
-    chips.addEventListener('click', function (e) {
-      var b = e.target.closest('button');
-      if (!b) return;
-      [].forEach.call(chips.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); });
-      var c = b.getAttribute('data-cat');
-      [].forEach.call(d.querySelectorAll('.blc-post-card'), function (card) {
-        card.hidden = !!c && (' ' + card.getAttribute('data-cats') + ' ').indexOf(' ' + c + ' ') < 0;
-      });
+  // blog: filter the articles by category and by words typed in the search box (works on whichever copy the page engine shows)
+  var bsCat = '', bsQ = '';
+  function bsRun() {
+    var words = bsQ.toLowerCase().split(/\s+/).filter(Boolean), n = 0;
+    [].forEach.call(d.querySelectorAll('.blc-post-card'), function (card) {
+      if (!card.__q) card.__q = card.textContent.toLowerCase();
+      var ok = (!bsCat || (' ' + card.getAttribute('data-cats') + ' ').indexOf(' ' + bsCat + ' ') > -1) && words.every(function (w) { return card.__q.indexOf(w) > -1; });
+      card.hidden = !ok; if (ok) n++;
     });
+    [].forEach.call(d.querySelectorAll('.bs-count b'), function (b) { b.textContent = n; });
+    [].forEach.call(d.querySelectorAll('.bs-none'), function (p) { p.hidden = n > 0; });
+    [].forEach.call(d.querySelectorAll('.bs-x'), function (x) { x.hidden = !bsQ; });
   }
+  d.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.blc-chips button');
+    if (b) { bsCat = b.getAttribute('data-cat') || ''; [].forEach.call(b.parentNode.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); }); bsRun(); }
+    if (e.target.closest && e.target.closest('.bs-x')) { bsQ = ''; [].forEach.call(d.querySelectorAll('.bs-in'), function (i) { i.value = ''; }); bsRun(); }
+  });
+  d.addEventListener('input', function (e) { if (e.target.classList && e.target.classList.contains('bs-in')) { bsQ = e.target.value; bsRun(); } });
   // reading progress bar at the top
   var bar = d.querySelector('.bl-progbar');
   if (bar) {
