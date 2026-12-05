@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '131'
+ASSETS_V = '132'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -39,6 +39,8 @@ for _c in CUSTOM_POSTS:
                   'excerpt': '<p>%s</p>' % _c['excerpt'], 'path': '/%s/' % _c['slug'], 'custom': True})
 for _k, _c in enumerate(CUSTOM_PAGES):
     pages.append({'id': 'c%d' % _k, 'path': _c['path'], 'title': _c['title'], 'excerpt': '<p>%s</p>' % _c['desc'], 'content': '', 'parent': '0', 'modified': '2026-12-04T00:00:00', 'custom': True, 'featured_media': '0'})
+for _p, _t in [('/faq/', 'FAQ'), ('/terms-and-conditions/', 'Terms & Conditions'), ('/refund-policy/', 'Refund Policy'), ('/disclaimer/', 'Disclaimer')]:
+    pages.append({'id': _p.strip('/'), 'path': _p, 'title': _t, 'excerpt': '', 'content': '', 'parent': '0', 'modified': '2026-12-05T00:00:00', 'custom': True, 'featured_media': '0'})
 pages.append({'id': 'glossary', 'path': '/glossary/', 'title': 'Glossary', 'excerpt': '<p>UAE business, visa and tax terms explained in plain words.</p>', 'content': '', 'parent': '0', 'modified': '2026-12-04T00:00:00', 'custom': True, 'featured_media': '0'})
 cats = json.load(open(os.path.join(WP, 'categories.json')))
 media = json.load(open(os.path.join(WP, 'media.json')))
@@ -1558,6 +1560,11 @@ def contact_cards(html, path):
 
 def footer_fix(html):
     """office landline taken off the footer; the address opens our exact Google Maps pin"""
+    # company links: our team instead of careers, and real FAQ and policy pages
+    html = re.sub(r'<a class="bl-flink" href="[^"]*"(?: onClick="[^"]*")?( style="[^"]*">)Careers</a>', r'<a class="bl-flink" href="/our-team/"\1Our team</a>', html)
+    html = re.sub(r'<a class="bl-flink" href="[^"]*"(?: onClick="[^"]*")?( style="[^"]*">)FAQs</a>', r'<a class="bl-flink" href="/faq/"\1FAQs</a>', html)
+    for label, url in (('Terms &amp; Conditions', '/terms-and-conditions/'), ('Refund Policy', '/refund-policy/'), ('Disclaimer', '/disclaimer/')):
+        html = re.sub(r'href="/privacy-policy/"([^>]*>)%s</a>' % re.escape(label), r'href="%s"\1%s</a>' % (url, label), html)
     html = re.sub(r'<a href="tel:\+97146121810"(?:(?!<a ).)*?OFFICE</span><b>\+971 4 612 1810</b></span></a>\s*', '', html, flags=re.S)
     return html.replace('https://maps.google.com/?q=Crystal+Tower+Business+Bay+Dubai', 'https://maps.app.goo.gl/QFGXjvV6yqnNJ6vW7')
 
@@ -2269,6 +2276,81 @@ def build_glossary():
     write(path, page_html(path, meta, top + body + CTA))
 
 
+FAQ_GENERAL = [
+    ('Who is Brightlink?', 'Brightlink Management Consultancy L.L.C is a Dubai consultancy, licensed by Dubai DET, that helps people and companies with business setup, visas, Golden Visas, tax, attestation and government paperwork.'),
+    ('Where is your office?', 'Crystal Tower, Office M08-27, M1 Floor, Millennium Central, Al Asayel Street, Business Bay, Dubai. We are open Monday to Saturday, 9:00 am to 6:00 pm.'),
+    ('How do I contact an advisor?', 'WhatsApp us on +971 56 655 6645, email visa@brightlinkconsulting.ae, or book a free consultation on the contact page.'),
+    ('Do you charge for the first consultation?', 'No. The first consultation is free. After it you receive a written quote, and nothing is charged before you agree to it.'),
+]
+FAQ_CAT_OF = [('golden|visa|emirates-id|medical|translation', 'visas', 'Visas & residency'), ('tax|vat|fta|audit|account|aml', 'tax', 'Tax, accounting & compliance'), ('licen|setup|company|mainland|free-zone|intellectual', 'setup', 'Company setup & licences')]
+FAQ_CATS = [('general', 'General'), ('setup', 'Company setup & licences'), ('visas', 'Visas & residency'), ('tax', 'Tax, accounting & compliance')]
+
+
+def faq_items():
+    items = [('general', q, a, '/contact-us/', 'Contact us') for q, a in FAQ_GENERAL]
+    items += [('general', q, a, '/services/', 'All services') for q, a in SVC_FAQ]
+    for c in CUSTOM_PAGES:
+        cat = next((k for rx, k, _ in FAQ_CAT_OF if re.search(rx, c['path'])), 'general')
+        for b in c['blocks']:
+            if b[0] == 'faq':
+                items += [(cat, q, a, c['path'], c['title']) for q, a in b[1]]
+    seen, out = set(), []
+    for it in items:
+        if it[1] not in seen:
+            seen.add(it[1]); out.append(it)
+    return out
+
+
+def build_faq():
+    path = '/faq/'
+    items = faq_items()
+    tabs = '<button class="on" data-cat="">All <i>%d</i></button>' % len(items) + ''.join('<button data-cat="%s">%s <i>%d</i></button>' % (k, esc(n), sum(1 for x in items if x[0] == k)) for k, n in FAQ_CATS if any(x[0] == k for x in items))
+    rows = ''.join('<article class="gs-item fq-item" data-cat="%s" data-q="%s"><details class="blc-acc"><summary>%s</summary><div class="blc-acc-b"><p>%s</p><a class="gs-more" href="%s">%s %s</a></div></details></article>' % (
+        k, attr((q + ' ' + a).lower()), esc(q), esc(a), attr(link), esc(lt), svg('arrow', 14)) for k, q, a, link, lt in items)
+    lead = '<div class="blc-hero-lead"><p>Straight answers to what people ask us most about company setup, visas, Golden Visas, tax and paperwork in the UAE. Can\'t find yours? Ask us on WhatsApp.</p></div>'
+    top = hero('Frequently asked <em>questions</em>', lead, [('Home', '/'), ('FAQ', path)], None)
+    body = ('<section class="blc-sec gs" style="background:#fff"><div class="blc-wrap">'
+            '<div class="gs-bar"><label class="blc-dsearch">%s<input type="search" id="gs-q" placeholder="Search a question, e.g. Golden Visa, VAT, licence" aria-label="Search the questions"></label>'
+            '<div class="blc-dtabs gs-tabs">%s</div><p class="gs-count"><b id="gs-n">%d</b> of %d questions</p></div>'
+            '<div class="fq-list">%s</div><p class="gs-none" hidden>No question matches. <a href="https://wa.me/971566556645" target="_blank" rel="noopener">Ask an advisor on WhatsApp</a>.</p></div></section>') % (svg('search', 20), tabs, len(items), len(items), rows)
+    meta = {'title': 'FAQ: UAE Business Setup, Visas & Tax Questions Answered | Brightlink', 'description': 'Answers to common questions about UAE company setup, Golden Visas, residence visas, VAT, corporate tax and document attestation, from Brightlink\'s advisors.',
+            'extraSchema': {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for _, q, a, _, _ in items]}}
+    write(path, page_html(path, meta, top + body + CTA))
+
+
+LEGAL = {
+    '/terms-and-conditions/': ('Terms & <em>Conditions</em>', 'Terms & Conditions', 'The terms that apply when you use this website and our consultancy services.', [
+        ('Who we are', ['Brightlink Management Consultancy L.L.C is a consultancy based in Business Bay, Dubai, licensed by the Dubai Department of Economy and Tourism. "We" and "us" in these terms mean Brightlink.']),
+        ('Our services', ['We advise on and prepare applications for business setup, visas, residency, tax and documents. Government authorities make the final decision on every application. We cannot guarantee an approval, a processing time or a fee set by an authority.']),
+        ('Quotes and payment', ['Before we start, you receive a written quote that separates our service fee from government fees. Work begins once you accept the quote. Government fees are paid to the authority on your behalf and are charged at cost.']),
+        ('Your information', ['You agree to give us complete and accurate information and documents. Delays or refusals caused by missing or incorrect information are not our responsibility. We handle your data as described in our Privacy Policy.']),
+        ('Website content', ['The guides on this website are general information, kept as current as we can, and are not legal or tax advice for your situation. Rules and fees change; always confirm with an advisor before you act.']),
+        ('Changes and governing law', ['We may update these terms from time to time; the version on this page applies. These terms are governed by the laws of the UAE and the Emirate of Dubai.']),
+    ]),
+    '/refund-policy/': ('Refund <em>Policy</em>', 'Refund Policy', 'How refunds work for our services and for government fees paid on your behalf.', [
+        ('Government fees', ['Fees paid to a government authority, free zone or third party (for example medical tests, typing centres or translators) are set and kept by that authority. Once paid, they can only be refunded if the authority itself refunds them.']),
+        ('Our service fee', ['If you cancel before we have started work on your file, contact us and we will discuss a refund of the service fee. Once work has started, any refund depends on the work already done and is agreed with you in writing.']),
+        ('Refused applications', ['Authorities decide every application. A refusal does not on its own make the service fee refundable, but we will always look at what can be done next, such as an appeal or a different route.']),
+        ('How to ask for a refund', ['Write to visa@brightlinkconsulting.ae with your name, the service and the reason. We reply within a few working days. Approved refunds are paid back to the original payment method.']),
+    ]),
+    '/disclaimer/': ('<em>Disclaimer</em>', 'Disclaimer', 'Important information about the content on this website.', [
+        ('General information only', ['The articles, calculators, estimates and guides on this website are for general information. They are not legal, tax, immigration or financial advice for your personal situation.']),
+        ('Fees, rules and timings', ['UAE laws, government fees and processing times change often. Figures on this website come from our published guides at the time of writing and may have changed. Your advisor confirms the current position before you pay anything.']),
+        ('Third-party links', ['Links to government and other websites are provided for convenience. We are not responsible for their content or availability.']),
+        ('No guarantee of approval', ['Visa, licence and residency decisions are made by the authorities. Using our services does not guarantee that an application will be approved.']),
+    ]),
+}
+
+
+def build_legal():
+    for path, (h1, title, desc, parts) in LEGAL.items():
+        lead = '<div class="blc-hero-lead"><p>%s</p></div>' % esc(desc)
+        top = hero(h1, lead, [('Home', '/'), (title, path)], None)
+        inner = ''.join('<h2>%s</h2>%s' % (esc(h), ''.join('<p>%s</p>' % esc(p) for p in ps)) for h, ps in parts)
+        body = '<section class="blc-sec lg-sec" style="background:#fff"><div class="blc-wrap"><div class="lg-doc"><p class="lg-up">Last updated: December 2026</p>%s<p class="lg-q">Questions about this page? Email <a href="mailto:visa@brightlinkconsulting.ae">visa@brightlinkconsulting.ae</a>.</p></div></div></section>' % inner
+        write(path, page_html(path, {'title': title + ' | Brightlink Consulting', 'description': desc}, top + body + CTA))
+
+
 def build_sitemap_page():
     path = '/sitemap/'
     main_titles = {'/': 'Home', '/about-us/': 'About us', '/services/': 'All services', '/golden-visa/': 'Golden Visa', '/business-setup/': 'Business setup', '/services/visa-services/': 'UAE visas', '/articles/': 'Insights', '/contact-us/': 'Contact us', '/glossary/': 'Glossary'}
@@ -2338,6 +2420,8 @@ def main():
         build_custom(c)
         n += 1
     build_glossary()
+    build_faq()
+    build_legal()
     build_sitemap_page()
     n += 2
     for p in posts:

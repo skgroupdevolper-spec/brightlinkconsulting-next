@@ -21,6 +21,8 @@ TABS = [
         ('Business support', 'briefcase', [
             ('Business Bank Account', '/services/corporate-bank-account-opening-uae/', ''),
             ('Office Setup', '/services/office-space-solutions/', ''),
+            ('Trademark, Copyright & Patents', '/services/intellectual-property-uae/', 'New'),
+            ('AML & Compliance', '/services/aml-compliance-uae/', 'New'),
         ]),
     ], ('Setup cost', 'What will your company cost?', 'Pick the emirate, licence and visas — see the full price in one minute, before you speak to anyone.', ('Free', 'Estimate'), ('2 min', 'To answer'), 'Open the calculator', '/business-setup-cost-calculator-dubai/')),
     ('visa', 'Visa & Immigration', 'passport', [
@@ -49,6 +51,10 @@ TABS = [
             ('VAT Services', '/services/vat-registration-de-registration-uae/', 'New'),
             ('VAT Return Filing', '/services/vat-return-filing-uae/', ''),
             ('Tax Residency Certificate', '/services/tax-residency-certificate-trc-uae/', ''),
+        ]),
+        ('Accounting & audit', 'chart', [
+            ('Accounting & Bookkeeping', '/services/accounting-bookkeeping-uae/', 'New'),
+            ('Audit Services', '/services/audit-services-uae/', 'New'),
         ]),
     ], ('VAT expert', 'VAT registration & filing', 'Registration, quarterly returns and de-registration on EmaraTax, prepared and filed for you.', ('5%', 'VAT rate'), ('9%', 'Corporate tax'), 'Get VAT help', '/services/vat-registration-de-registration-uae/')),
     ('golden', 'Golden Visa', 'crown', [
