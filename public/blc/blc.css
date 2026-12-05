@@ -2664,3 +2664,71 @@ html body .ck-time{font:800 clamp(26px,3vw,34px)/1.1 Geist,sans-serif;letter-spa
 /* services FAQ written into the page: reader on wide screens, plain list on phones */
 .kt-svcfaq .kt-faq-alt{display:none}
 @media (max-width:899px){.kt-svcfaq .kt-faq{display:none!important}.kt-svcfaq .kt-faq-alt{display:block}}
+/* ===== compact steps & checklists (less scrolling, calmer number chips) ===== */
+body.blc .blc-vsteps{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important;gap:12px!important;counter-reset:none}
+body.blc .blc-vsteps .blc-vstep{position:relative;display:grid!important;grid-template-columns:34px 1fr;gap:4px 12px;align-items:start;padding:16px 16px 15px!important;margin:0!important;border:1px solid #f1e3e5;border-radius:16px;background:#fff;box-shadow:none!important;min-height:0!important;height:auto!important}
+body.blc .blc-vsteps .blc-vstep:before,body.blc .blc-vsteps .blc-vstep:after{display:none!important}
+body.blc .blc-vsteps .blc-vstep-n{position:static!important;width:34px!important;height:34px!important;border-radius:10px!important;background:#fdecee!important;color:#c4121f!important;font:800 14px/34px Geist,sans-serif!important;text-align:center;box-shadow:none!important;border:0!important;transform:none!important;margin:0!important;display:block!important}
+body.blc .blc-vsteps .blc-vstep-b{padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;min-height:0!important}
+body.blc .blc-vsteps .blc-vstep-b h4{font-size:15.5px!important;line-height:1.3!important;margin:6px 0 4px!important}
+body.blc .blc-vsteps .blc-vstep-b p{font-size:14px!important;line-height:1.55!important;margin:0!important;color:#5b4f52}
+body.blc .blc-vsteps .blc-vstep:hover{border-color:#f3c5ca}
+body.blc .blc-vsteps .blc-vstep:hover .blc-vstep-n{background:#EB2433!important;color:#fff!important}
+
+body.blc .blc-steps-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important;gap:10px!important}
+body.blc .blc-steps-grid>.blc-step{grid-column:auto!important;max-width:none!important;display:grid!important;grid-template-columns:32px 1fr;gap:2px 12px;align-items:start;padding:14px 16px!important;border:1px solid #f1e3e5!important;border-radius:14px!important;box-shadow:none!important;min-height:0!important;height:auto!important;background:#fff!important}
+body.blc .blc-steps-grid>.blc-step:before,body.blc .blc-steps-grid>.blc-step:after{display:none!important}
+body.blc .blc-steps-grid>.blc-step .blc-card-n{grid-row:span 2;position:static!important;width:32px!important;height:32px!important;border-radius:50%!important;background:#fdecee!important;color:#c4121f!important;font:800 13px/32px Geist,sans-serif!important;text-align:center;box-shadow:none!important;outline:0!important;border:0!important;margin:0!important;display:block!important;transform:none!important}
+body.blc .blc-steps-grid>.blc-step h3{font-size:15px!important;line-height:1.35!important;margin:5px 0 2px!important}
+body.blc .blc-steps-grid>.blc-step p{font-size:13.5px!important;line-height:1.5!important;margin:0!important;grid-column:2}
+body.blc .blc-steps-grid>.blc-step:hover .blc-card-n{background:#EB2433!important;color:#fff!important}
+body.blc .blc-steps-grid>.blc-step .m3-glare{display:none!important}
+
+/* ===== calmer shadows site-wide ===== */
+body.blc .blc-card,body.blc .m3,body.blc .blc-box,body.blc .kt-opt,body.blc .tm-card,body.blc .fz-card{box-shadow:0 1px 2px rgba(20,16,18,.04),0 8px 20px -16px rgba(20,16,18,.18)!important}
+body.blc .blc-card:hover,body.blc .m3:hover{box-shadow:0 2px 4px rgba(20,16,18,.05),0 14px 28px -18px rgba(20,16,18,.25)!important}
+body.blc .blc-steps-grid{counter-reset:bsn}
+body.blc .blc-steps-grid>.blc-step{counter-increment:bsn}
+body.blc .blc-steps-grid>.blc-step .blc-card-n{font-size:0!important}
+body.blc .blc-steps-grid>.blc-step .blc-card-n:after{content:counter(bsn);font-size:13px}
+/* ===== mega menu: black rail, light-red main panel ===== */
+.mm-in{background:#FFF5F6!important;box-shadow:0 30px 60px -36px rgba(20,16,18,.35)!important}
+.mm-rail{background:#141012!important;border-right:0!important}
+.mm-cap{color:#ff8a94!important}
+.mm-cap2{border-top-color:rgba(255,255,255,.1)!important;color:rgba(255,255,255,.45)!important}
+.mm-tab{color:rgba(255,255,255,.78)!important}
+.mm-tab-ic{background:rgba(255,255,255,.08)!important;color:#ff8a94!important;border-color:rgba(255,255,255,.1)!important}
+.mm-tab:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}
+.mm-tab.on{background:#FDE7EA!important;color:#141012!important;box-shadow:none!important}
+.mm-tab.on .mm-tab-ic{background:#EB2433!important;color:#fff!important;border-color:#EB2433!important}
+.mm-quick a{color:rgba(255,255,255,.6)!important}.mm-quick a:hover{color:#fff!important}
+.mm-link:hover{background:#fff!important}
+.mm-gi{background:#fff!important}
+.mm-card{background:#fff!important;border-color:#f3d6da!important}
+.mm-foot{border-top-color:#f3dcdf!important}
+/* ===== contact: real Google map of our exact pin ===== */
+.om3-real{height:320px!important;perspective:none!important;background:#f3eeec}
+.om3-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;filter:saturate(.85) contrast(1.02)}
+.om3-real .om3-flag{left:50%!important;top:calc(50% + 4px)!important}
+.om3-real:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(20,16,18,.06),inset 0 -40px 40px -30px rgba(20,16,18,.18)}
+@media (max-width:640px){.om3-real{height:280px!important}}
+/* ===== cards: no stretched gaps, thin borders ===== */
+body.blc .blc-card{align-content:start!important}
+body.blc .blc-h3cards>.blc-card,body.blc .blc-cards>.blc-card.m3{border:1px solid #f1e3e5!important;border-radius:18px!important}
+body.blc .blc-h3cards>.blc-card{column-gap:14px!important;align-items:center}
+body.blc .blc-h3cards>.blc-card>h3{align-self:center;margin:0!important}
+body.blc .blc-h3cards>.blc-card>:not(.blc-card-ic):not(h3){grid-column:1/-1}
+body.blc .blc-h3cards>.blc-card>p:first-of-type{margin-top:12px!important}
+body.blc .blc-card-ic{box-shadow:none!important}
+
+/* ===== reviews: lighter name chips + visible auto-scroll track ===== */
+.rv-tabs{scrollbar-width:thin!important;scrollbar-color:#EB2433 #fbe3e6!important;padding-bottom:10px!important;overflow-x:auto!important}
+.rv-tabs::-webkit-scrollbar{display:block!important;height:5px!important}
+.rv-tabs::-webkit-scrollbar-track{background:#fbe3e6;border-radius:9px}
+.rv-tabs::-webkit-scrollbar-thumb{background:#EB2433;border-radius:9px}
+.rv-tab{border:1px solid transparent!important;background:#fff!important;box-shadow:0 1px 2px rgba(20,16,18,.06)!important}
+.rv-tab.on{background:#141012!important;border-color:#141012!important}
+.rv-card{border:1px solid #f4e6e8!important;box-shadow:0 10px 30px -24px rgba(20,16,18,.3)!important}
+body.blc.pv-3 .blc-sec :is(.blc-card,.blc-colcard,.blc-dcard){border:1px solid #f1e3e5!important;border-radius:18px!important}
+body.blc.pv-3 .blc-sec ul:not([class])>li{border-left:0!important;border-radius:12px!important}
+.mm-tab.on:before{display:none!important}

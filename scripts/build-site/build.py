@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '121'
+ASSETS_V = '122'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1519,36 +1519,18 @@ def hide_uncategorized(html):
 
 
 OFFICE_MAP = """<div class="om3" data-om3>
-  <div class="om3-stage"><div class="om3-plane">
-    <svg class="om3-svg" viewBox="0 0 600 400" aria-hidden="true">
-      <defs>
-        <linearGradient id="omSea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe6f3"/><stop offset="1" stop-color="#a9d2ea"/></linearGradient>
-        <linearGradient id="omLand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf7f4"/><stop offset="1" stop-color="#f1e9e4"/></linearGradient>
-        <pattern id="omGrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#eadfd9" stroke-width="1"/></pattern>
-      </defs>
-      <rect width="600" height="400" fill="url(#omLand)"/>
-      <rect width="600" height="400" fill="url(#omGrid)" opacity=".7"/>
-      <path d="M0 0H600V0L560 0C520 18 500 30 470 40C430 54 400 62 360 78C320 94 290 108 250 118C200 132 170 150 120 168C80 182 40 196 0 214Z" fill="url(#omSea)"/>
-      <path d="M0 214C40 196 80 182 120 168C170 150 200 132 250 118C290 108 320 94 360 78C400 62 430 54 470 40C500 30 520 18 560 0" fill="none" stroke="#8fbfdc" stroke-width="3"/>
-      <path d="M470 40C478 70 500 92 506 120C512 150 504 178 520 214" fill="none" stroke="#a9d2ea" stroke-width="12" stroke-linecap="round"/>
-      <path d="M250 118C262 150 300 168 336 176C368 183 384 196 400 206C430 222 470 214 506 206" fill="none" stroke="#a9d2ea" stroke-width="9" stroke-linecap="round"/>
-      <path d="M30 360C140 318 250 280 360 246C440 222 500 196 590 150" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round"/>
-      <path d="M30 360C140 318 250 280 360 246C440 222 500 196 590 150" fill="none" stroke="#e7c9cd" stroke-width="2" stroke-dasharray="10 9"/>
-      <path d="M200 400C230 330 270 290 330 262" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>
-      <g fill="#e9dcd6"><rect x="300" y="214" width="26" height="18" rx="3"/><rect x="420" y="168" width="30" height="20" rx="3"/><rect x="452" y="232" width="22" height="16" rx="3"/><rect x="160" y="250" width="28" height="18" rx="3"/><rect x="520" y="120" width="24" height="16" rx="3"/></g>
-      <text x="70" y="70" class="om3-sea">ARABIAN GULF</text>
-      <text x="496" y="250" class="om3-lab" transform="rotate(-70 496 250)">Dubai Creek</text>
-      <text x="270" y="300" class="om3-road" transform="rotate(-19 270 300)">Sheikh Zayed Road</text>
-    </svg>
-    <span class="om3-mk" style="left:58.5%;top:62%"><i>&#9650;</i><b>Burj Khalifa</b></span>
-    <span class="om3-mk" style="left:80%;top:40%"><i>&#9632;</i><b>DIFC</b></span>
-    <span class="om3-mk" style="left:47%;top:69%"><i>M</i><b>Business Bay Metro</b></span>
-    <span class="om3-pin" style="left:64%;top:51%"><span class="om3-pulse"></span><span class="om3-pulse om3-p2"></span></span>
-  </div><span class="om3-flag"><span class="om3-head"><img src="/wp-content/uploads/2026/09/cropped-brightlink-consulting-web-icon-192x192.png" alt="" width="34" height="34"></span><span class="om3-stem"></span><span class="om3-dot"></span></span></div>
+  <div class="om3-stage om3-real"><iframe class="om3-frame" title="Brightlink office on Google Maps" src="https://maps.google.com/maps?q=25.1936751,55.2893419&amp;z=16&amp;hl=en&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+  <span class="om3-flag"><span class="om3-head"><img src="/wp-content/uploads/2026/09/cropped-brightlink-consulting-web-icon-192x192.png" alt="" width="34" height="34"></span><span class="om3-stem"></span><span class="om3-dot"></span></span></div>
   <div class="om3-card"><span class="om3-k">We are here</span><b>Crystal Tower, Office M08-27</b><span>M1 Floor, Millennium Central, Al Asayel St, Business Bay, Dubai</span>
-    <div class="om3-act"><a class="om3-go" href="https://www.google.com/maps/dir/?api=1&amp;destination=Brightlink+Management+Consultancy+L.L.C" target="_blank" rel="noopener">Get directions</a><a class="om3-ghost" href="https://www.google.com/maps/place/Brightlink+Management+Consultancy+L.L.C/@25.1936751,55.2893419,17z" target="_blank" rel="noopener">View on Google Maps</a></div>
+    <div class="om3-act"><a class="om3-go" href="https://www.google.com/maps/dir/?api=1&amp;destination=25.1936751,55.2893419" target="_blank" rel="noopener">Get directions</a><a class="om3-ghost" href="https://maps.app.goo.gl/QFGXjvV6yqnNJ6vW7" target="_blank" rel="noopener">View on Google Maps</a></div>
     <span class="om3-hours">Mon–Sat · 9:00 am – 6:00 pm · Walk-ins welcome</span></div>
 </div>"""
+
+
+def footer_fix(html):
+    """office landline taken off the footer; the address opens our exact Google Maps pin"""
+    html = re.sub(r'<a href="tel:\+97146121810"(?:(?!<a ).)*?OFFICE</span><b>\+971 4 612 1810</b></span></a>\s*', '', html, flags=re.S)
+    return html.replace('https://maps.google.com/?q=Crystal+Tower+Business+Bay+Dubai', 'https://maps.app.goo.gl/QFGXjvV6yqnNJ6vW7')
 
 
 def office_map(html, path):
@@ -1759,6 +1741,7 @@ def write(path, html):
     html = stat_cards(html)
     html = hide_uncategorized(html)
     html = office_map(html, path)
+    html = footer_fix(html)
     html = prune_template(html)
     html = static_reviews(html, path)
     html = static_extras(html, path)

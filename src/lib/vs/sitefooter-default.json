@@ -183,12 +183,6 @@
     "icon": "phone"
    },
    {
-    "kicker": "Office",
-    "value": "+971 4 612 1810",
-    "href": "tel:+97146121810",
-    "icon": "building"
-   },
-   {
     "kicker": "Email",
     "value": "visa@brightlinkconsulting.ae",
     "href": "mailto:visa@brightlinkconsulting.ae",
@@ -197,7 +191,7 @@
    {
     "kicker": "Visit · Mon–Sat 9–6",
     "value": "Crystal Tower, Business Bay",
-    "href": "https://maps.google.com/?q=Crystal+Tower+Business+Bay+Dubai",
+    "href": "https://maps.app.goo.gl/QFGXjvV6yqnNJ6vW7",
     "icon": "map-pin"
    }
   ],
