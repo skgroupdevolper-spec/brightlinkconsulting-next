@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '87'
+ASSETS_V = '88'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -305,6 +305,7 @@ SCRIPTS = '\n'.join([
     '<script type="module" src="/blc/w-globe.mjs?v=%s"></script>' % ASSETS_V,
     '<script type="module" src="/blc/w-library.mjs?v=%s"></script>' % ASSETS_V,
     '<script src="/blc/blc.js?v=%s" defer></script>' % ASSETS_V,
+    '<script src="/blc/blc-3d.js?v=%s" defer></script>' % ASSETS_V,
     '<script src="/blc/blc-smoke.js?v=%s" defer></script>' % ASSETS_V,
 ])
 
@@ -1270,6 +1271,55 @@ def keep_dirs(html):
     return tag(html[:i]) + tag(html[i:])
 
 
+FEEL = [
+    (r'document|paper|requirement|checklist|what you need', ['Less paperwork stress', 'Nothing left to chance']),
+    (r'process|step|how (?:to|it works|we)|procedure|timeline|apply', ['Simple, step by step', 'We walk it with you']),
+    (r'cost|fee|price|pricing|budget|charges', ['No hidden surprises', 'Every dirham explained']),
+    (r'benefit|advantage|why choose|why brightlink|why us|perk', ['Why clients trust us', 'Made for peace of mind']),
+    (r'eligib|who can|qualif|criteria', ['Find out where you stand', 'Your path, made clear']),
+    (r'family|spouse|child|parent|dependent', ['Bring your loved ones', 'Family comes first']),
+    (r'faq|question', ['Your questions, answered']),
+    (r'business|company|licen|setup|free ?zone|mainland', ['Build it with confidence', 'Your business, your way']),
+    (r'golden|residen|visa', ['A future you can plan', 'Stay with confidence']),
+    (r'tax|vat|account|audit|compliance', ['Stay calm, stay compliant']),
+    (r'bank', ['Open doors, faster']),
+    (r'attest|legal|translat|notar', ['Accepted the first time']),
+]
+
+
+def feel_labels(html, path):
+    """a short, human label above section headings: why this part matters to the reader"""
+    if not re.search(r'class="blc blc-content pv pv-\d+"', html) or not path.strip('/'):
+        return html
+    used, count = set(), [0]
+    def fix(m):
+        if count[0] >= 7:
+            return m.group(0)
+        text = plain(m.group(2)).lower()
+        for pat, opts in FEEL:
+            if re.search(pat, text):
+                for o in opts:
+                    if o not in used:
+                        used.add(o); count[0] += 1
+                        return '%s<span class="blc-feel"><i>✦</i>%s</span>%s' % (m.group(1), o, m.group(2))
+                return m.group(0)
+        return m.group(0)
+    return re.sub(r'(<section class="blc-sec(?![^"]*blc-ctasec)[^"]*"[^>]*><div class="blc-wrap[^"]*">(?:<span class="blc-anchor"[^>]*></span>)?)(<h2[^>]*>.*?</h2>)', fix, html, flags=re.S)
+
+
+STRAY = ['preferred choice for many investors.', 'values, you will not qualify for residency, even if the total property value is higher.',
+         'is handled by the relevant authorities after eligibility confirmation.',
+         'or high-demand areas increases both eligibility chances and long-term returns.',
+         'reduces the risk of falling below eligibility requirements.']
+
+
+def clean_words(html):
+    """leftover half-sentences pasted from other articles are removed (they read as broken text)"""
+    for frag in STRAY:
+        html = re.sub(r'\.\s+' + re.escape(frag), '.', html)
+    return html
+
+
 def only_needed_scripts(html):
     """each page loads only the widget scripts it actually uses (faster pages)"""
     used = set(re.findall(r'data-3d="([a-z0-9]+)"', prune_template(html)))
@@ -1347,6 +1397,8 @@ def write(path, html):
     html = real_documents(html)
     html = calc_links(html, path)
     html = text_side(html, path)
+    html = feel_labels(html, path)
+    html = clean_words(html)
     html = prune_template(html)
     html = keep_dirs(html)
     html = only_needed_scripts(html)

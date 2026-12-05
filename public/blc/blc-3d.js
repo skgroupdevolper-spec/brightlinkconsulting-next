@@ -1,0 +1,120 @@
+/* Brightlink motion pack: 3D boxes, word-by-word headings, pictures in perspective, and a chapter rail that tells the page's story.
+   Only transform and opacity are animated; everything stops for people who prefer less motion. */
+(function () {
+  var d = document, b = d.body;
+  if (!b || !b.classList.contains('pv')) return;
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var BOX = '.blc-card,.blc-dcard,.blc-colcard,.blc-step,.of-card,.blc-askcard,.blc-side-card,.blc-h3card,.blc-gband';
+  var SKIP = '.blc-deck,.blc-stack,.lib,.dbk,.gvc,.blc-doccheck,header,footer,nav,form,[data-3d]';
+  function ok(e) { return !e.closest(SKIP); }
+
+  /* 1. boxes rise in 3D, one after another inside their row */
+  if (!RM && 'IntersectionObserver' in window) {
+    var boxes = [].filter.call(d.querySelectorAll(BOX), ok);
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('m3-in'); io.unobserve(en.target); } });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    boxes.forEach(function (e) {
+      var sib = e.parentElement ? [].indexOf.call(e.parentElement.children, e) : 0;
+      e.style.setProperty('--m3d', Math.min(sib, 6) * 90 + 'ms');
+      e.classList.remove('blc-anim', 'blc-in');
+      if (e.getBoundingClientRect().top < innerHeight * 0.9) { e.classList.add('m3-in'); return; }
+      e.classList.add('m3'); io.observe(e);
+    });
+  }
+
+  /* 2. boxes lean toward the pointer, with a soft light on the surface */
+  if (!RM && FINE) {
+    var cur = null, raf = 0, px = 0, py = 0;
+    function paint() {
+      raf = 0; if (!cur) return;
+      var r = cur.getBoundingClientRect(), x = (px - r.left) / r.width, y = (py - r.top) / r.height;
+      var big = r.width > 520 ? 0.45 : 1;
+      cur.style.setProperty('--m3x', ((0.5 - y) * 7 * big).toFixed(2) + 'deg');
+      cur.style.setProperty('--m3y', ((x - 0.5) * 9 * big).toFixed(2) + 'deg');
+      cur.style.setProperty('--m3gx', (x * 100).toFixed(1) + '%');
+      cur.style.setProperty('--m3gy', (y * 100).toFixed(1) + '%');
+    }
+    d.addEventListener('pointermove', function (e) {
+      var t = e.target.closest && e.target.closest(BOX);
+      if (t && !ok(t)) t = null;
+      if (t !== cur) { if (cur) cur.classList.remove('m3-tilt'); cur = t; if (cur) cur.classList.add('m3-tilt'); }
+      px = e.clientX; py = e.clientY; if (cur && !raf) raf = requestAnimationFrame(paint);
+    }, { passive: true });
+    d.addEventListener('pointerleave', function () { if (cur) cur.classList.remove('m3-tilt'); cur = null; });
+  }
+
+  /* 3. section headings arrive word by word */
+  if (!RM && 'IntersectionObserver' in window) {
+    var hs = [].filter.call(d.querySelectorAll('.blc-sec h2, .blc-hero h1'), function (h) { return ok(h) && !h.closest('.blc-ctasec') && h.textContent.length < 140; });
+    var ioh = new IntersectionObserver(function (es) {
+      es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('mw-in'); ioh.unobserve(en.target); } });
+    }, { threshold: 0.3 });
+    hs.forEach(function (h) {
+      var n = 0;
+      (function walk(node) {
+        [].slice.call(node.childNodes).forEach(function (c) {
+          if (c.nodeType === 3) {
+            var parts = c.textContent.split(/(\s+)/), f = d.createDocumentFragment();
+            parts.forEach(function (p) {
+              if (!p) return;
+              if (/^\s+$/.test(p)) { f.appendChild(d.createTextNode(p)); return; }
+              var s = d.createElement('span'); s.className = 'mw'; s.style.setProperty('--mwd', Math.min(n++, 14) * 55 + 'ms'); s.textContent = p; f.appendChild(s);
+            });
+            node.replaceChild(f, c);
+          } else if (c.nodeType === 1 && !/^(svg|img|br)$/i.test(c.tagName)) walk(c);
+        });
+      })(h);
+      h.classList.add('mw-h');
+      if (h.getBoundingClientRect().top < innerHeight * 0.85) h.classList.add('mw-in'); else ioh.observe(h);
+    });
+  }
+
+  /* 4. pictures turn gently in perspective as they pass through the screen */
+  if (!RM) {
+    var figs = [].filter.call(d.querySelectorAll('.blc-fig, .blc-sec .blc-ill, .blc-side-ill'), function (f) { return ok(f) && !f.closest('.blc-hero'); });
+    figs.forEach(function (f) { f.classList.add('m3-fig'); });
+    var tick = 0;
+    function scroll() {
+      tick = 0; var H = innerHeight;
+      figs.forEach(function (f) {
+        var r = f.getBoundingClientRect(); if (r.bottom < -50 || r.top > H + 50) return;
+        var p = ((r.top + r.height / 2) - H / 2) / H; p = Math.max(-1, Math.min(1, p));
+        f.style.setProperty('--m3f', (p * 6).toFixed(2) + 'deg');
+        f.style.setProperty('--m3s', (1 - Math.abs(p) * 0.04).toFixed(3));
+      });
+    }
+    addEventListener('scroll', function () { if (!tick) tick = requestAnimationFrame(scroll); }, { passive: true });
+    scroll();
+  }
+
+  /* 5. the page tells its story: a chapter rail with every section, the current one lit */
+  (function () {
+    if (!b.classList.contains('blc-content')) return;
+    var heads = [].filter.call(d.querySelectorAll('.blc-sec h2'), function (h) { return ok(h) && !h.closest('.blc-ctasec') && h.textContent.trim().length > 2 && h.offsetParent; });
+    if (heads.length < 4) return;
+    heads = heads.slice(0, 12);
+    var rail = d.createElement('nav'); rail.className = 'm3-rail'; rail.setAttribute('aria-label', 'On this page');
+    var list = '<span class="m3-rail-t">On this page</span><ol>';
+    heads.forEach(function (h, i) {
+      if (!h.id) h.id = 'ch-' + (i + 1);
+      var t = h.textContent.replace(/\s+/g, ' ').trim(); if (t.length > 46) t = t.slice(0, 44).replace(/\s\S*$/, '') + '…';
+      list += '<li><a href="#' + h.id + '"><i>' + (i < 9 ? '0' : '') + (i + 1) + '</i><span>' + t.replace(/</g, '&lt;') + '</span></a></li>';
+    });
+    rail.innerHTML = list + '</ol><span class="m3-rail-bar"><b></b></span>';
+    b.appendChild(rail);
+    var links = [].slice.call(rail.querySelectorAll('a')), bar = rail.querySelector('.m3-rail-bar b'), on = -1, t2 = 0;
+    function upd() {
+      t2 = 0; var k = -1;
+      heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < innerHeight * 0.45) k = i; });
+      if (k !== on) { if (links[on]) links[on].classList.remove('on'); on = k; if (links[on]) links[on].classList.add('on'); }
+      var max = d.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = 'scaleY(' + (max > 0 ? Math.min(1, scrollY / max) : 0).toFixed(3) + ')';
+      rail.classList.toggle('show', scrollY > innerHeight * 0.6 && scrollY < max - innerHeight * 0.5);
+    }
+    addEventListener('scroll', function () { if (!t2) t2 = requestAnimationFrame(upd); }, { passive: true });
+    upd();
+    links.forEach(function (a) { a.addEventListener('click', function (e) { var h = d.getElementById(a.getAttribute('href').slice(1)); if (!h) return; e.preventDefault(); scrollTo({ top: h.getBoundingClientRect().top + scrollY - 120, behavior: RM ? 'auto' : 'smooth' }); }); });
+  })();
+})();

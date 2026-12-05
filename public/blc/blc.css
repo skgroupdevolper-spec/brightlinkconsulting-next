@@ -1954,3 +1954,40 @@ body:is(.pv-2,.pv-5) .blc-hero .hx-photo.hx-draw .ill{max-height:min(460px,56vh)
  .blc-cards:not(.blc-deck){grid-template-columns:minmax(0,1fr)!important}
  .blc-cards:not(.blc-deck)>*{grid-column:auto!important;max-width:none!important;flex:1 1 100%!important}
 }
+
+/* ===== motion pack: 3D boxes, word-by-word headings, pictures in perspective, chapter rail ===== */
+.m3{opacity:0;transform:perspective(1100px) translateY(46px) rotateX(16deg) scale(.96);transform-origin:50% 100%}
+.m3.m3-in{opacity:1;transform:perspective(1100px) rotateX(var(--m3x,0deg)) rotateY(var(--m3y,0deg));transition:opacity .8s cubic-bezier(.2,.8,.2,1) var(--m3d,0ms),transform 1s cubic-bezier(.16,1,.3,1) var(--m3d,0ms)}
+.m3-in{transform:perspective(1100px) rotateX(var(--m3x,0deg)) rotateY(var(--m3y,0deg));transform-style:preserve-3d}
+.m3-in.m3-tilt{transition:transform .12s linear!important}
+.m3-in:not(.m3-tilt){--m3x:0deg;--m3y:0deg}
+.m3-tilt{position:relative;box-shadow:0 30px 60px -34px rgba(196,18,31,.38)!important}
+.m3-tilt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px circle at var(--m3gx,50%) var(--m3gy,50%),rgba(255,255,255,.55),transparent 42%);mix-blend-mode:soft-light;z-index:2}
+.m3-tilt .blc-card-ic,.m3-tilt .blc-auto-ic,.m3-tilt [class*="-ic"]{transform:translateZ(28px) scale(1.06);transition:transform .3s}
+.mw-h .mw{display:inline-block;opacity:0;transform:translateY(.55em) rotateX(-55deg);transform-origin:50% 100%;filter:blur(3px)}
+.mw-h.mw-in .mw{opacity:1;transform:none;filter:none;transition:opacity .6s ease var(--mwd),transform .8s cubic-bezier(.16,1,.3,1) var(--mwd),filter .6s ease var(--mwd)}
+.mw-h{perspective:700px}
+.m3-fig{transform:perspective(1300px) rotateX(var(--m3f,0deg)) scale(var(--m3s,1));transform-origin:50% 50%;will-change:transform}
+/* chapter rail */
+.m3-rail{position:fixed;left:18px;top:50%;z-index:60;transform:translate(-14px,-50%);opacity:0;pointer-events:none;transition:opacity .4s,transform .5s cubic-bezier(.16,1,.3,1);display:none;padding:14px 12px 14px 14px;border-radius:18px;background:rgba(255,255,255,.86);backdrop-filter:blur(10px);border:1px solid #f3dde0;box-shadow:0 20px 44px -30px rgba(120,20,30,.35);max-width:44px;overflow:hidden}
+@media (min-width:1280px){.m3-rail{display:block}}
+.m3-rail.show{opacity:1;transform:translate(0,-50%);pointer-events:auto}
+.m3-rail:hover{max-width:290px}
+.m3-rail{transition:opacity .4s,transform .5s cubic-bezier(.16,1,.3,1),max-width .45s cubic-bezier(.16,1,.3,1)}
+.m3-rail-t{display:block;font:800 10px/1 Geist,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c4121f;margin:0 0 10px 2px;white-space:nowrap;opacity:0;transition:opacity .3s}
+.m3-rail:hover .m3-rail-t{opacity:1}
+.m3-rail ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.m3-rail a{display:flex;align-items:center;gap:10px;text-decoration:none;color:#5b4f52;font:600 13px/1.25 Geist,sans-serif;white-space:nowrap;padding:3px 0}
+.m3-rail a i{flex:0 0 18px;font:800 10px/18px Geist,sans-serif;font-style:normal;text-align:center;border-radius:6px;color:#b9a9ac;transition:background .3s,color .3s}
+.m3-rail a span{opacity:0;transition:opacity .25s}
+.m3-rail:hover a span{opacity:1}
+.m3-rail a:hover{color:#c4121f}
+.m3-rail a.on{color:#141012}
+.m3-rail a.on i{background:#EB2433;color:#fff}
+.m3-rail-bar{position:absolute;left:5px;top:14px;bottom:14px;width:2px;border-radius:2px;background:#f6e4e6}
+.m3-rail-bar b{display:block;height:100%;background:#EB2433;transform-origin:top;transform:scaleY(0);border-radius:2px}
+/* emotional labels above section headings */
+.blc-feel{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:6px 12px 6px 8px;border-radius:999px;background:#fff1f2;border:1px solid #fbd5d9;color:#b3121f;font:700 12.5px/1 Geist,sans-serif;letter-spacing:.02em}
+.blc-feel i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#EB2433;color:#fff;font-style:normal;font-size:11px}
+.blc-feel + h2{margin-top:0!important}
+@media (prefers-reduced-motion:reduce){.m3,.mw-h .mw{opacity:1!important;transform:none!important;filter:none!important}.m3-fig{transform:none!important}}
