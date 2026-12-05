@@ -58,8 +58,7 @@
       var o = kind.opts[pick.i], w = WHEN[pick.w][1];
       var msg = 'Hi Brightlink, I need help with ' + o[2] + ' (' + o[1].toLowerCase() + '). Timing: ' + w.toLowerCase() + '. Page: ' + title;
       var rows = [['Your route', o[2]], ['Timing', w]];
-      if (nSteps) rows.push(['Steps on this page', nSteps + ' steps, explained below']);
-      if (nDocs) rows.push(['Documents', nDocs + ' items — tick what you have']);
+      if (nDocs) rows.push(['Documents', 'Checklist on this page — tick what you have']);
       rows.push(['Next step', w === 'This week' ? 'Priority call with an advisor today' : 'Free call to confirm your route and quote']);
       box.innerHTML = head('Your result') + '<div class="kt-find-b"><div class="kt-sel"><i>' + ic(o[0]) + '</i><span><small>Selected</small><b>' + esc(o[1]) + '</b></span><button type="button" class="kt-back">' + ic('back', 14) + ' Change</button></div>' +
         '<div class="kt-res"><i>' + ic('check', 18) + '</i><span><small>Good news</small><b>We handle this — start to finish</b></span></div><dl class="kt-rows">' +
@@ -76,9 +75,10 @@
     s1();
     var photo = hero.querySelector('.hx-photo');
     var full = /\bpv-(1|6|9)\b/.test(b.className), centred = /\bpv-(2|5)\b/.test(b.className);
-    if (photo && !full) { photo.replaceWith(box); box.classList.add(centred ? 'kt-find-c' : 'kt-find-s'); }
-    else { (hero.querySelector('.blc-wrap') || hero).appendChild(box); box.classList.add(full ? 'kt-find-f' : 'kt-find-c'); }
-    hero.classList.add('has-find');
+    var band = d.createElement('section'); band.className = 'kt-band';
+    band.innerHTML = '<div class="kt-band-in"><div class="kt-band-t"><p class="kt-band-k">Free · no sign-up</p><h2>Not sure where to start?</h2><p>Answer two quick questions and see your route, what happens next and how to apply — in under a minute.</p><ul><li>' + ic('check', 16) + 'Real advisors, not a bot</li><li>' + ic('check', 16) + 'Reply on WhatsApp within one working day</li><li>' + ic('check', 16) + 'One clear price before you start</li></ul></div></div>';
+    band.querySelector('.kt-band-in').appendChild(box);
+    var after = hero.closest('section') || hero; after.parentNode.insertBefore(band, after.nextSibling);
   }
 
   /* ---------- 2. process: an interactive stepper ---------- */
@@ -113,6 +113,7 @@
     var w = d.createElement('div'); w.className = 'kt-faq';
     w.innerHTML = '<div class="kt-fl"><p class="kt-fh"><span></span>' + data.length + ' questions</p>' + data.map(function (x, i) { return '<button type="button" class="kt-fq" data-i="' + i + '"><i>' + String(i + 1).padStart(2, '0') + '</i>' + esc(x.q) + '</button>'; }).join('') + '</div><div class="kt-fr" aria-live="polite"></div>';
     a.parentNode.insertBefore(w, a); a.classList.add('kt-desk-hide');
+    var mq = matchMedia('(min-width: 900px)'); var sync = function () { if (mq.matches) a.style.setProperty('display', 'none', 'important'); else a.style.removeProperty('display'); }; sync(); mq.addEventListener ? mq.addEventListener('change', sync) : mq.addListener(sync);
     var qs = [].slice.call(w.querySelectorAll('.kt-fq')), r = w.querySelector('.kt-fr');
     function show(i) {
       qs.forEach(function (q, j) { q.classList.toggle('on', j === i); });

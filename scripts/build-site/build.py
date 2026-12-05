@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '95'
+ASSETS_V = '97'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -307,6 +307,8 @@ SCRIPTS = '\n'.join([
     '<script src="/blc/blc.js?v=%s" defer></script>' % ASSETS_V,
     '<script src="/blc/blc-3d.js?v=%s" defer></script>' % ASSETS_V,
     '<script src="/blc/blc-kit.js?v=%s" defer></script>' % ASSETS_V,
+    '<script src="/blc/reviews.js?v=%s" defer></script>' % ASSETS_V,
+    '<script src="/blc/blc-reviews.js?v=%s" defer></script>' % ASSETS_V,
     '<script src="/blc/blc-smoke.js?v=%s" defer></script>' % ASSETS_V,
 ])
 
@@ -1362,22 +1364,22 @@ def table_labels(html):
     return re.sub(r'<table(?![^>]*data-stack).*?</table>', fix, html, flags=re.S)
 
 
-BOOT_HEAD = ('<style id="bl-boot-css">.bl-boot{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;background:rgba(255,255,255,.9);'
-             '-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;animation:blBootIn .2s .7s forwards}'
+BOOT_HEAD = ('<style id="bl-boot-css">.bl-boot{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;background:rgba(255,255,255,.72);'
+             'opacity:0;pointer-events:none;transition:opacity .2s}.bl-boot.on{opacity:1;pointer-events:auto}'
              '.bl-boot i{position:relative;width:76px;height:76px;display:grid;place-items:center}'
              '.bl-boot i::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #fde2e4;border-top-color:#EB2433;animation:blBootR .8s linear infinite}'
-             '.bl-boot img{width:50px;height:50px;border-radius:14px;animation:blBootP 1.1s ease-in-out infinite}'
-             'html.bl-ready .bl-boot{display:none}html.bl-going .bl-boot{display:grid;animation:blBootIn .2s forwards}'
-             '@keyframes blBootIn{to{opacity:1;pointer-events:auto}}@keyframes blBootR{to{transform:rotate(360deg)}}@keyframes blBootP{50%{transform:scale(.86)}}'
-             '@media (prefers-reduced-motion:reduce){.bl-boot i::before,.bl-boot img{animation:none}}</style>'
-             '<script>(function(){var h=document.documentElement;document.addEventListener("DOMContentLoaded",function(){h.classList.add("bl-ready")});'
-             'addEventListener("pageshow",function(){h.classList.add("bl-ready");h.classList.remove("bl-going")});'
+             '.bl-boot img{width:50px;height:50px;border-radius:14px}'
+             '@keyframes blBootR{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.bl-boot i::before{animation:none}}</style>'
+             '<script>(function(){var T=0,B=null;function hide(){clearTimeout(T);if(B){B.remove();B=null}}'
+             'addEventListener("pageshow",hide);addEventListener("pagehide",function(){clearTimeout(T)});'
              'document.addEventListener("click",function(e){if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;'
              'var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.target==="_blank"||a.hasAttribute("download"))return;'
-             'var u=new URL(a.href,location.href);if(u.origin!==location.origin||(u.pathname===location.pathname&&u.hash))return;'
+             'var u=new URL(a.href,location.href);if(u.origin!==location.origin||u.pathname===location.pathname)return;'
              'if(/\\.(pdf|png|jpe?g|webp|svg|zip)$/i.test(u.pathname))return;'
-             'setTimeout(function(){h.classList.add("bl-going")},450)});})();</script>')
-BOOT_BODY = '<div class="bl-boot" aria-hidden="true"><i><img src="/wp-content/uploads/2026/09/cropped-brightlink-consulting-web-icon-192x192.png" alt="" width="50" height="50"></i></div>'
+             'clearTimeout(T);T=setTimeout(function(){if(B)return;B=document.createElement("div");B.className="bl-boot";B.setAttribute("aria-hidden","true");'
+             'B.innerHTML=\'<i><img src="/wp-content/uploads/2026/09/cropped-brightlink-consulting-web-icon-192x192.png" alt="" width="50" height="50"></i>\';'
+             'document.body.appendChild(B);requestAnimationFrame(function(){B&&B.classList.add("on")});setTimeout(hide,12000)},700)});})();</script>')
+BOOT_BODY = ''
 
 
 def boot_icon(html):
@@ -1385,7 +1387,36 @@ def boot_icon(html):
     if 'bl-boot-css' in html:
         return html
     html = re.sub(r'(<head[^>]*>)', lambda m: m.group(1) + BOOT_HEAD, html, count=1)
-    return re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + BOOT_BODY, html, count=1)
+    return html
+
+
+def dedupe_nested(html):
+    """a list item that repeats its own sub-list as plain text keeps only its label"""
+    def fix(m):
+        pre, inner = m.group(1), m.group(2)
+        items = [plain(x).strip() for x in re.findall(r'<li>(.*?)</li>', inner, flags=re.S)]
+        if len(items) < 2:
+            return m.group(0)
+        flat = re.sub(r'\s+', ' ', plain(pre)).strip()
+        first = flat.find(items[0])
+        if first < 0 or not all(it in flat for it in items):
+            return m.group(0)
+        label = flat[:first].strip()
+        if not label:
+            return m.group(0)
+        return '<li>%s<ul class="blc-list">%s</ul>' % (H.escape(label, quote=False), inner)
+    return re.sub(r'<li>((?:(?!<li>|</li>|<ul).)+?)<ul class="blc-list">((?:(?!</ul>).)*)</ul>', fix, html, flags=re.S)
+
+
+RATING = [(r'4\.9( on Google)', r'4.8\1'), (r'Rated 4\.9 / 5', 'Rated 4.8 / 5'), (r'>4\.9<', '>4.8<'), (r'>4\.9★', '>4.8★'),
+          (r'★ 4\.9 on', '★ 4.8 on'), (r'4\.9 out of 5', '4.8 out of 5')]
+
+
+def real_rating(html):
+    """the Google rating shown everywhere is the real one (4.8 on Google Maps)"""
+    for a, b in RATING:
+        html = re.sub(a, b, html)
+    return html
 
 
 def only_needed_scripts(html):
@@ -1470,6 +1501,8 @@ def write(path, html):
     html = tile_photos(html)
     html = table_labels(html)
     html = boot_icon(html)
+    html = dedupe_nested(html)
+    html = real_rating(html)
     html = prune_template(html)
     html = keep_dirs(html)
     html = only_needed_scripts(html)
