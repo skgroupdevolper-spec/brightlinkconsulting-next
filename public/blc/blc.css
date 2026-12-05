@@ -2431,3 +2431,6 @@ html body.blc-content .blc-cards>.blc-card:only-child .blc-card-ic{width:44px!im
 html body :is(.kt-steps,.kt-faq,.kt-topics,.kt-choose,.kt-total){margin-bottom:clamp(48px,6vw,80px)!important}
 .kt-steps+*,.kt-choose+.kt-hidden+*,.kt-steps+.kt-hidden+*{margin-top:0!important}
 @media (min-width:1000px){html body.blc-content .blc-sec>.blc-wrap{max-width:min(1200px,calc(100vw - 230px))!important}}
+/* hero pictures with words on them are never cut by a rounded shape */
+html body.pv .blc-hero .hx-photo:not(.hx-draw){border-radius:24px!important;clip-path:none!important;-webkit-mask-image:none!important;mask-image:none!important}
+html body.pv .blc-hero .hx-photo:not(.hx-draw) img{object-fit:contain!important;border-radius:24px!important;clip-path:none!important}
