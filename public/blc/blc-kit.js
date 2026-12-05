@@ -214,9 +214,12 @@
     if (rows.length < 3) return;
     var head = txt(t.querySelector('tr')).toLowerCase() + ' ' + txt((t.closest('.blc-sec') || d).querySelector('h2'));
     if (!/cost|fee|price|aed|charge|amount|budget/.test(head)) return;
+    var hdr = [].map.call((t.querySelector('tr') || d.createElement('tr')).children, function (c) { return txt(c).toLowerCase(); });
+    var totalCol = -1; hdr.forEach(function (h, i) { if (i && /total/.test(h)) totalCol = i; });
     function nums(r) {
       var cells = [].slice.call(r.querySelectorAll('td')); var best = null;
-      cells.slice(1).forEach(function (c) { var s = txt(c).replace(/aed/ig, ''); if (/%|per cent|month|year/i.test(s) && !/^\s*[\d,.]+\s*[–-]\s*[\d,.]+\s*$/.test(s)) return; var m = s.match(/[\d][\d,]*(?:\.\d+)?/g); if (!m || best) return; var v = m.slice(0, 2).map(function (x) { return parseFloat(x.replace(/,/g, '')); }).filter(function (v) { return v >= 0 && v < 5e6; }); if (v.length) best = [v[0], v[1] || v[0]]; });
+      var pool = totalCol > 0 && cells[totalCol] ? [cells[totalCol]] : cells.slice(1);
+      pool.forEach(function (c) { var s = txt(c).replace(/aed/ig, ''); if (/%|per cent|month|year/i.test(s) && !/^\s*[\d,.]+\s*[–-]\s*[\d,.]+\s*$/.test(s)) return; var m = s.match(/[\d][\d,]*(?:\.\d+)?/g); if (!m || best) return; var v = m.slice(0, 2).map(function (x) { return parseFloat(x.replace(/,/g, '')); }).filter(function (v) { return v >= 0 && v < 5e6; }); if (v.length) best = [v[0], v[1] || v[0]]; });
       return best;
     }
     var data = rows.map(function (r) { return { r: r, v: nums(r), n: txt(r.querySelector('td')) }; }).filter(function (x) { return x.v; });

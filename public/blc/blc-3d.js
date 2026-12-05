@@ -107,7 +107,7 @@
     var list = '<span class="m3-rail-t">On this page</span><ol>';
     heads.forEach(function (h, i) {
       if (!h.id) h.id = 'ch-' + (i + 1);
-      var t = h.textContent.replace(/\s+/g, ' ').trim(); if (t.length > 46) t = t.slice(0, 44).replace(/\s\S*$/, '') + '…';
+      var t = h.textContent.replace(/\s+/g, ' ').trim(); if (t.length > 90) t = t.slice(0, 88).replace(/\s\S*$/, '') + '…';
       list += '<li><a href="#' + h.id + '"><i>' + (i < 9 ? '0' : '') + (i + 1) + '</i><span>' + t.replace(/</g, '&lt;') + '</span></a></li>';
     });
     rail.innerHTML = list + '</ol>';
