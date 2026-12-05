@@ -200,6 +200,30 @@
     w.addEventListener('click', function (e) { var b = e.target.closest('.kt-co'); if (b) show(+b.getAttribute('data-i')); });
     show(0);
   });
+  /* ---------- 9. guides: reading progress, and a clear next step at the end ---------- */
+  (function () {
+    var art = d.querySelector('.blc-article'); if (!art) return;
+    var bar = d.createElement('div'); bar.className = 'kt-read'; bar.innerHTML = '<b></b>'; b.appendChild(bar);
+    var bi = bar.firstChild, tk = 0;
+    function prog() { tk = 0; var r = art.getBoundingClientRect(), tot = r.height - innerHeight * 0.6; var p = tot > 0 ? Math.min(1, Math.max(0, -r.top / tot)) : 1; bi.style.transform = 'scaleX(' + p.toFixed(3) + ')'; bar.classList.toggle('on', r.top < 0 && r.bottom > 0); }
+    addEventListener('scroll', function () { if (!tk) tk = requestAnimationFrame(prog); }, { passive: true }); prog();
+    var T = [
+      [/golden|retire|property-visa|investor|outstanding|talent|scientist|creative|athlete/, 'Golden Visa', '/golden-visa/', '/golden-visa-cost-calculator/', 'Golden Visa cost calculator'],
+      [/family|dependent|spouse|child|parent|newborn|sponsor/, 'Family visa sponsorship', '/uae-family-visa-sponsorship/', '/golden-visa-cost-calculator/', 'Visa cost calculator'],
+      [/tax|vat|account|audit|bookkeep/, 'Tax & VAT services', '/services/tax-and-vat-consultancy/', '', ''],
+      [/attest|mofa|embassy|translat|notar|power-of-attorney|poa/, 'Attestation & legal documents', '/services/embassy-and-mofa-attestation-uae/', '', ''],
+      [/bank/, 'Corporate bank account opening', '/services/corporate-bank-account-opening-uae/', '', ''],
+      [/business|company|licen|free-?zone|mainland|offshore|setup|trade|startup|start-a|e-?commerce|logistic/, 'Company setup', '/business-setup/', '/business-setup-cost-calculator-dubai/', 'Company setup planner']
+    ];
+    var hit = null; for (var i = 0; i < T.length; i++) if (T[i][0].test(path)) { hit = T[i]; break; }
+    if (!hit) hit = [null, 'Visas & business setup', '/services/', '', ''];
+    var box = d.createElement('aside'); box.className = 'kt-next';
+    box.innerHTML = '<div><p class="kt-nk">Ready to act on this guide?</p><h3>' + esc(hit[1]) + ', handled for you</h3><p>Tell us your situation — an advisor replies with your route, the documents and one clear price.</p></div>' +
+      '<div class="kt-nb"><a class="kt-go" href="/portal/apply?service=' + encodeURIComponent(hit[1]) + '">Apply now ' + ic('arrow', 16) + '</a>' +
+      '<a class="kt-wa" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hi Brightlink, I read your guide "' + title + '" and need help.') + '">' + ic('wa', 16) + ' Ask on WhatsApp</a>' +
+      '<a class="kt-nl" href="' + hit[2] + '">' + esc(hit[1]) + ' service →</a>' + (hit[3] ? '<a class="kt-nl" href="' + hit[3] + '">' + esc(hit[4]) + ' →</a>' : '') + '</div>';
+    art.appendChild(box);
+  })();
   /* ---------- 5. option boxes: an "Apply for ..." button on each ---------- */
   [].forEach.call(d.querySelectorAll('.blc-sec'), function (s) {
     var h2 = s.querySelector('h2'); if (!h2 || !/type|option|categor|which|choose|route|package|kinds|services we|our services|licen[cs]e/i.test(txt(h2))) return;
