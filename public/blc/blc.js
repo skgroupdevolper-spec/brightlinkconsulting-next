@@ -20,6 +20,20 @@
     if (e.target.closest && e.target.closest('.bs-x')) { bsQ = ''; [].forEach.call(d.querySelectorAll('.bs-in'), function (i) { i.value = ''; }); bsRun(); }
   });
   d.addEventListener('input', function (e) { if (e.target.classList && e.target.classList.contains('bs-in')) { bsQ = e.target.value; bsRun(); } });
+  // the page engine can redraw the blog list; keep what the reader typed or picked
+  if (d.querySelector('.bs-in') && 'MutationObserver' in window) {
+    var bsT = 0;
+    new MutationObserver(function () {
+      if (!bsQ && !bsCat) return;
+      clearTimeout(bsT);
+      bsT = setTimeout(function () {
+        var stale = false;
+        [].forEach.call(d.querySelectorAll('.bs-in'), function (i) { if (i.value !== bsQ) { i.value = bsQ; stale = true; } });
+        [].forEach.call(d.querySelectorAll('.blc-chips button'), function (x) { var on = (x.getAttribute('data-cat') || '') === bsCat; if (x.classList.contains('on') !== on) { x.classList.toggle('on', on); stale = true; } });
+        if (stale) bsRun();
+      }, 30);
+    }).observe(d.body, { childList: true, subtree: true });
+  }
   // reading progress bar at the top
   var bar = d.querySelector('.bl-progbar');
   if (bar) {
