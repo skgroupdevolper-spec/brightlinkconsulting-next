@@ -2661,3 +2661,6 @@ html body .ck-time{font:800 clamp(26px,3vw,34px)/1.1 Geist,sans-serif;letter-spa
 .kt-svcfaq h2 em{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-style:italic;color:#EB2433}
 .kt-svcfaq .blc-acc{border:1px solid #f3dde0;border-radius:16px;padding:14px 18px;margin-bottom:10px;background:#fff}
 .kt-svcfaq .blc-acc summary{font-weight:700;cursor:pointer}
+/* services FAQ written into the page: reader on wide screens, plain list on phones */
+.kt-svcfaq .kt-faq-alt{display:none}
+@media (max-width:899px){.kt-svcfaq .kt-faq{display:none!important}.kt-svcfaq .kt-faq-alt{display:block}}

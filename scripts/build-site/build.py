@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '120'
+ASSETS_V = '121'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1558,6 +1558,118 @@ def office_map(html, path):
     return re.sub(r'<a href="https://maps\.google\.com/\?q=Crystal\+Tower\+Business\+Bay\+Dubai" class="bl-card"[^>]*>.*?</a>', lambda m: OFFICE_MAP, html, flags=re.S)
 
 
+def _reviews_data():
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public', 'blc', 'reviews.js')).read()
+    items = [dict(re.findall(r"(\w): '((?:[^'\\]|\\.)*)'", row)) for row in re.findall(r'\{ n: [^\n]*\}', src)]
+    for it in items:
+        for k in it:
+            it[k] = re.sub(r'\\u([0-9a-fA-F]{4})', lambda m: chr(int(m.group(1), 16)), it[k]).replace("\\'", "'")
+    rating = re.search(r'rating: ([\d.]+)', src).group(1)
+    count = re.search(r'count: (\d+)', src).group(1)
+    url = re.search(r"url: '([^']+)'", src).group(1)
+    return items, rating, count, url
+
+
+STAR_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#f5b301" d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>'
+G_SVG = '<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8a10 10 0 0 1-4.4 6.6v5.5h7.1C42.6 36.8 45 31.2 45 24.5z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.4l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7A22 22 0 0 0 24 46z"/><path fill="#FBBC05" d="M11.8 28.2a13 13 0 0 1 0-8.4v-5.7H4.5a22 22 0 0 0 0 19.8z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3A22 22 0 0 0 4.5 14.1l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>'
+
+
+def reviews_section(path):
+    items, rating, count, url = _reviews_data()
+    p = path.lower()
+    topic = re.compile(r'famil|wife|visa', re.I) if re.search(r'famil|depend|spouse|child|parent|newborn', p) else re.compile(r'golden', re.I) if 'golden' in p else re.compile(r'pro|paper|business', re.I) if re.search(r'business|company|licen|pro|setup', p) else None
+    if topic:
+        items = sorted(items, key=lambda x: 0 if topic.search(x['s'] + x['t']) else 1)
+    items = items[:8]
+    ini = lambda n: (''.join(w[0] for w in re.sub(r'[^\w ]', '', n).split()[:2]) or '*').upper()
+    stars = '<span class="rv-st" aria-label="5 out of 5 stars">' + STAR_SVG * 5 + '</span>'
+    e = lambda t: H.escape(t, quote=True)
+    tabs = ''.join('<button type="button" role="tab" class="rv-tab%s" data-i="%d" data-n="%s" data-s="%s" data-w="%s" data-t="%s"><i>%s</i><span><b>%s</b><small>%s</small></span></button>' % (' on' if i == 0 else '', i, e(x['n']), e(x['s']), e(x['w']), e(x['t']), e(ini(x['n'])), e(x['n']), e(x['s'])) for i, x in enumerate(items))
+    x = items[0]
+    card = ('<div class="rv-top">%s<span class="rv-ok">✓ Verified Google review</span></div><blockquote>“%s”</blockquote><figcaption><i>%s</i><span><b>%s</b><small>%s · %s</small></span>'
+            '<span class="rv-nav"><button type="button" class="rv-p" aria-label="Previous review">←</button><button type="button" class="rv-n" aria-label="Next review">→</button></span></figcaption><span class="rv-bar"><b></b></span>') % (stars, e(x['t']), e(ini(x['n'])), e(x['n']), e(x['s']), e(x['w']))
+    faces = ''.join('<i>%s</i>' % e(ini(y['n'])) for y in items[:5])
+    return ('<section class="rv-sec rv-static" aria-label="Google reviews"><div class="rv-wrap"><div class="rv-score"><span class="rv-g">%s Google reviews</span><b class="rv-big">%s</b>%s'
+            '<p>From <strong>%s reviews</strong> on our Google Business profile</p><div class="rv-faces">%s</div><a class="rv-link" href="%s" target="_blank" rel="noopener">Read all reviews on Google →</a></div>'
+            '<div class="rv-main"><p class="rv-eye">Clients in their own words</p><div class="rv-tabs" role="tablist">%s</div><figure class="rv-card" aria-live="polite">%s</figure></div></div></section>') % (G_SVG, rating, stars, count, faces, e(url), tabs, card)
+
+
+def static_reviews(html, path):
+    """real Google reviews are part of the page itself (so the page engine keeps them)"""
+    if 'rv-static' in html or '<html' not in html[:400].lower() and '<!doctype' not in html[:200].lower():
+        return html
+    sec = reviews_section(path)
+    def put(part):
+        if 'rv-static' in part:
+            return part
+        g = re.search(r'<section class="blc-sec[^"]*"[^>]*>(?:(?!</section>).)*?blc-gband', part, flags=re.S)
+        if g:
+            a = g.start(); b = part.find('</section>', a) + 10
+            if part[a:b].count('<h2') <= 1:
+                return part[:a] + sec + part[b:]
+        for key in ('class="blc-sec blc-ctasec', 'Talk to an advisor today', 'Get UAE visa &amp; business updates'):
+            k = part.find(key)
+            if k > 0:
+                a = part.rfind('<section', 0, k)
+                if a > 0:
+                    return part[:a] + sec + part[a:]
+        return part
+    i = html.find('<template id="dc-template">')
+    if i < 0:
+        return put(html)
+    return put(html[:i]) + put(html[i:])
+
+
+SVC_FAQ = [
+    ('Which services does Brightlink handle?', 'Golden Visas and residence visas, family sponsorship, company setup on the mainland, in free zones and offshore, PRO and Amer work, corporate tax and VAT, bank accounts, attestation, legal translation, power of attorney and wills. Use the directory above to see every service.'),
+    ('How do I know what it will cost?', 'Tell us what you need and an advisor sends one itemised quote: government fees at cost, and our service fee stated clearly. Nothing is charged before you agree to it.'),
+    ('Do I need to visit the office?', 'Most work starts on WhatsApp or by phone. Some steps, such as medicals and Emirates ID biometrics, need you in person. You are also welcome at our office in Crystal Tower, Business Bay, Monday to Saturday, 9:00 am to 6:00 pm.'),
+    ('Which documents should I prepare?', 'It depends on the service. Each service page has a checklist you can tick, and your advisor confirms the exact list for your case before anything is submitted.'),
+    ('Can you help with more than one service at once?', 'Yes. Many clients combine a company setup with visas, a bank account and tax registration. One advisor coordinates every step so you are not passed between offices.'),
+    ('How do I start?', 'Press Apply now and choose your service, or message us on WhatsApp. An advisor replies with your route, the documents and a fixed price.'),
+]
+
+
+def svc_faq_section():
+    e = lambda t: H.escape(t, quote=True)
+    q0, a0 = SVC_FAQ[0]
+    wa = 'https://wa.me/971566556645?text=' + quote('Hi Brightlink, a question: ' + q0)
+    btns = ''.join('<button type="button" class="kt-fq%s" data-i="%d" data-q="%s" data-a="%s"><i>0%d</i>%s</button>' % (' on' if i == 0 else '', i, e(q), e(a), i + 1, e(q)) for i, (q, a) in enumerate(SVC_FAQ))
+    reader = ('<span class="kt-fbig">01</span><small>Question 1 of %d</small><h3>%s</h3><i class="kt-fbar"></i><div class="kt-fa"><p>%s</p></div>'
+              '<p class="kt-fmore">Still unsure? <a target="_blank" rel="noopener" href="%s">Ask an advisor on WhatsApp</a></p>') % (len(SVC_FAQ), e(q0), e(a0), e(wa))
+    accs = ''.join('<details class="blc-acc"><summary>%s</summary><div class="blc-acc-b"><p>%s</p></div></details>' % (e(q), e(a)) for q, a in SVC_FAQ)
+    return ('<section class="kt-svcfaq"><div class="kt-svcfaq-in"><p class="pl-k">Questions</p><h2>Before you <em>get started</em></h2>'
+            '<div class="kt-faq"><div class="kt-fl"><p class="kt-fh"><span></span>%d questions</p>%s</div><div class="kt-fr" aria-live="polite">%s</div></div>'
+            '<div class="blc-accs kt-faq-alt">%s</div></div></section>') % (len(SVC_FAQ), btns, reader, accs)
+
+
+CLOCK_HTML = ('<div class="ck-card" data-static="1"><div class="ck-face" aria-hidden="true">' +
+              ''.join('<i style="transform:rotate(%ddeg)" class="%s"></i>' % (i * 6, '' if i % 5 else 'ck-h') for i in range(60)) +
+              '<span class="ck-12">12</span><span class="ck-3">3</span><span class="ck-6">6</span><span class="ck-9">9</span><b class="ck-hr"></b><b class="ck-mn"></b><b class="ck-sc"></b><em></em></div>'
+              '<div class="ck-info"><span class="ck-k">Dubai office · live</span><b class="ck-time">9:00 AM</b><span class="ck-day">Monday to Saturday · GST (UTC+4)</span>'
+              '<span class="ck-st">Open 9:00 am – 6:00 pm</span><div class="ck-bar"><b></b></div><span class="ck-next">WhatsApp us anytime</span></div></div>')
+
+
+def static_extras(html, path):
+    """services FAQ and the office clock are part of the page itself, like the map"""
+    p = path.strip('/').lower()
+    def each(fn):
+        i = html.find('<template id="dc-template">')
+        return fn(html) if i < 0 else fn(html[:i]) + fn(html[i:])
+    if p == 'services' and 'kt-svcfaq' not in html:
+        sec = svc_faq_section()
+        html = each(lambda part: part.replace('<section class="rv-sec', sec + '<section class="rv-sec', 1))
+    if 'class="om3' in html and 'ck-card' not in html:
+        def put(part):
+            k = part.find('class="om3')
+            if k < 0:
+                return part
+            a = part.rfind('<', 0, k)
+            return part[:a] + CLOCK_HTML + part[a:]
+        html = each(put)
+    return html
+
+
 def only_needed_scripts(html):
     """each page loads only the widget scripts it actually uses (faster pages)"""
     used = set(re.findall(r'data-3d="([a-z0-9]+)"', prune_template(html)))
@@ -1648,6 +1760,8 @@ def write(path, html):
     html = hide_uncategorized(html)
     html = office_map(html, path)
     html = prune_template(html)
+    html = static_reviews(html, path)
+    html = static_extras(html, path)
     html = keep_dirs(html)
     html = only_needed_scripts(html)
     for _ in range(6):
