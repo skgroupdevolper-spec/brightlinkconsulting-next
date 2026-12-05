@@ -2654,3 +2654,10 @@ html body .ck-time{font:800 clamp(26px,3vw,34px)/1.1 Geist,sans-serif;letter-spa
 .ck-bar{height:5px;border-radius:5px;background:rgba(255,255,255,.1);margin-top:8px;overflow:hidden}.ck-bar b{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#22c55e,#86efac);transition:width .6s}
 .ck-next{font-size:12.5px;color:rgba(255,255,255,.75)}
 @media (max-width:420px){.ck-card{gap:14px;padding:16px}.ck-face{width:92px;height:92px}.ck-face>i{transform-origin:50% 40px}.ck-hr{height:22px}.ck-mn{height:31px}.ck-sc{height:36px}}
+.kt-svcfaq{padding:clamp(52px,6vw,90px) 20px;background:#fff;font-family:Geist,sans-serif}
+.kt-svcfaq-in{max-width:min(1180px,calc(100vw - 40px));margin:0 auto}
+@media (min-width:1000px){.kt-svcfaq-in{max-width:min(1180px,calc(100vw - 210px))}}
+.kt-svcfaq h2{margin:0 0 24px!important;font:800 clamp(28px,3.4vw,44px)/1.08 Geist,sans-serif!important;letter-spacing:-.02em;color:#141012!important}
+.kt-svcfaq h2 em{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-style:italic;color:#EB2433}
+.kt-svcfaq .blc-acc{border:1px solid #f3dde0;border-radius:16px;padding:14px 18px;margin-bottom:10px;background:#fff}
+.kt-svcfaq .blc-acc summary{font-weight:700;cursor:pointer}

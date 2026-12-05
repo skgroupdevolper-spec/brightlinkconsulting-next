@@ -612,8 +612,9 @@
 /* boxes: when the last row is not full, its boxes share the whole row (no lone box off to one side) — the same on every page */
 (function () {
   var SKIP = '.blc-accs,.dc-list,form,table,nav,header,footer,.bl-fgrid,.bl-fall,.lib,.dbk,.gvc,.of-grid,.blc-deck,.blc-stack,[data-3d],.blc-team,.fz-list,.kt-opts,.rv-tabs';
-  function reset(c) { c.style.gridTemplateColumns = ''; [].forEach.call(c.children, function (k) { k.style.gridColumn = ''; k.style.maxWidth = ''; k.style.flexGrow = ''; k.style.flexBasis = ''; }); c.removeAttribute('data-rows'); }
+  function reset(c) { c.style.gridTemplateColumns = c.__gtc0 != null ? c.__gtc0 : ''; [].forEach.call(c.children, function (k) { k.style.gridColumn = ''; k.style.maxWidth = ''; k.style.flexGrow = ''; k.style.flexBasis = ''; }); c.removeAttribute('data-rows'); }
   function fixFlex(c, kids) {
+    if (c.__gtc0 == null) c.__gtc0 = c.style.gridTemplateColumns;
     if (c.matches('.blc-btns,.blc-dtabs,.blc-chips,.hx-chips,.blc-tags') || !kids.every(function (k) { var r = k.getBoundingClientRect(); return r.width >= 140 && r.height >= 70; })) return;
     var top = {}; kids.forEach(function (k) { var y = Math.round(k.offsetTop / 6); (top[y] = top[y] || []).push(k); });
     var ys = Object.keys(top).map(Number).sort(function (a, b) { return a - b; }); if (ys.length < 2) return;
@@ -632,6 +633,7 @@
     for (var i = 0; i < kids.length; i++) { var gc = getComputedStyle(kids[i]); if (gc.gridColumnStart !== 'auto' || gc.gridColumnEnd !== 'auto' || gc.gridRowEnd !== 'auto') return; }
     var rest = kids.length % cols;
     if (!rest) return;
+    if (c.__gtc0 == null) c.__gtc0 = c.style.gridTemplateColumns;
     c.style.gridTemplateColumns = 'repeat(' + cols * rest + ',minmax(0,1fr))';
     kids.forEach(function (k, i) { k.style.gridColumn = 'span ' + (i >= kids.length - rest ? cols : rest); k.style.maxWidth = 'none'; });
     c.setAttribute('data-rows', '1');
