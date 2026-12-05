@@ -45,6 +45,7 @@ TABS = [
         ('Taxation services', 'coins', [
             ('Tax Registration & Returns', '/services/corporate-tax-registration-in-uae/', ''),
             ('Tax Advisory & Refund', '/services/vat-refund-tax-advisory-uae/', ''),
+            ('FTA Tax Audit Support', '/services/fta-tax-audit-support/', 'New'),
             ('VAT Services', '/services/vat-registration-de-registration-uae/', 'New'),
             ('VAT Return Filing', '/services/vat-return-filing-uae/', ''),
             ('Tax Residency Certificate', '/services/tax-residency-certificate-trc-uae/', ''),

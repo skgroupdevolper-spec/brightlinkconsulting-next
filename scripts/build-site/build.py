@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '130'
+ASSETS_V = '131'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -2201,6 +2201,19 @@ def custom_block(b, i):
                 '<p>Every case is a little different — after a short call we send you the exact list for your situation.</p>'
                 '<div class="blc-btns"><a class="blc-btn" href="/portal/apply">Apply online</a><a class="blc-btn blc-btn-2" href="https://wa.me/971566556645" target="_blank" rel="noopener">Ask on WhatsApp</a></div></div>'
                 '<div class="blc-col"><ul>%s</ul></div></div></div></section>') % (bg, esc(h), ''.join('<li>%s</li>' % esc(x) for x in items))
+    if kind == 'notice':
+        _, h, sub, items = b
+        lis = ''.join('<li><i>%d</i>%s</li>' % (k + 1, esc(x)) for k, x in enumerate(items))
+        wa = 'https://wa.me/971566556645?text=' + quote('Hi Brightlink, I received an FTA notice and need help.')
+        return ('<section class="nt-sec"><div class="blc-wrap"><div class="nt-card"><div class="nt-l"><span class="nt-k"><b></b>Time matters</span><h2>%s</h2><p>%s</p>'
+                '<div class="nt-btns"><a class="nt-go" href="%s" target="_blank" rel="noopener">Send us the notice on WhatsApp</a><a class="nt-ghost" href="/portal/apply">Book a review</a></div></div>'
+                '<ol class="nt-list">%s</ol></div></div></section>') % (esc(h), esc(sub), wa, lis)
+    if kind == 'docfinder':
+        _, h, groups = b
+        tabs = ''.join('<button type="button" class="df-t on" data-t="%s" aria-pressed="true">%s</button>' % (g[0], esc(g[1])) for g in groups if g[0] != 'all')
+        lis = ''.join('<li data-t="%s"%s><label><input type="checkbox"><span></span>%s</label><small>%s</small></li>' % (g[0], '', esc(x), esc(g[1])) for k, g in enumerate(groups) for x in g[2])
+        return ('<section class="blc-sec df-sec" style="background:%s"><div class="blc-wrap"><div class="df-head"><h2>%s</h2><p>Pick the taxes you are registered for. Tick what you already have, so you can see what is missing.</p></div>'
+                '<div class="df-box"><div class="df-tabs" role="group" aria-label="Taxes">%s</div><div class="df-prog"><b class="df-n">0</b> of <b class="df-all">0</b> ready<i><u></u></i></div><ul class="df-list">%s</ul></div></div></section>') % (bg, esc(h), tabs, lis)
     if kind == 'faq':
         _, qa = b
         inner = ''.join('<details class="blc-acc"><summary>%s</summary><div class="blc-acc-b"><p>%s</p></div></details>' % (esc(q), esc(a)) for q, a in qa)

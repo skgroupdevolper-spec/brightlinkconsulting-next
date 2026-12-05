@@ -34,6 +34,22 @@
       }, 30);
     }).observe(d.body, { childList: true, subtree: true });
   }
+  // service pages: document checklist — taxes on/off and a ready counter
+  function dfCount(box) {
+    var vis = [].filter.call(box.querySelectorAll('.df-list li'), function (li) { return !li.hidden; });
+    var ok = vis.filter(function (li) { return li.querySelector('input').checked; }).length;
+    box.querySelector('.df-n').textContent = ok; box.querySelector('.df-all').textContent = vis.length;
+    box.querySelector('.df-prog u').style.width = (vis.length ? ok / vis.length * 100 : 0) + '%';
+  }
+  [].forEach.call(d.querySelectorAll('.df-box'), dfCount);
+  d.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.df-t'); if (!t) return;
+    var box = t.closest('.df-box'), on = !t.classList.contains('on');
+    t.classList.toggle('on', on); t.setAttribute('aria-pressed', on);
+    [].forEach.call(box.querySelectorAll('.df-list li[data-t="' + t.getAttribute('data-t') + '"]'), function (li) { li.hidden = !on; });
+    dfCount(box);
+  });
+  d.addEventListener('change', function (e) { var box = e.target.closest && e.target.closest('.df-box'); if (box) dfCount(box); });
   // reading progress bar at the top
   var bar = d.querySelector('.bl-progbar');
   if (bar) {
