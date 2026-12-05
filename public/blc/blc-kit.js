@@ -154,6 +154,46 @@
     show(0);
   });
 
+  /* ---------- 7. document checklist: a readiness ring and a clear next step ---------- */
+  [].forEach.call(d.querySelectorAll('.blc-doccheck'), function (box) {
+    if (box.querySelector('.kt-ready')) return;
+    var ins = [].slice.call(box.querySelectorAll('input[type=checkbox]')); if (!ins.length) return;
+    var r = d.createElement('div'); r.className = 'kt-ready';
+    r.innerHTML = '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" class="kt-r0"/><circle cx="22" cy="22" r="19" class="kt-r1"/></svg><b class="kt-rp">0%</b><span class="kt-rm"></span>';
+    var head = box.querySelector('.dc-head'); head.parentNode.insertBefore(r, head.nextSibling);
+    var ring = r.querySelector('.kt-r1'), C = 2 * Math.PI * 19; ring.style.strokeDasharray = C;
+    function upd() {
+      var n = ins.filter(function (i) { return i.checked; }).length, p = Math.round(n / ins.length * 100);
+      ring.style.strokeDashoffset = C * (1 - p / 100); r.querySelector('.kt-rp').textContent = p + '%';
+      var miss = ins.filter(function (i) { return !i.checked; }).map(function (i) { return txt(i.closest('label')); });
+      r.querySelector('.kt-rm').innerHTML = p === 100 ? '<b>You are ready to apply.</b> We can start today.' : p >= 60 ? '<b>Almost there.</b> Still needed: ' + esc(miss.slice(0, 2).join(', ')) + (miss.length > 2 ? ' +' + (miss.length - 2) + ' more' : '') : n ? '<b>Good start.</b> ' + miss.length + ' items left — we help you get each one.' : '<b>Tick what you have.</b> We tell you exactly what is missing.';
+      r.classList.toggle('is-done', p === 100);
+    }
+    box.addEventListener('change', upd); upd();
+  });
+
+  /* ---------- 8. option sections: pick one, see what it means for you ---------- */
+  [].forEach.call(d.querySelectorAll('.blc-sec'), function (s) {
+    var h2 = s.querySelector('h2'); if (!h2 || /^why/i.test(txt(h2)) || !/type|option|categor|which|choose|route|structure|kinds|forms? of|compar/i.test(txt(h2))) return;
+    var grid = s.querySelector('.blc-cards:not(.blc-deck):not(.blc-stack):not(.blc-steps-grid)'); if (!grid || grid.closest('.kt-choose')) return;
+    var cards = [].filter.call(grid.children, function (c) { return c.classList.contains('blc-card') && c.querySelector('h3,h4'); });
+    if (cards.length < 3 || cards.length > 8 || cards.length !== grid.children.length) return;
+    var icons = ['biz', 'star', 'map', 'globe', 'fam', 'job', 'laptop', 'doc'];
+    var data = cards.map(function (c) { var h = c.querySelector('h3,h4'); var body = c.cloneNode(true); [].forEach.call(body.querySelectorAll('h3,h4,.blc-card-ic,.blc-card-n,.m3-glare,.kt-apply,svg'), function (x) { x.remove(); }); return { t: txt(h).replace(/^\d+[.)]\s*/, ''), h: body.innerHTML.trim(), pts: [].map.call(body.querySelectorAll('li'), txt) }; });
+    var w = d.createElement('div'); w.className = 'kt-choose';
+    w.innerHTML = '<div class="kt-cl" role="tablist">' + data.map(function (x, i) { return '<button type="button" role="tab" class="kt-co" data-i="' + i + '"><i>' + ic(icons[i % icons.length], 20) + '</i><span>' + esc(x.t) + '</span></button>'; }).join('') + '</div><div class="kt-cp" role="tabpanel"></div>';
+    grid.parentNode.insertBefore(w, grid); grid.classList.add('kt-hidden');
+    var bs = [].slice.call(w.querySelectorAll('.kt-co')), p = w.querySelector('.kt-cp');
+    function show(i) {
+      bs.forEach(function (b, j) { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', j === i); });
+      var x = data[i];
+      p.innerHTML = '<div class="kt-cph"><i>' + ic(icons[i % icons.length], 26) + '</i><div><small>Option ' + (i + 1) + ' of ' + data.length + '</small><h3>' + esc(x.t) + '</h3></div></div><div class="kt-cpt">' + x.h + '</div>' +
+        '<div class="kt-cpf"><span>' + ic('check', 16) + ' Not sure this one fits? An advisor confirms it free.</span><div><a class="kt-wa" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hi Brightlink, is "' + x.t + '" right for me? (' + title + ')') + '">' + ic('wa', 16) + ' Ask</a><a class="kt-go" href="/portal/apply?service=' + encodeURIComponent(x.t) + '">Choose ' + esc(x.t.length > 26 ? 'this' : x.t) + ' ' + ic('arrow', 16) + '</a></div></div>';
+      p.classList.remove('kt-pop'); void p.offsetWidth; p.classList.add('kt-pop');
+    }
+    w.addEventListener('click', function (e) { var b = e.target.closest('.kt-co'); if (b) show(+b.getAttribute('data-i')); });
+    show(0);
+  });
   /* ---------- 5. option boxes: an "Apply for ..." button on each ---------- */
   [].forEach.call(d.querySelectorAll('.blc-sec'), function (s) {
     var h2 = s.querySelector('h2'); if (!h2 || !/type|option|categor|which|choose|route|package|kinds|services we|our services|licen[cs]e/i.test(txt(h2))) return;
