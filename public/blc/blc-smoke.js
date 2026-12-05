@@ -7,7 +7,7 @@
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(pointer: coarse)').matches || innerWidth < 900) return;
 
   var CFG = {
-    SIM: 128, DYE: 768,
+    SIM: 128, DYE: 640,
     DENSITY_DISS: 4.2, VELOCITY_DISS: 1.6, PRESSURE: 0.12, PRESSURE_ITER: 18,
     CURL: 22,              // swirl: the zig-zag curls in the trail
     RADIUS: 0.22, FORCE: 5200,

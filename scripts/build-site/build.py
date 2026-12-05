@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '125'
+ASSETS_V = '126'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1693,7 +1693,12 @@ def only_needed_scripts(html):
     if not used & {'globe', 'heroglobe', 'shelf'}:
         html = re.sub(r'<script type="importmap">.*?</script>\n?', '', html, flags=re.S)
         html = re.sub(r'<link rel="preconnect" href="https://cdn.jsdelivr.net"[^>]*>\n?', '', html)
-    # the mouse-following smoke ran a WebGL simulation on every page: removed for speed
+    # the mouse-following smoke: loaded only on desktop, after the page has finished loading (keeps first paint fast)
+    loader = ('<script>(function(){if(matchMedia("(pointer: coarse)").matches||innerWidth<900||matchMedia("(prefers-reduced-motion: reduce)").matches)return;'
+              'function go(){var s=document.createElement("script");s.src="/blc/blc-smoke.js?v=%s";s.async=1;document.body.appendChild(s)}'
+              'function later(){setTimeout(function(){(window.requestIdleCallback||setTimeout)(go)},1200)}'
+              'document.readyState=="complete"?later():addEventListener("load",later)})()</script>') % ASSETS_V
+    html = re.sub(r'<script[^>]*src="/blc/blc-smoke.js\?v=[^"]*"[^>]*></script>\n?', lambda m: loader, html, count=1)
     html = re.sub(r'<script[^>]*src="/blc/blc-smoke.js\?v=[^"]*"[^>]*></script>\n?', '', html)
     return html
 
