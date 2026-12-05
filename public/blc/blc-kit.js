@@ -41,7 +41,7 @@
   var WHEN = [['bolt', 'This week'], ['cal', 'This month'], ['clock', 'Just planning']];
   var nSteps = d.querySelectorAll('.blc-step').length, nDocs = d.querySelectorAll('.blc-doccheck input[type=checkbox]').length, nFaq = d.querySelectorAll('.blc-acc').length;
   var hero = d.querySelector('.blc-hero');
-  if (hero && !isPost && !hero.querySelector('.kt-find')) {
+  if (hero && !isPost && !hero.querySelector('.kt-find') && !/^\/(our-team|about-us|contact-us|careers|faqs?|glossary|sitemap|privacy|terms)/.test(path)) {
     var box = d.createElement('div'); box.className = 'kt-find'; box.setAttribute('aria-live', 'polite');
     var pick = {};
     function head(stepTxt) { return '<div class="kt-find-top"><span class="kt-find-ic">' + ic('check', 16) + '</span><b>' + esc(kind.label) + '</b><small>' + stepTxt + '</small></div>'; }
@@ -223,6 +223,14 @@
       '<a class="kt-wa" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hi Brightlink, I read your guide "' + title + '" and need help.') + '">' + ic('wa', 16) + ' Ask on WhatsApp</a>' +
       '<a class="kt-nl" href="' + hit[2] + '">' + esc(hit[1]) + ' service →</a>' + (hit[3] ? '<a class="kt-nl" href="' + hit[3] + '">' + esc(hit[4]) + ' →</a>' : '') + '</div>';
     art.appendChild(box);
+  })();
+  /* ---------- 10. stat cards count up when they appear ---------- */
+  (function () {
+    var ns = [].slice.call(d.querySelectorAll('.st-n')); if (!ns.length || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (!en.isIntersecting) return; io.unobserve(en.target); var el = en.target, raw = el.getAttribute('data-n'), m = raw.match(/[\d.,]+/); if (!m || RM) return;
+      var end = parseFloat(m[0].replace(/,/g, '')), dec = (m[0].split('.')[1] || '').length, t0 = performance.now();
+      (function step(t) { var p = Math.min(1, (t - t0) / 900), v = end * (1 - Math.pow(1 - p, 3)); el.textContent = raw.replace(m[0], dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US')); if (p < 1) requestAnimationFrame(step); else el.textContent = raw; })(t0); }); }, { threshold: .4 });
+    ns.forEach(function (n) { io.observe(n); });
   })();
   /* ---------- 5. option boxes: an "Apply for ..." button on each ---------- */
   [].forEach.call(d.querySelectorAll('.blc-sec'), function (s) {

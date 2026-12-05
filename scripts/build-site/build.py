@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import sys
+from urllib.parse import quote
 from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -23,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '110'
+ASSETS_V = '113'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1464,6 +1465,51 @@ def fill_compare(html):
     return html[:k] + new + html[e + 8:]
 
 
+TEAM_NOTE = {
+    'Managing Partner': 'Runs day-to-day client delivery and partnerships across every Brightlink service.',
+    'Human Resource Manager': 'Builds and supports the Brightlink team — hiring, training and people care.',
+    'Policy & Planning Manager': 'Tracks UAE rule changes and turns them into clear plans for each client file.',
+    'Customer Service Manager': 'Your first point of contact — keeps every client updated from enquiry to approval.',
+    'Director Operations': 'Oversees processing so every file moves through government steps on time.',
+    'Public Relations Manager': 'Handles government relations, submissions and approvals for client files.',
+    'Public Relations Executive': 'Manages PRO submissions, medicals and biometrics appointments for clients.',
+    'Project Manager': 'Coordinates multi-step projects such as company setup and family visas end to end.',
+    'Accountant': 'Keeps accounts, invoices and fee breakdowns clear and accurate for every client.',
+}
+
+
+def team_page(html, path):
+    """our team: a founder feature card and an even member grid with a short role note on hover"""
+    if path.strip('/') != 'our-team':
+        return html
+    def founder(m):
+        img, name, role = m.group(1), m.group(2), m.group(3)
+        return ('<div class="tm-founder"><div class="tm-fimg">%s<span class="tm-fbadge">Founder</span></div><div class="tm-fbody">'
+                '<p class="tm-fk">Chairman &amp; Founder · Brightlink Group</p><h3>%s</h3><p class="tm-fq">Brightlink was built to make UAE government work simple, transparent and fast — one clear price, one dedicated team, from the first question to the final approval.</p>'
+                '<ul class="tm-fl"><li><b>13+</b><span>years in the UAE market</span></li><li><b>4.8★</b><span>Google rating</span></li><li><b>DET</b><span>licence no. 1053387</span></li></ul>'
+                '<div class="tm-fc"><a class="blc-btn" href="/contact-us/">Book a consultation</a><a class="blc-btn blc-btn-2" href="https://wa.me/971566556645" target="_blank" rel="noopener">WhatsApp</a></div></div></div>') % (img, re.sub(r'(\S+)$', r'<mark>\1</mark>', name))
+    html = re.sub(r'<div class="blc-person"><div class="blc-person-m">(<img class="blc-person-i"[^>]*>)</div><div class="blc-person-b"><b>(Mohammed Bilal Saleem)</b><span>(.*?)</span></div></div>', founder, html, count=2, flags=re.S)
+    def member(m):
+        img, name, role = m.group(1), m.group(2), plain(m.group(3)).strip()
+        note = TEAM_NOTE.get(role, 'Part of the Brightlink team serving clients across the UAE.')
+        first = name.split()[0]
+        return ('<div class="blc-person tm-card"><div class="blc-person-m">%s<div class="tm-over"><p>%s</p><a href="https://wa.me/971566556645?text=%s" target="_blank" rel="noopener">Message the team →</a></div></div>'
+                '<div class="blc-person-b"><b>%s</b><span>%s</span></div></div>') % (img, H.escape(note), quote('Hi Brightlink, I would like to speak with ' + first + '.'), name, H.escape(role))
+    html = re.sub(r'<div class="blc-person"><div class="blc-person-m">(<img class="blc-person-i"[^>]*>)</div><div class="blc-person-b"><b>([^<]+)</b><span>(.*?)</span></div></div>', member, html, flags=re.S)
+    return html
+
+
+def stat_cards(html):
+    """number + label columns become stat cards that count up (every page)"""
+    col = r'<div class="blc-col"><p><strong>([\d.,]+\+?★?)</strong></p><p>([^<]{2,40})</p></div>'
+    def fix(m):
+        items = re.findall(col, m.group(0))
+        cards = ''.join('<div class="st-card"><b class="st-n" data-n="%s">%s</b><span>%s</span></div>' % (H.escape(n), H.escape(n), H.escape(l)) for n, l in items)
+        return '<div class="st-grid">%s</div>' % cards
+    html = re.sub(r'<div class="blc-cols blc-cols-[2-4]">(?:' + col + r'){2,4}</div>', fix, html)
+    return html.replace('<div class="blc-cols blc-cols-3"><div class="blc-col"><h2 id="our-strength-in-numbers">', '<div class="blc-cols blc-cols-3 st-wrap" style="display:grid !important;grid-template-columns:minmax(0,1fr) !important;gap:22px !important"><div class="blc-col"><h2 id="our-strength-in-numbers">')
+
+
 def only_needed_scripts(html):
     """each page loads only the widget scripts it actually uses (faster pages)"""
     used = set(re.findall(r'data-3d="([a-z0-9]+)"', prune_template(html)))
@@ -1549,6 +1595,8 @@ def write(path, html):
     html = dedupe_nested(html)
     html = real_rating(html)
     html = fill_compare(html)
+    html = team_page(html, path)
+    html = stat_cards(html)
     html = prune_template(html)
     html = keep_dirs(html)
     html = only_needed_scripts(html)
