@@ -1,0 +1,167 @@
+/* Brightlink service kit: every page becomes interactive, built only from the page's own content.
+   1 hero "find your path" check · 2 process stepper · 3 FAQ reader · 4 sub-topics as tabs · 5 apply buttons on option boxes */
+(function () {
+  var d = document, b = d.body;
+  if (!b || !b.classList.contains('blc-content') || !b.classList.contains('pv')) return;
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var path = location.pathname.replace(/^\/[a-z]{2}(?=\/)/, '');
+  var slug = path.replace(/\/+$/, '').split('/').pop() || 'general';
+  var title = ((d.querySelector('.blc-hero h1') || {}).textContent || d.title).replace(/\s+/g, ' ').trim();
+  var isPost = !!d.querySelector('.blc-post-s, .blc-with-side, .blc-post-meta');
+  var WA = 'https://wa.me/971566556645?text=';
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function txt(e) { return (e && e.textContent || '').replace(/\s+/g, ' ').trim(); }
+  var I = {
+    job: 'M4 7h16v12H4zM9 7V5h6v2M4 12h16', biz: 'M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6', fam: 'M7 8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM17 8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM3 20v-4a4 4 0 0 1 8 0v4M13 20v-4a4 4 0 0 1 8 0v4',
+    star: 'm12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z', laptop: 'M4 6h16v10H4zM2 19h20', map: 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',
+    globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z', doc: 'M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h5',
+    tax: 'M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6', bank: 'M3 10 12 4l9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18', help: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17h.01',
+    clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2', bolt: 'M13 2 4 14h7l-1 8 9-12h-7z', cal: 'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4', check: 'M20 6 9 17l-5-5',
+    arrow: 'M5 12h14M13 6l6 6-6 6', back: 'M19 12H5M11 18l-6-6 6-6', wa: 'M3 21l1.6-4.6A8.5 8.5 0 1 1 8 20z'
+  };
+  function ic(k, s) { return '<svg viewBox="0 0 24 24" width="' + (s || 20) + '" height="' + (s || 20) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + I[k] + '"/></svg>'; }
+
+  /* ---------- 1. hero: find your path ---------- */
+  var KINDS = [
+    { re: /golden|residen|visa|famil|depend|spouse|newborn|employ|freelan|nomad|student|investor-visa|retire|entry-permit|emirates-id|medical/, label: 'Check my visa route', q: 'What best describes you?', opts: [
+      ['job', 'I have a UAE job offer', 'Employment residence visa'], ['biz', 'I own or am starting a company', 'Investor / partner visa'], ['fam', 'I want to sponsor my family', 'Family residence visa'],
+      ['star', 'I own property or want the Golden Visa', 'Golden Visa (5 or 10 years)'], ['laptop', 'I work for myself or remotely', 'Freelance or remote work visa']] },
+    { re: /business|company|licen|mainland|free-?zone|offshore|setup|formation|trade|branch|llc|ecommerce|e-trader/, label: 'Plan my company', q: 'Where do you want to set up?', opts: [
+      ['map', 'Mainland — trade anywhere in the UAE', 'Mainland company'], ['bolt', 'Free zone — 100% ownership, fast setup', 'Free zone company'], ['globe', 'Offshore — hold assets or trade abroad', 'Offshore company'], ['help', 'Not sure yet — help me choose', 'Free consultation']] },
+    { re: /bank/, label: 'Open my account', q: 'Which account do you need?', opts: [
+      ['biz', 'A new company account', 'Corporate account — new company'], ['bank', 'My company is already running', 'Corporate account — existing company'], ['job', 'A personal account', 'Personal account']] },
+    { re: /attest|legal|translat|notar|mofa|embassy|power-of|will|certificate|apostille|mea/, label: 'Check my documents', q: 'Which documents do you have?', opts: [
+      ['doc', 'Personal — birth, marriage, police', 'Personal document attestation'], ['star', 'Educational — degree, diploma, transcript', 'Educational attestation'], ['biz', 'Commercial — company and trade papers', 'Commercial attestation'], ['globe', 'Translation or power of attorney', 'Legal translation & POA']] },
+    { re: /tax|vat|accounting|bookkeep|audit|bookkeep|ubo|compliance|excise|esr/, label: 'Check my tax needs', q: 'What do you need help with?', opts: [
+      ['tax', 'VAT registration or returns', 'VAT services'], ['doc', 'Corporate tax registration or filing', 'Corporate tax'], ['clock', 'A deadline, penalty or FTA letter', 'Penalty & FTA review'], ['bank', 'Bookkeeping and accounts', 'Accounting support']] },
+  ];
+  var kind = null;
+  for (var k = 0; k < KINDS.length; k++) if (KINDS[k].re.test(path)) { kind = KINDS[k]; break; }
+  if (!kind) kind = { label: 'Find my next step', q: 'What do you need today?', opts: [['star', 'Golden Visa or residency', 'Residency & visas'], ['biz', 'Start a company', 'Business setup'], ['tax', 'Tax, VAT or accounts', 'Tax & accounting'], ['doc', 'Documents & attestation', 'Documents & legal']] };
+  var WHEN = [['bolt', 'This week'], ['cal', 'This month'], ['clock', 'Just planning']];
+  var nSteps = d.querySelectorAll('.blc-step').length, nDocs = d.querySelectorAll('.blc-doccheck input[type=checkbox]').length, nFaq = d.querySelectorAll('.blc-acc').length;
+  var hero = d.querySelector('.blc-hero');
+  if (hero && !isPost && !hero.querySelector('.kt-find')) {
+    var box = d.createElement('div'); box.className = 'kt-find'; box.setAttribute('aria-live', 'polite');
+    var pick = {};
+    function head(stepTxt) { return '<div class="kt-find-top"><span class="kt-find-ic">' + ic('check', 16) + '</span><b>' + esc(kind.label) + '</b><small>' + stepTxt + '</small></div>'; }
+    function s1() {
+      box.innerHTML = head('Free · 30 seconds') + '<div class="kt-find-b"><p class="kt-q"><span>Step 1 of 2</span>' + esc(kind.q) + '</p><div class="kt-opts">' +
+        kind.opts.map(function (o, i) { return '<button type="button" class="kt-opt" data-i="' + i + '"><i>' + ic(o[0]) + '</i><span><b>' + esc(o[1]) + '</b><small>' + esc(o[2]) + '</small></span><em>' + ic('arrow', 16) + '</em></button>'; }).join('') + '</div></div>';
+    }
+    function s2() {
+      var o = kind.opts[pick.i];
+      box.innerHTML = head('Step 2 of 2') + '<div class="kt-find-b"><div class="kt-sel"><i>' + ic(o[0]) + '</i><span><small>Selected</small><b>' + esc(o[1]) + '</b></span><button type="button" class="kt-back">' + ic('back', 14) + ' Change</button></div><p class="kt-q"><span>Step 2 of 2</span>When do you need it?</p><div class="kt-when">' +
+        WHEN.map(function (w, i) { return '<button type="button" class="kt-w" data-w="' + i + '">' + ic(w[0], 18) + '<b>' + w[1] + '</b></button>'; }).join('') + '</div></div>';
+    }
+    function s3() {
+      var o = kind.opts[pick.i], w = WHEN[pick.w][1];
+      var msg = 'Hi Brightlink, I need help with ' + o[2] + ' (' + o[1].toLowerCase() + '). Timing: ' + w.toLowerCase() + '. Page: ' + title;
+      var rows = [['Your route', o[2]], ['Timing', w]];
+      if (nSteps) rows.push(['Steps on this page', nSteps + ' steps, explained below']);
+      if (nDocs) rows.push(['Documents', nDocs + ' items — tick what you have']);
+      rows.push(['Next step', w === 'This week' ? 'Priority call with an advisor today' : 'Free call to confirm your route and quote']);
+      box.innerHTML = head('Your result') + '<div class="kt-find-b"><div class="kt-sel"><i>' + ic(o[0]) + '</i><span><small>Selected</small><b>' + esc(o[1]) + '</b></span><button type="button" class="kt-back">' + ic('back', 14) + ' Change</button></div>' +
+        '<div class="kt-res"><i>' + ic('check', 18) + '</i><span><small>Good news</small><b>We handle this — start to finish</b></span></div><dl class="kt-rows">' +
+        rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>' +
+        '<div class="kt-cta"><a class="kt-go" href="/portal/apply?service=' + encodeURIComponent(slug) + '">Apply now ' + ic('arrow', 16) + '</a><a class="kt-wa" target="_blank" rel="noopener" href="' + WA + encodeURIComponent(msg) + '">' + ic('wa', 16) + ' WhatsApp</a></div></div>';
+    }
+    box.addEventListener('click', function (e) {
+      var t = e.target.closest('button'); if (!t) return;
+      if (t.classList.contains('kt-opt')) { pick.i = +t.getAttribute('data-i'); s2(); }
+      else if (t.classList.contains('kt-w')) { pick.w = +t.getAttribute('data-w'); s3(); }
+      else if (t.classList.contains('kt-back')) { pick = {}; s1(); }
+      box.classList.remove('kt-pop'); void box.offsetWidth; box.classList.add('kt-pop');
+    });
+    s1();
+    var photo = hero.querySelector('.hx-photo');
+    var full = /\bpv-(1|6|9)\b/.test(b.className), centred = /\bpv-(2|5)\b/.test(b.className);
+    if (photo && !full) { photo.replaceWith(box); box.classList.add(centred ? 'kt-find-c' : 'kt-find-s'); }
+    else { (hero.querySelector('.blc-wrap') || hero).appendChild(box); box.classList.add(full ? 'kt-find-f' : 'kt-find-c'); }
+    hero.classList.add('has-find');
+  }
+
+  /* ---------- 2. process: an interactive stepper ---------- */
+  [].forEach.call(d.querySelectorAll('.blc-steps-grid'), function (g) {
+    var steps = [].filter.call(g.children, function (c) { return c.classList.contains('blc-step'); });
+    if (steps.length < 3 || steps.length > 10) return;
+    var data = steps.map(function (s) { var h = s.querySelector('h3,h4'); var body = s.cloneNode(true); [].forEach.call(body.querySelectorAll('.blc-card-n,h3,h4,.blc-card-ic,.m3-glare'), function (x) { x.remove(); }); return { t: txt(h), h: body.innerHTML }; });
+    var w = d.createElement('div'); w.className = 'kt-steps';
+    w.innerHTML = '<div class="kt-tabs" role="tablist">' + data.map(function (s, i) { return '<button type="button" role="tab" class="kt-tab" data-i="' + i + '"><i>' + (i + 1) + '</i><span><small>Step ' + (i + 1) + '</small>' + esc(s.t) + '</span></button>'; }).join('') +
+      '<span class="kt-line"><b></b></span></div><div class="kt-panel" role="tabpanel"></div>';
+    g.parentNode.insertBefore(w, g); g.classList.add('kt-hidden');
+    var tabs = [].slice.call(w.querySelectorAll('.kt-tab')), pan = w.querySelector('.kt-panel'), line = w.querySelector('.kt-line b'), cur = -1;
+    function show(i) {
+      if (i === cur) return; cur = i;
+      tabs.forEach(function (t, j) { t.classList.toggle('on', j === i); t.classList.toggle('done', j < i); t.setAttribute('aria-selected', j === i); });
+      line.style.transform = 'scaleX(' + (data.length > 1 ? i / (data.length - 1) : 1) + ')';
+      var last = i === data.length - 1;
+      pan.innerHTML = '<div class="kt-pn"><span>' + String(i + 1).padStart(2, '0') + '</span></div><div class="kt-pb"><small>Step ' + (i + 1) + ' of ' + data.length + '</small><h3>' + esc(data[i].t) + '</h3><div class="kt-pt">' + data[i].h + '</div>' +
+        '<div class="kt-pc">' + (i > 0 ? '<button type="button" class="kt-prev">' + ic('back', 16) + ' Back</button>' : '') +
+        (last ? '<a class="kt-go" href="/portal/apply?service=' + encodeURIComponent(slug) + '">Start now ' + ic('arrow', 16) + '</a>' : '<button type="button" class="kt-next">Next: ' + esc(data[i + 1].t) + ' ' + ic('arrow', 16) + '</button>') + '</div></div>';
+      pan.classList.remove('kt-pop'); void pan.offsetWidth; pan.classList.add('kt-pop');
+    }
+    w.addEventListener('click', function (e) { var t = e.target.closest('button'); if (!t) return; if (t.classList.contains('kt-tab')) show(+t.getAttribute('data-i')); else if (t.classList.contains('kt-next')) show(cur + 1); else if (t.classList.contains('kt-prev')) show(cur - 1); });
+    show(0);
+  });
+
+  /* ---------- 3. FAQ: questions on the left, the answer large on the right ---------- */
+  [].forEach.call(d.querySelectorAll('.blc-accs'), function (a) {
+    var items = [].filter.call(a.children, function (c) { return c.matches('details.blc-acc'); });
+    if (items.length < 4) return;
+    var data = items.map(function (it) { return { q: txt(it.querySelector('summary')), a: (it.querySelector('.blc-acc-b') || it).innerHTML }; });
+    var w = d.createElement('div'); w.className = 'kt-faq';
+    w.innerHTML = '<div class="kt-fl"><p class="kt-fh"><span></span>' + data.length + ' questions</p>' + data.map(function (x, i) { return '<button type="button" class="kt-fq" data-i="' + i + '"><i>' + String(i + 1).padStart(2, '0') + '</i>' + esc(x.q) + '</button>'; }).join('') + '</div><div class="kt-fr" aria-live="polite"></div>';
+    a.parentNode.insertBefore(w, a); a.classList.add('kt-desk-hide');
+    var qs = [].slice.call(w.querySelectorAll('.kt-fq')), r = w.querySelector('.kt-fr');
+    function show(i) {
+      qs.forEach(function (q, j) { q.classList.toggle('on', j === i); });
+      r.innerHTML = '<span class="kt-fbig">' + String(i + 1).padStart(2, '0') + '</span><small>Question ' + (i + 1) + ' of ' + data.length + '</small><h3>' + esc(data[i].q) + '</h3><i class="kt-fbar"></i><div class="kt-fa">' + data[i].a + '</div>' +
+        '<p class="kt-fmore">Still unsure? <a target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hi Brightlink, a question about ' + title + ': ' + data[i].q) + '">Ask an advisor on WhatsApp</a></p>';
+      r.classList.remove('kt-pop'); void r.offsetWidth; r.classList.add('kt-pop');
+    }
+    w.addEventListener('click', function (e) { var q = e.target.closest('.kt-fq'); if (q) show(+q.getAttribute('data-i')); });
+    show(0);
+  });
+
+  /* ---------- 4. long parts with several sub-topics become tabs ---------- */
+  [].forEach.call(d.querySelectorAll('.blc-sec:not(.blc-ctasec) .blc-flow, .blc-sec:not(.blc-ctasec) > .blc-wrap, .blc-chap'), function (f) {
+    if (f.closest('.kt-topics,.blc-hero') || f.querySelector(':scope > .kt-topics')) return;
+    var kids = [].slice.call(f.children), groups = [], g = null;
+    kids.forEach(function (c) {
+      if (c.tagName === 'H3') { g = { h: c, body: [] }; groups.push(g); }
+      else if (g) { if (/^(P|UL|OL|BLOCKQUOTE)$/.test(c.tagName)) g.body.push(c); else g = null; }
+    });
+    groups = groups.filter(function (x) { return x.body.length && txt(x.h).length < 90; });
+    if (groups.length < 3 || groups.length > 9) return;
+    var first = groups[0].h, last = groups[groups.length - 1];
+    var lastEl = last.body[last.body.length - 1];
+    var inside = []; var on = false;
+    kids.forEach(function (c) { if (c === first) on = true; if (on) inside.push(c); if (c === lastEl) on = false; });
+    if (inside.some(function (c) { return c.tagName !== 'H3' && !/^(P|UL|OL|BLOCKQUOTE)$/.test(c.tagName); })) return;
+    var icons = ['star', 'doc', 'check', 'bolt', 'map', 'clock', 'globe', 'biz', 'fam'];
+    var w = d.createElement('div'); w.className = 'kt-topics';
+    w.innerHTML = '<div class="kt-tl" role="tablist">' + groups.map(function (x, i) { return '<button type="button" role="tab" class="kt-tt" data-i="' + i + '"><i>' + ic(icons[i % icons.length], 18) + '</i><span>' + esc(txt(x.h)) + '</span></button>'; }).join('') + '</div><div class="kt-tp" role="tabpanel"></div>';
+    f.insertBefore(w, first);
+    var store = groups.map(function (x) { var div = d.createElement('div'); x.body.forEach(function (n) { div.appendChild(n); }); x.h.remove(); return { t: txt(x.h), el: div }; });
+    var tt = [].slice.call(w.querySelectorAll('.kt-tt')), tp = w.querySelector('.kt-tp');
+    function show(i) {
+      tt.forEach(function (t, j) { t.classList.toggle('on', j === i); t.setAttribute('aria-selected', j === i); });
+      tp.innerHTML = '<div class="kt-tph"><i>' + ic(icons[i % icons.length], 22) + '</i><h3>' + esc(store[i].t) + '</h3></div>'; tp.appendChild(store[i].el);
+      tp.classList.remove('kt-pop'); void tp.offsetWidth; tp.classList.add('kt-pop');
+    }
+    w.addEventListener('click', function (e) { var t = e.target.closest('.kt-tt'); if (t) show(+t.getAttribute('data-i')); });
+    show(0);
+  });
+
+  /* ---------- 5. option boxes: an "Apply for ..." button on each ---------- */
+  [].forEach.call(d.querySelectorAll('.blc-sec'), function (s) {
+    var h2 = s.querySelector('h2'); if (!h2 || !/type|option|categor|which|choose|route|package|kinds|services we|our services|licen[cs]e/i.test(txt(h2))) return;
+    [].forEach.call(s.querySelectorAll('.blc-cards > .blc-card:not(.blc-step)'), function (c) {
+      if (c.querySelector('.kt-apply') || c.closest('.blc-deck,.blc-stack')) return;
+      var h = c.querySelector('h3,h4'); if (!h) return; var n = txt(h); if (n.length > 60) return;
+      var a = d.createElement('a'); a.className = 'kt-apply'; a.href = '/portal/apply?service=' + encodeURIComponent(n); a.innerHTML = 'Apply for ' + esc(n.replace(/^\d+[.)]\s*/, '')) + ' ' + ic('arrow', 15);
+      c.appendChild(a); c.classList.add('kt-has-apply');
+    });
+  });
+})();

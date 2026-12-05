@@ -659,7 +659,7 @@
 (function () {
   function fit() {
     document.querySelectorAll('.blc-hero').forEach(function (h) {
-      var ph = h.querySelector('.hx-photo'); if (!ph) return;
+      var ph = h.querySelector('.hx-photo, .kt-find-s, .kt-find-f'); if (!ph) return;
       var els = h.querySelectorAll('h1,.blc-hero-lead,.blc-crumbs,.blc-post-meta,.blc-hero p,.blc-hero .blc-btns,.hx-chips');
       els.forEach(function (e) { e.style.removeProperty('max-width'); });
       var p = ph.getBoundingClientRect(); if (p.width < 80 || p.left < innerWidth * 0.4) return;

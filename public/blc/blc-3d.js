@@ -99,7 +99,7 @@
 
   /* 5. the page tells its story: a chapter rail with every section, the current one lit */
   (function () {
-    if (!b.classList.contains('blc-content') || /\bpv-(0|4|5|8)\b/.test(b.className)) return;
+    if (!b.classList.contains('blc-content') || /\bpv-(0|4|5|8)\b/.test(b.className) || d.querySelector('.blc-with-side, .blc-post-s')) return;
     var heads = [].filter.call(d.querySelectorAll('.blc-sec h2'), function (h) { return ok(h) && !h.closest('.blc-ctasec') && h.textContent.trim().length > 2 && h.offsetParent; });
     if (heads.length < 4) return;
     heads = heads.slice(0, 12);
