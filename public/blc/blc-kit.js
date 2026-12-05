@@ -85,8 +85,11 @@
   [].forEach.call(d.querySelectorAll('.blc-steps-grid'), function (g) {
     var steps = [].filter.call(g.children, function (c) { return c.classList.contains('blc-step'); });
     if (steps.length < 3 || steps.length > 10) return;
+    var prev = g.previousElementSibling, lab = '';
+    for (var k = 0; prev && k < 4; k++, prev = prev.previousElementSibling) { if (/^(H2|H3|H4)$/.test(prev.tagName) || prev.querySelector && prev.querySelector('h2,h3')) { lab = txt(prev); break; } }
+    if (/document|require|need|checklist|paper/i.test(lab)) return;
     var data = steps.map(function (s) { var h = s.querySelector('h3,h4'); var body = s.cloneNode(true); [].forEach.call(body.querySelectorAll('.blc-card-n,h3,h4,.blc-card-ic,.m3-glare'), function (x) { x.remove(); }); return { t: txt(h), h: body.innerHTML }; });
-    var w = d.createElement('div'); w.className = 'kt-steps';
+    var w = d.createElement('div'); w.className = 'kt-steps' + (data.length > 5 ? ' kt-steps-v' : '');
     w.innerHTML = '<div class="kt-tabs" role="tablist">' + data.map(function (s, i) { return '<button type="button" role="tab" class="kt-tab" data-i="' + i + '"><i>' + (i + 1) + '</i><span><small>Step ' + (i + 1) + '</small>' + esc(s.t) + '</span></button>'; }).join('') +
       '<span class="kt-line"><b></b></span></div><div class="kt-panel" role="tabpanel"></div>';
     g.parentNode.insertBefore(w, g); g.classList.add('kt-hidden');
@@ -94,7 +97,7 @@
     function show(i) {
       if (i === cur) return; cur = i;
       tabs.forEach(function (t, j) { t.classList.toggle('on', j === i); t.classList.toggle('done', j < i); t.setAttribute('aria-selected', j === i); });
-      line.style.transform = 'scaleX(' + (data.length > 1 ? i / (data.length - 1) : 1) + ')';
+      var p = data.length > 1 ? i / (data.length - 1) : 1; line.style.transform = w.classList.contains('kt-steps-v') && innerWidth > 860 ? 'scaleY(' + p + ')' : 'scaleX(' + p + ')';
       var last = i === data.length - 1;
       pan.innerHTML = '<div class="kt-pn"><span>' + String(i + 1).padStart(2, '0') + '</span></div><div class="kt-pb"><small>Step ' + (i + 1) + ' of ' + data.length + '</small><h3>' + esc(data[i].t) + '</h3><div class="kt-pt">' + data[i].h + '</div>' +
         '<div class="kt-pc">' + (i > 0 ? '<button type="button" class="kt-prev">' + ic('back', 16) + ' Back</button>' : '') +
