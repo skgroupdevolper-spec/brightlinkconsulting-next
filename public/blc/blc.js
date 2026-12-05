@@ -662,7 +662,7 @@
       var ph = h.querySelector('.hx-photo, .kt-find-s, .kt-find-f'); if (!ph) return;
       var els = h.querySelectorAll('h1,.blc-hero-lead,.blc-crumbs,.blc-post-meta,.blc-hero p,.blc-hero .blc-btns,.hx-chips');
       els.forEach(function (e) { e.style.removeProperty('max-width'); });
-      var p = ph.getBoundingClientRect(); if (p.width < 80 || p.left < innerWidth * 0.4) return;
+      var p = ph.getBoundingClientRect(); if (innerWidth < 900 || p.width < 80 || p.left < innerWidth * 0.4) return;
       els.forEach(function (e) {
         if (ph.contains(e)) return;
         var r = e.getBoundingClientRect();
