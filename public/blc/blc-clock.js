@@ -1,11 +1,14 @@
 /* Contact page: live Dubai office clock — analog face, digital time, open/closed and a countdown to the next change. Hours: Mon–Sat 9:00–18:00 (Dubai). */
 (function () {
-  var d = document, map = d.querySelector('.om3'); if (!map || d.querySelector('.ck-card')) return;
+  var d = document; if (!d.querySelector('.om3') || d.querySelector('.ck-card')) return;
   var c = d.createElement('div'); c.className = 'ck-card';
   var ticks = ''; for (var i = 0; i < 60; i++) ticks += '<i style="transform:rotate(' + i * 6 + 'deg)" class="' + (i % 5 ? '' : 'ck-h') + '"></i>';
   c.innerHTML = '<div class="ck-face" aria-hidden="true">' + ticks + '<span class="ck-12">12</span><span class="ck-3">3</span><span class="ck-6">6</span><span class="ck-9">9</span><b class="ck-hr"></b><b class="ck-mn"></b><b class="ck-sc"></b><em></em></div>' +
     '<div class="ck-info"><span class="ck-k">Dubai office · live</span><b class="ck-time"></b><span class="ck-day"></span><span class="ck-st"></span><div class="ck-bar"><b></b></div><span class="ck-next"></span></div>';
-  map.parentNode.insertBefore(c, map);
+  function place() { var map = d.querySelector('.om3'); if (map && !c.isConnected) map.parentNode.insertBefore(c, map); }
+  place();
+  function keepIn(el, place) { var n = 0, t = setInterval(function () { if (!el.isConnected) place(); if (++n > 40) clearInterval(t); }, 400); if (window.MutationObserver) { var mo = new MutationObserver(function () { if (!el.isConnected) place(); }); mo.observe(document.body, { childList: true, subtree: true }); setTimeout(function () { mo.disconnect(); }, 20000); } }
+  keepIn(c, place);
   var hr = c.querySelector('.ck-hr'), mn = c.querySelector('.ck-mn'), sc = c.querySelector('.ck-sc');
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   function dubai() { var n = new Date(); return new Date(n.getTime() + n.getTimezoneOffset() * 60000 + 4 * 3600000); }

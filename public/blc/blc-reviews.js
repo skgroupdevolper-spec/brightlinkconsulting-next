@@ -29,10 +29,15 @@
   sec.addEventListener('click', function (e) { var t = e.target.closest('.rv-tab'); if (t) { show(+t.getAttribute('data-i')); auto(); } if (e.target.closest('.rv-n')) { show(cur + 1); auto(); } if (e.target.closest('.rv-p')) { show(cur - 1); auto(); } });
   sec.addEventListener('mouseenter', function () { paused = true; sec.classList.add('rv-hold'); }); sec.addEventListener('mouseleave', function () { paused = false; sec.classList.remove('rv-hold'); });
   show(0); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) auto();
+  function place() {
   // where it goes: in place of the old "write a review" band, else before the closing call-to-action, else before the footer
-  var band = d.querySelector('.blc-gband'), spot;
-  if (band) { spot = band.closest('section') || band; if (spot.tagName === 'SECTION' && spot.querySelectorAll('h2').length <= 1) spot.replaceWith(sec); else band.replaceWith(sec); return; }
-  spot = d.querySelector('.blc-ctasec') || [].slice.call(d.querySelectorAll('main section, #dc-root section, .bl-page > section')).filter(function (x) { return /ready|get started|talk to|start your/i.test((x.querySelector('h2') || {}).textContent || ''); }).pop();
-  if (spot && spot.parentNode) spot.parentNode.insertBefore(sec, spot);
-  else { var f = d.querySelector('footer'); if (f && f.parentNode) f.parentNode.insertBefore(sec, f); }
+    var band = d.querySelector('.blc-gband'), spot;
+    if (band) { spot = band.closest('section') || band; if (spot.tagName === 'SECTION' && spot.querySelectorAll('h2').length <= 1) spot.replaceWith(sec); else band.replaceWith(sec); return; }
+    spot = d.querySelector('.blc-ctasec') || [].slice.call(d.querySelectorAll('main section, #dc-root section, .bl-page > section')).filter(function (x) { return /ready|get started|talk to|start your/i.test((x.querySelector('h2') || {}).textContent || ''); }).pop();
+    if (spot && spot.parentNode) spot.parentNode.insertBefore(sec, spot);
+    else { var f = d.querySelector('footer'); if (f && f.parentNode) f.parentNode.insertBefore(sec, f); }
+  }
+  place();
+  function keepIn(el, place) { var n = 0, t = setInterval(function () { if (!el.isConnected) place(); if (++n > 40) clearInterval(t); }, 400); if (window.MutationObserver) { var mo = new MutationObserver(function () { if (!el.isConnected) place(); }); mo.observe(document.body, { childList: true, subtree: true }); setTimeout(function () { mo.disconnect(); }, 20000); } }
+  keepIn(sec, place);
 })();
