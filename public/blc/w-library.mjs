@@ -327,7 +327,8 @@ export function mountShelf(host) {
     const narrow = isNarrow();
     camShelf.set(0, narrow ? 2.05 : 1.95, narrow ? 9.6 : 8.2); lookShelf.set(0, 1.5, 0);
     readPos.set(narrow ? 0 : -1.55, narrow ? 2.05 : 1.55, 0.4);
-    camRead.set(narrow ? 0 : -0.3, narrow ? 2.2 : 1.75, narrow ? 6.3 : 5.4); lookRead.copy(readPos); if (!narrow) lookRead.x += 0.55;
+    const asp = view && view.h ? view.w / view.h : 1.6;
+    camRead.set(narrow ? 0 : -0.3, narrow ? 2.2 : 1.75, narrow ? 6.3 * Math.max(1, 1.18 / asp) : 5.4); lookRead.copy(readPos); if (!narrow) lookRead.x += 0.55;
   }
 
   // markers
@@ -511,7 +512,7 @@ export function mountShelf(host) {
     }
     camera.lookAt(lookNow);
     dust.rotation.y = time * 0.015; dust.position.y = Math.sin(time * 0.2) * 0.03;
-    { const nar = isNarrow() && mode !== 'shelf'; const goal = nar ? view.h * 0.27 : 0; vOff += (goal - vOff) * 0.18; if (Math.abs(goal - vOff) < 0.5) vOff = goal; const z = nar ? 0.8 : 1; camera.zoom += (z - camera.zoom) * 0.18; camera.setViewOffset(view.w, view.h, 0, vOff, view.w, view.h); if (Math.abs(goal - vOff) > 0.5 || Math.abs(z - camera.zoom) > 0.002) kick(); }
+    { const nar = isNarrow() && mode !== 'shelf'; const goal = nar ? view.h * 0.24 : 0; vOff += (goal - vOff) * 0.18; if (Math.abs(goal - vOff) < 0.5) vOff = goal; const z = 1; camera.zoom += (z - camera.zoom) * 0.18; camera.setViewOffset(view.w, view.h, 0, vOff, view.w, view.h); if (Math.abs(goal - vOff) > 0.5 || Math.abs(z - camera.zoom) > 0.002) kick(); }
     renderer.render(scene, camera);
     if (visible && !document.hidden) raf = requestAnimationFrame(frame);
   }
