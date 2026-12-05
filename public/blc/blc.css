@@ -2851,3 +2851,4 @@ body.blc section.hx{min-height:560px}
 .pl-acts .pl-wa{color:#128a3e!important;-webkit-text-fill-color:#128a3e}.pl-acts .pl-go{-webkit-text-fill-color:#fff}
 @media (max-width:900px){.pl-sum{position:relative!important;top:auto!important}}
 .pl-acts{grid-template-columns:1fr!important}.pl-go span{-webkit-text-fill-color:#EB2433;color:#EB2433!important}.pl-acts .pl-go,.pl-acts .pl-wa{justify-content:center}
+.kt-tab.done i::after,.kt-tab i::after{display:none!important;content:none!important}
