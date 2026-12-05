@@ -2805,9 +2805,9 @@ body.blc :is(.blc-h3cards,.blc-cards)>.blc-card:has(>.blc-card-ic+h3)>p:first-of
 @media (max-width:480px){.ml-card ul{grid-template-columns:1fr}.ml-who{grid-template-columns:1fr 1fr}.ml-card h3{margin-right:0;margin-top:30px}}
 /* ===== page heroes: picture sits fully inside the hero, below the header and clear of the side buttons ===== */
 @media (min-width:1000px){
-body.blc section.hx>.hx-photo{top:128px!important;bottom:40px!important;height:auto!important;width:min(400px,29vw)!important;right:max(104px,calc((100vw - 1240px)/2 + 40px))!important;left:auto!important;aspect-ratio:auto!important}
-body.blc section.hx>.hx-photo img{width:100%!important;height:100%!important;object-fit:cover!important}
-body.blc section.hx{min-height:560px}
+body.blc:not(.blc-content) section.hx>.hx-photo{top:128px!important;bottom:40px!important;height:auto!important;width:min(400px,29vw)!important;right:max(104px,calc((100vw - 1240px)/2 + 40px))!important;left:auto!important;aspect-ratio:auto!important}
+body.blc:not(.blc-content) section.hx>.hx-photo img{width:100%!important;height:100%!important;object-fit:cover!important}
+body.blc:not(.blc-content) section.hx{min-height:560px}
 }
 /* ===== blog search ===== */
 .bs-bar{display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap}
@@ -2936,3 +2936,50 @@ body.blc section.hx{min-height:560px}
 .kt-pc>*{margin:0!important}
 /* design 0: a section holding several headings keeps them in normal flow (sticky headings would pile up) */
 .pv-0 .blc-sec:not(.blc-ctasec)>.blc-wrap:has(>h2~h2)>h2{position:static!important;grid-row:auto!important}
+/* ===== service toolkit: need check, expiry checker, quote builder ===== */
+.sv-tool{padding:36px 0}
+.sv-card{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:30px;align-items:start;padding:30px;border-radius:26px;background:#fff;border:1px solid #f1e3e5;box-shadow:0 24px 50px -44px rgba(120,20,30,.5)}
+.sv-k{display:inline-block;font:800 11.5px/1 Geist,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#C4121F;background:#fdecee;border-radius:99px;padding:6px 10px}
+.sv-card h2{font-size:clamp(24px,2.6vw,34px)!important;line-height:1.15!important;margin:12px 0 10px!important}
+.sv-l>p{color:#5b4f52;margin:0}
+.sv-qs{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:q}
+.sv-qs li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 14px;border:1px solid #f3e7e9;border-radius:14px;background:#FFFCFC;font-weight:600;font-size:14.5px;color:#141012}
+.sv-yn{display:flex;gap:6px;flex:none}
+.sv-yn button,.sv-opts button{font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;border:1px solid #ecdfe1;background:#fff;color:#141012;border-radius:999px;padding:8px 14px;transition:.2s}
+.sv-yn button.on,.sv-opts button.on{background:#141012;border-color:#141012;color:#fff}
+.sv-yn button:hover,.sv-opts button:hover{border-color:#EB2433}
+.sv-out{margin-top:12px}
+.sv-hint{color:#8b8084;font-size:14px;margin:0}
+.sv-res{border-radius:16px;padding:16px 18px;border:1px solid;animation:svIn .35s ease}
+@keyframes svIn{from{opacity:0;transform:translateY(6px)}}
+.sv-res b{display:block;font-size:17px;margin-bottom:4px}
+.sv-res p{margin:0 0 10px;font-size:14.5px;color:#3d3336}
+.sv-res a{font-weight:800;color:#C4121F;text-decoration:none}
+.sv-ok{background:#f0fbf4;border-color:#bfe8cd}.sv-ok b{color:#128a3e}
+.sv-mid{background:#fff8eb;border-color:#f6dca6}.sv-mid b{color:#b36b00}
+.sv-no{background:#fff1f2;border-color:#f6c6cb}.sv-no b{color:#C4121F}
+.sv-date{display:grid;gap:6px;font-weight:700;font-size:14px}
+.sv-date input{font:inherit;font-size:16px;padding:12px 14px;border:1px solid #ecdfe1;border-radius:14px;background:#FFF9FA;max-width:280px}
+.sv-bar{display:block;height:6px;border-radius:9px;background:rgba(20,16,18,.08);margin:6px 0 10px;overflow:hidden}
+.sv-bar u{display:block;height:100%;background:currentColor;color:#EB2433}
+.sv-acts{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.sv-ics{color:#141012!important;border:1px solid #ecdfe1;border-radius:99px;padding:6px 12px;font-size:13.5px}
+.sv-dark{background:radial-gradient(120% 90% at 0 0,#4a161c,#161012 60%);border-color:rgba(255,255,255,.08);color:#fff}
+.sv-dark *{-webkit-text-fill-color:currentColor}
+.sv-dark h2{color:#fff!important}.sv-dark .sv-l>p{color:rgba(255,255,255,.75)}
+.sv-dark .sv-k{background:rgba(235,36,51,.2);color:#ff9aa2}
+.sv-trust{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:6px}
+.sv-trust li{font-size:14px;color:rgba(255,255,255,.85)}.sv-trust li:before{content:"✓ ";color:#4ade80;font-weight:800}
+.sv-f{margin-bottom:14px}.sv-f>span{display:block;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:8px}
+.sv-dark .sv-opts{display:flex;flex-wrap:wrap;gap:6px}
+.sv-dark .sv-opts button{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#fff}
+.sv-dark .sv-opts button.on{background:#fff;color:#141012;border-color:#fff}
+.sv-send{display:flex;justify-content:space-between;align-items:center;margin-top:6px;background:#EB2433;color:#fff!important;text-decoration:none!important;font-weight:800;border-radius:999px;padding:14px 20px}
+.sv-send span{width:28px;height:28px;border-radius:50%;background:#fff;color:#EB2433;display:grid;place-items:center}
+.sv-send span{-webkit-text-fill-color:#EB2433}
+@media (max-width:860px){.sv-card{grid-template-columns:1fr;padding:22px}.sv-qs li{flex-direction:column;align-items:flex-start}}
+/* content heroes on small laptops / large tablets: the picture goes under the words instead of on top of them */
+@media (min-width:861px) and (max-width:1199px){
+body.blc-content:is(.pv-2,.pv-5) .blc-hero .hx-photo{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;margin:30px auto 0!important;width:min(620px,88%)!important;max-height:none!important;transform:none!important;display:block!important}
+body.blc-content:is(.pv-2,.pv-5) .blc-hero .hx-photo img{width:100%!important;height:auto!important}
+}
