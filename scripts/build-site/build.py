@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '113'
+ASSETS_V = '114'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1510,6 +1510,12 @@ def stat_cards(html):
     return html.replace('<div class="blc-cols blc-cols-3"><div class="blc-col"><h2 id="our-strength-in-numbers">', '<div class="blc-cols blc-cols-3 st-wrap" style="display:grid !important;grid-template-columns:minmax(0,1fr) !important;gap:22px !important"><div class="blc-col"><h2 id="our-strength-in-numbers">')
 
 
+def hide_uncategorized(html):
+    """the 'Uncategorized' label never shows: chip removed, card labels read 'Guide'"""
+    html = re.sub(r'<button data-cat="uncategorized">Uncategorized</button>', '', html)
+    return html.replace('>Uncategorized</span>', '>Guide</span>')
+
+
 def only_needed_scripts(html):
     """each page loads only the widget scripts it actually uses (faster pages)"""
     used = set(re.findall(r'data-3d="([a-z0-9]+)"', prune_template(html)))
@@ -1597,6 +1603,7 @@ def write(path, html):
     html = fill_compare(html)
     html = team_page(html, path)
     html = stat_cards(html)
+    html = hide_uncategorized(html)
     html = prune_template(html)
     html = keep_dirs(html)
     html = only_needed_scripts(html)
@@ -1690,7 +1697,15 @@ def side_links(title, links):
     return '<div class="blc-side-card blc-side-links"><h3>%s</h3><ul>%s</ul></div>' % (esc(title), ''.join('<li><a href="%s">%s</a></li>' % (attr(h), esc(t)) for t, h in links[:10]))
 
 
+CUSTOM_IMG = {'dubai-company-first-year-costs': '/blc/img/tiles/office.webp', 'company-formation-mistakes-dubai': '/blc/img/tiles/licence.webp',
+              'uae-corporate-tax-decisions-at-setup': '/wp-content/uploads/2026/08/corporate-tax-registration-in-the-uae-1.webp',
+              'dubai-employment-visa-cost-for-employers': '/blc/img/tiles/worldwide.webp', 'emirates-id-renewal-guide': '/blc/img/tiles/family.webp',
+              'uae-vat-changes-2026-small-business': '/blc/img/tiles/bank.webp'}
+
+
 def featured(x):
+    if x.get('custom') and x.get('slug') in CUSTOM_IMG:
+        return CUSTOM_IMG[x['slug']]
     m = media.get(str(x.get('featured_media'))) if x.get('featured_media') else None
     return local_url(m['url']) if m else ''
 

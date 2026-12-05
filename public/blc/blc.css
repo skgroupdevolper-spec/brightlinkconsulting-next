@@ -2584,3 +2584,4 @@ html body .st-n{display:block;font:800 clamp(30px,3vw,40px)/1 Geist,sans-serif;l
 @media (min-width:1000px){.blc-cols.st-wrap{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)!important}.blc-cols.st-wrap>.blc-col:last-child{grid-column:1/-1}}
 html body .blc-cols.st-wrap>.blc-col{max-width:none!important;width:auto!important;flex:none!important}html body .blc-cols.st-wrap{display:grid!important}.st-wrap .st-grid{grid-template-columns:repeat(2,minmax(0,1fr))}@media (min-width:1200px){.st-wrap .st-grid{grid-template-columns:repeat(4,minmax(0,1fr))}html body .blc-cols.st-wrap{grid-template-columns:minmax(0,1fr)!important}}
 @media (min-width:900px){html body .st-wrap .st-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}html body .st-wrap>.blc-col{grid-column:auto!important}
+.blc-post-card .blc-post-img img[src*="/blc/img/tiles/"]{object-fit:cover!important;width:100%!important}
