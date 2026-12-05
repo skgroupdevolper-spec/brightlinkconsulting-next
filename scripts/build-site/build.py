@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '88'
+ASSETS_V = '89'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1320,6 +1320,47 @@ def clean_words(html):
     return html
 
 
+TILE_IMG = {'Golden Visa in 3 days': 'golden', 'Business Bay office': 'office', 'Trade licence issued': 'licence', 'Family visas': 'family',
+            'Visas worldwide': 'worldwide', 'Bank account opened': 'bank'}
+
+
+def tile_photos(html):
+    """home picture strip: real photos that drift slowly, in place of line drawings"""
+    if 'class="bl-tile"' not in html:
+        return html
+    art = r'<svg aria-hidden="true" viewBox="0 0 300 200"[^>]*><path d="%s"[^>]*>(?:</path>)?</svg>'
+    html = re.sub(art % r'\{\{ t\.art \}\}', '<img class="bl-tile-img" src="{{ t.img }}" alt="" loading="lazy" width="600" height="720"><span class="bl-tile-shade"></span>', html)
+    def fix(m):
+        tile = m.group(0)
+        for t, k in TILE_IMG.items():
+            if '>%s</b>' % t in tile:
+                return re.sub(art % r'[^"]*', '<img class="bl-tile-img" src="/blc/img/tiles/%s.webp" alt="" loading="lazy" width="600" height="720"><span class="bl-tile-shade"></span>' % k, tile, count=1)
+        return tile
+    return re.sub(r'<article class="bl-tile".*?</article>', fix, html, flags=re.S)
+
+
+def table_labels(html):
+    """every table cell knows its column name, so phones can show each row as a small card"""
+    def fix(m):
+        t = m.group(0)
+        head = re.search(r'<tr[^>]*>(.*?)</tr>', t, flags=re.S)
+        if not head:
+            return t
+        cell = 'th' if '<th' in head.group(1) else 'td'
+        names = [plain(x) for x in re.findall(r'<%s[^>]*>(.*?)</%s>' % (cell, cell), head.group(1), flags=re.S)]
+        if cell == 'td':
+            t = t[:head.start()] + head.group(0).replace('<tr', '<tr class="t-head"', 1) + t[head.end():]
+            head = re.search(r'<tr[^>]*>(.*?)</tr>', t, flags=re.S)
+        if len(names) < 2:
+            return t
+        def row(r):
+            cells = iter(names)
+            return re.sub(r'<td(?![^>]*data-label)', lambda c: '<td data-label="%s"' % H.escape(next(cells, ''), quote=True), r.group(0))
+        body = t[head.end():]
+        return t[:head.end()].replace('<table', '<table data-stack="1"', 1) + re.sub(r'<tr[^>]*>.*?</tr>', row, body, flags=re.S)
+    return re.sub(r'<table(?![^>]*data-stack).*?</table>', fix, html, flags=re.S)
+
+
 def only_needed_scripts(html):
     """each page loads only the widget scripts it actually uses (faster pages)"""
     used = set(re.findall(r'data-3d="([a-z0-9]+)"', prune_template(html)))
@@ -1399,6 +1440,8 @@ def write(path, html):
     html = text_side(html, path)
     html = feel_labels(html, path)
     html = clean_words(html)
+    html = tile_photos(html)
+    html = table_labels(html)
     html = prune_template(html)
     html = keep_dirs(html)
     html = only_needed_scripts(html)

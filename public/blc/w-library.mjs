@@ -346,11 +346,32 @@ export function mountShelf(host) {
   function updatePageUI() {
     const L = labels(); ui.plabel.textContent = open ? L[spread] || L[0] : 'Closed'; ui.pcount.textContent = open ? `${pad(spread + 1)} / ${pad(SPREADS)}` : 'Click the book to open';
     ui.pprev.disabled = !open || spread === 0; ui.pnext.disabled = !open || spread === SPREADS - 1; ui.toggle.textContent = open ? 'Close book' : 'Open book';
+    readPage();
+  }
+  const PAGES = { 'Golden Visa': '/golden-visa/', 'Business Setup': '/business-setup/', 'Family Visas': '/uae-family-visa-sponsorship/', 'PRO & Amer': '/services/', 'Tax & VAT': '/mandatory-corporate-tax-registration-in-the-uae/', 'Bank Accounts': '/services/corporate-bank-account-opening-uae/', 'Attestation & Legal': '/services/embassy-and-mofa-attestation-uae/', 'Global Visas': '/services/' };
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  function readPage() {
+    const s = active ? active.s : SERVICES[sel]; if (!s) return;
+    const k = open ? spread : 0; ui.detail.setAttribute('data-page', k);
+    if (k === 2) {
+      ui.deck.textContent = 'How it works, and what to keep ready.';
+      ui.incl.innerHTML = '<li class="lib-h">The process</li>' + s.steps.map((x, i) => `<li class="lib-step"><b>${i + 1}</b>${esc(x)}</li>`).join('') +
+        '<li class="lib-h">Documents you need</li>' + s.docs.map((x) => `<li class="lib-doc">${esc(x)}</li>`).join('') +
+        '<li class="lib-note2">Missing something? We guide you in the free consultation.</li>';
+    } else if (k === 3) {
+      ui.deck.textContent = 'Talk to an advisor — it’s free, and you get a clear next step.';
+      ui.incl.innerHTML = '<li class="lib-c"><b>WhatsApp</b><a href="https://wa.me/971566556645" target="_blank" rel="noopener">+971 56 655 6645</a></li><li class="lib-c"><b>Office</b><a href="tel:+97146121810">+971 4 612 1810</a></li><li class="lib-c"><b>Visit</b><span>Crystal Tower, Business Bay, Dubai</span></li>' +
+        `<li class="lib-c"><b>Read more</b><a href="${PAGES[s.title] || '/services/'}">Full ${esc(s.title)} guide →</a></li>`;
+    } else {
+      ui.deck.textContent = s.deck;
+      ui.incl.innerHTML = '<li class="lib-h">What’s included</li>' + s.includes.map((x) => `<li>${esc(x)}</li>`).join('');
+    }
   }
   function fillDetail(s) {
     ui.eyebrow.textContent = `Volume ${s.roman} · ${s.kicker}`; ui.dtitle.textContent = s.title; ui.deck.textContent = s.deck;
     ui.incl.innerHTML = ''; s.includes.forEach((x) => { const li = document.createElement('li'); li.textContent = x; ui.incl.appendChild(li); });
     ui.wa.href = '/portal/apply?service=' + encodeURIComponent(s.title);
+    readPage();
   }
   function openDetail() {
     if (mode !== 'shelf') return; mode = 'opening'; t = 0; open = false; spread = 0; active = books[sel]; paintPages(active);
@@ -490,10 +511,12 @@ export function mountShelf(host) {
     }
     camera.lookAt(lookNow);
     dust.rotation.y = time * 0.015; dust.position.y = Math.sin(time * 0.2) * 0.03;
+    { const nar = isNarrow() && mode !== 'shelf'; const goal = nar ? view.h * 0.27 : 0; vOff += (goal - vOff) * 0.18; if (Math.abs(goal - vOff) < 0.5) vOff = goal; const z = nar ? 0.8 : 1; camera.zoom += (z - camera.zoom) * 0.18; camera.setViewOffset(view.w, view.h, 0, vOff, view.w, view.h); if (Math.abs(goal - vOff) > 0.5 || Math.abs(z - camera.zoom) > 0.002) kick(); }
     renderer.render(scene, camera);
     if (visible && !document.hidden) raf = requestAnimationFrame(frame);
   }
 
+  let vOff = 0;
   function resize() {
     const w = host.clientWidth || 1, h = host.clientHeight || 1; view = { w, h };
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 820 ? 1.5 : 2)); renderer.setSize(w, h, false);
