@@ -86,7 +86,7 @@
     var steps = [].filter.call(g.children, function (c) { return c.classList.contains('blc-step'); });
     if (steps.length < 3 || steps.length > 10) return;
     var prev = g.previousElementSibling, lab = '';
-    for (var k = 0; prev && k < 4; k++, prev = prev.previousElementSibling) { if (/^(H2|H3|H4)$/.test(prev.tagName) || prev.querySelector && prev.querySelector('h2,h3')) { lab = txt(prev); break; } }
+    for (var k = 0; prev && k < 4; k++, prev = prev.previousElementSibling) { if (/^(H2|H3|H4|H5|H6)$/.test(prev.tagName) || prev.querySelector && prev.querySelector('h2,h3')) { lab = txt(prev); break; } }
     if (/document|require|need|checklist|paper/i.test(lab)) return;
     var data = steps.map(function (s) { var h = s.querySelector('h3,h4'); var body = s.cloneNode(true); [].forEach.call(body.querySelectorAll('.blc-card-n,h3,h4,.blc-card-ic,.m3-glare'), function (x) { x.remove(); }); [].forEach.call(body.querySelectorAll('*'), function (x) { x.classList.remove('blc-anim', 'blc-in', 'm3', 'm3-in'); }); return { t: txt(h), h: body.innerHTML }; });
     var w = d.createElement('div'); w.className = 'kt-steps' + (data.length > 5 ? ' kt-steps-v' : '');
@@ -296,5 +296,52 @@
       bar.classList.remove('kt-pop'); void bar.offsetWidth; bar.classList.add('kt-pop');
     }
     t.addEventListener('change', upd); upd();
+  });
+
+  /* ---------- route switcher: long pages with one block per route (picture + title + documents + steps) show one route at a time ---------- */
+  [].forEach.call(d.querySelectorAll('.blc-sec > .blc-wrap'), function (w) {
+    var kids = [].slice.call(w.children), starts = [];
+    kids.forEach(function (c, i) { if (c.tagName === 'FIGURE' && kids[i + 1] && kids[i + 1].tagName === 'H3') starts.push(i); });
+    if (starts.length < 3) return;
+    var groups = starts.map(function (st, gi) {
+      var a = st; if (kids[a - 1] && kids[a - 1].classList.contains('blc-anchor')) a--;
+      var end = gi + 1 < starts.length ? starts[gi + 1] : kids.length;
+      if (gi + 1 < starts.length && kids[end - 1] && kids[end - 1].classList.contains('blc-anchor')) end--;
+      return { name: txt(kids[st + 1]), els: kids.slice(a, end), fig: kids[st], h: kids[st + 1] };
+    });
+    var icon = function (n) { return /propert|real estate|invest/i.test(n) ? 'biz' : /company|business|owner/i.test(n) ? 'job' : /manager|executive|professional/i.test(n) ? 'laptop' : /deposit|bank|fund/i.test(n) ? 'bank' : /famil|depend/i.test(n) ? 'fam' : /creative|talent|artist/i.test(n) ? 'star' : /student|graduate/i.test(n) ? 'doc' : 'check'; };
+    var bar = d.createElement('div'); bar.className = 'rt-bar';
+    bar.innerHTML = '<p class="rt-k">Choose your route</p><div class="rt-tabs" role="tablist">' + groups.map(function (g, i) { return '<button type="button" role="tab" class="rt-tab" data-i="' + i + '"><i>' + ic(icon(g.name), 20) + '</i><span>' + esc(g.name) + '</span></button>'; }).join('') + '</div>';
+    w.insertBefore(bar, groups[0].els[0]);
+    groups.forEach(function (g) { g.fig.classList.add('rt-fig'); g.h.classList.add('rt-title'); });
+    // each route's conditions become a self-check: tick what is true for you
+    groups.forEach(function (g) {
+      var list = null; g.els.forEach(function (e) { if (!list && e.tagName === 'UL' && e.classList.contains('blc-check')) list = e; });
+      if (!list) return;
+      var items = [].slice.call(list.children);
+      list.classList.add('rt-cond');
+      items.forEach(function (li) { var lab = d.createElement('label'); lab.innerHTML = '<input type="checkbox"><span class="rt-box"></span><span class="rt-t">' + li.innerHTML + '</span>'; li.innerHTML = ''; li.appendChild(lab); });
+      var out = d.createElement('div'); out.className = 'rt-meter';
+      list.parentNode.insertBefore(out, list.nextSibling);
+      function upd() {
+        var n = list.querySelectorAll('input:checked').length, all = items.length;
+        out.innerHTML = '<div class="rt-mt"><b>' + n + ' of ' + all + '</b> apply to you<i><u style="width:' + (n / all * 100) + '%"></u></i></div>' +
+          (n ? '<a target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hi Brightlink, I checked the ' + g.name + ' Golden Visa route. ' + n + ' of ' + all + ' conditions apply to me. Am I eligible?') + '">Check my eligibility with an advisor →</a>' : '<span>Tick what is true for you.</span>');
+      }
+      list.addEventListener('change', upd); upd();
+    });
+    var cur = -1;
+    function pick(i, scroll) {
+      if (i === cur) return; cur = i;
+      groups.forEach(function (g, j) { g.els.forEach(function (e) { e.hidden = j !== i; e.classList.toggle('rt-on', j === i); }); });
+      [].forEach.call(bar.querySelectorAll('.rt-tab'), function (t, j) { t.classList.toggle('on', j === i); t.setAttribute('aria-selected', j === i); });
+      dispatchEvent(new Event('resize'));
+      if (scroll) scrollTo({ top: bar.getBoundingClientRect().top + scrollY - 100, behavior: 'smooth' });
+    }
+    bar.addEventListener('click', function (e) { var t = e.target.closest('.rt-tab'); if (t) pick(+t.getAttribute('data-i'), true); });
+    // links on the page that point at a route (e.g. "6 ways to qualify" cards) open that route
+    groups.forEach(function (g, i) { g.els.forEach(function (e) { if (e.classList.contains('blc-anchor') && e.id) { [].forEach.call(d.querySelectorAll('a[href="#' + e.id + '"]'), function (a) { a.addEventListener('click', function () { pick(i, false); }); }); } }); });
+    var hashI = -1; groups.forEach(function (g, i) { g.els.forEach(function (e) { if (e.id && '#' + e.id === location.hash) hashI = i; }); });
+    pick(hashI > -1 ? hashI : 0, false);
   });
 })();

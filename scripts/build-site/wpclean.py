@@ -371,7 +371,7 @@ def render_inner(n, ctx, demote=True):
             ps = ''.join('<p>%s</p>' % inline_html(p).strip() for p in ch.find_all(lambda x: x.tag == 'p') if inline_html(p).strip())
             steps.append('<li><h3>%s</h3>%s</li>' % (inline_html(hd).strip() if hd is not None else '', ps))
         return '<ol class="blc-steps">%s</ol>' % ''.join(steps)
-    if 'wp-block-kadence-single-icon' in c or 'wp-block-kadence-icon' in c:
+    if ('wp-block-kadence-single-icon' in c or re.search(r'\bwp-block-kadence-icon\b', c)) and 'iconlist' not in c:
         return ''
     if 'kb-row-layout-wrap' in c or 'wp-block-kadence-rowlayout' in c:
         return row(n, ctx, demote).replace('<!--row-->', '').replace('<!--/row-->', '')
