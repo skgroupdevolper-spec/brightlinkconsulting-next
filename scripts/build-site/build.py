@@ -1614,8 +1614,38 @@ def write(path, html):
     open(os.path.join(d, 'index.html'), 'w').write(html)
 
 
+def unique_titles():
+    """pages that share a title get their own, from their main heading (better for Google)"""
+    import glob
+    files = sorted(glob.glob(os.path.join(EN, '**', 'index.html'), recursive=True))
+    by = {}
+    for f in files:
+        t = re.search(r'<title>([^<]*)</title>', open(f).read())
+        if t:
+            by.setdefault(t.group(1), []).append(f)
+    for title, fs in by.items():
+        if len(fs) < 2:
+            continue
+        fs.sort(key=lambda f: (f.count(os.sep), len(f)))
+        for f in fs[1:]:
+            html = open(f).read()
+            i = html.find('<template id="dc-template">')
+            h = re.search(r'<h1[^>]*>(.*?)</h1>', html if i < 0 else html[:i], flags=re.S)
+            if not h:
+                continue
+            new = re.sub(r'\s+', ' ', plain(h.group(1))).strip()
+            if not new:
+                continue
+            new = H.escape((new if len(new) <= 60 else new[:57].rsplit(' ', 1)[0]) + ' | Brightlink', quote=False)
+            html = html.replace('<title>%s</title>' % title, '<title>%s</title>' % new)
+            html = re.sub(r'(<meta property="og:title" content=")%s(")' % re.escape(title), lambda m: m.group(1) + new + m.group(2), html)
+            open(f, 'w').write(html)
+
+
 def page_meta(path, fallback_title, fallback_desc=''):
     m = dict(seo.get(path) or {})
+    if path == '/articles/':
+        m = {'title': 'UAE Visa & Business Setup Guides | Brightlink Insights', 'description': 'Practical UAE guides on Golden Visas, business setup, company costs, tax, attestation and residency — written by the Brightlink team in Dubai.'}
     if not m.get('title'):
         m['title'] = fallback_title + ' | Brightlink Consulting'
     if not m.get('description'):
@@ -2138,6 +2168,7 @@ def main():
         man.append({'slug': p['slug'], 'path': p['path'], 'title': plain(p['title']), 'excerpt': plain(p.get('excerpt'))[:220], 'cat': u(c0['name']) if c0 else '', 'image': featured(p)})
     json.dump(man, open(os.path.join(OUT, 'posts.json'), 'w'), ensure_ascii=False)
     open(os.path.join(OUT, 'robots.txt'), 'w').write('User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /portal\nAllow: /\n\nSitemap: %s/sitemap.xml\n' % SITE_URL)
+    unique_titles()
     print('pages written', n, 'sitemap urls', sitemap())
 
 
