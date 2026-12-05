@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '105'
+ASSETS_V = '107'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1420,6 +1420,49 @@ def real_rating(html):
     return html
 
 
+def _runtime_list(name):
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public', 'blc', 'dc-runtime.js')).read()
+    m = re.search(r'\b%s: \[(.*?)\n\s*\],' % name, src, flags=re.S)
+    if not m:
+        return []
+    return [dict(re.findall(r"(\w+): '((?:[^'\\]|\\.)*)'", row)) for row in re.findall(r'\{([^{}]*)\}', m.group(1))]
+
+
+def fill_compare(html):
+    """the Mainland / Free Zone / Offshore table shows its real rows (they were only filled by a script that does not run)"""
+    i = html.find('<template id="dc-template">')
+    head = html if i < 0 else html[:i]
+    if 'Mainland vs Free Zone vs' not in head:
+        return html
+    rows = _runtime_list('compare')
+    if not rows:
+        return html
+    def fix(m):
+        tr = m.group(1)
+        out = ''
+        for r in rows:
+            cells = iter([r.get('k', ''), r.get('a', ''), r.get('b', ''), r.get('c', '')])
+            out += re.sub(r'(<td[^>]*>)(</td>)', lambda c: c.group(1) + H.escape(next(cells, ''), quote=False) + c.group(2), tr)
+        return '<tbody>' + out + '</tbody>'
+    if i >= 0:
+        tpl = html[i:]
+        def tfix(m):
+            tr = m.group(1); out = ''
+            for r in rows:
+                out += tr.replace('{{ r.k }}', H.escape(r.get('k', ''), quote=False)).replace('{{ r.a }}', H.escape(r.get('a', ''), quote=False)).replace('{{ r.b }}', H.escape(r.get('b', ''), quote=False)).replace('{{ r.c }}', H.escape(r.get('c', ''), quote=False))
+            return out
+        tpl = re.sub(r'<sc-for list="\{\{ compare \}\}"[^>]*>(.*?)</sc-for>', tfix, tpl, flags=re.S)
+        html = html[:i] + tpl
+    j = head.find('Mainland vs Free Zone vs')
+    k = head.find('<tbody>', j)
+    e = head.find('</tbody>', k)
+    if k < 0 or e < 0:
+        return html
+    seg = head[k:e + 8]
+    new = re.sub(r'<tbody>(<tr.*?</tr>)</tbody>', fix, seg, count=1, flags=re.S)
+    return html[:k] + new + html[e + 8:]
+
+
 def only_needed_scripts(html):
     """each page loads only the widget scripts it actually uses (faster pages)"""
     used = set(re.findall(r'data-3d="([a-z0-9]+)"', prune_template(html)))
@@ -1504,6 +1547,7 @@ def write(path, html):
     html = boot_icon(html)
     html = dedupe_nested(html)
     html = real_rating(html)
+    html = fill_compare(html)
     html = prune_template(html)
     html = keep_dirs(html)
     html = only_needed_scripts(html)
