@@ -23,7 +23,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '90'
+ASSETS_V = '91'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1361,6 +1361,32 @@ def table_labels(html):
     return re.sub(r'<table(?![^>]*data-stack).*?</table>', fix, html, flags=re.S)
 
 
+BOOT_HEAD = ('<style id="bl-boot-css">.bl-boot{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;background:rgba(255,255,255,.9);'
+             '-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;animation:blBootIn .2s .7s forwards}'
+             '.bl-boot i{position:relative;width:76px;height:76px;display:grid;place-items:center}'
+             '.bl-boot i::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #fde2e4;border-top-color:#EB2433;animation:blBootR .8s linear infinite}'
+             '.bl-boot img{width:50px;height:50px;border-radius:14px;animation:blBootP 1.1s ease-in-out infinite}'
+             'html.bl-ready .bl-boot{display:none}html.bl-going .bl-boot{display:grid;animation:blBootIn .2s forwards}'
+             '@keyframes blBootIn{to{opacity:1;pointer-events:auto}}@keyframes blBootR{to{transform:rotate(360deg)}}@keyframes blBootP{50%{transform:scale(.86)}}'
+             '@media (prefers-reduced-motion:reduce){.bl-boot i::before,.bl-boot img{animation:none}}</style>'
+             '<script>(function(){var h=document.documentElement;document.addEventListener("DOMContentLoaded",function(){h.classList.add("bl-ready")});'
+             'addEventListener("pageshow",function(){h.classList.add("bl-ready");h.classList.remove("bl-going")});'
+             'document.addEventListener("click",function(e){if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;'
+             'var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.target==="_blank"||a.hasAttribute("download"))return;'
+             'var u=new URL(a.href,location.href);if(u.origin!==location.origin||(u.pathname===location.pathname&&u.hash))return;'
+             'if(/\\.(pdf|png|jpe?g|webp|svg|zip)$/i.test(u.pathname))return;'
+             'setTimeout(function(){h.classList.add("bl-going")},450)});})();</script>')
+BOOT_BODY = '<div class="bl-boot" aria-hidden="true"><i><img src="/wp-content/uploads/2026/09/cropped-brightlink-consulting-web-icon-192x192.png" alt="" width="50" height="50"></i></div>'
+
+
+def boot_icon(html):
+    """app feel: our icon shows only when a page is slow to come (never on a fast load)"""
+    if 'bl-boot-css' in html:
+        return html
+    html = re.sub(r'(<head[^>]*>)', lambda m: m.group(1) + BOOT_HEAD, html, count=1)
+    return re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + BOOT_BODY, html, count=1)
+
+
 def only_needed_scripts(html):
     """each page loads only the widget scripts it actually uses (faster pages)"""
     used = set(re.findall(r'data-3d="([a-z0-9]+)"', prune_template(html)))
@@ -1442,6 +1468,7 @@ def write(path, html):
     html = clean_words(html)
     html = tile_photos(html)
     html = table_labels(html)
+    html = boot_icon(html)
     html = prune_template(html)
     html = keep_dirs(html)
     html = only_needed_scripts(html)

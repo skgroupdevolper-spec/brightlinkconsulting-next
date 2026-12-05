@@ -29,7 +29,7 @@
   if ('IntersectionObserver' in window && rv.length) {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in', 'bl-in', 'is-in'); io.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -8% 0px' });
+    }, { rootMargin: '0px 0px 12% 0px' });
     [].forEach.call(rv, function (el) { io.observe(el); });
   }
   // phone menu (the template's menu button)
@@ -238,7 +238,7 @@
     d.body.appendChild(w);
     d.documentElement.classList.add('blc-has-dock');
     w.querySelector('.is-main').addEventListener('click', function () {
-      var t = d.querySelector('.w-calc-tab'); if (t) t.click(); else location.href = lp + '/cost-calculator/';
+      var t = d.querySelector('.w-calc-tab'); if (t) t.click(); else location.href = lp + (/golden|visa|residen|famil|depend|invest|retire/i.test(location.pathname) ? '/golden-visa-cost-calculator/' : '/business-setup-cost-calculator-dubai/');
     });
     w.querySelector('.is-chat').addEventListener('click', function () {
       var c = d.getElementById('chatBtn'); if (c) c.click(); else window.open('https://wa.me/971566556645', '_blank', 'noopener');
@@ -311,7 +311,7 @@
         setTimeout(function () { en.target.classList.add('on'); }, (k % 4) * 220);
         io2.unobserve(en.target);
       });
-    }, { rootMargin: '0px 0px -18% 0px' });
+    }, { rootMargin: '0px 0px 12% 0px' });
     steps.forEach(function (x) { io2.observe(x); });
   })();
 
@@ -344,7 +344,7 @@
   (function () {
     if (!d.body.classList.contains('blc-content') || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var hs = [].slice.call(d.querySelectorAll('.blc-sec h2, .blc-hero h1'));
-    var io4 = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('wr-in'); io4.unobserve(en.target); } }); }, { threshold: .3 });
+    var io4 = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('wr-in'); io4.unobserve(en.target); } }); }, { rootMargin: '0px 0px 8% 0px' });
     hs.forEach(function (h) {
       var k = 0;
       (function walk(n) {
@@ -374,7 +374,7 @@
         el.style.transitionDelay = Math.min(sib % 6, 5) * 70 + 'ms';
         el.classList.add('blc-in'); io.unobserve(el);
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    }, { rootMargin: '0px 0px 12% 0px', threshold: 0.08 });
     els.forEach(function (e) {
       var r = e.getBoundingClientRect();
       if (r.top < innerHeight * 0.9) return; // already on screen: leave as it is
@@ -416,7 +416,7 @@
   (function () {
     var cs = [].slice.call(d.querySelectorAll('.blc-chap[data-c]'));
     if (!cs.length || !('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.remove('ch-off'); io.unobserve(en.target); } }); }, { rootMargin: '0px 0px -10% 0px', threshold: 0 });
+    var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.remove('ch-off'); io.unobserve(en.target); } }); }, { rootMargin: '0px 0px 12% 0px', threshold: 0 });
     cs.forEach(function (c) { if (c.getBoundingClientRect().top > innerHeight * .9) { c.classList.add('ch-off'); io.observe(c); } });
   })();
 

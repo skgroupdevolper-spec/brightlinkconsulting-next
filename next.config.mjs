@@ -52,6 +52,8 @@ const nextConfig = {
       { source: `/${L}/golden-visa`, destination: '/:lang/uae-golden-visa', permanent: true },
       { source: `/${L}/dubai-golden-visa`, destination: '/:lang/uae-golden-visa', permanent: true },
       { source: `/${L}/contacts`, destination: '/:lang/contact-us', permanent: true },
+      { source: `/${L}/cost-calculator`, destination: '/:lang/business-setup-cost-calculator-dubai', permanent: false },
+      { source: '/cost-calculator', destination: '/business-setup-cost-calculator-dubai/', permanent: false },
     ];
   },
   // Let's Encrypt SSL check files (free https certificate on xCloud / VPS)

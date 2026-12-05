@@ -22,7 +22,7 @@ TABS = [
             ('Business Bank Account', '/services/corporate-bank-account-opening-uae/', ''),
             ('Office Setup', '/services/office-space-solutions/', ''),
         ]),
-    ], ('Setup cost', 'What will your company cost?', 'Pick the emirate, licence and visas — see the full price in one minute, before you speak to anyone.', ('Free', 'Estimate'), ('2 min', 'To answer'), 'Open the calculator', '/cost-calculator/')),
+    ], ('Setup cost', 'What will your company cost?', 'Pick the emirate, licence and visas — see the full price in one minute, before you speak to anyone.', ('Free', 'Estimate'), ('2 min', 'To answer'), 'Open the calculator', '/business-setup-cost-calculator-dubai/')),
     ('visa', 'Visa & Immigration', 'passport', [
         ('Residency & work', 'calendar', [
             ('UAE Residence Visa', '/services/uae-residence-visa/', ''),

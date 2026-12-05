@@ -2069,3 +2069,23 @@ body:is(.pv-2,.pv-5) .blc-hero .hx-photo.hx-draw .ill{max-height:min(460px,56vh)
  .lib-detail .lib-cta{position:sticky;bottom:-14px;background:linear-gradient(180deg,rgba(24,10,13,0),rgba(24,10,13,.96) 30%);padding:12px 0 6px;margin-top:10px}
  .lib-detail .lib-pages{margin-top:10px!important}
 }
+
+/* quick response: everything appears fast as you scroll (short, snappy motion, no blur) */
+.blc-anim{transition-duration:.38s!important;filter:none!important;transition-delay:0s!important}
+.blc-anim:not(.blc-in){transform:translateY(16px)!important}
+.m3{transform:perspective(1100px) translateY(22px) rotateX(10deg) scale(.98)}
+.m3.m3-in{transition:opacity .35s ease var(--m3d,0ms),transform .5s cubic-bezier(.16,1,.3,1) var(--m3d,0ms)}
+.mw-h .mw{filter:none;transform:translateY(.35em) rotateX(-35deg)}
+.mw-h.mw-in .mw{transition:opacity .28s ease var(--mwd),transform .4s cubic-bezier(.16,1,.3,1) var(--mwd)}
+.bl-rv{transition-duration:.4s!important;transition-delay:0s!important}
+.ill-on *,.blc-ill *{animation-duration:min(var(--d,1s),1s)}
+/* scroll-linked appearances finish as soon as the element enters the screen */
+@supports (animation-timeline:view()){
+ .bl-rv{animation-range:entry 0% entry 55%!important}
+ .ph-aud .pa-txt>*{animation-range:entry 0% entry 60%!important}
+ .bl-count{animation-range:entry 0% entry 70%!important}
+ .bl-drawp{animation-range:entry 0% cover 30%!important}
+}
+.ch-off{transition-duration:.4s!important}
+.ch-off,.pv-6 .blc-chap.ch-off,.ch-off:nth-of-type(odd),.ch-off:nth-of-type(even){transform:translateY(18px)!important}
+.wr{filter:none!important;transition-duration:.3s!important;transition-delay:calc(var(--i,0) * 22ms)!important}
