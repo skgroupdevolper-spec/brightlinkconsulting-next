@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '122'
+ASSETS_V = '124'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1527,6 +1527,34 @@ OFFICE_MAP = """<div class="om3" data-om3>
 </div>"""
 
 
+CONTACT_WAYS = [
+    ('https://wa.me/971566556645', 'wa', 'WhatsApp', 'Fastest reply, usually within the hour.', '+971 56 655 6645',
+     '<path d="M3.5 20.5 5 16a8.5 8.5 0 1 1 3.2 3.1z"/><path d="M9 8.5c.2 2.8 2.6 5.3 5.5 5.6l1.3-1.3 2 .9-.4 1.8c-4.8.3-8.9-3.7-8.7-8.6l1.8-.4.9 2z"/>'),
+    ('mailto:info@brightlinkconsulting.ae', 'em', 'Email us', 'For all general enquiries.', 'info@brightlinkconsulting.ae',
+     '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>'),
+    ('mailto:visa@brightlinkconsulting.ae', 'vi', 'Visa enquiries', 'Golden Visa questions and documents.', 'visa@brightlinkconsulting.ae',
+     '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>'),
+    ('https://t.me/brightlinkgroup', 'tg', 'Telegram', 'Message us on Telegram anytime.', 't.me/brightlinkgroup',
+     '<path d="m21 4-18 7 6 2 2 6 3-4 5 4z"/><path d="m9 13 8-6"/>'),
+]
+
+
+def contact_ways():
+    cards = ''.join(
+        '<a class="cw-card cw-%s" href="%s"%s><span class="cw-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg></span>'
+        '<span class="cw-go" aria-hidden="true">→</span><b>%s</b><small>%s</small><span class="cw-v">%s</span></a>'
+        % (k, h, '' if h.startswith('mailto') else ' target="_blank" rel="noopener"', ic, t, sub, v) for h, k, t, sub, v, ic in CONTACT_WAYS)
+    return '<div class="cw-grid">' + cards + '</div>'
+
+
+def contact_cards(html, path):
+    """contact page: the four ways to reach us as clean cards (no office landline)"""
+    if path.strip('/').lower() != 'contact-us':
+        return html
+    html = re.sub(r'<a href="https://wa\.me/971566556645" class="bl-card".*?t\.me/brightlinkgroup</b></span>\s*</a>', lambda m: contact_ways(), html, flags=re.S)
+    return re.sub(r'<sc-for list="\{\{ channels \}\}".*?</sc-for>', lambda m: contact_ways(), html, flags=re.S)
+
+
 def footer_fix(html):
     """office landline taken off the footer; the address opens our exact Google Maps pin"""
     html = re.sub(r'<a href="tel:\+97146121810"(?:(?!<a ).)*?OFFICE</span><b>\+971 4 612 1810</b></span></a>\s*', '', html, flags=re.S)
@@ -1742,6 +1770,7 @@ def write(path, html):
     html = hide_uncategorized(html)
     html = office_map(html, path)
     html = footer_fix(html)
+    html = contact_cards(html, path)
     html = prune_template(html)
     html = static_reviews(html, path)
     html = static_extras(html, path)

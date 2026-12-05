@@ -42,7 +42,7 @@
       <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:4%">
       <span class="dbk-ck">OUR OFFICE</span><span class="dbk-ct">Crystal Tower, Business Bay</span>
       <span class="dbk-cs" style="line-height:1.6">Office M08-27, M1 Floor, Millennium Central, Al Asayel Street, Business Bay, Dubai</span>
-      <dl class="dbk-dl" style="margin-top:6%"><dt>Hours</dt><dd>Mon–Sat · 9–6</dd><dt>Phone</dt><dd>+971 4 612 1810</dd><dt>WhatsApp</dt><dd>+971 56 655 6645</dd><dt>Email</dt><dd>visa@brightlinkconsulting.ae</dd></dl></div>
+      <dl class="dbk-dl" style="margin-top:6%"><dt>Hours</dt><dd>Mon–Sat · 9–6</dd><dt>WhatsApp</dt><dd>+971 56 655 6645</dd><dt>Email</dt><dd>visa@brightlinkconsulting.ae</dd></dl></div>
       ${foot('CONTACT')}</div>`;
   }
   function verify(n) {

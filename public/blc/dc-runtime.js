@@ -300,7 +300,6 @@ class Component extends DCLogic {
       ],
       channels: [
         { k: 'WHATSAPP', v: '+971 56 655 6645', href: 'https://wa.me/971566556645', icon: 'M4 5h16v11H9l-5 4V5Z', bg: 'linear-gradient(140deg, #3ee07a, #139c4b)' },
-        { k: 'OFFICE PHONE', v: '+971 4 612 1810', href: 'tel:+97146121810', icon: 'M5 3.5h3.5l1.8 4.5-2.3 1.5a11 11 0 0 0 6.5 6.5l1.5-2.3 4.5 1.8V19a1.5 1.5 0 0 1-1.5 1.5C10.6 20.5 3.5 13.4 3.5 5A1.5 1.5 0 0 1 5 3.5Z', bg: 'linear-gradient(140deg, #ff5c68, #C4121F)' },
         { k: 'EMAIL', v: 'visa@brightlinkconsulting.ae', href: 'mailto:visa@brightlinkconsulting.ae', icon: 'M3 5h18v14H3zM4 7l8 6 8-6', bg: 'linear-gradient(140deg, #4a3f43, #141012)' },
         { k: 'TELEGRAM', v: 't.me/brightlinkgroup', href: 'https://t.me/brightlinkgroup', icon: 'm21 4-3 16-6-5-3 3v-5l9-8-11 6-4-1.5L21 4Z', bg: 'linear-gradient(140deg, #5ab8ef, #1f7fc4)' }
       ],
