@@ -7,6 +7,11 @@
   var hero = d.querySelector('.sh-hero'), page = hero && hero.parentElement;
   if (!page || page.querySelector('.v2-stats')) return;
   var WA = 'https://wa.me/971566556645?text=';
+  /* every page gets its own look: 6 styles, chosen per page so neighbours differ */
+  var FIX = { '/services/trade-license-renewal/': 1, '/golden-visa/abu-dhabi-golden-visa/': 3 };
+  var hsh = 0; for (var q = 0; q < p.length; q++) hsh = (hsh * 31 + p.charCodeAt(q)) >>> 0;
+  var V = FIX[p] != null ? FIX[p] : hsh % 6;
+  b.classList.add('v2s-' + V);
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function ic(path, s) { return '<svg viewBox="0 0 24 24" width="' + (s || 22) + '" height="' + (s || 22) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>'; }
   function sec(cls, inner) { var s = d.createElement('section'); s.className = 'v2 ' + cls; s.innerHTML = '<div class="v2-in">' + inner + '</div>'; return s; }
@@ -31,6 +36,11 @@
   var who = sec('v2-who', '<div class="v2-head"><p class="v2-k">Who it’s for</p><h2>Is this service <em>right for you?</em></h2><p>If one of these sounds like you, we can take it from here.</p></div><div class="v2-who-g">' +
     WHO.map(function (w, i) { return '<article><span class="v2-n">0' + (i + 1) + '</span><i>' + ic(w[2], 24) + '</i><h3>' + esc(w[0]) + '</h3><p>' + esc(w[1]) + '</p><a target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hi Brightlink, about ' + title + ': ' + w[0] + '. Can you help?') + '">This is me →</a></article>'; }).join('') + '</div>');
 
+  if (V === 4) [].forEach.call(who.querySelectorAll('.v2-who-g article'), function (a) {
+    var bk = d.createElement('div'); bk.className = 'wb'; [a.querySelector('p'), a.querySelector('a')].forEach(function (n) { bk.appendChild(n); });
+    var fr = d.createElement('div'); fr.className = 'wf'; [].slice.call(a.childNodes).forEach(function (n) { fr.appendChild(n); }); fr.insertAdjacentHTML('beforeend', '<small>Tap to see more ↻</small>');
+    a.appendChild(fr); a.appendChild(bk); a.tabIndex = 0; a.addEventListener('click', function (e) { if (!e.target.closest('a')) a.classList.toggle('flip'); });
+  });
   /* 4. risk section with a ticking 3D watch */
   var RISK = {
     biz: ['What happens if you wait?', ['Government fines start to build up after expiry.', 'Bank, visa and tenancy services can be blocked.', 'Clients, contracts and tenders can be lost.']],
@@ -38,12 +48,26 @@
     tax: ['The cost of missing a deadline', ['Late registration and late filing carry penalties.', 'Unpaid tax keeps adding penalties each month.', 'Late filers are more likely to be audited.']],
     doc: ['Why getting it right first time matters', ['A rejected document means starting again.', 'Job offers and university places can lapse while you wait.', 'Repeat attestation means paying the fees twice.']]
   }[kind];
+  var RK = { biz: ['Fines', 'Blocked', 'Lost deals'], visa: ['Overstay', 'Travel ban', 'Family'], tax: ['Penalty', 'Interest', 'Audit'], doc: ['Rejected', 'Delay', 'Fees twice'] }[kind];
+  var now = new Date(), MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][now.getMonth()];
+  var VIS = [null,
+    /* 1: 3D card stack that fans out on scroll */
+    '<div class="v2-vis v2-stack" aria-hidden="true">' + RK.map(function (r, i) { return '<div class="sk sk' + i + '"><i>' + ic([I.alert, I.lock, I.clock][i], 22) + '</i><b>' + esc(r) + '</b><span>Risk 0' + (i + 1) + '</span></div>'; }).join('') + '</div>',
+    /* 2: gauge needle swings to red */
+    '<div class="v2-vis v2-gauge" aria-hidden="true"><svg viewBox="0 0 220 130"><defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#22c55e"/><stop offset=".5" stop-color="#f5a524"/><stop offset="1" stop-color="#EB2433"/></linearGradient></defs><path d="M20 115a90 90 0 0 1 180 0" fill="none" stroke="#eee3e5" stroke-width="18" stroke-linecap="round"/><path class="gg-arc" d="M20 115a90 90 0 0 1 180 0" fill="none" stroke="url(#gg)" stroke-width="18" stroke-linecap="round" pathLength="100"/></svg><div class="gg-n"><b></b></div><span class="gg-l">Risk level</span><div class="gg-tags">' + RK.map(function (r) { return '<em>' + esc(r) + '</em>'; }).join('') + '</div></div>',
+    /* 3: 3D flip calendar */
+    '<div class="v2-vis v2-cal" aria-hidden="true"><div class="cal"><div class="cal-t">' + MON + '</div><div class="cal-d"><b>' + now.getDate() + '</b><div class="cal-f"><b>' + now.getDate() + '</b></div></div><div class="cal-r"><span></span><span></span></div></div><div class="cal-tags">' + RK.map(function (r, i) { return '<em class="c' + i + '">' + ic(I.alert, 14) + esc(r) + '</em>'; }).join('') + '</div></div>',
+    /* 4: countdown ring */
+    '<div class="v2-vis v2-ring" aria-hidden="true"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" fill="none" stroke="#f1e3e5" stroke-width="12"/><circle class="rg" cx="100" cy="100" r="86" fill="none" stroke="#EB2433" stroke-width="12" stroke-linecap="round" pathLength="100" transform="rotate(-90 100 100)"/></svg><div class="rg-c"><b>30</b><span>days left</span></div><div class="rg-dots">' + RK.map(function (r, i) { return '<em class="d' + i + '">' + esc(r) + '</em>'; }).join('') + '</div></div>',
+    /* 5: rotating 3D cube */
+    '<div class="v2-vis v2-cube" aria-hidden="true"><div class="cb">' + RK.concat(['Act now', 'Stay safe', 'Brightlink']).map(function (r, i) { return '<div class="f f' + i + '">' + ic([I.alert, I.lock, I.clock, I.rocket, I.shield, I.star][i], 26) + '<b>' + esc(r) + '</b></div>'; }).join('') + '</div><div class="cb-sh"></div></div>'][V];
   var ticks = ''; for (var t = 0; t < 60; t++) ticks += '<i style="transform:rotate(' + t * 6 + 'deg)"' + (t % 5 ? '' : ' class="h"') + '></i>';
   var risk = sec('v2-risk', '<div class="v2-watch" aria-hidden="true"><div class="v2-wf">' + ticks + '<b class="wh"></b><b class="wm"></b><b class="ws"></b><em></em><span class="v2-wl">ACT IN TIME</span></div><span class="v2-tag t1">' + ic(I.alert, 14) + 'Deadline</span><span class="v2-tag t2">' + ic(I.clock, 14) + 'Ticking</span><span class="v2-tag t3">' + ic(I.lock, 14) + 'Blocked</span></div>' +
     '<div class="v2-rt"><p class="v2-k">The wake-up call</p><h2>' + esc(RISK[0]) + '</h2><ul>' + RISK[1].map(function (r) { return '<li><i>' + ic(I.alert, 18) + '</i>' + esc(r) + '</li>'; }).join('') + '</ul><a class="v2-btn" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hi Brightlink, I need help with ' + title + ' before a deadline.') + '">Sort it out now <span>→</span></a></div>');
   function tick() { var n = new Date(), s = n.getSeconds(), m = n.getMinutes(), h = n.getHours() % 12; var f = risk.querySelector('.v2-wf'); f.querySelector('.ws').style.transform = 'rotate(' + s * 6 + 'deg)'; f.querySelector('.wm').style.transform = 'rotate(' + (m * 6 + s * .1) + 'deg)'; f.querySelector('.wh').style.transform = 'rotate(' + (h * 30 + m * .5) + 'deg)'; }
-  tick(); setInterval(tick, 1000);
-  risk.addEventListener('mousemove', function (e) { var w = risk.querySelector('.v2-watch'), r = w.getBoundingClientRect(); w.style.setProperty('--rx', ((e.clientY - r.top) / r.height - .5) * -14 + 'deg'); w.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 18 + 'deg'); });
+  if (VIS) { var ow = risk.querySelector('.v2-watch'); ow.insertAdjacentHTML('afterend', VIS); ow.remove(); }
+  else { tick(); setInterval(tick, 1000); }
+  risk.addEventListener('mousemove', function (e) { var w = risk.querySelector('.v2-watch,.v2-vis'), r = w.getBoundingClientRect(); w.style.setProperty('--rx', ((e.clientY - r.top) / r.height - .5) * -14 + 'deg'); w.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 18 + 'deg'); });
 
   /* numbered step grids become the same scroll timeline */
   [].forEach.call(page.querySelectorAll('.blc-vsteps'), function (vs) {
@@ -119,7 +143,17 @@
     show(0);
     d.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('.tc a'); if (!a) return; var tgt = d.getElementById(a.getAttribute('href').slice(1)); if (!tgt) return; guide.forEach(function (g, j) { if (g.contains(tgt)) show(j); }); }, true);
   }
-  var order = [hero].concat(kids.filter(function (c) { return c.matches && c.matches('.tc-inline-sec'); }), [stats, auth], tools, [who, risk], process, quote, gbox ? [gbox] : [], faq, reviews, cta, tail);
+  var G = gbox ? [gbox] : [];
+  var MID = [
+    [tools, [who, risk], process, quote, G],
+    [[who], tools, process, [risk], quote, G],
+    [[risk], tools, [who], process, G, quote],
+    [tools, process, [who, risk], G, quote],
+    [[who, risk], tools, process, quote, G],
+    [process, tools, [risk, who], quote, G]][V];
+  var TOP = V === 2 ? [stats] : V === 5 ? [auth, stats] : [stats, auth];
+  var mid = [].concat.apply([], MID); if (V === 2) mid.splice(2, 0, auth);
+  var order = [hero].concat(kids.filter(function (c) { return c.matches && c.matches('.tc-inline-sec'); }), TOP, mid, faq, reviews, cta, tail);
   order.forEach(function (n) { page.appendChild(n); });
   b.classList.add('v2-on');
 
@@ -131,9 +165,68 @@
     [].forEach.call(page.querySelectorAll(REV), function (el, i) {
       var r = el.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) return;
       var sib = el.parentNode ? [].indexOf.call(el.parentNode.children, el) : i;
-      el.classList.add('v2-rv', 'v2-fly', ['fl-l', 'fl-u', 'fl-r', 'fl-f'][sib % 4]); el.style.setProperty('--d', (sib % 6) * 90 + 'ms'); io.observe(el);
+      el.classList.add('v2-rv', 'v2-fly', [['fl-l', 'fl-u', 'fl-r', 'fl-f'][sib % 4], 'fl-f', 'fl-z', sib % 2 ? 'fl-r' : 'fl-l', 'fl-u', 'fl-s'][V]); el.style.setProperty('--d', (sib % 6) * 90 + 'ms'); io.observe(el);
     });
   }
+
+  /* process timelines take a different form per page style */
+  var PM = ['vert', 'phase', 'cards', 'zig', 'phase', 'cards'][V];
+  function stTitle(it, i) { var h = it.querySelector('h3,h4,h5,strong'); var t = h ? h.textContent : (it.textContent || ''); t = t.replace(/\s+/g, ' ').replace(/^(step\s*\d+[:.\-–]?\s*)/i, '').trim(); if (!h) t = t.split(' ').slice(0, 5).join(' '); return t.length > 48 ? t.slice(0, 46).replace(/\s\S*$/, '') + '…' : t; }
+  function autoRun(root, n, show) {
+    var cur = 0, timer = null, hold = false, seen = false;
+    function next() { if (!hold && seen) show((cur + 1) % n); }
+    function arm() { clearInterval(timer); timer = setInterval(next, 4800); }
+    root.addEventListener('mouseenter', function () { hold = true; root.classList.add('hold'); });
+    root.addEventListener('mouseleave', function () { hold = false; root.classList.remove('hold'); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; root.classList.toggle('run', seen); }, { threshold: .35 }).observe(root);
+    arm(); return function (i) { cur = i; arm(); };
+  }
+  [].slice.call(page.querySelectorAll('.tl-list')).forEach(function (tl) {
+    var items = [].slice.call(tl.children).filter(function (c) { return c.classList.contains('tl-item'); }), n = items.length;
+    if (n < 3) return;
+    if (PM === 'zig') { tl.classList.add('tl-zig'); return; }
+    if (PM === 'vert') return;
+    var titles = items.map(stTitle), bodies = items.map(function (it) { var b0 = it.querySelector('.tl-b') || it; var h = b0.querySelector('h3,h4,h5'); if (h && h.parentNode === b0) h.remove(); return b0; });
+    var box = d.createElement('div');
+    if (PM === 'phase') {
+      box.className = 'tl-ph';
+      box.innerHTML = '<div class="ph-rail"><div class="ph-track"><div class="ph-line"><i></i></div>' + titles.map(function (t, i) { return '<button type="button" class="ph-dot"><span class="ph-day">Step ' + (i + 1) + '</span><span class="ph-c"><em>' + (i + 1) + '</em></span><small>Phase ' + (i + 1) + '</small><b>' + esc(t) + '</b></button>'; }).join('') + '</div></div>' +
+        '<div class="ph-card"><div class="ph-hd"><span class="ph-k"></span><span class="ph-big"></span></div><h3 class="ph-t"></h3><div class="ph-b"></div><div class="ph-ft"><button type="button" class="ph-p" aria-label="Previous step">←</button><div class="ph-prog"><i></i></div><button type="button" class="ph-n" aria-label="Next step">→</button></div></div>';
+      var dots = [].slice.call(box.querySelectorAll('.ph-dot')), card = box.querySelector('.ph-card'), pb = box.querySelector('.ph-b'), go;
+      var showP = function (i) {
+        dots.forEach(function (x, j) { x.classList.toggle('on', j === i); x.classList.toggle('done', j < i); });
+        box.querySelector('.ph-line i').style.width = (n > 1 ? i / (n - 1) * 100 : 0) + '%';
+        box.querySelector('.ph-k').textContent = 'Step ' + (i + 1) + ' of ' + n; box.querySelector('.ph-big').textContent = (i < 9 ? '0' : '') + (i + 1);
+        box.querySelector('.ph-t').textContent = titles[i];
+        pb.innerHTML = ''; [].slice.call(bodies[i].childNodes).forEach(function (c) { pb.appendChild(c.cloneNode(true)); }); [].forEach.call(pb.querySelectorAll('*'), function (x) { x.classList.remove('blc-anim', 'm3', 'm3-in', 'v2-rv', 'v2-fly', 'mw-h', 'blc-in'); x.removeAttribute('style'); });
+        card.classList.remove('ph-in'); void card.offsetWidth; card.classList.add('ph-in');
+        var rail = box.querySelector('.ph-rail'), dt = dots[i]; if (rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: dt.offsetLeft - rail.clientWidth / 2 + dt.offsetWidth / 2, behavior: 'smooth' });
+        go && go(i);
+      };
+      dots.forEach(function (x, i) { x.addEventListener('click', function () { showP(i); }); });
+      box.querySelector('.ph-p').addEventListener('click', function () { var i = dots.findIndex(function (x) { return x.classList.contains('on'); }); showP((i - 1 + n) % n); });
+      box.querySelector('.ph-n').addEventListener('click', function () { var i = dots.findIndex(function (x) { return x.classList.contains('on'); }); showP((i + 1) % n); });
+      tl.parentNode.replaceChild(box, tl); go = autoRun(box, n, showP); showP(0);
+    } else {
+      box.className = 'tl-cards';
+      box.innerHTML = '<div class="tc-line"><i></i><b></b></div><div class="tc-row">' + items.map(function (it, i) {
+        var txt = (bodies[i].textContent || '').replace(/\s+/g, ' ').trim();
+        return '<article class="tc-card" tabindex="0"><span class="tc-ghost">' + (i < 9 ? '0' : '') + (i + 1) + '</span><div class="tc-top"><i>' + ic([I.chat, I.doc, I.biz, I.shield, I.clock, I.rocket, I.star, I.lock][i % 8], 20) + '</i><small>Step ' + (i < 9 ? '0' : '') + (i + 1) + '</small></div><h3>' + esc(titles[i]) + '</h3><p>' + esc(txt.length > 170 ? txt.slice(0, 166).replace(/\s\S*$/, '') + '…' : txt) + '</p><span class="tc-chip">' + ic(I.shield, 13) + (i === n - 1 ? 'Done and handed over' : 'Handled by your advisor') + '</span><span class="tc-bar"></span></article>';
+      }).join('') + '</div><p class="tc-hint">Hover a step to focus it · moves on by itself</p>';
+      var cards = [].slice.call(box.querySelectorAll('.tc-card')), row = box.querySelector('.tc-row'), goC;
+      var showC = function (i) {
+        cards.forEach(function (c, j) { c.classList.toggle('on', j === i); c.classList.toggle('done', j < i); });
+        var c = cards[i], rr = row.getBoundingClientRect(), cr = c.getBoundingClientRect();
+        if (row.scrollWidth > row.clientWidth + 4) row.scrollTo({ left: c.offsetLeft - row.clientWidth / 2 + c.offsetWidth / 2, behavior: 'smooth' });
+        setTimeout(function () { var rr2 = box.getBoundingClientRect(), cr2 = c.getBoundingClientRect(), x = cr2.left - rr2.left + cr2.width / 2; box.querySelector('.tc-line i').style.width = x + 'px'; box.querySelector('.tc-line b').style.left = x + 'px'; }, row.scrollWidth > row.clientWidth + 4 ? 420 : 0);
+        goC && goC(i);
+      };
+      cards.forEach(function (c, i) { c.addEventListener('mouseenter', function () { showC(i); }); c.addEventListener('click', function () { showC(i); }); c.addEventListener('focus', function () { showC(i); }); });
+      row.addEventListener('scroll', function () { var c = cards.filter(function (x) { return x.classList.contains('on'); })[0]; if (!c) return; var rr2 = box.getBoundingClientRect(), cr2 = c.getBoundingClientRect(), x = Math.max(0, Math.min(rr2.width, cr2.left - rr2.left + cr2.width / 2)); box.querySelector('.tc-line i').style.width = x + 'px'; box.querySelector('.tc-line b').style.left = x + 'px'; }, { passive: true });
+      tl.parentNode.replaceChild(box, tl); goC = autoRun(box, n, showC); showC(0);
+      addEventListener('resize', function () { var i = cards.findIndex(function (x) { return x.classList.contains('on'); }); if (i > -1) showC(i); });
+    }
+  });
 
   /* timelines: the line fills as you scroll, passed steps turn into ticks */
   var tls = [].slice.call(page.querySelectorAll('.tl-list'));
@@ -165,6 +258,12 @@
           (function f(now) { var k = Math.min(1, (now - t0) / 1200), e = 1 - Math.pow(1 - k, 3); el.textContent = (to * e).toFixed(dec) + m[2]; if (k < 1) requestAnimationFrame(f); })(t0); });
       }, { threshold: .4 }); so.observe(stats);
     }
+    /* quote form: spinning round stamp and a tilted badge */
+    var fm = hero.querySelector('.sh-form');
+    if (fm && !fm.querySelector('.sh-stamp')) {
+      var STX = 'FREE QUOTE • NO OBLIGATION • REPLY IN 1 HOUR • ';
+      fm.insertAdjacentHTML('beforeend', '<div class="sh-stamp" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><path id="stp' + V + '" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0"/></defs><text><textPath href="#stp' + V + '">' + STX + '</textPath></text></svg><i>' + ic(I.shield, 18) + '</i></div><div class="sh-badge" aria-hidden="true">' + ic(I.lock, 14) + '<span><small>100%</small>Private &amp; free</span></div>');
+    }
     /* hero: floating 3D shapes that drift with mouse and scroll */
     if (!hero.querySelector('.sh-3d')) {
       var fl = document.createElement('div'); fl.className = 'sh-3d'; fl.setAttribute('aria-hidden', 'true');
@@ -190,6 +289,7 @@
     function litUpd() {
       var vh = innerHeight, de = d.documentElement;
       de.style.setProperty('--sp', Math.min(1, scrollY / Math.max(1, de.scrollHeight - vh)).toFixed(3));
+      var rr = risk.getBoundingClientRect(); risk.style.setProperty('--k', Math.max(0, Math.min(1, (vh - rr.top) / (vh * .9))).toFixed(3)); var kk = Math.max(0, Math.min(1, (vh - rr.top) / (vh * .9))); var gb = risk.querySelector('.gg-n b'); if (gb) gb.textContent = Math.round(kk * 92) + '%'; var rb = risk.querySelector('.rg-c b'); if (rb) rb.textContent = Math.max(1, Math.round(30 * (1 - kk)));
       secs.forEach(function (c) { var r = c.getBoundingClientRect(), on = r.top < vh * .6 && r.bottom > vh * .4; if (on !== c.classList.contains('v2-lit')) c.classList.toggle('v2-lit', on); });
       if (flyLeft.length) flyLeft = flyLeft.filter(function (e) { if (e.classList.contains('v2-in-v')) return false; var r = e.getBoundingClientRect(); if (r.height && r.top < vh * .95 && r.bottom > 0) { e.classList.add('v2-in-v'); return false; } return true; });
     }
