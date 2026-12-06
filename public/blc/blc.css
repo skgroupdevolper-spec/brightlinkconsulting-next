@@ -4837,3 +4837,28 @@ html body.blc .bl-page ul.wire-tree>li::before{content:""!important;display:bloc
 html body.blc .bl-page ul.wire-tree>li::after{top:50%!important}
 html body .sh-hero .sh-in,html body .sh-hero .sh-in>*{opacity:1!important}
 @media (min-width:1200px){html body.blc.v2-on[class*=pv-] .bl-page .blc-sec .faq-o3>h2{max-width:calc(100% - 300px)!important}}
+/* ===================== v201 ===================== */
+/* sticky stacked cards work again inside topics */
+html body .v2-gp{overflow:clip!important}
+html body .v2-gp>section,html body .v2-pane{overflow:visible!important}
+/* stacked card colours: black-to-red, all text white */
+body.blc-content .blc-stack>.blc-card:nth-child(3n+2){background:linear-gradient(135deg,#1a1214 0%,#4a0a12 55%,#b80f1c 100%)!important;box-shadow:0 30px 60px -30px rgba(120,20,30,.6)!important}
+body.blc-content .blc-stack>.blc-card:nth-child(3n+2)::before,body.blc-content .blc-stack>.blc-card:nth-child(3n+2) *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+body.blc-content .blc-stack>.blc-card:nth-child(3n+2)::before{opacity:.75}
+body.blc-content .blc-stack>.blc-card:nth-child(3n+2) .v2-ph::after{background:linear-gradient(90deg,#fff,rgba(255,255,255,.3))!important}
+body.blc-content .blc-stack>.blc-card{transition:transform .5s cubic-bezier(.16,1,.3,1),box-shadow .5s!important}
+body.blc-content .blc-stack>.blc-card:hover{transform:translateY(-4px) rotate(-.4deg)!important}
+/* a single long list item spans the full row */
+html body.blc .bl-page ul>li:only-child{grid-column:1/-1!important;max-width:none!important;width:auto!important}
+html body.blc .bl-page ul.leaf-list>li:only-child{width:100%!important;align-self:stretch!important}
+/* section labels follow the heading alignment */
+html body .v2-pane p.blc-c{text-align:center!important}
+html body.blc .bl-page .v2-gp .blc-cols:has(>.blc-stick){display:block!important}
+html body.blc .bl-page .v2-gp .blc-cols>.blc-stick{position:static!important;order:0!important;margin-bottom:18px}
+html body.blc .bl-page .v2-gp .blc-cols:has(>.blc-stick)>.blc-col{width:auto!important;max-width:none!important}
+html body.blc .bl-page .v2-gp .blc-cols:has(>.blc-stick){display:flex!important;flex-direction:column}
+html body.blc .bl-page .v2-gp .blc-cols>.blc-stick{height:auto!important;min-height:0!important;padding:0!important}html body.blc .bl-page .v2-gp .blc-cols>.blc-stick h2{max-width:none!important}
+html body .v2-gp .v2-rv.v2-fly,html body .tsw-panel .v2-rv.v2-fly{opacity:1!important;transform:none!important;filter:none!important}
+html body.blc .bl-page .v2-gp .blc-cols:has(>.blc-stick)>*{width:100%!important;min-width:0!important;flex:none!important;align-self:stretch!important}
+/* stacked highlight card uses the soft CTA gradient */
+body.blc-content .blc-stack>.blc-card:nth-child(3n+2){background:radial-gradient(600px 300px at 15% 0%,rgba(255,255,255,.28),transparent 60%),linear-gradient(135deg,#ff5f6d 0%,#f0303f 45%,#e11d2a 75%,#c8182a 100%)!important;box-shadow:0 30px 60px -30px rgba(235,36,51,.6)!important}
