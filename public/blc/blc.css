@@ -3014,3 +3014,60 @@ body.blc-content:is(.pv-2,.pv-5) .blc-hero .hx-photo img{width:100%!important;he
 .rt-mt i{width:140px;height:6px;border-radius:9px;background:#efe3e5;overflow:hidden}.rt-mt u{display:block;height:100%;background:#EB2433;transition:width .3s}
 .rt-meter a{font-weight:800;color:#C4121F;text-decoration:none;font-size:14px}.rt-meter span{font-size:13.5px;color:#8b8084}
 .rt-cond{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))!important}.rt-cond li{grid-column:auto!important;max-width:none!important}
+/* ===== price comparison ===== */
+.pk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:stretch;margin:24px 0 8px;max-width:1180px}
+.blc-narrow:has(.pk-grid){max-width:1180px!important}
+.pk-card{position:relative;display:flex;flex-direction:column;padding:26px 24px 22px;border-radius:24px;background:#fff;border:1px solid #f1e3e5;transition:transform .3s,box-shadow .3s}
+.pk-card:hover{transform:translateY(-4px);box-shadow:0 26px 50px -36px rgba(120,20,30,.45)}
+.pk-hot{background:#141012;border-color:#141012;color:#fff}
+.pk-hot *{-webkit-text-fill-color:currentColor}
+.pk-tag{position:absolute;top:-12px;left:24px;background:#EB2433;color:#fff;font:800 11px/1 Geist,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:7px 12px;border-radius:99px}
+.pk-card h3{font-size:22px!important;margin:0!important;color:inherit!important}
+.pk-from{margin:14px 0 0!important;font-size:12.5px;color:#8b8084!important;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.pk-hot .pk-from{color:rgba(255,255,255,.6)!important}
+.pk-price{margin:2px 0 16px!important;font:800 40px/1.05 Geist,sans-serif;letter-spacing:-.03em;color:inherit!important}
+.pk-price small{font-size:15px;font-weight:700;color:#C4121F}
+.pk-hot .pk-price small{color:#ff8a94}
+.pk-card ul{list-style:none;margin:0 0 20px;padding:16px 0 0;border-top:1px solid #f1e8e9;display:grid;gap:9px;flex:1}
+.pk-hot ul{border-top-color:rgba(255,255,255,.12)}
+.pk-card li{position:relative;padding-left:24px;font-size:14.5px;line-height:1.4;color:inherit}
+.pk-card li:before{content:"✓";position:absolute;left:0;top:0;width:17px;height:17px;border-radius:50%;background:#fdecee;color:#C4121F;font:900 10px/17px Geist,sans-serif;text-align:center}
+.pk-hot li:before{background:rgba(235,36,51,.25);color:#ff9aa2}
+.pk-card li.pk-plus{font-weight:700}
+.pk-go{display:block;text-align:center;padding:13px;border-radius:999px;background:#EB2433;color:#fff!important;font-weight:800;text-decoration:none!important}
+.pk-card:not(.pk-hot) .pk-go{background:#141012}
+.pk-wa{display:block;text-align:center;margin-top:10px;font-size:13.5px;font-weight:700;color:#C4121F!important;text-decoration:none!important}
+.pk-hot .pk-wa{color:#ff9aa2!important}
+.pk-note{grid-column:1/-1;margin:4px 0 0!important;font-size:12.5px;color:#8b8084}
+/* ===== numbered timeline ===== */
+.tl-list{list-style:none!important;margin:20px 0!important;padding:0!important;position:relative;display:grid;gap:14px}
+.tl-list:before{content:"";position:absolute;left:21px;top:22px;bottom:22px;width:2px;background:linear-gradient(#EB2433,#f6d3d7)}
+.tl-item{position:relative;display:grid;grid-template-columns:44px 1fr;gap:16px;padding:0!important;margin:0!important}
+.tl-item:before{display:none!important}
+.tl-n{position:relative;z-index:1;width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid #EB2433;color:#C4121F;display:grid;place-items:center;font:800 15px/1 Geist,sans-serif}
+.tl-b{background:#fff;border:1px solid #f1e3e5;border-radius:18px;padding:16px 20px}
+.tl-b h4{margin:2px 0 6px!important;font-size:17px!important}
+.tl-b p{margin:0 0 8px!important;font-size:15px;line-height:1.65;color:#4a3f42}
+.tl-b p:last-child{margin:0!important}
+.tl-item:hover .tl-n{background:#EB2433;color:#fff}
+@media (max-width:560px){.tl-item{grid-template-columns:34px 1fr;gap:10px}.tl-n{width:34px;height:34px;font-size:13px}.tl-list:before{left:16px}.pk-price{font-size:34px}}
+body.blc .blc-wrap>.pk-grid{grid-column:1/-1!important;width:100%}
+body.blc .pk-card ul{list-style:none!important;padding:16px 0 0!important;margin:0 0 20px!important;display:grid!important;grid-template-columns:1fr!important;gap:9px!important}
+body.blc .pk-card li{all:unset;display:block;position:relative;padding-left:26px;font-size:14.5px;line-height:1.4}
+body.blc .pk-card li::before{content:"✓"!important;display:block!important;position:absolute;left:0;top:1px;width:17px;height:17px;border-radius:50%;background:#fdecee;color:#C4121F;font:900 10px/17px Geist,sans-serif;text-align:center}
+body.blc .pk-hot li::before{background:rgba(235,36,51,.28);color:#ffb3b9}
+body.blc .pk-card li.pk-plus{font-weight:700}
+body.blc .pk-card h3,body.blc .pk-card .pk-price{color:#141012!important;-webkit-text-fill-color:#141012}
+body.blc .pk-hot h3,body.blc .pk-hot .pk-price,body.blc .pk-hot li{color:#fff!important;-webkit-text-fill-color:#fff}
+body.blc .pk-price{font:800 40px/1.05 Geist,sans-serif!important}
+body.blc .pk-price small{-webkit-text-fill-color:#C4121F}body.blc .pk-hot .pk-price small{-webkit-text-fill-color:#ff8a94}
+body.blc .pk-card li{background:none!important;border:0!important;box-shadow:none!important;min-height:0!important;padding:0 0 0 26px!important;margin:0!important;color:inherit!important}
+body.blc .pk-card li::after{display:none!important;content:none!important}
+body.blc .pk-card li::before{background:#fdecee!important;color:#C4121F!important;-webkit-mask:none!important;mask:none!important}
+body.blc .pk-hot li::before{background:rgba(235,36,51,.3)!important;color:#ffc2c7!important}
+body.blc .pk-card a.pk-go{display:block!important;background:#141012!important;color:#fff!important;-webkit-text-fill-color:#fff;padding:13px!important;border-radius:999px!important;text-align:center;font-weight:800}
+body.blc .pk-hot a.pk-go{background:#EB2433!important}
+body.blc .blc-wrap:has(>.pk-grid)>h2{position:static!important}
+body.blc .blc-wrap:has(>.pk-grid){display:block!important}
+html body.blc .pk-grid article.pk-card ul li{background:transparent!important;color:inherit!important}
+html body.blc .pk-grid article.pk-hot ul li{color:#fff!important;-webkit-text-fill-color:#fff!important}

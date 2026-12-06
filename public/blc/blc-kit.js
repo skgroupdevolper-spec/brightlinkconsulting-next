@@ -344,4 +344,68 @@
     var hashI = -1; groups.forEach(function (g, i) { g.els.forEach(function (e) { if (e.id && '#' + e.id === location.hash) hashI = i; }); });
     pick(hashI > -1 ? hashI : 0, false);
   });
+
+  /* ---------- packages: "X Package / starting from / AED … / list" blocks become one price comparison ---------- */
+  (function () {
+    var heads = [].filter.call(d.querySelectorAll('.blc-sec h2'), function (h) { return /package\s*$/i.test(txt(h)) && !/packages\s*$/i.test(txt(h)); });
+    var packs = [];
+    heads.forEach(function (h) {
+      var els = [h], n = h.nextElementSibling, price = '', list = null, btn = null, note = '';
+      while (n && n.tagName !== 'H2') {
+        els.push(n);
+        var t = txt(n);
+        if (!price && /AED\s*[\d,]+/i.test(t) && t.length < 40) price = t.match(/AED\s*[\d,]+/i)[0];
+        if (!list && n.matches('ul')) list = n;
+        if (!btn && n.matches('.blc-btns')) btn = n.querySelector('a');
+        if (/T&C|terms/i.test(t) && t.length < 30) note = t;
+        n = n.nextElementSibling;
+      }
+      if (price && list) packs.push({ h: h, els: els, name: txt(h).replace(/\s*package\s*$/i, ''), price: price, items: [].map.call(list.children, txt), href: btn ? btn.getAttribute('href') : '/contact-us/', note: note });
+    });
+    if (packs.length < 2) return;
+    var base = packs[0].items;
+    var mid = packs.length === 3 ? 1 : -1;
+    var grid = d.createElement('div'); grid.className = 'pk-grid';
+    grid.innerHTML = packs.map(function (p, i) {
+      var seen = {}, items = p.items.filter(function (x) { var k = x.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
+      return '<article class="pk-card' + (i === mid ? ' pk-hot' : '') + '">' + (i === mid ? '<span class="pk-tag">Most chosen</span>' : '') +
+        '<h3>' + esc(p.name) + '</h3><p class="pk-from">starting from</p><p class="pk-price">' + esc(p.price.replace(/AED\s*/i, '')) + '<small> AED</small></p>' +
+        '<ul>' + items.map(function (x) { var extra = i > 0 && base.map(function (b) { return b.toLowerCase(); }).indexOf(x.toLowerCase()) < 0; return '<li' + (extra ? ' class="pk-plus"' : '') + '>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+        '<a class="pk-go" href="' + esc(p.href) + '">Choose ' + esc(p.name) + '</a>' +
+        '<a class="pk-wa" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hi Brightlink, I am interested in the ' + p.name + ' package (from ' + p.price + ') on ' + title + '. What is included for my activity?') + '">Ask about this package</a></article>';
+    }).join('') + '<p class="pk-note">' + esc(packs[0].note || '*Terms apply') + ' · Prices start from the figure shown and depend on your activity, visas and office. Government fees are charged at cost.</p>';
+    var first = packs[0].h;
+    first.parentNode.insertBefore(grid, first);
+    packs.forEach(function (p) { p.els.forEach(function (e) { if (e.parentNode) e.parentNode.removeChild(e); }); });
+    // sections left empty after moving the packages
+    [].forEach.call(d.querySelectorAll('.blc-sec'), function (sec) { var w = sec.querySelector('.blc-wrap'); if (w && !w.querySelector('h2,h3,p,ul,.pk-grid,img,table')) sec.parentNode.removeChild(sec); });
+  })();
+
+  /* ---------- "1) Step title" headings with a paragraph each become a numbered timeline ---------- */
+  [].forEach.call(d.querySelectorAll('.blc-wrap, .blc-flow'), function (w) {
+    var kids = [].slice.call(w.children), run = [];
+    function flush() {
+      if (run.length >= 3) {
+        var tl = d.createElement('ol'); tl.className = 'tl-list';
+        run.forEach(function (r, i) {
+          var li = d.createElement('li'); li.className = 'tl-item';
+          li.innerHTML = '<span class="tl-n">' + (i + 1) + '</span><div class="tl-b"><h4>' + esc(txt(r.h).replace(/^\s*(step\s*)?\d+\s*[).:\-–]\s*/i, '')) + '</h4></div>';
+          r.body.forEach(function (b) { li.querySelector('.tl-b').appendChild(b); });
+          tl.appendChild(li);
+        });
+        run[0].h.parentNode.insertBefore(tl, run[0].h);
+        run.forEach(function (r) { r.h.parentNode.removeChild(r.h); });
+      }
+      run = [];
+    }
+    for (var i = 0; i < kids.length; i++) {
+      var k = kids[i];
+      if (/^H[3-5]$/.test(k.tagName) && /^\s*(step\s*)?\d+\s*[).:\-–]\s+\S/i.test(txt(k))) {
+        var body = [], j = i + 1;
+        while (kids[j] && /^(P|UL|OL)$/.test(kids[j].tagName)) { body.push(kids[j]); j++; }
+        run.push({ h: k, body: body }); i = j - 1;
+      } else flush();
+    }
+    flush();
+  });
 })();
