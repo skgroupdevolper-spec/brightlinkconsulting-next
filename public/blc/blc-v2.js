@@ -76,6 +76,7 @@
   var V = FIX[p] != null ? FIX[p] : hsh % 6;
   b.classList.add('v2s-' + V);
   if (p === '/golden-visa/property-golden-visa/') b.classList.add('hero-photo', 'hero-gold');
+  if (p === '/golden-visa/dubai-golden-visa/') b.classList.add('pg-dubai');
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function ic(path, s) { return '<svg viewBox="0 0 24 24" width="' + (s || 22) + '" height="' + (s || 22) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>'; }
   function sec(cls, inner) { var s = d.createElement('section'); s.className = 'v2 ' + cls; s.innerHTML = '<div class="v2-in">' + inner + '</div>'; return s; }
@@ -250,6 +251,7 @@
   });
   // sections without their own heading join the topic before them
   guide = guide.reduce(function (acc, g) { var h = g.querySelector('h2,h3'); if (!h && acc.length) { var w = acc[acc.length - 1].querySelector('.blc-wrap') || acc[acc.length - 1]; [].slice.call((g.querySelector('.blc-wrap') || g).childNodes).forEach(function (n) { w.appendChild(n); }); g.remove(); } else acc.push(g); return acc; }, []);
+  guide = guide.filter(function (g) { var tx = (g.textContent || '').replace(/\s+/g, ' ').trim(), h = g.querySelector('h2,h3'), ht = h ? h.textContent.trim() : ''; if (!ht || tx.length - ht.length < 40) { g.remove(); return false; } return true; });
   var seenT = {};
   guide = guide.filter(function (g) { var h = g.querySelector('h2,h3'), t = h ? h.textContent : ''; var key = t.toLowerCase().replace(/[^a-z0-9]+/g, ''); if (key && seenT[key]) { var keep = guide[seenT[key] - 1]; if (keep) { var w = keep.querySelector('.blc-flow') || keep.querySelector('.blc-wrap') || keep; [].slice.call((g.querySelector('.blc-flow') || g.querySelector('.blc-wrap') || g).children).forEach(function (n) { if (n !== h) w.appendChild(n); }); } g.remove(); return false; } if (key) seenT[key] = guide.indexOf(g) + 1; if (/let brightlink|services today|contact (brightlink|us)|need help|apply (now|today)|why choose|^\s*complete guide|get started|start (your|today)/i.test(t)) { g.remove(); return false; } return true; });
   if (guide.length) {
@@ -337,6 +339,7 @@
   function obj3d(t) {
     if (t === 'card') return '<div class="o3 o3-card" aria-hidden="true"><div class="o3-in"><div class="o3-f"><span class="o3-chip"></span><b>UAE RESIDENCE</b><i>VISA · 10 YEARS</i><em></em><small>BRIGHTLINK</small></div><div class="o3-b"><span></span><span></span><span></span></div></div></div>';
     if (t === 'book') return '<div class="o3 o3-book" aria-hidden="true"><div class="o3-in"><div class="o3-cv"><span class="o3-emb"></span><b>PASSPORT</b></div><div class="o3-pg"><i></i><i></i><i></i><em>✓</em></div><div class="o3-sp"></div></div></div>';
+    if (t === 'tower') return '<div class="o3 o3-tower" aria-hidden="true"><div class="o3-in"><i class="t1"></i><i class="t2"></i><i class="t3"></i><i class="t4"></i><b></b><em>DUBAI</em></div></div>';
     if (t === 'house') return '<div class="o3 o3-house" aria-hidden="true"><div class="o3-in"><i class="hw hw1"></i><i class="hw hw2"></i><i class="hr"></i><i class="hd"></i><i class="hwin"></i><b class="hkey">AED</b></div></div>';
     if (t === 'coins') return '<div class="o3 o3-coins" aria-hidden="true"><div class="o3-in">' + [0, 1, 2, 3, 4].map(function (k) { return '<i style="--k:' + k + '"></i>'; }).join('') + '<b>AED</b></div></div>';
     return '<div class="o3 o3-flower" aria-hidden="true"><div class="o3-in">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (k) { return '<i style="--r:' + (k * 45) + 'deg"></i>'; }).join('') + '<b></b></div></div>';
@@ -349,6 +352,7 @@
   if (/attest|document|translat|notar|certificate|passport|degree|mofa|mea/.test(PT)) O3.push('book');
   if (/visa|golden|residen|permit|emirates id|green/.test(PT)) O3.push('card');
   if (/licen|company|business|setup|formation|liquidat|amend|trade|free zone|mainland|office/.test(PT)) O3.push('house');
+  if (/dubai/.test(PT)) O3.unshift('tower');
   if (O3.indexOf('flower') < 0) O3.splice(1, 0, 'flower');
   ['card', 'book', 'coins', 'flower', 'house'].forEach(function (k) { if (O3.indexOf(k) < 0) O3.push(k); });
   var o3i = 0;
@@ -361,16 +365,16 @@
   [].forEach.call(d.querySelectorAll('.blc-wrap:has(>.kt-faq)'), function (w) { if (!w.querySelector('.o3')) { w.classList.add('faq-o3'); w.insertAdjacentHTML('afterbegin', obj3d(O3[(o3i + 1) % O3.length])); } });
   /* line drawings behind sections that draw themselves as you scroll; each page style has its own set */
   var DR = [
-    '<path d="M0 260 H120 V170 H160 V120 H200 V170 H260 V80 L290 50 L320 80 V260 H380 V150 H440 V260 H520 V110 H560 V60 H580 V110 H620 V260 H700"/><path d="M40 300 H680" />',
-    '<path d="M0 200 C120 120 200 280 320 200 S520 120 700 200"/><path d="M0 240 C140 170 230 310 350 240 S560 170 700 240"/><circle cx="560" cy="90" r="40"/>',
-    '<path d="M40 40 H300 V140 H520 V60 H660"/><path d="M80 300 V200 H380 V280 H640"/><circle cx="300" cy="140" r="7"/><circle cx="520" cy="60" r="7"/><circle cx="380" cy="200" r="7"/>',
-    '<rect x="60" y="60" width="200" height="140" rx="16"/><rect x="300" y="100" width="200" height="140" rx="16"/><rect x="540" y="40" width="120" height="120" rx="60"/><path d="M260 130 H300 M500 170 H560 V160"/>',
-    '<path d="M350 20 L680 300 H20 Z"/><path d="M350 90 L560 270 H140 Z"/><path d="M350 20 V300"/>',
-    '<circle cx="350" cy="160" r="130"/><circle cx="350" cy="160" r="90"/><path d="M220 160 H480 M350 30 V290"/><path d="M258 68 L442 252 M442 68 L258 252"/>'];
+    '<path d="M0 60 H260 L300 30 H700"/><path d="M640 18 L700 30 L640 42"/>',
+    '<path d="M0 50 C160 10 300 90 460 50 S620 20 700 40"/>',
+    '<path d="M0 40 H220 V70 H480 V30 H700"/><path d="M660 20 L700 30 L660 40"/>',
+    '<path d="M0 70 L140 50 L260 60 L380 30 L520 44 L700 14"/><path d="M660 10 L700 14 L672 40"/>',
+    '<path d="M0 30 H700"/><path d="M0 60 H520"/><path d="M660 18 L700 30 L660 42"/>',
+    '<path d="M0 64 Q175 20 350 52 T700 30"/>'];
   var drw = DR[V], dq2 = 0, drs = [];
   [].forEach.call(d.querySelectorAll('.bl-page > section'), function (sx, k) {
     if (sx.matches('.sh-hero,.v2-stats,.v2-auth,.blc-ctasec,.v2-dash,.v2-jr') || sx.offsetHeight < 320 || (k + V) % 2) return;
-    sx.classList.add('has-draw'); sx.insertAdjacentHTML('afterbegin', '<svg class="bg-draw' + (k % 4 === 1 ? ' bd-l' : '') + '" viewBox="0 0 700 320" aria-hidden="true">' + drw + '</svg>');
+    sx.classList.add('has-draw'); sx.insertAdjacentHTML('afterbegin', '<svg class="bg-draw" viewBox="0 0 700 90" preserveAspectRatio="none" aria-hidden="true">' + drw + '</svg>');
     drs.push(sx);
   });
   [].forEach.call(d.querySelectorAll('.bg-draw *'), function (e) { e.setAttribute('pathLength', '100'); });

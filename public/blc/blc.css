@@ -4862,3 +4862,44 @@ html body .v2-gp .v2-rv.v2-fly,html body .tsw-panel .v2-rv.v2-fly{opacity:1!impo
 html body.blc .bl-page .v2-gp .blc-cols:has(>.blc-stick)>*{width:100%!important;min-width:0!important;flex:none!important;align-self:stretch!important}
 /* stacked highlight card uses the soft CTA gradient */
 body.blc-content .blc-stack>.blc-card:nth-child(3n+2){background:radial-gradient(600px 300px at 15% 0%,rgba(255,255,255,.28),transparent 60%),linear-gradient(135deg,#ff5f6d 0%,#f0303f 45%,#e11d2a 75%,#c8182a 100%)!important;box-shadow:0 30px 60px -30px rgba(235,36,51,.6)!important}
+
+/* ===================== v203 ===================== */
+/* drawings: a thin moving line at the section foot, never behind text */
+.bg-draw{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;height:70px!important;transform:none!important;opacity:.28!important;stroke-width:1.6}
+.bg-draw *{stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--dp,0) * 100)}
+.bg-draw circle{display:none}
+/* FAQ: full width, 3D card sits clear of the heading and floats */
+@media (max-width:1399px){.faq-o3>.o3{display:none!important}}
+@media (min-width:1400px){html body.blc.v2-on[class*=pv-] .bl-page .blc-sec .faq-o3>h2{max-width:calc(100% - 320px)!important}}
+.o3{animation:o3Float 6s ease-in-out infinite}
+@keyframes o3Float{50%{translate:0 -10px}}
+/* need-help band: black and red */
+html body .blc-ctasec .blc-cta-band,html body .blc-cta-band.ask-x{background:radial-gradient(600px 300px at 90% 0%,rgba(235,36,51,.55),transparent 60%),linear-gradient(135deg,#120c0e 0%,#2b1519 50%,#6b0b14 100%)!important}
+html body .blc-cta-band.ask-x .ask-mail{background:rgba(255,255,255,.08);color:#fff!important;border-color:rgba(255,255,255,.25)}
+html body .blc-cta-band.ask-x .ask-mail i{background:rgba(255,255,255,.15)!important;color:#fff}
+/* subheads: dot stays left of the text */
+.blc-subhead.v2-ph{padding-left:0!important}
+/* ===== Dubai Golden Visa: its own look ===== */
+html body.pg-dubai .sh-hero.blc-hero{background:linear-gradient(180deg,rgba(18,12,14,0) 55%,rgba(18,12,14,.4)),radial-gradient(900px 500px at 75% 120%,rgba(235,36,51,.55),transparent 60%),linear-gradient(160deg,#0f0a0c 0%,#1d1013 50%,#3a0a10 100%)!important;color:#fff}
+html body.pg-dubai .sh-hero h1,html body.pg-dubai .sh-hero h1 *:not(em),html body.pg-dubai .sh-hero .sh-hl,html body.pg-dubai .sh-hero .sh-hl *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body.pg-dubai .sh-hero h1 em{background:linear-gradient(100deg,#ffd27a,#ff8a94,#ffd27a)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important}
+html body.pg-dubai .sh-hero p,html body.pg-dubai .sh-hero .blc-crumbs a,html body.pg-dubai .sh-hero .blc-crumbs span{color:rgba(255,255,255,.8)!important}
+html body.pg-dubai .sh-hero .sh-tiles>div{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.14)!important}html body.pg-dubai .sh-hero .sh-tiles>div *{color:#fff!important}
+html body.pg-dubai .sh-hero .sh-pills>*:not(:first-child){background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.18)!important;color:#fff!important}
+html body.pg-dubai .sh-hero .sh-b2{background:rgba(255,255,255,.08)!important;color:#fff!important;border-color:rgba(255,255,255,.25)!important}
+html body.pg-dubai .sh-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;pointer-events:none;z-index:0;opacity:.55;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 300' preserveAspectRatio='none'%3E%3Cpath fill='%23ff5a67' fill-opacity='.22' d='M0 300V230h60v-40h40v40h50v-90h30v-30h14l6-60 6 60h14v30h30v90h60v-70h50v70h40V150h30v-50h20v50h30v80h60v-110l22-30 22 30v110h70v-60h40v60h50V60h10l6-60 6 60h10v170h60v-90h50v90h40v-50h50v50h60v-120h40v120h80v-70h50v70h70z'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+html body.pg-dubai .sh-3d{display:none}
+html body.pg-dubai .v2-stats{background:linear-gradient(90deg,#ffd27a10,#141012 20%,#141012 80%,#ffd27a10)!important}
+html body.pg-dubai .v2-head h2 em{background:linear-gradient(100deg,#b8862b,#EB2433)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important}
+/* 3D tower object */
+.o3-tower{width:150px;height:220px}
+.o3-tower .o3-in{transform:rotateX(10deg) rotateY(-30deg);animation:o3TowerSpin 22s linear infinite}
+@keyframes o3TowerSpin{to{transform:rotateX(10deg) rotateY(330deg)}}
+.o3-tower i{position:absolute;left:50%;bottom:20px;transform-style:preserve-3d;background:linear-gradient(90deg,#fff 0%,#f4e3e6 45%,#d9b8bd 100%);border-radius:4px 4px 0 0;box-shadow:inset 0 0 0 1px rgba(235,36,51,.18)}
+.o3-tower .t1{width:54px;height:80px;margin-left:-27px}.o3-tower .t2{width:40px;height:130px;margin-left:-20px}.o3-tower .t3{width:26px;height:170px;margin-left:-13px}.o3-tower .t4{width:6px;height:200px;margin-left:-3px;background:linear-gradient(#EB2433,#b80f1c)}
+.o3-tower b{position:absolute;left:50%;bottom:218px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#ff5a67;box-shadow:0 0 14px 4px rgba(255,90,103,.7);animation:o3Glow 2s ease-in-out infinite}
+.o3-tower em{position:absolute;left:0;right:0;bottom:0;text-align:center;font:800 10px/1 Geist,sans-serif;letter-spacing:.3em;font-style:normal;color:#C4121F}
+.o3-tower::after{content:"";position:absolute;left:15%;right:15%;bottom:10px;height:16px;border-radius:50%;background:radial-gradient(closest-side,rgba(120,20,30,.3),transparent)}
+html body.pg-dubai .sh-hero .sh-tiles i{background:linear-gradient(135deg,rgba(255,90,103,.35),rgba(184,15,28,.35))!important;color:#ffd2d6!important}
+html body.pg-dubai .sh-hero .sh-tiles i *{color:#ffd2d6!important;stroke:#ffd2d6!important}
+html body .sh-form .sh-badge{top:-38px!important}
