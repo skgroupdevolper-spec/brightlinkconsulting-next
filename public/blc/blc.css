@@ -3173,3 +3173,13 @@ body.blc .blc-pcards .blc-btn{box-shadow:none!important}body.blc .blc-pcards>.bl
 .pr-sec .bk-ready:first-child{margin-top:0}
 @media (max-width:600px){.bk-sec>.blc-wrap,.ct-sec>.blc-wrap,.sv-tool>.blc-wrap{padding-left:16px!important;padding-right:16px!important}.bk-ready{padding:18px!important}}
 .pk-warn{font-size:14px;background:#fff8eb;border:1px solid #f6dca6;border-radius:12px;padding:10px 12px;color:#5b4a2a}.pk-warn b{color:#b36b00}.bk-head h2 em{font-style:normal;color:#EB2433}
+/* ===== golden visa eligibility ===== */
+.gv-ps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:16px}
+.gv-ps button{display:flex;align-items:center;gap:10px;font:inherit;text-align:left;cursor:pointer;border:1px solid #ecdfe1;background:#fff;color:#141012;border-radius:14px;padding:11px 12px;transition:.2s}
+.gv-ps button i{flex:none;width:36px;height:36px;border-radius:11px;background:#fdecee;color:#C4121F;display:grid;place-items:center}
+.gv-ps button b{display:block;font-size:14px;line-height:1.25}.gv-ps button small{font-size:12px;color:#8b8084;font-weight:700}
+.gv-ps button:hover{border-color:#EB2433}
+.gv-ps button.on{background:#141012;border-color:#141012;color:#fff}.gv-ps button.on i{background:#EB2433;color:#fff}.gv-ps button.on small{color:#ff9aa2}
+.gv-body{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:16px;align-items:start;background:#141012;border-radius:22px;padding:20px}
+.gv-out .sv-res{background:#fff}
+@media (max-width:860px){.gv-body{grid-template-columns:1fr;padding:16px}}
