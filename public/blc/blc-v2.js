@@ -23,6 +23,35 @@
       var wq = 0, wup = function () { wq = 0; if (Date.now() - hold < 4000) return; var r = g.getBoundingClientRect(), vh = innerHeight, pr = Math.max(0, Math.min(1, (vh * .8 - r.top) / (vh * .8 + r.height * .2))); set(Math.min(n - 1, Math.floor(pr * n))); };
       addEventListener('scroll', function () { if (!wq) wq = requestAnimationFrame(wup); }, { passive: true }); set(0); wup();
   }
+
+  /* a real tree: trunk grows on scroll, branches carry the boxes, leaves sway */
+  function mkRealTree(g) {
+    var cs = [].slice.call(g.children), n = cs.length;
+    var w = d.createElement('div'); w.className = 'rtree';
+    var svg = '<svg class="rt-svg" viewBox="0 0 100 ' + (n * 100 + 60) + '" preserveAspectRatio="none" aria-hidden="true"><path class="rt-trunk" pathLength="100" d="M50 ' + (n * 100 + 60) + ' C46 ' + (n * 70) + ' 54 ' + (n * 40) + ' 50 0"/>';
+    cs.forEach(function (c, i) { var y = i * 100 + 60, dx = i % 2 ? 1 : -1; svg += '<path class="rt-br" pathLength="100" d="M50 ' + (y + 30) + ' Q' + (50 + dx * 18) + ' ' + (y + 10) + ' ' + (50 + dx * 42) + ' ' + (y + 6) + '"/>'; });
+    svg += '</svg>'; w.innerHTML = svg + '<span class="rt-root"></span>';
+    g.parentNode.insertBefore(w, g); cs.forEach(function (c, i) { c.classList.add('rt-box', i % 2 ? 'rt-r' : 'rt-l'); c.insertAdjacentHTML('afterbegin', '<i class="rt-leaf" aria-hidden="true"></i>'); w.appendChild(c); }); g.remove();
+    w.style.setProperty('--rows', n);
+    var q = 0; function up() { q = 0; var r = w.getBoundingClientRect(), k = Math.max(0, Math.min(1, (innerHeight * .85 - r.top) / (r.height * .9))); w.style.setProperty('--grow', k.toFixed(3)); cs.forEach(function (c, i) { c.classList.toggle('rt-on', k > (i + .3) / n); }); }
+    addEventListener('scroll', function () { if (!q) q = requestAnimationFrame(up); }, { passive: true }); up();
+  }
+  /* two wheels: they roll as you scroll and each wheel carries the next box */
+  function mkBike(g) {
+    var cs = [].slice.call(g.children), n = cs.length;
+    var spokes = ''; for (var k = 0; k < 12; k++) spokes += '<line x1="50" y1="50" x2="' + (50 + 44 * Math.cos(k * Math.PI / 6)).toFixed(1) + '" y2="' + (50 + 44 * Math.sin(k * Math.PI / 6)).toFixed(1) + '"/>';
+    var wheel = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" class="wb-tyre"/><circle cx="50" cy="50" r="40" class="wb-rim"/>' + spokes + '<circle cx="50" cy="50" r="7" class="wb-hub"/></svg>';
+    var w = d.createElement('div'); w.className = 'bike';
+    w.innerHTML = '<div class="bk-row"><div class="bk-slot bk-a"><div class="bk-card"></div><div class="bk-wh">' + wheel + '</div></div><div class="bk-chain"><i></i></div><div class="bk-slot bk-b"><div class="bk-card"></div><div class="bk-wh">' + wheel + '</div></div></div><div class="bk-road"></div><div class="bk-nav"><button type="button" class="bk-p" aria-label="Previous">←</button><span class="bk-c"></span><button type="button" class="bk-n" aria-label="Next">→</button></div>';
+    g.parentNode.insertBefore(w, g); g.style.display = 'none';
+    var A = w.querySelector('.bk-a .bk-card'), B = w.querySelector('.bk-b .bk-card'), whs = w.querySelectorAll('.bk-wh svg'), at = -1, hold = 0;
+    function show(i) { i = Math.max(0, Math.min(n - 1, i)); if (i === at) return; var fw = i > at; at = i; [[A, cs[i]], [B, cs[i + 1]]].forEach(function (x) { var el = x[0]; el.classList.remove('bk-in', 'bk-back'); void el.offsetWidth; el.innerHTML = x[1] ? x[1].innerHTML : '<div class="bk-done"><b>✓</b><span>That is everything</span></div>'; el.classList.add(fw ? 'bk-in' : 'bk-back'); }); w.querySelector('.bk-c').textContent = (i + 1) + (i + 1 < n ? ' & ' + (i + 2) : '') + ' / ' + n; }
+    function roll() { var r = w.getBoundingClientRect(), pr = Math.max(0, Math.min(1, (innerHeight * .8 - r.top) / (innerHeight * .8 + r.height * .2))); [].forEach.call(whs, function (s2) { s2.style.transform = 'rotate(' + (pr * 720) + 'deg)'; }); if (Date.now() - hold > 3000) show(Math.min(n - 1, Math.floor(pr * n))); }
+    var q = 0; addEventListener('scroll', function () { if (!q) q = requestAnimationFrame(function () { q = 0; roll(); }); }, { passive: true });
+    w.querySelector('.bk-p').onclick = function () { hold = Date.now(); show(at - 1); };
+    w.querySelector('.bk-n').onclick = function () { hold = Date.now(); show(at + 1); };
+    show(0); roll();
+  }
   /* heavy card groups (long lists side by side) become a tree: nodes on top, the chosen card opens wide below */
   var tswN = 0;
   [].slice.call(d.querySelectorAll('.blc-cols, .blc-cards, .blc-cards-s')).forEach(function (g) {
@@ -58,11 +87,12 @@
   /* card grids rotate through five looks: card, wire, tree, cycle, leaf */
   var BX = ['bx-card', 'bx-wire', 'bx-tree', 'bx-cycle', 'bx-leaf'], bxi = 0;
   [].forEach.call(d.querySelectorAll('.blc-cards, .blc-cards-s'), function (g) {
-    if (g.closest('.v2-pane,.v2-who,.blc-dir,.rv-sec') || g.children.length < 2 || g.matches('.blc-deck,.blc-stack')) return;
+    if (g.closest('.v2-who,.blc-dir,.rv-sec,.tsw') || g.children.length < 2 || g.matches('.blc-deck,.blc-stack')) return;
     var k = BX[bxi++ % BX.length]; if (k === 'bx-cycle' && g.children.length > 6) k = 'bx-wire';
     g.classList.add('bx', k); var gc = getComputedStyle(g).gridTemplateColumns; if (!gc || gc === 'none' || gc.split(' ').length < 2) g.classList.add('bx-col');
     if (k === 'bx-cycle') [].forEach.call(g.children, function (c, i) { c.setAttribute('data-bx', (i < 9 ? '0' : '') + (i + 1)); });
-    if (k === 'bx-cycle' && !g.classList.contains('bx-col') && innerWidth > 1000 && g.children.length >= 3 && g.children.length <= 8) mkWheel(g);
+    if (k === 'bx-cycle' && g.children.length >= 2 && g.children.length <= 10) mkBike(g);
+    else if (k === 'bx-tree' && g.children.length >= 3 && g.children.length <= 8) mkRealTree(g);
   });
   if ('IntersectionObserver' in window) { var bxo = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var gc2 = getComputedStyle(e.target).gridTemplateColumns; if (!e.target.classList.contains('bx-wheel')) e.target.classList.toggle('bx-col', !gc2 || gc2 === 'none' || gc2.split(' ').length < 2); e.target.classList.add('bx-in'); bxo.unobserve(e.target); } }); }, { threshold: .2 }); [].forEach.call(d.querySelectorAll('.bx'), function (g) { bxo.observe(g); }); }
   else [].forEach.call(d.querySelectorAll('.bx'), function (g) { g.classList.add('bx-in'); });
@@ -348,13 +378,12 @@
   var PT = (title + ' ' + p).toLowerCase(), O3 = [];
   if (/propert|real estate|off-plan|mortgag|apartment|villa|resale|inherit/.test(PT)) O3.push('house');
   if (/family|dependent|spouse|child|parent|sponsor/.test(PT)) O3.push('flower');
-  if (/tax|vat|audit|account|bank|deposit|fund|invest|cost|fee|price/.test(PT)) O3.push('coins');
   if (/attest|document|translat|notar|certificate|passport|degree|mofa|mea/.test(PT)) O3.push('book');
   if (/visa|golden|residen|permit|emirates id|green/.test(PT)) O3.push('card');
   if (/licen|company|business|setup|formation|liquidat|amend|trade|free zone|mainland|office/.test(PT)) O3.push('house');
   if (/dubai/.test(PT)) O3.unshift('tower');
   if (O3.indexOf('flower') < 0) O3.splice(1, 0, 'flower');
-  ['card', 'book', 'coins', 'flower', 'house'].forEach(function (k) { if (O3.indexOf(k) < 0) O3.push(k); });
+  ['card', 'book', 'flower', 'house'].forEach(function (k) { if (O3.indexOf(k) < 0) O3.push(k); });
   var o3i = 0;
   [].forEach.call(d.querySelectorAll('.bl-page > section.v2-old, .bl-page > section.blc-sec'), function (sx) {
     if (sx.querySelector('.o3,.kt-faq,.v2-split,.tsw,.bx-wheel') || sx.closest('.v2-guide') || sx.matches('.blc-ctasec')) return;
@@ -411,6 +440,11 @@
     function su() { sq = 0; var mk = innerHeight * .6; lis.forEach(function (li) { var r = li.getBoundingClientRect(), k = Math.max(0, Math.min(1, (mk - r.top) / Math.max(60, r.height))); li.style.setProperty('--sp', (k * 100).toFixed(1)); li.classList.toggle('on', k > 0 && k < 1); li.classList.toggle('done', k >= 1); }); var br = box.getBoundingClientRect(); box.style.setProperty('--bp', Math.max(0, Math.min(1, (mk - br.top) / br.height)).toFixed(3)); }
     addEventListener('scroll', function () { if (!sq) sq = requestAnimationFrame(su); }, { passive: true }); su();
   });
+  /* numbers pop and count up as they scroll into view */
+  if ('IntersectionObserver' in window) {
+    var nio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; var el = e.target; nio.unobserve(el); el.classList.add('num-in'); var b2 = el.querySelector('b') || el, t0 = (b2.textContent || '').trim(), n0 = parseInt(t0, 10); if (!isNaN(n0) && n0 > 1 && n0 < 100 && /^\d+$/.test(t0)) { var k = 0, pad = t0.length; var iv = setInterval(function () { k++; b2.textContent = String(k).padStart(pad, '0'); if (k >= n0) clearInterval(iv); }, Math.max(30, 400 / n0)); } }); }, { threshold: .6 });
+    [].forEach.call(d.querySelectorAll('.kt-tab i, .tl-n, .stp-n, .ph-c, .jr-n, .leaf-list>li, .blc-card-n, .wh-dots i'), function (el, i) { el.style.setProperty('--ni', (i % 6) * 70 + 'ms'); nio.observe(el); });
+  }
   var lsi = 0;
   [].forEach.call(d.querySelectorAll('.v2-pane ul, .tsw-card > ul, .v2-old .blc-flow > ul'), function (u) {
     if (u.parentNode.closest('li') || u.closest('.stp-path') || u.children.length < 2 || u.closest('.kt-faq,.v2-gl,.gm-br')) return;

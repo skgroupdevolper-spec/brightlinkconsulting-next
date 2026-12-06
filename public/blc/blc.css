@@ -4931,3 +4931,62 @@ html body .gv-ps button.on small,html body .gv-ps button.on span{color:#ff8a94!i
 html body .kt-fbig,html body .v2-pnum,html body .ph-big,html body .tc-ghost,html body .kt-pane .kt-big,html body .kt-pnum,html body .v2-who-g .v2-n{display:none!important}
 html body .blc-sec[data-n]>.blc-wrap::before,html body .blc-sec>.blc-wrap::before{content:none!important;display:none!important}
 html body .kt-pn{display:none!important}html body .kt-panel{grid-template-columns:1fr!important}
+
+/* ===================== v207: numbers pop on scroll, icons move on hover ===================== */
+.kt-tab i,.tl-n,.stp-n,.ph-c,.jr-n,.blc-card-n{transition:transform .5s cubic-bezier(.2,1.5,.4,1) var(--ni,0ms)}
+.kt-tab i:not(.num-in),.tl-n:not(.num-in),.stp-n:not(.num-in),.ph-c:not(.num-in),.jr-n:not(.num-in),.blc-card-n:not(.num-in){transform:scale(.4) rotate(-90deg)}
+.num-in{animation:numPop .7s cubic-bezier(.2,1.5,.4,1) var(--ni,0ms) both}
+@keyframes numPop{0%{transform:scale(.4) rotate(-90deg)}70%{transform:scale(1.15) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
+.leaf-list>li.num-in::before{animation:numPop .7s cubic-bezier(.2,1.5,.4,1) .2s both}
+/* every card lifts on hover and its icon comes alive */
+html body .blc-card,html body .tsw-nodes>button,html body .gm-br>button,html body .v2-who-g article,html body .pk-card,html body .stp-c,html body .ask-btns a,html body .db-pts li,html body .vs-c li,html body .sh-tiles>div{transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .4s,border-color .4s}
+html body .blc-card:hover,html body .stp-c:hover,html body .pk-card:hover{transform:translateY(-5px);box-shadow:0 28px 50px -28px rgba(235,36,51,.45)!important;border-color:#f3b8bd!important}
+html body :is(.blc-card,.tsw-nodes>button,.v2-who-g article,.pk-card,.sh-tiles>div,.db-pts li,.ask-btns a,.jr-steps button,.rt-tab,.sv-need-g>*) :is(.blc-card-ic,.blc-ictile,.tsw-i,i,.rt-ic)>svg,html body .ask-btns a i{transition:transform .5s cubic-bezier(.2,1.6,.4,1)}
+html body :is(.blc-card,.tsw-nodes>button,.v2-who-g article,.pk-card,.sh-tiles>div,.db-pts li,.jr-steps button,.rt-tab,.sv-need-g>*):hover :is(.blc-card-ic,.blc-ictile,.tsw-i,i,.rt-ic)>svg{animation:icWiggle .7s ease both}
+html body .ask-btns a:hover i{animation:icWiggle .7s ease both}
+@keyframes icWiggle{0%{transform:none}25%{transform:rotate(-14deg) scale(1.15)}50%{transform:rotate(10deg) scale(1.15)}75%{transform:rotate(-5deg) scale(1.08)}100%{transform:none}}
+html body :is(.blc-card,.v2-who-g article,.pk-card,.sh-tiles>div):hover :is(.blc-card-ic,.blc-ictile,i){box-shadow:0 0 0 6px rgba(235,36,51,.12)}
+@media (prefers-reduced-motion:reduce){.num-in{animation:none}.kt-tab i,.tl-n,.stp-n,.ph-c,.jr-n,.blc-card-n{transform:none!important}}
+
+/* ===================== v208: real tree and two-wheel cycle ===================== */
+.o3-coins{display:none!important}
+/* real tree */
+.rtree{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(100px,auto);column-gap:120px;row-gap:24px;padding:20px 0 70px;margin:30px 0}
+.rt-svg{position:absolute;left:50%;top:0;bottom:30px;width:300px;height:calc(100% - 30px);margin-left:-150px;fill:none;pointer-events:none;overflow:visible}
+.rt-trunk{stroke:url(#none);stroke:#2a1d20;stroke-width:9;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--grow,0) * 100);vector-effect:non-scaling-stroke}
+.rt-br{stroke:#4a2a30;stroke-width:4;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--grow,0) * 100);vector-effect:non-scaling-stroke;transition:stroke-dashoffset .3s}
+.rt-root{position:absolute;left:50%;bottom:10px;width:220px;height:26px;margin-left:-110px;border-radius:50%;background:radial-gradient(closest-side,rgba(42,29,32,.35),transparent)}
+html body .rtree>.rt-box{position:relative;z-index:1;margin:0!important;opacity:0;transform:scale(.6) rotate(-8deg);transform-origin:right top;transition:opacity .6s,transform .8s cubic-bezier(.2,1.4,.4,1)!important;border-radius:28px 6px 28px 6px!important;animation:rtSway 5s ease-in-out infinite}
+html body .rtree>.rt-r{grid-column:2;transform-origin:left top;border-radius:6px 28px 6px 28px!important;animation-delay:-2.5s}
+html body .rtree>.rt-l{grid-column:1}
+html body .rtree>.rt-box.rt-on{opacity:1;transform:none}
+@keyframes rtSway{50%{rotate:1.2deg}}
+.rt-leaf{position:absolute;top:-14px;width:30px;height:20px;border-radius:0 100% 0 100%;background:linear-gradient(135deg,#ff8a94,#EB2433 60%,#b80f1c);box-shadow:0 4px 10px -4px rgba(235,36,51,.6)}
+.rt-l .rt-leaf{right:-16px;transform:rotate(-20deg)}.rt-r .rt-leaf{left:-16px;transform:scaleX(-1) rotate(-20deg)}
+.rt-box.rt-on .rt-leaf{animation:rtLeaf 3s ease-in-out infinite}
+@keyframes rtLeaf{50%{rotate:12deg}}
+@media (max-width:760px){.rtree{grid-template-columns:1fr;column-gap:0;padding-left:40px}.rt-svg{left:20px;margin-left:-150px}html body .rtree>.rt-r,html body .rtree>.rt-l{grid-column:1}}
+/* two wheels */
+.bike{margin:34px 0;position:relative}
+.bk-row{display:grid;grid-template-columns:1fr 80px 1fr;align-items:end}
+.bk-slot{display:flex;flex-direction:column;align-items:center;gap:0}
+.bk-card{width:100%;max-width:360px;min-height:170px;background:#fff;border:1px solid #f1e3e5;border-radius:22px;padding:20px 22px;box-shadow:0 26px 50px -30px rgba(120,20,30,.5);position:relative;z-index:1}
+.bk-card::after{content:"";position:absolute;left:50%;bottom:-24px;width:3px;height:24px;margin-left:-1.5px;background:#2a1d20}
+.bk-card .blc-card-ic,.bk-card .blc-ictile{margin-bottom:10px}
+.bk-card h3,.bk-card h4{font-size:18px!important;margin:0 0 6px!important}
+.bk-in{animation:bkIn .6s cubic-bezier(.16,1,.3,1)}.bk-back{animation:bkBack .6s cubic-bezier(.16,1,.3,1)}
+@keyframes bkIn{from{opacity:0;transform:translateX(60px) rotate(4deg)}}@keyframes bkBack{from{opacity:0;transform:translateX(-60px) rotate(-4deg)}}
+.bk-wh{width:150px;height:150px;margin-top:22px}
+.bk-wh svg{width:100%;height:100%;transition:transform .15s linear}
+.wb-tyre{fill:none;stroke:#141012;stroke-width:7}.wb-rim{fill:none;stroke:#EB2433;stroke-width:2}
+.bk-wh line{stroke:#c9b6ba;stroke-width:1.4}.wb-hub{fill:#EB2433;stroke:#fff;stroke-width:2}
+.bk-chain{align-self:end;height:150px;display:flex;align-items:center}
+.bk-chain i{display:block;width:100%;height:10px;border-radius:6px;background:repeating-linear-gradient(90deg,#141012 0 6px,#EB2433 6px 9px);background-size:18px 100%;animation:bkChain .6s linear infinite}
+@keyframes bkChain{to{background-position:18px 0}}
+.bk-road{height:6px;margin-top:-2px;border-radius:6px;background:repeating-linear-gradient(90deg,#e7d6d9 0 30px,transparent 30px 50px)}
+.bk-nav{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:16px}
+.bk-nav button{width:42px;height:42px;border-radius:50%;border:1px solid #f0dfe1;background:#fff;cursor:pointer}
+.bk-nav button:hover{background:linear-gradient(135deg,#ff5a67,#b80f1c);color:#fff;border-color:transparent}
+.bk-c{font:800 13px/1 Geist,sans-serif;color:#8b8084;letter-spacing:.1em;min-width:80px;text-align:center}
+.bk-done{display:grid;place-items:center;gap:8px;height:130px;text-align:center}.bk-done b{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#ff5a67,#b80f1c)}
+@media (max-width:760px){.bk-row{grid-template-columns:1fr}.bk-chain,.bk-b{display:none}.bk-wh{width:110px;height:110px}}
