@@ -4819,3 +4819,19 @@ html body.blc .stp-c ul>li::before{content:""!important;display:block!important;
 html body.blc .stp-c ul>li::after{display:none!important}
 html[dir=rtl] .stp-path::before,html[dir=rtl] .stp-path::after{left:auto;right:25px}
 @media (max-width:700px){.stp-path>li{grid-template-columns:40px 1fr;gap:10px}.stp-n{width:40px;height:40px}.stp-n b{font-size:15px}.stp-path::before,.stp-path::after{left:18.5px}.stp-c{padding:14px}html body.blc .stp-c ul{grid-template-columns:1fr}}
+
+/* ===================== v199 ===================== */
+/* leaf tree: no overlap, text never clipped */
+@media (min-width:761px){html body.blc .bl-page ul.leaf-list>li:nth-child(n+2){margin-top:0!important}}
+html body.blc .bl-page ul.leaf-list>li,html body.blc .bl-page ul.wire-tree>li{height:auto!important;max-height:none!important;overflow:visible!important;-webkit-line-clamp:unset!important;display:block!important}
+/* self-drawing background lines */
+.has-draw{position:relative;isolation:isolate}
+.bg-draw{position:absolute;right:-40px;bottom:10px;width:min(640px,60vw);height:auto;z-index:-1;pointer-events:none;fill:none;stroke:#EB2433;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:.22}
+.bg-draw.bd-l{right:auto;left:-40px;top:20px;bottom:auto;transform:scaleX(-1)}
+.bg-draw *{stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--dp,0) * 100);vector-effect:non-scaling-stroke}
+.bg-draw circle{stroke:#141012;opacity:.6}
+@media (max-width:700px){.bg-draw{width:90vw;opacity:.14}}
+@media (prefers-reduced-motion:reduce){.bg-draw *{stroke-dashoffset:0}}
+html body.blc .bl-page ul.wire-tree>li{padding:14px 16px 14px 44px!important}
+html body.blc .bl-page ul.wire-tree>li::before{content:""!important;display:block!important;position:absolute!important;left:14px!important;top:50%!important;margin-top:-9px!important;width:18px!important;height:18px!important;border-radius:50%!important;background:#EB2433 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/11px no-repeat!important;border:0!important;transform:none!important}
+html body.blc .bl-page ul.wire-tree>li::after{top:50%!important}

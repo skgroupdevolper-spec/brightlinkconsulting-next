@@ -359,6 +359,23 @@
   });
   if ('IntersectionObserver' in window) { var fbo = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('bloom'); fbo.unobserve(e.target); } }); }, { threshold: .4 }); setTimeout(function () { [].forEach.call(d.querySelectorAll('.o3-flower'), function (f) { fbo.observe(f); }); }, 0); }
   [].forEach.call(d.querySelectorAll('.blc-wrap:has(>.kt-faq)'), function (w) { if (!w.querySelector('.o3')) { w.classList.add('faq-o3'); w.insertAdjacentHTML('afterbegin', obj3d(O3[(o3i + 1) % O3.length])); } });
+  /* line drawings behind sections that draw themselves as you scroll; each page style has its own set */
+  var DR = [
+    '<path d="M0 260 H120 V170 H160 V120 H200 V170 H260 V80 L290 50 L320 80 V260 H380 V150 H440 V260 H520 V110 H560 V60 H580 V110 H620 V260 H700"/><path d="M40 300 H680" />',
+    '<path d="M0 200 C120 120 200 280 320 200 S520 120 700 200"/><path d="M0 240 C140 170 230 310 350 240 S560 170 700 240"/><circle cx="560" cy="90" r="40"/>',
+    '<path d="M40 40 H300 V140 H520 V60 H660"/><path d="M80 300 V200 H380 V280 H640"/><circle cx="300" cy="140" r="7"/><circle cx="520" cy="60" r="7"/><circle cx="380" cy="200" r="7"/>',
+    '<rect x="60" y="60" width="200" height="140" rx="16"/><rect x="300" y="100" width="200" height="140" rx="16"/><rect x="540" y="40" width="120" height="120" rx="60"/><path d="M260 130 H300 M500 170 H560 V160"/>',
+    '<path d="M350 20 L680 300 H20 Z"/><path d="M350 90 L560 270 H140 Z"/><path d="M350 20 V300"/>',
+    '<circle cx="350" cy="160" r="130"/><circle cx="350" cy="160" r="90"/><path d="M220 160 H480 M350 30 V290"/><path d="M258 68 L442 252 M442 68 L258 252"/>'];
+  var drw = DR[V], dq2 = 0, drs = [];
+  [].forEach.call(d.querySelectorAll('.bl-page > section'), function (sx, k) {
+    if (sx.matches('.sh-hero,.v2-stats,.v2-auth,.blc-ctasec,.v2-dash,.v2-jr') || sx.offsetHeight < 320 || (k + V) % 2) return;
+    sx.classList.add('has-draw'); sx.insertAdjacentHTML('afterbegin', '<svg class="bg-draw' + (k % 4 === 1 ? ' bd-l' : '') + '" viewBox="0 0 700 320" aria-hidden="true">' + drw + '</svg>');
+    drs.push(sx);
+  });
+  [].forEach.call(d.querySelectorAll('.bg-draw *'), function (e) { e.setAttribute('pathLength', '100'); });
+  function dru() { dq2 = 0; var vh = innerHeight; drs.forEach(function (sx) { var r = sx.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return; sx.style.setProperty('--dp', Math.max(0, Math.min(1, (vh - r.top) / (vh * .9))).toFixed(3)); }); }
+  addEventListener('scroll', function () { if (!dq2) dq2 = requestAnimationFrame(dru); }, { passive: true }); dru();
   /* drifting leaves and petals in a few sections */
   var LF = ['🍃', '🌸', '🍂', '🌿'];
   [].forEach.call(d.querySelectorAll('.bl-page > section'), function (sx, k) {
