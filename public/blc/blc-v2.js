@@ -204,6 +204,8 @@
   });
   // sections without their own heading join the topic before them
   guide = guide.reduce(function (acc, g) { var h = g.querySelector('h2,h3'); if (!h && acc.length) { var w = acc[acc.length - 1].querySelector('.blc-wrap') || acc[acc.length - 1]; [].slice.call((g.querySelector('.blc-wrap') || g).childNodes).forEach(function (n) { w.appendChild(n); }); g.remove(); } else acc.push(g); return acc; }, []);
+  var seenT = {};
+  guide = guide.filter(function (g) { var h = g.querySelector('h2,h3'), t = h ? h.textContent : ''; var key = t.toLowerCase().replace(/[^a-z0-9]+/g, ''); if (key && seenT[key]) { var keep = guide[seenT[key] - 1]; if (keep) { var w = keep.querySelector('.blc-flow') || keep.querySelector('.blc-wrap') || keep; [].slice.call((g.querySelector('.blc-flow') || g.querySelector('.blc-wrap') || g).children).forEach(function (n) { if (n !== h) w.appendChild(n); }); } g.remove(); return false; } if (key) seenT[key] = guide.indexOf(g) + 1; if (/let brightlink|services today|contact (brightlink|us)|need help|apply (now|today)|why choose|^\s*complete guide|get started|start (your|today)/i.test(t)) { g.remove(); return false; } return true; });
   if (guide.length) {
     gbox = sec('v2-guide', '<div class="v2-head"><p class="v2-k">Complete guide</p><h2>Everything about <em>' + esc(title) + '</em></h2><p>Pick a topic. Rules, steps, documents and tips, one at a time.</p></div><div class="v2-gt"><div class="v2-gl" role="tablist"></div><div class="v2-gp"></div></div>');
     var gl = gbox.querySelector('.v2-gl'), gp = gbox.querySelector('.v2-gp'), btns = [];
@@ -395,8 +397,8 @@
     /* quote form: spinning round stamp and a tilted badge */
     var fm = hero.querySelector('.sh-form');
     if (fm && !fm.querySelector('.sh-stamp')) {
-      var STX = 'FREE QUOTE • NO OBLIGATION • REPLY IN 1 HOUR • ';
-      fm.insertAdjacentHTML('beforeend', '<div class="sh-stamp" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><path id="stp' + V + '" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0"/></defs><text><textPath href="#stp' + V + '">' + STX + '</textPath></text></svg><i>' + ic(I.shield, 18) + '</i></div><div class="sh-badge" aria-hidden="true">' + ic(I.lock, 14) + '<span><small>100%</small>Private &amp; free</span></div>');
+      var STX = 'FREE QUOTE • NO OBLIGATION • ';
+      fm.insertAdjacentHTML('beforeend', '<div class="sh-stamp" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><path id="stp' + V + '" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0"/></defs><text><textPath href="#stp' + V + '" textLength="236" lengthAdjust="spacingAndGlyphs">' + STX + STX + '</textPath></text></svg><i>' + ic(I.shield, 18) + '</i></div><div class="sh-badge" aria-hidden="true">' + ic(I.lock, 14) + '<span><small>100%</small>Private &amp; free</span></div>');
     }
     /* hero: floating 3D shapes that drift with mouse and scroll */
     if (!hero.querySelector('.sh-3d')) {

@@ -4220,3 +4220,11 @@ html body .v2-who-g.bx-wheel>article{background:#fff!important}
 .bx-wheel::before{border:0!important;transform:none!important;width:70%!important;height:60px!important;aspect-ratio:auto!important;top:auto!important;bottom:-10px;translate:-50% 0!important;background:radial-gradient(closest-side,rgba(120,20,30,.18),transparent)!important}
 html body .bx-wheel>*{transform:translateZ(calc(var(--wr) * -1)) rotateY(calc(var(--wa) + var(--wrot,0deg))) translateZ(var(--wr))!important}
 .bx-wheel{margin-top:10px!important;height:400px}
+
+/* v177: stamp text fits; nested lists in guide stay plain */
+.sh-stamp text{font-size:8.6px!important;letter-spacing:.8px!important}
+html body.blc .v2-pane ul.blc-list ul,html body.blc .v2-pane ul.blc-list ol{display:block!important;margin:8px 0 0!important;padding:0!important;list-style:none!important;perspective:none}
+html body.blc .v2-pane ul.blc-list ul>li{background:none!important;border:0!important;box-shadow:none!important;padding:4px 0 4px 22px!important;animation:none!important;font-size:14px;color:#5b4f52}
+html body.blc .v2-pane ul.blc-list ul>li::before{width:8px!important;height:8px!important;left:4px!important;top:12px!important;background:#EB2433!important;box-shadow:none!important}
+html body.blc .v2-pane ul.blc-list>li:has(ul){grid-column:span 2}
+html body.blc .v2-pane ul.blc-list>li:hover{transform:translateY(-3px)}
