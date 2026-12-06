@@ -297,7 +297,11 @@
         nav.querySelector('.gm-c').textContent = (curM + 1) + ' / ' + nG;
         if (GM === 'cycle') ring.style.setProperty('--rot', (-curM * 360 / nG) + 'deg');
       };
-      btns.forEach(function (bt, i) { bt.onclick = function (e) { e.stopImmediatePropagation(); openM(i); if (innerWidth < 900) scrollTo({ top: gp.getBoundingClientRect().top + scrollY - 90, behavior: 'smooth' }); }; });
+      var gbk = d.createElement('div'); gbk.className = 'gm-back'; gbk.innerHTML = '<button type="button" class="gm-bk">← All topics</button><b class="gm-bt"></b><span class="gm-bn"><button type="button" class="gm-bp" aria-label="Previous topic">←</button><button type="button" class="gm-bx" aria-label="Next topic">→</button></span>'; gp.insertBefore(gbk, gp.firstChild);
+      var closeT = function () { gbox.classList.remove('gm-open'); scrollTo({ top: gl.getBoundingClientRect().top + scrollY - 110, behavior: 'smooth' }); };
+      var openT = function (i) { openM(i); gbox.classList.add('gm-open'); gbk.querySelector('.gm-bt').textContent = (curM + 1) + ' / ' + nG + ' · ' + btns[curM].textContent.replace(/^\s*\d+\s*/, '').replace(/[→›]\s*$/, '').trim(); scrollTo({ top: gp.getBoundingClientRect().top + scrollY - 100, behavior: 'smooth' }); };
+      gbk.querySelector('.gm-bk').onclick = closeT; gbk.querySelector('.gm-bp').onclick = function () { openT(curM - 1); }; gbk.querySelector('.gm-bx').onclick = function () { openT(curM + 1); };
+      btns.forEach(function (bt, i) { bt.onclick = function (e) { e.stopImmediatePropagation(); openT(i); }; });
       nav.querySelector('.gm-p').onclick = function () { openM(curM - 1); };
       nav.querySelector('.gm-n').onclick = function () { openM(curM + 1); };
       show = function (i) { openM(i); };
@@ -512,7 +516,7 @@
     if (innerWidth > 900) { var bq = 0; addEventListener('scroll', function () { if (!bq) bq = requestAnimationFrame(function () { bq = 0; backUpd(); }); }, { passive: true }); }
     /* card grids: a line joins the cards and draws itself when it comes into view */
     if ('IntersectionObserver' in window) { var lo = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('lk-in'); lo.unobserve(e.target); } }); }, { threshold: .3 });
-      [].forEach.call(page.querySelectorAll('.v2-who-g,.pk-grid,.v2-stats .v2-in,.db-pts,.v2-rt ul'), function (g) { if (g.children.length > 1) { g.classList.add('v2-link'); lo.observe(g); } }); }
+      [].forEach.call(page.querySelectorAll('.v2-who-g,.pk-grid,.db-pts,.v2-rt ul'), function (g) { if (g.children.length > 1) { g.classList.add('v2-link'); lo.observe(g); } }); }
     /* light glare follows the pointer on cards */
     if (matchMedia('(pointer: fine)').matches) [].forEach.call(page.querySelectorAll('.v2-who-g article,.pk-card,.tl-body,.v2-stats>div,.blc-card,.v2-pane ul.blc-list>li,.rv-card'), function (c) {
       c.classList.add('v2-glr');
