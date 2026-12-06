@@ -1,0 +1,46 @@
+/* Other languages: translate the texts that page scripts add in the browser (tools, checks, quote forms, new sections).
+   Texts go to the site's own translation service once; answers are kept in this browser for next time. */
+(function () {
+  var d = document, lang = (d.documentElement.lang || 'en').toLowerCase().split('-')[0];
+  var m = location.pathname.match(/^\/([a-z]{2})(?=\/)/); if (m) lang = m[1];
+  if (lang === 'en' || !m) return;
+  var ROOTS = '.sh-hero,.v2,.sv-tool,.bk-sec,.ct-sec,.vt-sec,.pr-sec,.pk-sit,.gv-sec,.ml-sec,.pl-sec,.fz-sec,.kt-band,.kt-faq,.kt-steps,.kt-choose,.kt-total,.kt-ready,.rv-sec,.tc,.tl-list,.rt-bar,.rt-meter,.df-box,.pk-grid,.ck-card,.cw-grid,.kt-next,.ask-strip,.kt-svcfaq';
+  var KEY = 'blc-i18n-' + lang, cache = {};
+  try { cache = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  var done = typeof WeakSet !== 'undefined' ? new WeakSet() : null, outs = {};
+  Object.keys(cache).forEach(function (k) { outs[cache[k]] = 1; });
+  function letters(s) { return /[A-Za-z]{2}/.test(s); }
+  function collect() {
+    var nodes = [], attrs = [];
+    [].forEach.call(d.querySelectorAll(ROOTS), function (root) {
+      var w = d.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { var p = n.parentNode; if (!p || /^(SCRIPT|STYLE|SVG|TEXT)$/i.test(p.nodeName) || p.closest('.notranslate,[translate=no],svg')) return 2; var t = n.nodeValue.trim(); return t.length > 1 && letters(t) && !outs[t] ? 1 : 2; } });
+      for (var n; (n = w.nextNode());) if (!done || !done.has(n)) nodes.push(n);
+      [].forEach.call(root.querySelectorAll('[placeholder],[aria-label]'), function (el) { ['placeholder', 'aria-label'].forEach(function (a) { var v = el.getAttribute(a); if (v && letters(v) && !outs[v]) attrs.push([el, a, v]); }); });
+    });
+    return { nodes: nodes, attrs: attrs };
+  }
+  function apply(c) {
+    c.nodes.forEach(function (n) { var t = n.nodeValue.trim(); if (cache[t]) { n.nodeValue = n.nodeValue.replace(t, cache[t]); if (done) done.add(n); } });
+    c.attrs.forEach(function (a) { if (cache[a[2]]) a[0].setAttribute(a[1], cache[a[2]]); });
+  }
+  var busy = false, again = false;
+  function run() {
+    if (busy) { again = true; return; } busy = true;
+    var c = collect(); apply(c);
+    var need = {}; c.nodes.forEach(function (n) { var t = n.nodeValue.trim(); if (!cache[t] && !outs[t]) need[t] = 1; }); c.attrs.forEach(function (a) { if (!cache[a[2]]) need[a[2]] = 1; });
+    var list = Object.keys(need).slice(0, 250);
+    if (!list.length) { busy = false; if (again) { again = false; run(); } return; }
+    fetch('/api/ui-text', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ locale: lang, texts: list }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        (j.texts || []).forEach(function (t, i) { if (t && t !== list[i]) { cache[list[i]] = t; outs[t] = 1; } else outs[list[i]] = 1; });
+        try { localStorage.setItem(KEY, JSON.stringify(cache)); } catch (e) {}
+        apply(collect());
+      })
+      .catch(function () {})
+      .then(function () { busy = false; if (again) { again = false; setTimeout(run, 50); } });
+  }
+  var tm = 0; function soon() { clearTimeout(tm); tm = setTimeout(run, 120); }
+  function start() { run(); new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) { var t = ms[i].target; if (t.nodeType === 1 ? t.closest(ROOTS) : t.parentNode && t.parentNode.closest && t.parentNode.closest(ROOTS)) { soon(); return; } if (ms[i].addedNodes.length) { soon(); return; } } }).observe(d.body, { childList: true, subtree: true, characterData: true }); }
+  if (d.readyState === 'complete') setTimeout(start, 600); else addEventListener('load', function () { setTimeout(start, 600); });
+})();

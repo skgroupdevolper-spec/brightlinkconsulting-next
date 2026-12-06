@@ -1,6 +1,6 @@
 /* Golden Visa pages: profile-based eligibility check. Pick a profile, answer its key conditions, get a clear result. General guidance; the authority decides. */
 (function () {
-  var d = document, p = location.pathname.toLowerCase();
+  var d = document, p = location.pathname.toLowerCase().replace(/^\/[a-z]{2}(?=\/)/, '');
   if (!/golden-visa|retirement-visa|property-visa|property-investor/.test(p) || !d.body.classList.contains('blc-content') || d.querySelector('.gv-sec')) return;
   var WA = 'https://wa.me/971566556645?text=';
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

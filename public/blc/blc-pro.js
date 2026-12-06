@@ -1,6 +1,6 @@
 /* PRO, visa and attestation pages: "What do you need done?" task finder and a "Will it be rejected?" document check. */
 (function () {
-  var d = document, p = location.pathname.toLowerCase();
+  var d = document, p = location.pathname.toLowerCase().replace(/^\/[a-z]{2}(?=\/)/, '');
   if (!d.body.classList.contains('blc-content') || !/^\/services\//.test(p) || d.querySelector('.pr-sec')) return;
   var isPro = /pro-|labor|emirates-id|medical|visa-renewal|visa-services|legaliz|attestation|mofa|mea-|notary|translation|poa/.test(p);
   var isVisa = /visa|emirates-id|medical|labor|employment/.test(p);

@@ -2,7 +2,7 @@
    left  - rating pill, title, highlights, intro, four feature tiles
    right - three-step quote form that sends the details to an advisor on WhatsApp (nothing is stored on the site) */
 (function () {
-  var d = document, b = d.body, p = location.pathname.toLowerCase();
+  var d = document, b = d.body, p = location.pathname.toLowerCase().replace(/^\/[a-z]{2}(?=\/)/, '');
   if (!b.classList.contains('blc-content') || !/^\/(services|business-setup|golden-visa)\/[^/]+\/$/.test(p)) return;
   var h1 = d.querySelector('h1'), hero = h1 && h1.closest('section');
   if (!hero || hero.classList.contains('sh-hero')) return;

@@ -1,7 +1,7 @@
 /* Mainland pages: "Find your structure & licence" — pick who is starting the company, search the activity, see the fitting legal form and licence type.
    Plain facts only; the advisor confirms the exact activity code and approvals. */
 (function () {
-  var d = document, p = location.pathname.toLowerCase();
+  var d = document, p = location.pathname.toLowerCase().replace(/^\/[a-z]{2}(?=\/)/, '');
   if (!/mainland/.test(p) || /vs-free-zone/.test(p) || !d.body.classList.contains('blc-content') || d.querySelector('.ml-sec')) return;
 
   var WA = 'https://wa.me/971566556645?text=';

@@ -3400,3 +3400,20 @@ html body .v2-stats .v2-in>div{grid-column:auto!important;max-width:none!importa
 .tl-list>.tl-item{height:auto!important;min-height:0!important;grid-row:auto!important;opacity:1}.tl-list{grid-template-columns:none!important;display:grid!important}.tl-b h4{color:#141012!important}
 @media (max-width:899px){.v2-gl{display:grid!important;overflow:visible!important}.v2-gl button{max-width:none!important;padding:10px 12px}}
 html body.blc .blc-cols .blc-col .blc-cards{grid-template-columns:1fr!important}html body.blc .blc-cols .blc-col .blc-cards>.blc-card{grid-column:auto!important}
+/* ===== right-to-left (Arabic, Urdu) for the new sections ===== */
+[dir=rtl] html body.blc .sh-hero .sh-l,[dir=rtl] html body.blc .sh-hero .sh-r,html[dir=rtl] body.blc .sh-hero .sh-l,html[dir=rtl] body.blc .sh-hero .sh-r{text-align:right!important}
+html[dir=rtl] .sh-hero .blc-crumbs{justify-content:flex-start!important}
+html[dir=rtl] .tl-list:before,html[dir=rtl] .tl-list .tl-fill{left:auto!important;right:21px}
+html[dir=rtl] .tl-item.on .tl-b{transform:translateX(-4px)}
+html[dir=rtl] .v2-gl button.on{transform:translateX(-4px)}
+html[dir=rtl] .v2-gl button em,html[dir=rtl] .sh-b1 span,html[dir=rtl] .v2-btn span,html[dir=rtl] .bk-go span,html[dir=rtl] .sv-send span,html[dir=rtl] .pk-go,html[dir=rtl] .sh-next span{transform:scaleX(-1)}
+html[dir=rtl] .v2-n{right:auto;left:20px}
+html[dir=rtl] .v2-tag.t2{left:auto;right:-6%}
+html[dir=rtl] .pk-tag{left:auto;right:24px}
+html[dir=rtl] .ml-tag,html[dir=rtl] .cw-go{right:auto;left:18px}
+html[dir=rtl] .pr-steps li{padding:10px 46px 10px 12px!important}
+html[dir=rtl] .pr-steps li:before{left:auto;right:12px}
+html[dir=rtl] .pk-card li,html[dir=rtl] .ml-card li,html[dir=rtl] .tl-b ul>li{padding-left:0!important;padding-right:24px!important}
+html[dir=rtl] .pk-card li::before,html[dir=rtl] .ml-card li:before,html[dir=rtl] .tl-b ul>li:before{left:auto!important;right:0}
+html[dir=rtl] .v2-marq>div{animation-direction:reverse}
+@media (max-width:560px){html[dir=rtl] .tl-list:before,html[dir=rtl] .tl-list .tl-fill{right:16px}}

@@ -1,7 +1,7 @@
 /* Service pages toolkit: "Do you need this?" check, expiry checker for renewals, and a quote builder that sends the details on WhatsApp.
    No invented prices: every tool ends with a real advisor confirming the exact quote. */
 (function () {
-  var d = document, p = location.pathname.toLowerCase(), b = d.body;
+  var d = document, p = location.pathname.toLowerCase().replace(/^\/[a-z]{2}(?=\/)/, ''), b = d.body;
   if (!b.classList.contains('blc-content') || !/^\/(services|business-setup|golden-visa)\//.test(p) || d.querySelector('.sv-tool')) return;
   var WA = 'https://wa.me/971566556645?text=';
   var h1 = d.querySelector('h1'), title = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : 'this service';

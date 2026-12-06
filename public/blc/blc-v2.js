@@ -2,7 +2,7 @@
    hero > stats > authorities > tools > who it's for > risk (3D clock) > process > quote > full guide (collapsible) > FAQ > reviews > CTA.
    Runs last, after the other page scripts have added their sections. */
 (function () {
-  var d = document, b = d.body, p = location.pathname.toLowerCase();
+  var d = document, b = d.body, p = location.pathname.toLowerCase().replace(/^\/[a-z]{2}(?=\/)/, '');
   if (!b.classList.contains('has-sh')) return;
   var hero = d.querySelector('.sh-hero'), page = hero && hero.parentElement;
   if (!page || page.querySelector('.v2-stats')) return;

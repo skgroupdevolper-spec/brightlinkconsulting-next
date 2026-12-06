@@ -1,6 +1,6 @@
 /* VAT pages: 5% VAT calculator (add / remove VAT) and a return estimator (VAT on sales minus VAT on purchases) with the filing deadline. */
 (function () {
-  var d = document, p = location.pathname.toLowerCase();
+  var d = document, p = location.pathname.toLowerCase().replace(/^\/[a-z]{2}(?=\/)/, '');
   if (!/(^|[-\/])vat([-\/]|$)/.test(p) || !d.body.classList.contains('blc-content') || d.querySelector('.vt-sec')) return;
   var WA = 'https://wa.me/971566556645?text=';
   function fmt(n) { return (Math.round(n * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }

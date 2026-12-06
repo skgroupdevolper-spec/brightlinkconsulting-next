@@ -1,6 +1,6 @@
 /* Corporate tax pages: tax estimator (0% up to AED 375,000, 9% above), Small Business Relief check, and the return deadline from your year end. */
 (function () {
-  var d = document, p = location.pathname.toLowerCase();
+  var d = document, p = location.pathname.toLowerCase().replace(/^\/[a-z]{2}(?=\/)/, '');
   if (!/corporate-tax|tax-and-vat|regulations-legal-compliance/.test(p) || !d.body.classList.contains('blc-content') || d.querySelector('.ct-sec')) return;
   var WA = 'https://wa.me/971566556645?text=';
   function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
