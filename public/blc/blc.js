@@ -647,7 +647,7 @@
 
 /* boxes: when the last row is not full, its boxes share the whole row (no lone box off to one side) — the same on every page */
 (function () {
-  var SKIP = '.blc-accs,.dc-list,form,table,nav,header,footer,.bl-fgrid,.bl-fall,.lib,.dbk,.gvc,.of-grid,.blc-deck,.blc-stack,[data-3d],.blc-team,.fz-list,.kt-opts,.rv-tabs,.blc-pcards,.v2';
+  var SKIP = '.blc-accs,.dc-list,form,table,nav,header,footer,.bl-fgrid,.bl-fall,.lib,.dbk,.gvc,.of-grid,.blc-deck,.blc-stack,[data-3d],.blc-team,.fz-list,.kt-opts,.rv-tabs,.blc-pcards,.v2,.tl-list';
   function reset(c) { c.style.gridTemplateColumns = c.__gtc0 != null ? c.__gtc0 : ''; [].forEach.call(c.children, function (k) { k.style.gridColumn = ''; k.style.maxWidth = ''; k.style.flexGrow = ''; k.style.flexBasis = ''; }); c.removeAttribute('data-rows'); }
   function fixFlex(c, kids) {
     if (c.__gtc0 == null) c.__gtc0 = c.style.gridTemplateColumns;
