@@ -332,6 +332,31 @@
   var order = [hero].concat(kids.filter(function (c) { return c.matches && c.matches('.tc-inline-sec'); }), TOP, mid, faq, reviews, cta, tail);
   order.forEach(function (n) { page.appendChild(n); });
   b.classList.add('v2-on'); d.documentElement.classList.remove('v2-wait');
+  (function () {
+  /* 3D objects: visa card, passport, flower */
+  function obj3d(t) {
+    if (t === 'card') return '<div class="o3 o3-card" aria-hidden="true"><div class="o3-in"><div class="o3-f"><span class="o3-chip"></span><b>UAE RESIDENCE</b><i>VISA · 10 YEARS</i><em></em><small>BRIGHTLINK</small></div><div class="o3-b"><span></span><span></span><span></span></div></div></div>';
+    if (t === 'book') return '<div class="o3 o3-book" aria-hidden="true"><div class="o3-in"><div class="o3-cv"><span class="o3-emb"></span><b>PASSPORT</b></div><div class="o3-pg"><i></i><i></i><i></i><em>✓</em></div><div class="o3-sp"></div></div></div>';
+    return '<div class="o3 o3-flower" aria-hidden="true"><div class="o3-in">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (k) { return '<i style="--r:' + (k * 45) + 'deg"></i>'; }).join('') + '<b></b></div></div>';
+  }
+  var O3 = ['card', 'book', 'flower'], o3i = 0;
+  [].forEach.call(d.querySelectorAll('.bl-page > section.v2-old, .bl-page > section.blc-sec'), function (sx) {
+    if (sx.querySelector('.o3,.kt-faq,.v2-split,.tsw,.bx-wheel') || sx.closest('.v2-guide') || sx.matches('.blc-ctasec')) return;
+    var h = sx.querySelector('.blc-wrap > h2, .blc-flow > h2'); if (!h || sx.offsetHeight < 300) return;
+    sx.classList.add('has-o3'); sx.insertAdjacentHTML('afterbegin', obj3d(O3[o3i++ % 3]));
+  });
+  [].forEach.call(d.querySelectorAll('.blc-wrap:has(>.kt-faq)'), function (w) { if (!w.querySelector('.o3')) { w.classList.add('faq-o3'); w.insertAdjacentHTML('afterbegin', obj3d('book')); } });
+  /* "still have questions" rows always end with clear, animated buttons */
+  [].forEach.call(d.querySelectorAll('h2,h3,h4,h5,p,strong,b'), function (el) {
+    var t = (el.textContent || '').trim(); if (t.length > 60 || !/still have (any )?questions|any questions\?|need help\?/i.test(t)) return;
+    var box = el.closest('.ask-strip,.blc-cols,.blc-col,.blc-card') || el.parentNode; if (box.closest('.ask-strip')) box = box.closest('.ask-strip');
+    if (box.querySelector('.ask-btns')) return;
+    [].forEach.call(box.querySelectorAll('.blc-btns,a.blc-btn'), function (x) { x.remove(); });
+    box.classList.add('ask-strip', 'ask-x');
+    box.insertAdjacentHTML('beforeend', '<div class="ask-btns"><a class="ask-wa" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hi Brightlink, I have a question about ' + title + '.') + '"><i>' + ic(I.chat, 16) + '</i>Ask on WhatsApp</a><a class="ask-call" href="tel:+971566556645"><i>' + ic(I.clock, 16) + '</i>Call +971 56 655 6645</a><a class="ask-mail" href="mailto:info@brightlinkconsulting.ae"><i>' + ic(I.doc, 16) + '</i>Send an enquiry</a></div>');
+  });
+
+  })();
 
   /* "On this page" rail rebuilt from the final section order: rings fill as each section is read */
   var RAIL = [];
