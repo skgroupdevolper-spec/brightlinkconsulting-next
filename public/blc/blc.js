@@ -539,8 +539,9 @@
         c.classList.toggle('is-front', o === 0); c.setAttribute('aria-hidden', o === 0 ? 'false' : 'true');
         H = Math.max(H, c.offsetHeight);
       });
-      stage.style.setProperty('--dh', (H + 70) + 'px');
+      if (H > 0) stage.style.setProperty('--dh', (H + 70) + 'px');
     }
+    if (window.ResizeObserver) { var dro = new ResizeObserver(function () { var H2 = 0; cards.forEach(function (c) { H2 = Math.max(H2, c.offsetHeight); }); if (H2 > 0) stage.style.setProperty('--dh', (H2 + 70) + 'px'); }); cards.forEach(function (c) { dro.observe(c); }); }
     function go(k) { at = (at + k + n) % n; lay(); }
     nav.firstChild.addEventListener('click', function () { go(-1); });
     nav.lastChild.addEventListener('click', function () { go(1); });

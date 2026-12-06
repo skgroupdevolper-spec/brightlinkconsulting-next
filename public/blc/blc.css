@@ -4835,3 +4835,5 @@ html body.blc .bl-page ul.leaf-list>li,html body.blc .bl-page ul.wire-tree>li{he
 html body.blc .bl-page ul.wire-tree>li{padding:14px 16px 14px 44px!important}
 html body.blc .bl-page ul.wire-tree>li::before{content:""!important;display:block!important;position:absolute!important;left:14px!important;top:50%!important;margin-top:-9px!important;width:18px!important;height:18px!important;border-radius:50%!important;background:#EB2433 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/11px no-repeat!important;border:0!important;transform:none!important}
 html body.blc .bl-page ul.wire-tree>li::after{top:50%!important}
+html body .sh-hero .sh-in,html body .sh-hero .sh-in>*{opacity:1!important}
+@media (min-width:1200px){html body.blc.v2-on[class*=pv-] .bl-page .blc-sec .faq-o3>h2{max-width:calc(100% - 300px)!important}}
