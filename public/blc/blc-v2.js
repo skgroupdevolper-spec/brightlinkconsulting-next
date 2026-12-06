@@ -99,6 +99,16 @@
   else { tick(); setInterval(tick, 1000); }
   risk.addEventListener('mousemove', function (e) { var w = risk.querySelector('.v2-watch,.v2-vis'), r = w.getBoundingClientRect(); w.style.setProperty('--rx', ((e.clientY - r.top) / r.height - .5) * -14 + 'deg'); w.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 18 + 'deg'); });
 
+  /* 4b. without us vs with us: rejected and approved stamps */
+  var VS = {
+    biz: [['Wrong activity picked for the licence', 'Tenancy contract does not match', 'Missing shareholder documents', 'Fines building up after expiry'], ['Right activity chosen first time', 'Ejari and documents checked before filing', 'Every form filed in one go', 'Renewal dates tracked for you']],
+    visa: [['Photo or passport does not meet specs', 'Names spelled differently on documents', 'Medical or biometrics missed', 'Overstay fines while you wait'], ['Photos and passports checked first', 'Names matched across every document', 'Appointments booked for you', 'Status followed until the visa is stamped']],
+    tax: [['Late registration penalty', 'Wrong figures in the return', 'Missed deadline for filing', 'Questions from the tax authority'], ['Registered on time', 'Figures reviewed before filing', 'Deadlines in your calendar', 'Replies to the authority handled']],
+    doc: [['Wrong attestation order', 'Missing home-country stamp', 'Name mismatch on certificates', 'Paying the fees twice'], ['Correct order, step by step', 'Every stamp checked before submission', 'Names matched before filing', 'Done once, at one price']]
+  }[kind];
+  var vs = sec('v2-vs', '<div class="v2-head"><p class="v2-k">Why files get sent back</p><h2>Doing it alone vs <em>with Brightlink</em></h2><p>Most rejections come from small details. Here is the difference.</p></div><div class="vs-g"><div class="vs-c vs-bad"><p class="vs-h">On your own</p><ul>' + VS[0].map(function (x) { return '<li><i>✕</i>' + esc(x) + '</li>'; }).join('') + '</ul><div class="vs-stamp">SENT BACK<small>★ TRY AGAIN ★</small></div></div><span class="vs-mid">VS</span><div class="vs-c vs-good"><p class="vs-h">With Brightlink</p><ul>' + VS[1].map(function (x) { return '<li><i>✓</i>' + esc(x) + '</li>'; }).join('') + '</ul><div class="vs-stamp">APPROVED<small>★ FIRST TIME ★</small></div></div></div>');
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { vs.classList.add('vs-in'); o.disconnect(); } }, { threshold: .35 }).observe(vs); else vs.classList.add('vs-in');
+
   /* 5. how it works with us: five live screens (apply, WhatsApp, documents, payment, PDF) */
   var jt = title.length > 34 ? title.slice(0, 32).replace(/\s\S*$/, '') + '…' : title;
   var JS = [
@@ -233,12 +243,12 @@
   }
   var G = gbox ? [gbox] : [];
   var MID = [
-    [tools, [who, risk], process, [journey, dash], quote, G],
-    [[who], tools, [journey, dash], process, [risk], quote, G],
-    [[risk], tools, [who], [journey, dash], process, G, quote],
-    [tools, process, [journey, dash], [who, risk], G, quote],
-    [[who, risk], [journey, dash], tools, process, quote, G],
-    [process, [journey, dash], tools, [risk, who], quote, G]][V];
+    [tools, [who, risk], [vs], process, [journey, dash], quote, G],
+    [[who], tools, [journey, dash], process, [risk, vs], quote, G],
+    [[risk, vs], tools, [who], [journey, dash], process, G, quote],
+    [tools, process, [journey, dash], [who, risk, vs], G, quote],
+    [[who, risk], [vs], [journey, dash], tools, process, quote, G],
+    [process, [journey, dash], tools, [vs], [risk, who], quote, G]][V];
   var TOP = V === 2 ? [stats] : V === 5 ? [auth, stats] : [stats, auth];
   var mid = [].concat.apply([], MID); if (V === 2) mid.splice(2, 0, auth);
   /* older content sections get the same centred heading treatment */
