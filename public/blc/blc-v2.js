@@ -49,7 +49,7 @@
   var I = { star: 'm12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z', chat: 'M21 11.5a8.4 8.4 0 0 1-12.5 7.3L3 21l2.2-5.3A8.4 8.4 0 1 1 21 11.5Z', clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2', shield: 'M12 2 4 6v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6zM9 12l2 2 4-4', rocket: 'M13 2 4 14h7l-1 8 9-12h-7z', biz: 'M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6', user: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z', fam: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18', doc: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8ZM14 3v5h5', cap: 'M22 10 12 5 2 10l10 5 10-5ZM6 12v5c3 2 9 2 12 0v-5', alert: 'M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z', bank: 'M3 10 12 4l9 6M5 10v8m4-8v8m6-8v8m4-8v8M3 21h18', lock: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4' };
 
   /* 1. stats bar (real figures only) */
-  var stats = sec('v2-stats', [['4.8', 'Google rating', I.star], ['45', 'Google reviews', I.chat], ['13+ yrs', 'In the UAE', I.clock], ['DET', 'Licensed consultancy', I.shield]].map(function (x) { return '<div><i>' + ic(x[2]) + '</i><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join(''));
+  var stats = sec('v2-stats', [['4.8', 'Google rating', I.star], ['7', 'Emirates covered', I.globe], ['13+ yrs', 'In the UAE', I.clock], ['DET', 'Licensed consultancy', I.shield]].map(function (x) { return '<div><i>' + ic(x[2]) + '</i><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join(''));
 
   /* 2. authorities we work with */
   var AUTH = ['Dubai DET', 'GDRFA', 'ICP', 'MOHRE', 'Federal Tax Authority', 'MOFA', 'Dubai Land Department', 'Free zone authorities', 'Abu Dhabi ADDED', 'Sharjah SEDD'];
@@ -236,8 +236,38 @@
     }
     guide.forEach(function (g, j) { g.hidden = false; [].forEach.call(g.querySelectorAll('.blc-anim'), function (x) { x.classList.add('blc-in'); }); var nb = d.createElement('span'); nb.className = 'v2-pnum'; nb.textContent = (j < 9 ? '0' : '') + (j + 1); g.insertBefore(nb, g.firstChild); });
     gbox.classList.add('v2-gscroll');
-    var gsq = 0; addEventListener('scroll', function () { if (gsq) return; gsq = requestAnimationFrame(function () { gsq = 0; var k = 0; guide.forEach(function (g, j) { if (g.getBoundingClientRect().top < innerHeight * .45) k = j; }); if (k !== curG) show(k); var r = gp.getBoundingClientRect(); gbox.style.setProperty('--gp', Math.max(0, Math.min(1, (innerHeight * .45 - r.top) / Math.max(1, r.height))).toFixed(3)); }); }, { passive: true });
+    var gsq = 0; addEventListener('scroll', function () { if (gsq) return; gsq = requestAnimationFrame(function () { gsq = 0; if (!gbox.classList.contains('v2-gscroll')) return; var k = 0; guide.forEach(function (g, j) { if (g.getBoundingClientRect().top < innerHeight * .45) k = j; }); if (k !== curG) show(k); var r = gp.getBoundingClientRect(); gbox.style.setProperty('--gp', Math.max(0, Math.min(1, (innerHeight * .45 - r.top) / Math.max(1, r.height))).toFixed(3)); }); }, { passive: true });
     show(0);
+    /* tree and cycle modes: click a node (or use the arrows) to open a topic */
+    var GM = ['scroll', 'tree', 'cycle'][V % 3]; if (GM === 'cycle' && (guide.length < 3 || guide.length > 10)) GM = 'tree';
+    if (GM !== 'scroll' && guide.length > 1) {
+      gbox.classList.remove('v2-gscroll'); gbox.classList.add('v2-g' + GM);
+      var nG = guide.length, curM = 0;
+      var nav = d.createElement('div'); nav.className = 'gm-nav'; nav.innerHTML = '<button type="button" class="gm-p" aria-label="Previous topic">←</button><span class="gm-c"></span><button type="button" class="gm-n" aria-label="Next topic">→</button>';
+      if (GM === 'cycle') {
+        var wl = d.createElement('div'); wl.className = 'gm-wheel'; wl.innerHTML = '<div class="gm-ring"></div><div class="gm-hub"><b></b><small>topics</small></div>';
+        var ring = wl.querySelector('.gm-ring');
+        btns.forEach(function (bt, i) { var a = i * 360 / nG; bt.style.setProperty('--a', a + 'deg'); ring.appendChild(bt); });
+        gl.appendChild(wl); wl.querySelector('.gm-hub b').textContent = nG;
+      } else {
+        var tr = d.createElement('div'); tr.className = 'gm-tree'; tr.innerHTML = '<div class="gm-root"><i>' + ic(I.doc, 20) + '</i><b>' + esc(title) + '</b></div><div class="gm-br"></div>';
+        var br = tr.querySelector('.gm-br'); btns.forEach(function (bt) { br.appendChild(bt); }); gl.appendChild(tr);
+      }
+      gl.appendChild(nav);
+      var openM = function (i) {
+        curM = (i + nG) % nG;
+        guide.forEach(function (g, j) { g.hidden = j !== curM; });
+        btns.forEach(function (x, j) { x.classList.toggle('on', j === curM); x.classList.toggle('done', j < curM); });
+        var pn = guide[curM]; pn.classList.remove('v2-pin'); void pn.offsetWidth; pn.classList.add('v2-pin');
+        nav.querySelector('.gm-c').textContent = (curM + 1) + ' / ' + nG;
+        if (GM === 'cycle') ring.style.setProperty('--rot', (-curM * 360 / nG) + 'deg');
+      };
+      btns.forEach(function (bt, i) { bt.onclick = function (e) { e.stopImmediatePropagation(); openM(i); if (innerWidth < 900) scrollTo({ top: gp.getBoundingClientRect().top + scrollY - 90, behavior: 'smooth' }); }; });
+      nav.querySelector('.gm-p').onclick = function () { openM(curM - 1); };
+      nav.querySelector('.gm-n').onclick = function () { openM(curM + 1); };
+      show = function (i) { openM(i); };
+      openM(0);
+    }
     d.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('.tc a'); if (!a) return; var tgt = d.getElementById(a.getAttribute('href').slice(1)); if (!tgt) return; guide.forEach(function (g, j) { if (g.contains(tgt)) show(j); }); }, true);
   }
   var G = gbox ? [gbox] : [];
