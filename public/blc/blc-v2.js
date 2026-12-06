@@ -29,7 +29,7 @@
     if (k === 'bx-cycle') [].forEach.call(g.children, function (c, i) { c.setAttribute('data-bx', (i < 9 ? '0' : '') + (i + 1)); });
     if (k === 'bx-cycle' && !g.classList.contains('bx-col') && innerWidth > 1000 && g.children.length >= 3 && g.children.length <= 8) mkWheel(g);
   });
-  if ('IntersectionObserver' in window) { var bxo = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('bx-in'); bxo.unobserve(e.target); } }); }, { threshold: .2 }); [].forEach.call(d.querySelectorAll('.bx'), function (g) { bxo.observe(g); }); }
+  if ('IntersectionObserver' in window) { var bxo = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var gc2 = getComputedStyle(e.target).gridTemplateColumns; if (!e.target.classList.contains('bx-wheel')) e.target.classList.toggle('bx-col', !gc2 || gc2 === 'none' || gc2.split(' ').length < 2); e.target.classList.add('bx-in'); bxo.unobserve(e.target); } }); }, { threshold: .2 }); [].forEach.call(d.querySelectorAll('.bx'), function (g) { bxo.observe(g); }); }
   else [].forEach.call(d.querySelectorAll('.bx'), function (g) { g.classList.add('bx-in'); });
   if (!b.classList.contains('has-sh')) return;
   var hero = d.querySelector('.sh-hero'), page = hero && hero.parentElement;
