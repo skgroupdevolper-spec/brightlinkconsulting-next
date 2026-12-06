@@ -337,15 +337,43 @@
   function obj3d(t) {
     if (t === 'card') return '<div class="o3 o3-card" aria-hidden="true"><div class="o3-in"><div class="o3-f"><span class="o3-chip"></span><b>UAE RESIDENCE</b><i>VISA · 10 YEARS</i><em></em><small>BRIGHTLINK</small></div><div class="o3-b"><span></span><span></span><span></span></div></div></div>';
     if (t === 'book') return '<div class="o3 o3-book" aria-hidden="true"><div class="o3-in"><div class="o3-cv"><span class="o3-emb"></span><b>PASSPORT</b></div><div class="o3-pg"><i></i><i></i><i></i><em>✓</em></div><div class="o3-sp"></div></div></div>';
+    if (t === 'house') return '<div class="o3 o3-house" aria-hidden="true"><div class="o3-in"><i class="hw hw1"></i><i class="hw hw2"></i><i class="hr"></i><i class="hd"></i><i class="hwin"></i><b class="hkey">AED</b></div></div>';
+    if (t === 'coins') return '<div class="o3 o3-coins" aria-hidden="true"><div class="o3-in">' + [0, 1, 2, 3, 4].map(function (k) { return '<i style="--k:' + k + '"></i>'; }).join('') + '<b>AED</b></div></div>';
     return '<div class="o3 o3-flower" aria-hidden="true"><div class="o3-in">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (k) { return '<i style="--r:' + (k * 45) + 'deg"></i>'; }).join('') + '<b></b></div></div>';
   }
-  var O3 = ['card', 'book', 'flower'], o3i = 0;
+  /* pick objects by what the page is about, so pages differ */
+  var PT = (title + ' ' + p).toLowerCase(), O3 = [];
+  if (/propert|real estate|off-plan|mortgag|apartment|villa|resale|inherit/.test(PT)) O3.push('house');
+  if (/family|dependent|spouse|child|parent|sponsor/.test(PT)) O3.push('flower');
+  if (/tax|vat|audit|account|bank|deposit|fund|invest|cost|fee|price/.test(PT)) O3.push('coins');
+  if (/attest|document|translat|notar|certificate|passport|degree|mofa|mea/.test(PT)) O3.push('book');
+  if (/visa|golden|residen|permit|emirates id|green/.test(PT)) O3.push('card');
+  if (/licen|company|business|setup|formation|liquidat|amend|trade|free zone|mainland|office/.test(PT)) O3.push('house');
+  ['card', 'book', 'coins', 'flower', 'house'].forEach(function (k) { if (O3.indexOf(k) < 0) O3.push(k); });
+  var o3i = 0;
   [].forEach.call(d.querySelectorAll('.bl-page > section.v2-old, .bl-page > section.blc-sec'), function (sx) {
     if (sx.querySelector('.o3,.kt-faq,.v2-split,.tsw,.bx-wheel') || sx.closest('.v2-guide') || sx.matches('.blc-ctasec')) return;
     var h = sx.querySelector('.blc-wrap > h2, .blc-flow > h2'); if (!h || sx.offsetHeight < 300) return;
-    sx.classList.add('has-o3'); sx.insertAdjacentHTML('afterbegin', obj3d(O3[o3i++ % 3]));
+    sx.classList.add('has-o3'); sx.insertAdjacentHTML('afterbegin', obj3d(O3[o3i++ % O3.length]));
   });
-  [].forEach.call(d.querySelectorAll('.blc-wrap:has(>.kt-faq)'), function (w) { if (!w.querySelector('.o3')) { w.classList.add('faq-o3'); w.insertAdjacentHTML('afterbegin', obj3d('book')); } });
+  [].forEach.call(d.querySelectorAll('.blc-wrap:has(>.kt-faq)'), function (w) { if (!w.querySelector('.o3')) { w.classList.add('faq-o3'); w.insertAdjacentHTML('afterbegin', obj3d(O3[(o3i + 1) % O3.length])); } });
+  /* drifting leaves and petals in a few sections */
+  var LF = ['🍃', '🌸', '🍂', '🌿'];
+  [].forEach.call(d.querySelectorAll('.bl-page > section'), function (sx, k) {
+    if (k % 3 !== (hsh % 3) || sx.matches('.sh-hero,.v2-stats,.v2-auth,.blc-ctasec') || sx.offsetHeight < 260) return;
+    var f = d.createElement('div'); f.className = 'lf-fall'; f.setAttribute('aria-hidden', 'true');
+    for (var q = 0; q < 6; q++) f.insertAdjacentHTML('beforeend', '<i style="--x:' + (8 + q * 16 + (hsh % 7)) + '%;--t:' + (9 + (q * 3) % 7) + 's;--dl:' + (q * 1.7).toFixed(1) + 's">' + LF[(q + k) % 4] + '</i>');
+    sx.classList.add('has-lf'); sx.insertBefore(f, sx.firstChild);
+  });
+  /* plain lists in topics become a wired tree with current running along it */
+  var lsi = 0;
+  [].forEach.call(d.querySelectorAll('.v2-pane ul, .tsw-card > ul, .v2-old .blc-flow > ul'), function (u) {
+    if (u.parentNode.closest('li') || u.children.length < 2 || u.closest('.kt-faq,.v2-gl,.gm-br')) return;
+    u.classList.add(u.children.length > 9 ? 'leaf-list' : ['wire-tree', 'leaf-list'][lsi++ % 2]);
+  });
+  if ('IntersectionObserver' in window) { var llo = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('ls-in'); llo.unobserve(e.target); } }); }, { threshold: .15 }); [].forEach.call(d.querySelectorAll('.wire-tree,.leaf-list'), function (u) { llo.observe(u); }); }
+  /* leaves drift with the scroll too */
+  var lsq = 0; addEventListener('scroll', function () { if (!lsq) lsq = requestAnimationFrame(function () { lsq = 0; d.documentElement.style.setProperty('--lsy', (scrollY % 2000) / 10 + 'px'); }); }, { passive: true });
   /* "still have questions" rows always end with clear, animated buttons */
   [].forEach.call(d.querySelectorAll('h2,h3,h4,h5,p,strong,b'), function (el) {
     var t = (el.textContent || '').trim(); if (t.length > 60 || !/still have (any )?questions|any questions\?|need help\?/i.test(t)) return;
