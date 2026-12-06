@@ -368,9 +368,31 @@
     sx.classList.add('has-lf'); sx.insertBefore(f, sx.firstChild);
   });
   /* plain lists in topics become a wired tree with current running along it */
+  /* "Step 1: … / Step 2: …" paragraphs with lists become an animated numbered path */
+  [].forEach.call(d.querySelectorAll('.blc-flow, .blc-edit-b, .blc-wrap'), function (f) {
+    var kids = [].slice.call(f.children), steps = [], cur = null;
+    kids.forEach(function (c) {
+      var t = (c.textContent || '').trim(), m = /^step\s*(\d+)\s*[:.\-–]\s*(.+)$/i.exec(t);
+      if (m && /^(P|H3|H4|H5)$/.test(c.tagName) && t.length < 90) { cur = { n: m[1], t: m[2], el: c, body: [] }; steps.push(cur); }
+      else if (cur && /^(UL|OL|P)$/.test(c.tagName) && !/^step\s*\d/i.test(t)) cur.body.push(c);
+      else cur = null;
+    });
+    if (steps.length < 3) return;
+    var box = d.createElement('ol'); box.className = 'stp-path';
+    steps.forEach(function (st) {
+      var li = d.createElement('li');
+      li.innerHTML = '<span class="stp-n"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle class="stp-r" cx="22" cy="22" r="19" pathLength="100"/></svg><b>' + st.n + '</b></span><div class="stp-c"><h4>' + esc(st.t) + '</h4></div>';
+      var c = li.querySelector('.stp-c'); st.body.forEach(function (b2) { b2.classList.remove('leaf-list', 'wire-tree'); c.appendChild(b2); });
+      box.appendChild(li);
+    });
+    f.insertBefore(box, steps[0].el); steps.forEach(function (st) { st.el.remove(); });
+    var lis = [].slice.call(box.children), sq = 0;
+    function su() { sq = 0; var mk = innerHeight * .6; lis.forEach(function (li) { var r = li.getBoundingClientRect(), k = Math.max(0, Math.min(1, (mk - r.top) / Math.max(60, r.height))); li.style.setProperty('--sp', (k * 100).toFixed(1)); li.classList.toggle('on', k > 0 && k < 1); li.classList.toggle('done', k >= 1); }); var br = box.getBoundingClientRect(); box.style.setProperty('--bp', Math.max(0, Math.min(1, (mk - br.top) / br.height)).toFixed(3)); }
+    addEventListener('scroll', function () { if (!sq) sq = requestAnimationFrame(su); }, { passive: true }); su();
+  });
   var lsi = 0;
   [].forEach.call(d.querySelectorAll('.v2-pane ul, .tsw-card > ul, .v2-old .blc-flow > ul'), function (u) {
-    if (u.parentNode.closest('li') || u.children.length < 2 || u.closest('.kt-faq,.v2-gl,.gm-br')) return;
+    if (u.parentNode.closest('li') || u.closest('.stp-path') || u.children.length < 2 || u.closest('.kt-faq,.v2-gl,.gm-br')) return;
     u.classList.add(u.children.length > 9 ? 'leaf-list' : ['wire-tree', 'leaf-list'][lsi++ % 2]);
   });
   if ('IntersectionObserver' in window) { var llo = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('ls-in'); llo.unobserve(e.target); } }); }, { threshold: .15 }); [].forEach.call(d.querySelectorAll('.wire-tree,.leaf-list'), function (u) { llo.observe(u); }); }

@@ -4794,3 +4794,28 @@ html body.blc .bl-page ul.leaf-list>li:nth-child(even)::after,html body.blc .bl-
 .o3-flower b{background:radial-gradient(circle at 35% 35%,#fff,#ffd2d6 40%,#141012 100%)!important;box-shadow:0 0 0 6px rgba(235,36,51,.25),0 0 22px rgba(235,36,51,.5)!important}
 .o3-flower::after{content:"";position:absolute;left:50%;top:58%;width:4px;height:90px;margin-left:-2px;background:linear-gradient(#b80f1c,#141012);border-radius:3px;transform:rotateX(60deg);transform-origin:top;z-index:-1;opacity:.6}
 html body.blc.v2-on .bl-page .blc-wrap:has(>.kt-faq)>h2{font-weight:800!important;border:0!important;text-decoration:none!important;background-image:none!important;padding-bottom:0!important;font-size:clamp(28px,3.4vw,46px)!important;letter-spacing:-.02em!important;line-height:1.12!important}
+
+/* numbered step path with rings that fill on scroll */
+.stp-path{list-style:none!important;margin:22px 0!important;padding:0!important;position:relative;counter-reset:none}
+.stp-path::before{content:"";position:absolute;left:25px;top:26px;bottom:26px;width:3px;background:#f3e3e5;border-radius:3px;z-index:0}
+.stp-path::after{content:"";position:absolute;left:25px;top:26px;width:3px;height:calc((100% - 52px) * var(--bp,0));background:linear-gradient(#ff5a67,#b80f1c);border-radius:3px;box-shadow:0 0 10px rgba(235,36,51,.5);z-index:0}
+.stp-path>li{display:grid;grid-template-columns:54px 1fr;gap:18px;margin:0 0 16px!important;padding:0!important;position:relative;z-index:1}
+.stp-path>li::before{display:none!important}
+.stp-n{width:54px;height:54px;position:relative;display:grid;place-items:center;border-radius:50%;background:#fff;box-shadow:0 0 0 6px #fff,0 10px 22px -10px rgba(120,20,30,.5);transition:transform .4s cubic-bezier(.2,1.4,.4,1)}
+.stp-n svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.stp-n circle{fill:none;stroke:#f3e3e5;stroke-width:4}
+.stp-n .stp-r{stroke:url(#none);stroke:#EB2433;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--sp,0))}
+.stp-n b{font:800 18px/1 Geist,sans-serif;color:#C4121F;position:relative}
+.stp-path>li.on .stp-n{transform:scale(1.12)}
+.stp-path>li.done .stp-n{background:linear-gradient(135deg,#ff5a67,#b80f1c)}
+.stp-path>li.done .stp-n b{color:#fff}.stp-path>li.done .stp-n circle{stroke:transparent}
+.stp-c{background:#fff;border:1px solid #f1e3e5;border-radius:20px;padding:16px 20px;box-shadow:0 18px 36px -28px rgba(120,20,30,.45);transition:box-shadow .4s,border-color .4s,transform .4s;opacity:.75}
+.stp-path>li.on .stp-c,.stp-path>li.done .stp-c{opacity:1}
+.stp-path>li.on .stp-c{border-color:#f3b8bd;box-shadow:0 26px 46px -26px rgba(235,36,51,.45);transform:translateX(4px)}
+.stp-c h4{margin:2px 0 8px!important;font-size:18px!important;font-weight:800!important;color:#141012}
+html body.blc .stp-c ul{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;list-style:none!important;padding:0!important;margin:6px 0 0!important}
+html body.blc .stp-c ul>li{position:relative;margin:0!important;padding:9px 12px 9px 34px!important;background:#fbf6f7!important;border:0!important;border-radius:12px!important;box-shadow:none!important;opacity:1!important;transform:none!important;font-size:14.5px}
+html body.blc .stp-c ul>li::before{content:""!important;display:block!important;position:absolute!important;left:11px!important;top:12px!important;right:auto!important;width:14px!important;height:14px!important;margin:0!important;border-radius:50%!important;background:#EB2433 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/9px no-repeat!important;box-shadow:none!important}
+html body.blc .stp-c ul>li::after{display:none!important}
+html[dir=rtl] .stp-path::before,html[dir=rtl] .stp-path::after{left:auto;right:25px}
+@media (max-width:700px){.stp-path>li{grid-template-columns:40px 1fr;gap:10px}.stp-n{width:40px;height:40px}.stp-n b{font-size:15px}.stp-path::before,.stp-path::after{left:18.5px}.stp-c{padding:14px}html body.blc .stp-c ul{grid-template-columns:1fr}}
