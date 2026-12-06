@@ -4452,3 +4452,13 @@ html[dir=rtl] .tsw-nav button{transform:scaleX(-1)}html[dir=rtl] .tsw-card ul>li
 @media (max-width:700px){.tsw-nodes{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding:4px 2px 30px}.tsw-nodes::-webkit-scrollbar{display:none}.tsw-nodes>button{flex:0 0 150px}.tsw-tree .tsw-nodes::after,.tsw-tree .tsw-nodes::before,.tsw-tree .tsw-nodes>button::after,.tsw-orbit .tsw-nodes::after{display:none}.tsw-orbit .tsw-nodes>button:nth-child(odd){transform:none}}
 html body.blc .tsw-nodes>button.on b,html body.blc .tsw-nodes>button.on b *{color:#fff!important;-webkit-text-fill-color:#fff!important}
 html body.blc .tsw-nodes>button b{-webkit-text-fill-color:currentColor}
+
+/* calmer 3D: smaller drift, slower spin, softer scroll tilt */
+.sh-3d i{translate:calc(var(--mx,0)*var(--z,30px)*.25) calc(var(--my,0)*var(--z,30px)*.25)!important}
+.sh-3d .f-ring{animation-duration:40s!important}.sh-3d .f-cube{animation-duration:40s!important}.sh-3d .f-disc{animation-duration:18s!important}.sh-3d .f-dot{animation-duration:12s!important}
+.v2-cube .cb{animation-duration:36s!important}.v2-cube .cb-sh{animation-duration:36s!important}
+.v2-dp{rotate:x calc(var(--dk,0)*2deg)!important;scale:calc(1 - (var(--dk,0)*var(--dk,0))*.012)!important}
+.v2-vis{transform:perspective(900px) rotateX(calc(var(--rx,0deg) * .6)) rotateY(calc(var(--ry,0deg) * .6))}
+.v2-rv.v2-fly.fl-l,.v2-rv.v2-fly.fl-r,.v2-rv.v2-fly.fl-u,.v2-rv.v2-fly.fl-f,.v2-rv.v2-fly.fl-z,.v2-rv.v2-fly.fl-s{transform:translateY(26px)!important}
+.v2-rv.v2-fly.v2-in-v.v2-in-v{transform:none!important}
+.bx-card:not(.bx-in)>*{transform:translateY(24px)!important}.bx-leaf:not(.bx-in)>*{transform:translateY(24px)!important}.bx-cycle:not(.bx-in)>*{transform:scale(.94)!important}
