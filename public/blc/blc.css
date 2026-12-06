@@ -4782,3 +4782,15 @@ html body.blc .bl-page ul.leaf-list>li::after,html body.blc .bl-page ul.leaf-lis
 html body.blc .bl-page ul.leaf-list>li:nth-child(even)::after,html body.blc .bl-page ul.leaf-list>li:nth-child(even).v2-glr::after{right:auto!important;left:-46px!important}
 @media (max-width:760px){html body.blc .bl-page ul.leaf-list{padding-left:48px!important}html body.blc .bl-page ul.leaf-list>li,html body.blc .bl-page ul.leaf-list>li:nth-child(even){width:100%!important;align-self:stretch}html body.blc .bl-page ul.leaf-list>li::before,html body.blc .bl-page ul.leaf-list>li:nth-child(even)::before{left:-44px!important;right:auto!important}html body.blc .bl-page ul.leaf-list>li::after,html body.blc .bl-page ul.leaf-list>li:nth-child(even)::after,html body.blc .bl-page ul.leaf-list>li.v2-glr::after{left:-26px!important;right:auto!important;width:26px!important}}
 @media (min-width:761px){html body.blc .bl-page ul.leaf-list>li:nth-child(n+2){margin-top:-56px!important}}
+
+/* no falling leaves; 3D flower blooms in theme colours */
+.lf-fall{display:none!important}
+.o3-flower{width:190px;height:190px}
+.o3-flower .o3-in{animation:o3Spin 24s linear infinite!important;animation-play-state:running!important}
+.o3-flower i{background:linear-gradient(180deg,#fff 0%,#ffd2d6 30%,#ff5a67 70%,#b80f1c 100%)!important;transform:rotate(var(--r)) rotateX(-90deg)!important;transition:transform 1.4s cubic-bezier(.16,1,.3,1);box-shadow:inset 0 -12px 18px rgba(80,8,14,.35),0 6px 12px -6px rgba(120,20,30,.4)!important}
+.o3-flower:nth-child(n) i:nth-child(odd){background:linear-gradient(180deg,#fff 0%,#ffe1e4 35%,#EB2433 80%,#7d0912 100%)!important}
+.v2-in-v .o3-flower i,.has-o3.o3-bloom .o3-flower i,.o3-flower.bloom i{transform:rotate(var(--r)) rotateX(-28deg)!important}
+.o3-flower:hover i{transform:rotate(var(--r)) rotateX(-10deg)!important}
+.o3-flower b{background:radial-gradient(circle at 35% 35%,#fff,#ffd2d6 40%,#141012 100%)!important;box-shadow:0 0 0 6px rgba(235,36,51,.25),0 0 22px rgba(235,36,51,.5)!important}
+.o3-flower::after{content:"";position:absolute;left:50%;top:58%;width:4px;height:90px;margin-left:-2px;background:linear-gradient(#b80f1c,#141012);border-radius:3px;transform:rotateX(60deg);transform-origin:top;z-index:-1;opacity:.6}
+html body.blc.v2-on .bl-page .blc-wrap:has(>.kt-faq)>h2{font-weight:800!important;border:0!important;text-decoration:none!important;background-image:none!important;padding-bottom:0!important;font-size:clamp(28px,3.4vw,46px)!important;letter-spacing:-.02em!important;line-height:1.12!important}

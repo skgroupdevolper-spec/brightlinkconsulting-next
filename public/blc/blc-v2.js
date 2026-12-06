@@ -349,6 +349,7 @@
   if (/attest|document|translat|notar|certificate|passport|degree|mofa|mea/.test(PT)) O3.push('book');
   if (/visa|golden|residen|permit|emirates id|green/.test(PT)) O3.push('card');
   if (/licen|company|business|setup|formation|liquidat|amend|trade|free zone|mainland|office/.test(PT)) O3.push('house');
+  if (O3.indexOf('flower') < 0) O3.splice(1, 0, 'flower');
   ['card', 'book', 'coins', 'flower', 'house'].forEach(function (k) { if (O3.indexOf(k) < 0) O3.push(k); });
   var o3i = 0;
   [].forEach.call(d.querySelectorAll('.bl-page > section.v2-old, .bl-page > section.blc-sec'), function (sx) {
@@ -356,11 +357,12 @@
     var h = sx.querySelector('.blc-wrap > h2, .blc-flow > h2'); if (!h || sx.offsetHeight < 300) return;
     sx.classList.add('has-o3'); sx.insertAdjacentHTML('afterbegin', obj3d(O3[o3i++ % O3.length]));
   });
+  if ('IntersectionObserver' in window) { var fbo = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('bloom'); fbo.unobserve(e.target); } }); }, { threshold: .4 }); setTimeout(function () { [].forEach.call(d.querySelectorAll('.o3-flower'), function (f) { fbo.observe(f); }); }, 0); }
   [].forEach.call(d.querySelectorAll('.blc-wrap:has(>.kt-faq)'), function (w) { if (!w.querySelector('.o3')) { w.classList.add('faq-o3'); w.insertAdjacentHTML('afterbegin', obj3d(O3[(o3i + 1) % O3.length])); } });
   /* drifting leaves and petals in a few sections */
   var LF = ['🍃', '🌸', '🍂', '🌿'];
   [].forEach.call(d.querySelectorAll('.bl-page > section'), function (sx, k) {
-    if (k % 3 !== (hsh % 3) || sx.matches('.sh-hero,.v2-stats,.v2-auth,.blc-ctasec') || sx.offsetHeight < 260) return;
+    if (true || sx.matches('.sh-hero,.v2-stats,.v2-auth,.blc-ctasec') || sx.offsetHeight < 260) return;
     var f = d.createElement('div'); f.className = 'lf-fall'; f.setAttribute('aria-hidden', 'true');
     for (var q = 0; q < 6; q++) f.insertAdjacentHTML('beforeend', '<i class="lf' + ((q + k) % 3) + '" style="--x:' + (8 + q * 16 + (hsh % 7)) + '%;--t:' + (9 + (q * 3) % 7) + 's;--dl:' + (q * 1.7).toFixed(1) + 's"></i>');
     sx.classList.add('has-lf'); sx.insertBefore(f, sx.firstChild);
