@@ -4462,3 +4462,21 @@ html body.blc .tsw-nodes>button b{-webkit-text-fill-color:currentColor}
 .v2-rv.v2-fly.fl-l,.v2-rv.v2-fly.fl-r,.v2-rv.v2-fly.fl-u,.v2-rv.v2-fly.fl-f,.v2-rv.v2-fly.fl-z,.v2-rv.v2-fly.fl-s{transform:translateY(26px)!important}
 .v2-rv.v2-fly.v2-in-v.v2-in-v{transform:none!important}
 .bx-card:not(.bx-in)>*{transform:translateY(24px)!important}.bx-leaf:not(.bx-in)>*{transform:translateY(24px)!important}.bx-cycle:not(.bx-in)>*{transform:scale(.94)!important}
+
+/* ===================== v186: three-up 3D slider, no flash of the old layout ===================== */
+html body .bx-wheel{display:block!important;position:relative;height:330px;perspective:1400px;margin:20px auto 0!important;overflow:visible}
+html body .bx-wheel::before{display:none!important}
+html body .bx-wheel>*{position:absolute!important;left:50%;top:10px;width:300px!important;margin:0 0 0 -150px!important;min-height:250px;transform:translateX(calc(var(--o,0) * 330px)) rotateY(calc(var(--o,0) * -18deg)) scale(calc(1 - var(--ao,0) * .1))!important;opacity:calc(1 - var(--ao,0) * .3);filter:none!important;z-index:calc(10 - var(--ao,0));transition:transform .8s cubic-bezier(.16,1,.3,1),opacity .6s!important;cursor:pointer}
+html body .bx-wheel>.wh-far{opacity:0!important;pointer-events:none}
+html body .bx-wheel>.wh-on{cursor:default;box-shadow:0 40px 70px -30px rgba(235,36,51,.45)!important;border-color:#f3b8bd!important}
+.wh-dots{align-items:center}
+.wh-dots button{width:40px;height:40px;border-radius:50%;border:1px solid #f0dfe1;background:#fff;cursor:pointer;position:relative;z-index:1;box-shadow:0 10px 20px -12px rgba(120,20,30,.4)}
+.wh-dots button:hover{background:linear-gradient(135deg,#ff5a67,#b80f1c);color:#fff;border-color:transparent}
+.wh-dots i{cursor:pointer}
+@media (max-width:1000px){.wh-dots{display:flex!important}html body .bx-wheel{height:320px}html body .bx-wheel>*{width:250px!important;margin-left:-125px!important;transform:translateX(calc(var(--o,0) * 210px)) scale(calc(1 - var(--ao,0) * .12))!important}}
+html[dir=rtl] .wh-dots button{transform:scaleX(-1)}
+/* page waits for the new layout instead of flashing the old one */
+html.v2-wait body.blc .bl-page{opacity:0}
+html body.blc .bl-page{transition:opacity .35s ease}
+html body .bx-wheel>.v2-rv.v2-fly.v2-in-v.v2-in-v,html body .bx-wheel>*{transform:translateX(calc(var(--o,0) * 330px)) rotateY(calc(var(--o,0) * -18deg)) scale(calc(1 - var(--ao,0) * .1))!important;rotate:none!important;scale:none!important}
+@media (max-width:1000px){html body .bx-wheel>.v2-rv.v2-fly.v2-in-v.v2-in-v,html body .bx-wheel>*{transform:translateX(calc(var(--o,0) * 210px)) scale(calc(1 - var(--ao,0) * .12))!important}}

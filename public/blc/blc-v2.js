@@ -12,14 +12,17 @@
   });
   function mkWheel(g) {
       g.classList.remove('bx-cycle'); g.classList.add('bx', 'bx-wheel', 'bx-in');
-      var cs = [].slice.call(g.children), n = cs.length, st = 360 / n, R = Math.round(Math.max(260, 150 / Math.tan(Math.PI / n)));
-      g.style.setProperty('--wr', R + 'px');
-      cs.forEach(function (c, i) { c.style.setProperty('--wa', (i * st) + 'deg'); });
-      var dots = d.createElement('div'); dots.className = 'wh-dots'; dots.innerHTML = cs.map(function (c, i) { return '<i>' + (i + 1) + '</i>'; }).join(''); g.parentNode.insertBefore(dots, g.nextSibling);
-      var di = [].slice.call(dots.children), wq = 0;
-      var wup = function () { wq = 0; var r = g.getBoundingClientRect(), vh = innerHeight, pr = Math.max(0, Math.min(1, (vh * .85 - r.top) / (vh * .85 + r.height * .3))); var a = pr * (n - 1) * st, on = Math.round(a / st); g.style.setProperty('--wrot', (-a) + 'deg'); cs.forEach(function (c, i) { c.classList.toggle('wh-on', i === on); }); di.forEach(function (x, i) { x.classList.toggle('on', i === on); x.classList.toggle('done', i < on); }); };
-      addEventListener('scroll', function () { if (!wq) wq = requestAnimationFrame(wup); }, { passive: true }); wup();
-      }
+      var cs = [].slice.call(g.children), n = cs.length, on = -1, hold = 0;
+      var dots = d.createElement('div'); dots.className = 'wh-dots'; dots.innerHTML = '<button type="button" class="wh-p" aria-label="Previous">←</button>' + cs.map(function (c, i) { return '<i>' + (i + 1) + '</i>'; }).join('') + '<button type="button" class="wh-n" aria-label="Next">→</button>'; g.parentNode.insertBefore(dots, g.nextSibling);
+      var di = [].slice.call(dots.querySelectorAll('i'));
+      function set(k) { k = (k + n) % n; if (k === on) return; on = k; cs.forEach(function (c, i) { var o = i - on; if (o > n / 2) o -= n; if (o < -n / 2) o += n; c.style.setProperty('--o', o); c.style.setProperty('--ao', Math.abs(o)); c.classList.toggle('wh-on', o === 0); c.classList.toggle('wh-far', Math.abs(o) > 1); }); di.forEach(function (x, i) { x.classList.toggle('on', i === on); x.classList.toggle('done', i < on); }); }
+      di.forEach(function (x, i) { x.onclick = function () { set(i); hold = Date.now(); }; });
+      cs.forEach(function (c, i) { c.addEventListener('click', function (e) { if (!c.classList.contains('wh-on') && !e.target.closest('a')) { e.preventDefault(); set(i); hold = Date.now(); } }); });
+      dots.querySelector('.wh-p').onclick = function () { set(on - 1); hold = Date.now(); };
+      dots.querySelector('.wh-n').onclick = function () { set(on + 1); hold = Date.now(); };
+      var wq = 0, wup = function () { wq = 0; if (Date.now() - hold < 4000) return; var r = g.getBoundingClientRect(), vh = innerHeight, pr = Math.max(0, Math.min(1, (vh * .8 - r.top) / (vh * .8 + r.height * .2))); set(Math.min(n - 1, Math.floor(pr * n))); };
+      addEventListener('scroll', function () { if (!wq) wq = requestAnimationFrame(wup); }, { passive: true }); set(0); wup();
+  }
   /* heavy card groups (long lists side by side) become a tree: nodes on top, the chosen card opens wide below */
   var tswN = 0;
   [].slice.call(d.querySelectorAll('.blc-cols, .blc-cards, .blc-cards-s')).forEach(function (g) {
@@ -324,7 +327,7 @@
   });
   var order = [hero].concat(kids.filter(function (c) { return c.matches && c.matches('.tc-inline-sec'); }), TOP, mid, faq, reviews, cta, tail);
   order.forEach(function (n) { page.appendChild(n); });
-  b.classList.add('v2-on');
+  b.classList.add('v2-on'); d.documentElement.classList.remove('v2-wait');
 
   /* "On this page" rail rebuilt from the final section order: rings fill as each section is read */
   var RAIL = [];
