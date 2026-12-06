@@ -40,6 +40,8 @@
   var hsh = 0; for (var q = 0; q < p.length; q++) hsh = (hsh * 31 + p.charCodeAt(q)) >>> 0;
   var V = FIX[p] != null ? FIX[p] : hsh % 6;
   b.classList.add('v2s-' + V);
+  var HP = { '/golden-visa/property-golden-visa/': 'https://brightlink.ae/images/golden-visa/pages/property-golden-visa-hero.png' };
+  if (HP[p]) { b.classList.add('hero-photo'); d.documentElement.style.setProperty('--hero-img', 'url("' + HP[p] + '")'); }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function ic(path, s) { return '<svg viewBox="0 0 24 24" width="' + (s || 22) + '" height="' + (s || 22) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>'; }
   function sec(cls, inner) { var s = d.createElement('section'); s.className = 'v2 ' + cls; s.innerHTML = '<div class="v2-in">' + inner + '</div>'; return s; }
