@@ -53,6 +53,25 @@
     [].forEach.call(ol.querySelectorAll('*'), function (x) { x.classList.remove('blc-anim'); x.removeAttribute('style'); });
     vs.parentNode.replaceChild(ol, vs);
   });
+  /* long sections with several sub-headings are split, one section per heading, so each part lands in the right place */
+  function splitSec(g) {
+    var hs = [].slice.call(g.querySelectorAll('h2,h3')).filter(function (h) { return !h.closest('.blc-card,.blc-accs,.kt-faq,table,.blc-cards,li,.tl-list,.kt-steps,.pk-grid'); });
+    if (hs.length < 2) return [g];
+    var box = hs[0].parentNode;
+    hs = hs.filter(function (h) { return h.parentNode === box; });
+    if (hs.length < 2) return [g];
+    var parts = [], cur = null;
+    [].slice.call(box.childNodes).forEach(function (n) { if (n.nodeType === 1 && hs.indexOf(n) > -1) { cur = []; parts.push(cur); } if (cur && parts.length > 1) cur.push(n); });
+    var out = [g];
+    parts.slice(1).forEach(function (nodes) {
+      var ns = d.createElement('section'); ns.className = 'blc-sec';
+      ns.innerHTML = '<div class="blc-wrap"><div class="blc-flow"></div></div>';
+      var f = ns.querySelector('.blc-flow'); nodes.forEach(function (n) { f.appendChild(n); });
+      g.parentNode.insertBefore(ns, out[out.length - 1].nextSibling); out.push(ns);
+    });
+    return out;
+  }
+  [].slice.call(page.children).forEach(function (c) { if (c.matches('section.blc-sec') && !c.matches('.blc-ctasec,.tc-inline-sec')) splitSec(c); });
   /* 5. sort the existing sections */
   var kids = [].slice.call(page.children), TOOLS = '.sv-need,.sv-exp,.bk-sec,.ct-sec,.vt-sec,.pr-sec,.pk-sit,.gv-sec,.ml-sec,.pl-sec,.fz-sec,.kt-band';
   var tools = [], process = [], quote = [], faq = [], reviews = [], cta = [], tail = [], guide = [];
@@ -68,6 +87,12 @@
     else guide.push(c);
   });
   var gbox = null;
+  // a heading named "Conclusion" or "Final thoughts" becomes a highlighted summary box
+  guide.forEach(function (g) {
+    var h = g.querySelector('h2,h3');
+    if (h && /^(conclusion|final thoughts|summary|in summary)\b/i.test(h.textContent.trim())) g.classList.add('v2-concl');
+    [].forEach.call(g.querySelectorAll('h3,h4'), function (x) { x.classList.add('v2-ph'); });
+  });
   // sections without their own heading join the topic before them
   guide = guide.reduce(function (acc, g) { var h = g.querySelector('h2,h3'); if (!h && acc.length) { var w = acc[acc.length - 1].querySelector('.blc-wrap') || acc[acc.length - 1]; [].slice.call((g.querySelector('.blc-wrap') || g).childNodes).forEach(function (n) { w.appendChild(n); }); g.remove(); } else acc.push(g); return acc; }, []);
   if (guide.length) {
@@ -75,7 +100,7 @@
     var gl = gbox.querySelector('.v2-gl'), gp = gbox.querySelector('.v2-gp'), btns = [];
     guide.forEach(function (g, i) {
       var h = g.querySelector('h2') || g.querySelector('h3'), t = h ? h.textContent.replace(/\s+/g, ' ').trim() : 'More details';
-      if (t.length > 70) t = t.slice(0, 66).replace(/\s\S*$/, '') + '…';
+      t = t.replace(/[:：]\s*$/, ''); if (t.length > 70) t = t.slice(0, 66).replace(/\s\S*$/, '') + '…';
       var bt = d.createElement('button'); bt.type = 'button'; bt.setAttribute('role', 'tab');
       bt.innerHTML = '<i>' + (i < 9 ? '0' : '') + (i + 1) + '</i><span>' + esc(t) + '</span><em>→</em>';
       gl.appendChild(bt); btns.push(bt); g.classList.add('v2-pane'); gp.appendChild(g);
