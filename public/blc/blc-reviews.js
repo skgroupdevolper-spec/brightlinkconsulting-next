@@ -14,7 +14,7 @@
     tabs.forEach(function (b, j) { b.classList.toggle('on', j === cur); b.setAttribute('aria-selected', j === cur); });
     card.innerHTML = '<div class="rv-top">' + stars(5) + '<span class="rv-ok">✓ Verified Google review</span></div><blockquote>“' + esc(x.t) + '”</blockquote><figcaption><i>' + esc(ini(x.n)) + '</i><span><b>' + esc(x.n) + '</b><small>' + esc(x.s) + ' · ' + esc(x.w) + '</small></span><span class="rv-nav"><button type="button" class="rv-p" aria-label="Previous review">←</button><button type="button" class="rv-n" aria-label="Next review">→</button></span></figcaption><span class="rv-bar"><b></b></span>';
     card.classList.remove('rv-in'); void card.offsetWidth; card.classList.add('rv-in');
-    if (t.parentNode.scrollWidth > t.parentNode.clientWidth) t.parentNode.scrollTo({ left: t.offsetLeft - 20, behavior: 'smooth' });
+    var bar = t.parentNode; if (bar.scrollWidth > bar.clientWidth) { var br = bar.getBoundingClientRect(), tr = t.getBoundingClientRect(); bar.scrollTo({ left: bar.scrollLeft + (tr.left - br.left) - (br.width - tr.width) / 2, behavior: 'smooth' }); }
   }
   function auto() { clearInterval(timer); timer = setInterval(function () { if (!paused && !d.hidden && S()) show(cur + 1); }, 7000); }
   d.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('.rv-sec')) return; var t = e.target.closest('.rv-tab'); if (t) { show(+t.getAttribute('data-i')); auto(); } if (e.target.closest('.rv-n')) { show(cur + 1); auto(); } if (e.target.closest('.rv-p')) { show(cur - 1); auto(); } });

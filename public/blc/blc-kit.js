@@ -414,4 +414,10 @@
     var k = [].filter.call(g.children, function (c) { return c.classList.contains('blc-colphoto'); });
     if (k.length >= 3 && k.length === g.children.length) { g.classList.add('blc-pcards'); g.removeAttribute('style'); k.forEach(function (c) { c.removeAttribute('style'); }); }
   });
+
+  /* "Still have questions? + button" rows become one tidy help strip */
+  [].forEach.call(d.querySelectorAll('.blc-cols-2'), function (g) {
+    var c = g.children; if (c.length !== 2) return;
+    if (/still have|any questions|need help/i.test(txt(c[0])) && txt(c[0]).length < 60 && c[1].querySelector('.blc-btn')) { g.classList.add('ask-strip'); g.removeAttribute('style'); [].forEach.call(c, function (x) { x.removeAttribute('style'); }); }
+  });
 })();

@@ -119,10 +119,12 @@
     });
     box.innerHTML = list + '</ol>';
     box.classList.add('tc');
-    if (!post) {
+    var wide = innerWidth >= 1000;
+    if (post && wide) { box.classList.add('tc-float'); b.appendChild(box); }
+    if (!post && wide) { box.classList.add('tc-float'); b.appendChild(box); }
+    else if (!post) {
       var sideEl = d.querySelector('.blc-with-side .blc-side');
       if (sideEl) { box.classList.add('tc-side'); sideEl.insertBefore(box, sideEl.firstChild); }
-      else if ((function () { var w = d.querySelector('.blc-sec .blc-wrap'); return w && w.getBoundingClientRect().left >= 300; })()) { box.classList.add('tc-float'); b.appendChild(box); }
       else {
         var h1 = d.querySelector('h1'), first = (h1 && h1.closest('section')) || d.querySelector('.blc-hero, .blc-sec'); if (!first) return;
         var wrap = d.createElement('section'); wrap.className = 'tc-inline-sec'; wrap.innerHTML = '<div class="blc-wrap"></div>';
@@ -134,7 +136,7 @@
       t2 = 0; var k = -1;
       heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < innerHeight * 0.4) k = i; });
       if (k !== on) { on = k; links.forEach(function (a, i) { a.classList.toggle('on', i === k); a.classList.toggle('done', i < k); }); }
-      if (box.classList.contains('tc-float')) { var max = d.documentElement.scrollHeight - innerHeight; box.classList.toggle('show', scrollY > innerHeight * 0.6 && scrollY < max - innerHeight * 0.6); }
+      if (box.classList.contains('tc-float')) { var max = d.documentElement.scrollHeight - innerHeight; box.classList.toggle('show', scrollY > innerHeight * 0.5 && scrollY < max - innerHeight * 0.4); }
     }
     addEventListener('scroll', function () { if (!t2) t2 = requestAnimationFrame(upd); }, { passive: true });
     upd();
