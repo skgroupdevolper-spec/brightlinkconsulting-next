@@ -10,7 +10,17 @@
   var done = typeof WeakSet !== 'undefined' ? new WeakSet() : null, outs = {};
   Object.keys(cache).forEach(function (k) { outs[cache[k]] = 1; });
   function letters(s) { return /[A-Za-z]{2}/.test(s); }
+  // a heading split by an accent word is translated as one sentence (the accent colour is dropped)
+  function flatten() {
+    [].forEach.call(d.querySelectorAll(ROOTS), function (root) {
+      [].forEach.call(root.querySelectorAll('h1,h2,h3,h4,b,p,small,label span'), function (el) {
+        if (el.__flat || !el.querySelector('em,i,mark,strong') || el.querySelector('svg,img,input,button,a,div,br')) return;
+        el.__flat = 1; el.textContent = el.textContent.replace(/\s+/g, ' ').trim();
+      });
+    });
+  }
   function collect() {
+    flatten();
     var nodes = [], attrs = [];
     [].forEach.call(d.querySelectorAll(ROOTS), function (root) {
       var w = d.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { var p = n.parentNode; if (!p || /^(SCRIPT|STYLE|SVG|TEXT)$/i.test(p.nodeName) || p.closest('.notranslate,[translate=no],svg')) return 2; var t = n.nodeValue.trim(); return t.length > 1 && letters(t) && !outs[t] ? 1 : 2; } });

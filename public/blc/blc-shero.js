@@ -27,7 +27,7 @@
   var words = title.split(' '), last = words.length > 2 ? words.splice(-2).join(' ') : '';
   var h1html = esc(words.join(' ')) + (last ? ' <em>' + esc(last) + '</em>' : '');
 
-  var form = '<div class="sh-form"><div class="sh-fh"><small>Start your request</small><b>Get your <em>free quote</em></b></div>' +
+  var form = '<div class="sh-form"><div class="sh-fh"><small>Start your request</small><b>Your <em>free price</em> in minutes</b></div>' +
     '<ol class="sh-steps"><li class="on"><i>1</i>Your need</li><li><i>2</i>Contact</li><li><i>3</i>Send</li></ol>' +
     '<div class="sh-pane" data-s="0"><label><span>Service</span><input class="sh-svc" value="' + esc(title) + '"></label>' +
     '<label><span>Emirate</span><select class="sh-em">' + EM.map(function (x) { return '<option' + (p.indexOf(x.toLowerCase().replace(/ /g, '-')) > -1 ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>' +

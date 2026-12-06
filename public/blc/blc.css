@@ -3265,7 +3265,7 @@ body.blc .sh-hero{display:block!important;min-height:0!important;text-align:left
 body.blc .sh-hero>.sh-in{grid-column:1/-1!important;width:100%!important;position:relative;z-index:1}
 .sh-pane[hidden]{display:none!important}
 body.blc .sh-h1 em{font-family:inherit!important;font-style:normal!important;font-weight:800!important}
-body.blc .sh-hero:before,body.blc .sh-hero:after{display:none!important}
+body.blc .sh-hero:before{display:none!important}
 html body.blc .sh-hero .sh-in{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(340px,420px)!important;justify-content:stretch!important;max-width:1240px!important;margin:0 auto!important;padding:0!important;transform:none!important}
 html body.blc .sh-hero .sh-l,html body.blc .sh-hero .sh-r{max-width:none!important;width:auto!important;margin:0!important;padding:0!important;transform:none!important;position:static!important;text-align:left!important}
 html body.blc .sh-hero .blc-crumbs{justify-content:flex-start!important}
@@ -3417,3 +3417,9 @@ html[dir=rtl] .pk-card li,html[dir=rtl] .ml-card li,html[dir=rtl] .tl-b ul>li{pa
 html[dir=rtl] .pk-card li::before,html[dir=rtl] .ml-card li:before,html[dir=rtl] .tl-b ul>li:before{left:auto!important;right:0}
 html[dir=rtl] .v2-marq>div{animation-direction:reverse}
 @media (max-width:560px){html[dir=rtl] .tl-list:before,html[dir=rtl] .tl-list .tl-fill{right:16px}}
+.sh-form{transition:transform .25s ease-out;transform-style:preserve-3d;will-change:transform}
+.sh-tiles>div,.v2-who-g article,.pk-card{transition:transform .25s ease-out,border-color .3s,box-shadow .35s}
+.sh-hero:after{content:"";position:absolute;right:-120px;top:40px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(235,36,51,.16),transparent 65%);animation:shBlob 9s ease-in-out infinite;pointer-events:none;z-index:0;display:block!important}
+@keyframes shBlob{50%{transform:translate(-60px,40px) scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.sh-hero:after{animation:none}}
+html body.blc .sh-hero:after{display:block!important}html body.blc .sh-hero{position:relative}
