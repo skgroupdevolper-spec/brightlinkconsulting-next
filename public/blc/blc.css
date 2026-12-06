@@ -4927,3 +4927,7 @@ html body .gv-ps button i{grid-row:1/3}
 html body .gv-ps button b{font-size:13.5px!important;line-height:1.2!important;align-self:end}
 html body .gv-ps button small,html body .gv-ps button span{grid-column:2;align-self:start;font-size:11.5px!important;font-weight:700;color:#C4121F!important;display:inline-block}
 html body .gv-ps button.on small,html body .gv-ps button.on span{color:#ff8a94!important}
+/* no big faded background numbers anywhere */
+html body .kt-fbig,html body .v2-pnum,html body .ph-big,html body .tc-ghost,html body .kt-pane .kt-big,html body .kt-pnum,html body .v2-who-g .v2-n{display:none!important}
+html body .blc-sec[data-n]>.blc-wrap::before,html body .blc-sec>.blc-wrap::before{content:none!important;display:none!important}
+html body .kt-pn{display:none!important}html body .kt-panel{grid-template-columns:1fr!important}
