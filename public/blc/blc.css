@@ -3140,3 +3140,27 @@ body.blc .blc-pcards .blc-btn{box-shadow:none!important}body.blc .blc-pcards>.bl
 .tl-b>*:last-child{margin-bottom:0!important}
 .tl-b .blc-table,.tl-b table{margin:8px 0!important}
 .tl-b>div,.tl-b>blockquote{margin:10px 0!important}
+/* ===== corporate tax estimator ===== */
+.ct-sec{padding:56px 0;background:linear-gradient(180deg,#FFF6F7,#fff)}
+.ct-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:20px;align-items:start}
+.ct-in{display:grid;gap:14px;background:#fff;border:1px solid #f1e3e5;border-radius:22px;padding:22px}
+.ct-in label,.ct-fz{display:grid;gap:6px}
+.ct-in span{font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8b8084}
+.ct-in input{font:inherit;font-size:18px;font-weight:700;padding:12px 14px;border:1px solid #ecdfe1;border-radius:14px;background:#FFF9FA;color:#141012;width:100%;box-sizing:border-box}
+.ct-in input:focus{outline:0;border-color:#EB2433;box-shadow:0 0 0 3px #fde3e6}
+.ct-fz .sv-opts{display:flex;gap:6px}
+.ct-out{background:#141012;color:#fff;border-radius:22px;padding:24px}
+.ct-out *{-webkit-text-fill-color:currentColor}
+.ct-out>small{font:800 11.5px/1 Geist,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ff9aa2}
+.ct-big{display:block;font:800 44px/1.05 Geist,sans-serif;letter-spacing:-.03em;margin:8px 0 8px;color:#fff}
+.ct-big span{font-size:18px;color:rgba(255,255,255,.6);font-weight:700}
+.ct-out>p{color:rgba(255,255,255,.78);margin:0 0 16px;font-size:14.5px}
+.ct-out>p b{color:#fff}
+.ct-rows{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.ct-rows>div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;display:grid;gap:2px}
+.ct-rows span{font-size:12px;color:rgba(255,255,255,.6);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.ct-rows b{font-size:16px}.ct-rows .ok b{color:#86efac}.ct-rows .no b{color:#ffb3b9}
+.ct-rows small{font-size:12.5px;color:rgba(255,255,255,.65);line-height:1.45}
+.ct-note{font-size:12.5px;color:#8b8084;margin:12px 0 0}
+@media (max-width:860px){.ct-grid{grid-template-columns:1fr}.ct-rows{grid-template-columns:1fr}.ct-big{font-size:36px}}
+.bk-head h2{line-height:1.15!important}
