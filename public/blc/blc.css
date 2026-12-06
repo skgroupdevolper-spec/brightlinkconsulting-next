@@ -3430,3 +3430,45 @@ html body.blc .sh-hero:after{display:block!important}html body.blc .sh-hero{posi
 .rv-tl:hover,.rv-tr:hover{background:#EB2433;border-color:#EB2433;color:#fff;transform:scale(1.06)}
 html[dir=rtl] .rv-tl,html[dir=rtl] .rv-tr{transform:scaleX(-1)}
 @media (max-width:560px){.rv-tl,.rv-tr{width:34px;height:34px;font-size:15px}}
+
+/* ===== v163: richer buttons + more 3D motion ===== */
+.sh-b1,.sh-b2{position:relative;overflow:hidden;isolation:isolate;transition:translate .25s cubic-bezier(.2,.8,.2,1),transform .25s,box-shadow .25s,background .25s;will-change:transform}
+.sh-b1{background:linear-gradient(135deg,#ff4654 0%,#EB2433 45%,#b80f1c 100%)!important;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 -3px 0 rgba(0,0,0,.18) inset,0 10px 24px -8px rgba(235,36,51,.65),0 3px 0 #9d0c17;opacity:1!important}
+.sh-b1::before,.sh-b2::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.35),transparent 60%);opacity:0;transition:opacity .25s}
+.sh-b2::before{background:radial-gradient(120px circle at var(--gx,50%) var(--gy,50%),rgba(235,36,51,.12),transparent 60%)}
+.sh-b1::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;z-index:-1;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shShine 3.6s ease-in-out infinite 1.2s}
+@keyframes shShine{0%,60%{left:-60%}100%{left:130%}}
+.sh-b1:hover::before,.sh-b2:hover::before{opacity:1}
+.sh-b1:hover{transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 -3px 0 rgba(0,0,0,.18) inset,0 16px 30px -8px rgba(235,36,51,.7),0 5px 0 #9d0c17}
+.sh-b1:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 6px 14px -6px rgba(235,36,51,.6),0 1px 0 #9d0c17}
+.sh-b1 span{transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.sh-b1:hover span{transform:translateX(4px) rotate(-8deg)}
+html[dir=rtl] .sh-b1:hover span{transform:scaleX(-1) translateX(4px)}
+.sh-b2{background:rgba(255,255,255,.75)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1.5px solid #f0d6d9!important;box-shadow:0 8px 20px -12px rgba(20,16,18,.25),0 3px 0 #ecdfe1}
+.sh-b2:hover{border-color:#EB2433!important;color:#C4121F!important;transform:translateY(-2px);box-shadow:0 14px 26px -12px rgba(235,36,51,.35),0 5px 0 #f2c9cd}
+.sh-b2:active{transform:translateY(2px);box-shadow:0 4px 10px -6px rgba(20,16,18,.2),0 1px 0 #ecdfe1}
+.sh-b2::after{content:"";width:8px;height:8px;border-radius:50%;background:#25D366;box-shadow:0 0 0 0 rgba(37,211,102,.6);animation:shPulse 1.8s infinite;order:-1}
+@keyframes shPulse{70%{box-shadow:0 0 0 8px rgba(37,211,102,0)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0)}}
+/* hero floating shapes */
+.sh-3d{position:absolute;inset:0;pointer-events:none;z-index:0;perspective:900px}
+.sh-3d i{position:absolute;display:block;transform-style:preserve-3d;translate:calc(var(--mx,0)*var(--z,30px)) calc(var(--my,0)*var(--z,30px));transition:translate .6s cubic-bezier(.2,.8,.2,1)}
+.sh-3d .f-ring{--z:60px;right:6%;top:18%;width:170px;height:170px;border-radius:50%;border:14px solid rgba(235,36,51,.10);box-shadow:inset 0 0 0 2px rgba(235,36,51,.12);animation:fRing 14s linear infinite}
+@keyframes fRing{to{transform:rotateX(65deg) rotateZ(360deg)}}
+.sh-3d .f-cube{--z:-50px;left:55%;bottom:7%;width:54px;height:54px;animation:fCube 16s linear infinite}
+.sh-3d .f-cube b{position:absolute;inset:0;border:1.5px solid rgba(235,36,51,.35);background:rgba(255,255,255,.35)}
+.sh-3d .f-cube b:nth-child(1){transform:translateZ(27px)}.sh-3d .f-cube b:nth-child(2){transform:rotateY(180deg) translateZ(27px)}
+.sh-3d .f-cube b:nth-child(3){transform:rotateY(90deg) translateZ(27px)}.sh-3d .f-cube b:nth-child(4){transform:rotateY(-90deg) translateZ(27px)}
+.sh-3d .f-cube b:nth-child(5){transform:rotateX(90deg) translateZ(27px)}.sh-3d .f-cube b:nth-child(6){transform:rotateX(-90deg) translateZ(27px)}
+@keyframes fCube{from{transform:rotateX(-20deg) rotateY(0)}to{transform:rotateX(-20deg) rotateY(360deg)}}
+.sh-3d .f-disc{--z:40px;left:3%;top:24%;width:90px;height:90px;border-radius:24px;background:linear-gradient(135deg,rgba(235,36,51,.16),rgba(235,36,51,.02));animation:fDisc 9s ease-in-out infinite}
+@keyframes fDisc{50%{transform:rotateX(30deg) rotateY(-30deg) translateY(-18px)}}
+.sh-3d .f-dot{--z:90px;right:42%;top:12%;width:14px;height:14px;border-radius:50%;background:#EB2433;opacity:.35;animation:fDot 6s ease-in-out infinite}
+@keyframes fDot{50%{transform:translateY(22px) scale(1.4)}}
+@media (max-width:980px){.sh-3d .f-ring{width:110px;height:110px;border-width:10px;top:6%;right:-20px}.sh-3d .f-cube,.sh-3d .f-dot{display:none}.sh-3d .f-disc{top:auto;bottom:4%;left:-20px}}
+/* scroll depth */
+.v2-dp{rotate:x calc(var(--dk,0)*7deg);scale:calc(1 - (var(--dk,0)*var(--dk,0))*.035);transition:rotate .35s linear,scale .35s linear}
+.v2-stats,.v2-who-g,.tl-list,.pk-grid,.sh-tiles,.v2-risk,.rv-sec,.blc-ctasec{perspective:1200px}
+.v2-stats>div,.v2-who-g article,.pk-card,.sh-tiles>div,.tl-body{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,rotate .35s linear,scale .35s linear}
+.v2-stats>div:hover,.v2-who-g article:hover,.pk-card:hover,.tl-body:hover{box-shadow:0 24px 40px -22px rgba(235,36,51,.35)}
+.v2-stats>div i{transition:transform .6s cubic-bezier(.2,.8,.2,1)}.v2-stats>div:hover i{transform:rotateY(360deg) scale(1.1)}
+@media (prefers-reduced-motion:reduce){.sh-3d,.sh-b1::after{display:none}.v2-dp{rotate:none;scale:none}}

@@ -139,8 +139,25 @@
           (function f(now) { var k = Math.min(1, (now - t0) / 1200), e = 1 - Math.pow(1 - k, 3); el.textContent = (to * e).toFixed(dec) + m[2]; if (k < 1) requestAnimationFrame(f); })(t0); });
       }, { threshold: .4 }); so.observe(stats);
     }
+    /* hero: floating 3D shapes that drift with mouse and scroll */
+    if (!hero.querySelector('.sh-3d')) {
+      var fl = document.createElement('div'); fl.className = 'sh-3d'; fl.setAttribute('aria-hidden', 'true');
+      fl.innerHTML = '<i class="f-ring"></i><i class="f-cube"><b></b><b></b><b></b><b></b><b></b><b></b></i><i class="f-disc"></i><i class="f-dot"></i>';
+      hero.insertBefore(fl, hero.firstChild);
+      hero.addEventListener('mousemove', function (e) { var r = hero.getBoundingClientRect(); fl.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5).toFixed(3)); fl.style.setProperty('--my', ((e.clientY - r.top) / r.height - .5).toFixed(3)); });
+    }
+    /* buttons: magnetic pull and light that follows the pointer */
+    if (matchMedia('(pointer: fine)').matches) [].forEach.call(page.querySelectorAll('.sh-b1,.sh-b2,.v2-btn,.sh-next'), function (b) {
+      b.addEventListener('mousemove', function (e) { var r = b.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; b.style.setProperty('--gx', x + 'px'); b.style.setProperty('--gy', y + 'px'); b.style.translate = ((x / r.width - .5) * 8).toFixed(1) + 'px ' + ((y / r.height - .5) * 6).toFixed(1) + 'px'; });
+      b.addEventListener('mouseleave', function () { b.style.translate = ''; });
+    });
+    /* scroll depth: sections tip back in 3D as they enter and leave the screen */
+    var dep = [].slice.call(page.querySelectorAll('.v2-stats>div,.v2-who-g article,.tl-item,.pk-card,.sh-tiles>div,.v2-risk .v2-watch,.rv-card,.blc-ctasec>*'));
+    dep.forEach(function (d) { d.classList.add('v2-dp'); });
+    function depUpd() { var vh = innerHeight; dep.forEach(function (d) { var r = d.getBoundingClientRect(); if (r.bottom < -50 || r.top > vh + 50) return; var k = ((r.top + r.height / 2) / vh - .5) * 2; k = Math.max(-1, Math.min(1, k)); d.style.setProperty('--dk', k.toFixed(3)); }); }
+    var dq = 0; addEventListener('scroll', function () { if (!dq) dq = requestAnimationFrame(function () { dq = 0; depUpd(); }); }, { passive: true }); depUpd();
     /* hero tiles and who-cards follow the mouse slightly */
-    [].forEach.call(page.querySelectorAll('.v2-who-g article,.sh-tiles>div,.pk-card'), function (c) {
+    [].forEach.call(page.querySelectorAll('.v2-who-g article,.sh-tiles>div,.pk-card,.v2-stats>div,.tl-body'), function (c) {
       c.addEventListener('mousemove', function (e) { var r = c.getBoundingClientRect(); c.style.transform = 'perspective(800px) rotateX(' + (((e.clientY - r.top) / r.height - .5) * -8).toFixed(2) + 'deg) rotateY(' + (((e.clientX - r.left) / r.width - .5) * 10).toFixed(2) + 'deg) translateY(-4px)'; });
       c.addEventListener('mouseleave', function () { c.style.transform = ''; });
     });
