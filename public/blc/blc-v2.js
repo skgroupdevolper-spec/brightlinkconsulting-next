@@ -218,7 +218,7 @@
   var seenT = {};
   guide = guide.filter(function (g) { var h = g.querySelector('h2,h3'), t = h ? h.textContent : ''; var key = t.toLowerCase().replace(/[^a-z0-9]+/g, ''); if (key && seenT[key]) { var keep = guide[seenT[key] - 1]; if (keep) { var w = keep.querySelector('.blc-flow') || keep.querySelector('.blc-wrap') || keep; [].slice.call((g.querySelector('.blc-flow') || g.querySelector('.blc-wrap') || g).children).forEach(function (n) { if (n !== h) w.appendChild(n); }); } g.remove(); return false; } if (key) seenT[key] = guide.indexOf(g) + 1; if (/let brightlink|services today|contact (brightlink|us)|need help|apply (now|today)|why choose|^\s*complete guide|get started|start (your|today)/i.test(t)) { g.remove(); return false; } return true; });
   if (guide.length) {
-    gbox = sec('v2-guide', '<div class="v2-head"><p class="v2-k">Complete guide</p><h2>Everything about <em>' + esc(title) + '</em></h2><p>Pick a topic. Rules, steps, documents and tips, one at a time.</p></div><div class="v2-gt"><div class="v2-gl" role="tablist"></div><div class="v2-gp"></div></div>');
+    gbox = sec('v2-guide', '<div class="v2-head"><div class="v2g-scene" aria-hidden="true"><div class="sc"><i class="pg"></i><i class="pg"></i><i class="pg"></i></div></div><p class="v2-k">Complete guide</p><h2>Everything about <em>' + esc(title) + '</em></h2><p>Scroll through every topic, or jump straight to one from the list.</p></div><div class="v2-gt"><div class="v2-gl" role="tablist"></div><div class="v2-gp"></div></div>');
     var gl = gbox.querySelector('.v2-gl'), gp = gbox.querySelector('.v2-gp'), btns = [];
     guide.forEach(function (g, i) {
       var h = g.querySelector('h2') || g.querySelector('h3'), t = h ? h.textContent.replace(/\s+/g, ' ').trim() : 'More details';
@@ -230,14 +230,13 @@
     });
     var curG = -1;
     function show(i, scroll) {
-      if (i === curG) return; curG = i;
-      guide.forEach(function (g, j) { g.hidden = j !== i; });
-      btns.forEach(function (x, j) { x.classList.toggle('on', j === i); x.setAttribute('aria-selected', j === i); });
-      var pane = guide[i]; pane.classList.remove('v2-pin'); void pane.offsetWidth; pane.classList.add('v2-pin');
-      [].forEach.call(pane.querySelectorAll('.blc-anim'), function (x) { x.classList.add('blc-in'); });
-      dispatchEvent(new Event('scroll'));
-      if (scroll && innerWidth < 900) scrollTo({ top: gp.getBoundingClientRect().top + scrollY - 90, behavior: 'smooth' });
+      btns.forEach(function (x, j) { x.classList.toggle('on', j === i); x.classList.toggle('done', j < i); x.setAttribute('aria-selected', j === i); });
+      curG = i;
+      if (scroll) scrollTo({ top: guide[i].getBoundingClientRect().top + scrollY - 110, behavior: 'smooth' });
     }
+    guide.forEach(function (g, j) { g.hidden = false; [].forEach.call(g.querySelectorAll('.blc-anim'), function (x) { x.classList.add('blc-in'); }); var nb = d.createElement('span'); nb.className = 'v2-pnum'; nb.textContent = (j < 9 ? '0' : '') + (j + 1); g.insertBefore(nb, g.firstChild); });
+    gbox.classList.add('v2-gscroll');
+    var gsq = 0; addEventListener('scroll', function () { if (gsq) return; gsq = requestAnimationFrame(function () { gsq = 0; var k = 0; guide.forEach(function (g, j) { if (g.getBoundingClientRect().top < innerHeight * .45) k = j; }); if (k !== curG) show(k); var r = gp.getBoundingClientRect(); gbox.style.setProperty('--gp', Math.max(0, Math.min(1, (innerHeight * .45 - r.top) / Math.max(1, r.height))).toFixed(3)); }); }, { passive: true });
     show(0);
     d.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('.tc a'); if (!a) return; var tgt = d.getElementById(a.getAttribute('href').slice(1)); if (!tgt) return; guide.forEach(function (g, j) { if (g.contains(tgt)) show(j); }); }, true);
   }
@@ -306,11 +305,12 @@
 
   /* scroll motion: cards rise in with a 3D tilt */
   var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var REV = '.jr-steps li,.v2-who-g article,.v2-rt li,.v2-stats .v2-in>div,.sh-tiles>div,.tl-item,.rt-cond li,.bk-ps button,.gv-ps button,.pk-card,.sv-qs li,.kt-step,.blc-card,.blc-step,.v2-gl button,.rv-card,.rv-side,.kt-faq>*,.blc-accs>*,.sv-tool .sv-opts>*,.sv-need-g>*,.blc-dir a,.blc-pcards>*,.v2-risk .v2-rk,.blc-cols>.blc-col,.v2-pane table';
+  var REV = '.jr-steps li,.v2-who-g article,.v2-rt li,.v2-stats .v2-in>div,.sh-tiles>div,.tl-item,.rt-cond li,.bk-ps button,.gv-ps button,.pk-card,.sv-qs li,.kt-step,.blc-card,.blc-step,.v2-gl button,.rv-card,.rv-side,.blc-accs>*,.sv-tool .sv-opts>*,.sv-need-g>*,.blc-dir a,.blc-pcards>*,.v2-risk .v2-rk,.blc-cols>.blc-col,.v2-pane table';
   if (!RM && 'IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('v2-in-v'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
     [].forEach.call(page.querySelectorAll(REV), function (el, i) {
       var r = el.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) return;
+      if (r.height > innerHeight * .55 || el.matches('.kt-fl,.kt-fp')) return;
       var sib = el.parentNode ? [].indexOf.call(el.parentNode.children, el) : i;
       el.classList.add('v2-rv', 'v2-fly', [['fl-l', 'fl-u', 'fl-r', 'fl-f'][sib % 4], 'fl-f', 'fl-z', sib % 2 ? 'fl-r' : 'fl-l', 'fl-u', 'fl-s'][V]); el.style.setProperty('--d', (sib % 6) * 90 + 'ms'); io.observe(el);
     });
@@ -424,7 +424,7 @@
       b.addEventListener('mouseleave', function () { b.style.translate = ''; });
     });
     /* scroll depth: sections tip back in 3D as they enter and leave the screen */
-    var dep = [].slice.call(page.querySelectorAll('.v2-stats>div,.v2-who-g article,.tl-item,.pk-card,.sh-tiles>div,.v2-risk .v2-watch,.rv-card,.blc-ctasec>*'));
+    var dep = [].slice.call(page.querySelectorAll('.v2-stats>div,.v2-who-g article,.tl-item,.pk-card,.sh-tiles>div,.rv-card,.blc-ctasec>*'));
     dep.forEach(function (d) { d.classList.add('v2-dp'); });
     function depUpd() { var vh = innerHeight; dep.forEach(function (d) { var r = d.getBoundingClientRect(); if (r.bottom < -50 || r.top > vh + 50) return; var k = ((r.top + r.height / 2) / vh - .5) * 2; k = Math.max(-1, Math.min(1, k)); d.style.setProperty('--dk', k.toFixed(3)); }); }
     var dq = 0; addEventListener('scroll', function () { if (!dq) dq = requestAnimationFrame(function () { dq = 0; depUpd(); }); }, { passive: true }); depUpd();
