@@ -17,7 +17,7 @@
     var bar = t.parentNode; if (bar.scrollWidth > bar.clientWidth) { var br = bar.getBoundingClientRect(), tr = t.getBoundingClientRect(); bar.scrollTo({ left: bar.scrollLeft + (tr.left - br.left) - (br.width - tr.width) / 2, behavior: 'smooth' }); }
   }
   function auto() { clearInterval(timer); timer = setInterval(function () { if (!paused && !d.hidden && S()) show(cur + 1); }, 7000); }
-  d.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('.rv-sec')) return; var t = e.target.closest('.rv-tab'); if (t) { show(+t.getAttribute('data-i')); auto(); } if (e.target.closest('.rv-n')) { show(cur + 1); auto(); } if (e.target.closest('.rv-p')) { show(cur - 1); auto(); } });
+  d.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('.rv-sec')) return; var t = e.target.closest('.rv-tab'); if (t) { show(+t.getAttribute('data-i')); auto(); } if (e.target.closest('.rv-n, .rv-tr')) { show(cur + 1); auto(); } if (e.target.closest('.rv-p, .rv-tl')) { show(cur - 1); auto(); } });
   d.addEventListener('mouseover', function (e) { var on = !!(e.target.closest && e.target.closest('.rv-sec')); if (on !== paused) { paused = on; var sec = S(); if (sec) sec.classList.toggle('rv-hold', on); } });
   if (!S()) return;
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) auto();

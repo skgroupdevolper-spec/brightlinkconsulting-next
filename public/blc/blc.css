@@ -3423,3 +3423,10 @@ html[dir=rtl] .v2-marq>div{animation-direction:reverse}
 @keyframes shBlob{50%{transform:translate(-60px,40px) scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.sh-hero:after{animation:none}}
 html body.blc .sh-hero:after{display:block!important}html body.blc .sh-hero{position:relative}
+/* review names: arrows on both sides */
+.rv-tw{position:relative;display:flex;align-items:center;gap:8px}
+.rv-tw .rv-tabs{flex:1;min-width:0}
+.rv-tl,.rv-tr{flex:none;width:42px;height:42px;border-radius:50%;border:1px solid #ecdfe1;background:#fff;color:#141012;font:700 18px/1 Geist,sans-serif;cursor:pointer;display:grid;place-items:center;box-shadow:0 10px 20px -16px rgba(20,16,18,.4);transition:.2s;z-index:2}
+.rv-tl:hover,.rv-tr:hover{background:#EB2433;border-color:#EB2433;color:#fff;transform:scale(1.06)}
+html[dir=rtl] .rv-tl,html[dir=rtl] .rv-tr{transform:scaleX(-1)}
+@media (max-width:560px){.rv-tl,.rv-tr{width:34px;height:34px;font-size:15px}}

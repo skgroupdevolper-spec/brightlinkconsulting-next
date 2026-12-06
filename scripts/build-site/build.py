@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '161'
+ASSETS_V = '162'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1619,7 +1619,7 @@ def reviews_section(path):
     faces = ''.join('<i>%s</i>' % e(ini(y['n'])) for y in items[:5])
     return ('<section class="rv-sec rv-static" aria-label="Google reviews"><div class="rv-wrap"><div class="rv-score"><span class="rv-g">%s Google reviews</span><b class="rv-big">%s</b>%s'
             '<p>From <strong>%s reviews</strong> on our Google Business profile</p><div class="rv-faces">%s</div><a class="rv-link" href="%s" target="_blank" rel="noopener">Read all reviews on Google →</a></div>'
-            '<div class="rv-main"><p class="rv-eye">Clients in their own words</p><div class="rv-tabs" role="tablist">%s</div><figure class="rv-card" aria-live="polite">%s</figure></div></div></section>') % (G_SVG, rating, stars, count, faces, e(url), tabs, card)
+            '<div class="rv-main"><p class="rv-eye">Clients in their own words</p><div class="rv-tw"><button type="button" class="rv-tl" aria-label="Previous client">\u2190</button><div class="rv-tabs" role="tablist">%s</div><button type="button" class="rv-tr" aria-label="Next client">\u2192</button></div><figure class="rv-card" aria-live="polite">%s</figure></div></div></section>') % (G_SVG, rating, stars, count, faces, e(url), tabs, card)
 
 
 def static_reviews(html, path):
