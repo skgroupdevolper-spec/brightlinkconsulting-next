@@ -3961,3 +3961,51 @@ html[dir=rtl] .jr-steps button{text-align:right}html[dir=rtl] .jr-steps:before{l
 @media (max-width:900px){.db-in{grid-template-columns:1fr}.db-nav{flex-direction:row;overflow-x:auto;padding:8px;scrollbar-width:none}.db-nav span{flex:none;padding:8px 10px}.db-cols{grid-template-columns:1fr}.db-win{transform:none}.db-main{padding:12px}}
 .v2s-1 .v2-dash,.v2s-3 .v2-dash{background:#fff}.v2s-4 .v2-dash{background:#FFF1F2}.v2s-5 .v2-dash .db-nav{background:#EB2433}.v2s-5 .v2-dash .db-nav span.on{background:#141012}
 html[dir=rtl] .db-tl ol:before{left:auto;right:11px}
+
+/* ===== v170: cleaner steps (no Step labels), wire lines, compact dashboard, calmer hero ===== */
+.kt-tab small{display:none!important}
+.kt-line b{background:linear-gradient(90deg,#EB2433,#ff8a93,#EB2433,#ff8a93)!important;background-size:200% 100%!important;animation:wireFlow 1.6s linear infinite;box-shadow:0 0 12px rgba(235,36,51,.55)}
+.kt-steps-v .kt-line b{background:linear-gradient(180deg,#EB2433,#ff8a93,#EB2433,#ff8a93)!important;background-size:100% 200%!important;animation:wireFlowY 1.6s linear infinite}
+@keyframes wireFlow{to{background-position:-200% 0}}@keyframes wireFlowY{to{background-position:0 -200%}}
+.ph-line{top:32px!important}
+.ph-line i{background:linear-gradient(90deg,#EB2433,#ff8a93,#EB2433,#ff8a93)!important;background-size:200% 100%!important;animation:wireFlow 1.6s linear infinite}
+.ph-line i::after{content:"";position:absolute;right:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#fff;border:3px solid #EB2433;box-shadow:0 0 0 6px rgba(235,36,51,.15),0 0 16px rgba(235,36,51,.7)}
+.ph-dot{gap:12px}
+.tc-line i{background:linear-gradient(90deg,#EB2433,#ff8a93,#EB2433,#ff8a93)!important;background-size:200% 100%!important;animation:wireFlow 1.6s linear infinite}
+.jr-steps:before{background:linear-gradient(#EB2433,#ff8a93,#f0dfe1)!important;width:3px!important;opacity:.6}
+/* hero feature tiles: proper cards, centred, soft shadow */
+html body.blc .sh-tiles>div{display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:18px 14px!important;border:1px solid rgba(235,36,51,.08)!important;border-radius:18px!important;background:#fff!important;box-shadow:0 18px 36px -22px rgba(120,20,30,.35),0 2px 6px -2px rgba(120,20,30,.08)!important;font-size:14px;line-height:1.35}
+html body.blc .sh-tiles>div i{margin:0!important;width:42px!important;height:42px!important;border-radius:12px!important}
+html body.blc.v2s-1 .sh-tiles>div,html body.blc.v2s-3 .sh-tiles>div{box-shadow:0 18px 36px -22px rgba(0,0,0,.6)!important}
+html body.blc .sh-tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+@media (max-width:600px){html body.blc .sh-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* style 2 hero back to split, with its own look */
+@media (min-width:981px){html body.blc.v2s-2 .sh-hero .sh-in{grid-template-columns:minmax(0,1fr) minmax(340px,420px)!important;max-width:min(1180px,calc(100vw - 210px))!important;text-align:left}.v2s-2 .sh-hero .blc-crumbs,.v2s-2 .sh-pills,.v2s-2 .sh-hl,.v2s-2 .sh-cta{justify-content:flex-start}}
+html body.v2s-2 .sh-hero.blc-hero{background:radial-gradient(500px 360px at 78% 30%,rgba(235,36,51,.18),transparent 65%),radial-gradient(420px 300px at 15% 90%,rgba(255,170,120,.16),transparent 60%),linear-gradient(180deg,#fff,#FFF4F5)!important}
+.v2s-2 .sh-badge{display:none}
+/* headings: centred by default so no half-empty rows */
+.v2 .v2-head{margin-left:auto;margin-right:auto;text-align:center;max-width:780px}
+.v2 .v2-head .v2-k{justify-content:center}
+.v2s-5 .v2-who .v2-head,.v2-risk .v2-head{text-align:left;margin-left:0}
+@media (min-width:1001px){.v2s-2 .v2 .v2-head{text-align:left;max-width:none}.v2s-2 .v2 .v2-head .v2-k{justify-content:flex-start}}
+/* compact video-style dashboard */
+.v2-dash .v2-in{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:48px;align-items:center}
+.v2-dash .v2-head{text-align:left!important;margin:0 0 22px!important}.v2-dash .v2-head .v2-k{justify-content:flex-start!important}
+.db-pts{list-style:none!important;margin:0!important;padding:0!important;display:grid;gap:14px}
+.db-pts li{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start;margin:0!important;padding:0!important}.db-pts li:before{display:none!important}
+.db-pts i{width:40px;height:40px;border-radius:12px;background:#fdecee;color:#C4121F;display:grid;place-items:center}
+.db-pts b{display:block;font-size:16px;color:#141012}.db-pts span{font-size:14px;color:#5b4f52;line-height:1.5}
+.db-vid{position:relative;background:#141012;border-radius:22px;padding:12px 12px 0;box-shadow:0 50px 90px -40px rgba(60,8,14,.6);transform:perspective(1400px) rotateY(-8deg) rotateX(3deg);transition:transform .7s cubic-bezier(.16,1,.3,1)}
+.db-vid:hover{transform:none}
+.db-scale{border-radius:14px;overflow:hidden;height:390px;position:relative}
+.db-scale .db-win{zoom:.62;transform:none!important;border-radius:0;box-shadow:none;border:0;max-width:none;width:100%}
+.db-ctl{display:flex;align-items:center;gap:12px;padding:10px 6px 12px;color:#fff}
+.db-play{width:30px;height:30px;border-radius:50%;background:#EB2433;display:grid;place-items:center;font-size:11px}
+.db-time{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}.db-time i{display:block;height:100%;width:0;background:#EB2433;animation:dbVid 17.6s linear infinite}
+@keyframes dbVid{to{width:100%}}
+.db-ctl em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#ff8a94}
+@media (max-width:980px){.v2-dash .v2-in{grid-template-columns:1fr;gap:28px}.db-vid{transform:none}.db-scale{height:360px}.db-scale .db-win{zoom:.5}.db-scale .db-in{grid-template-columns:150px 1fr}.db-scale .db-nav{flex-direction:column}.db-scale .db-cols{grid-template-columns:1.2fr 1fr}}
+html[dir=rtl] .v2-dash .v2-head{text-align:right!important}
+html body .tl-ph .ph-card,html body .tl-ph .ph-card *{aspect-ratio:auto!important}
+.v2s-2 .sh-stamp{top:auto!important;bottom:-34px!important;left:auto!important;right:-30px!important}
+.ph-k{visibility:hidden}.ph-hd{height:20px}.ph-big{margin-top:-6px}
