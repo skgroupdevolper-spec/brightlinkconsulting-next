@@ -4250,3 +4250,12 @@ html body.hero-gold .sh-hero .blc-crumbs span:last-child{color:#e9b949!important
 html body.hero-gold .sh-hero .sh-tiles i{background:rgba(233,185,73,.18)!important;color:#e9b949!important}
 html body.hero-gold .sh-3d .f-ring{border-color:rgba(233,185,73,.18)}html body.hero-gold .sh-3d .f-dot{background:#e9b949}
 @media (max-width:980px){html body.hero-gold .sh-hero.blc-hero{background:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(135deg,#1c1408,#3b2a0a)!important}}
+html body .sh-form .sh-stamp{width:74px!important;height:74px!important;top:auto!important;bottom:-26px!important;left:auto!important;right:-22px!important}
+html body .sh-form .sh-stamp i{width:32px;height:32px}
+html body .sh-form .sh-stamp text{font-size:9px!important;letter-spacing:1px!important}
+@media (max-width:980px){html body .sh-form .sh-stamp{right:8px!important;bottom:-24px!important}}
+html body .sh-stamp svg text{display:none!important}
+html body .sh-stamp svg{border-radius:50%;border:2px dashed rgba(235,36,51,.55);inset:5px!important;width:auto!important;height:auto!important}
+html body .sh-stamp i svg{display:none!important}
+html body .sh-stamp i::after{content:"✓";color:#fff;font:900 16px/1 Geist,sans-serif}
+html body .sh-stamp>svg{overflow:hidden}

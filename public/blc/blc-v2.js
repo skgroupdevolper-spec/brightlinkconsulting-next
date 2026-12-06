@@ -398,7 +398,7 @@
     /* quote form: spinning round stamp and a tilted badge */
     var fm = hero.querySelector('.sh-form');
     if (fm && !fm.querySelector('.sh-stamp')) {
-      var STX = 'FREE QUOTE • NO OBLIGATION • ';
+      var STX = 'FREE QUOTE ✦ NO FEE ✦ ';
       fm.insertAdjacentHTML('beforeend', '<div class="sh-stamp" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><path id="stp' + V + '" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0"/></defs><text><textPath href="#stp' + V + '" textLength="236" lengthAdjust="spacingAndGlyphs">' + STX + STX + '</textPath></text></svg><i>' + ic(I.shield, 18) + '</i></div><div class="sh-badge" aria-hidden="true">' + ic(I.lock, 14) + '<span><small>100%</small>Private &amp; free</span></div>');
     }
     /* hero: floating 3D shapes that drift with mouse and scroll */
