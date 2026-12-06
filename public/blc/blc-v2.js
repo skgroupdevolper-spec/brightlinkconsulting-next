@@ -5,7 +5,7 @@
   var d = document, b = d.body, p = location.pathname.toLowerCase().replace(/^\/[a-z]{2}(?=\/)/, '');
   /* numbered cards hold only a heading; the list and notes that follow belong inside the card */
   [].forEach.call(d.querySelectorAll('.blc-card'), function (c) {
-    if (!c.querySelector(':scope > .blc-card-n')) return;
+    if (!c.querySelector(':scope > .blc-card-n') || c.parentElement.matches('.blc-steps-grid,.blc-cards,.blc-cards-s,[class*="grid"]')) return;
     c.classList.add('v2-ncard');
     var n = c.nextElementSibling;
     while (n && !n.matches('.blc-card,h2,h3,h4,section,.blc-cards,.blc-cols,.blc-cta,.kt-steps') && /^(UL|OL|P|BLOCKQUOTE|DIV)$/.test(n.tagName) && !(n.tagName === 'DIV' && !n.matches('.blc-table,.blc-quote,.blc-note'))) { var nx = n.nextElementSibling; c.appendChild(n); n = nx; }
