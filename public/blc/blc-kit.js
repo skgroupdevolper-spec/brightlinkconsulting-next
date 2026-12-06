@@ -402,7 +402,7 @@
       var k = kids[i];
       if (/^H[3-5]$/.test(k.tagName) && /^\s*(step\s*)?\d+\s*[).:\-–]\s+\S/i.test(txt(k))) {
         var body = [], j = i + 1;
-        while (kids[j] && /^(P|UL|OL)$/.test(kids[j].tagName)) { body.push(kids[j]); j++; }
+        while (kids[j] && !/^H[1-5]$/.test(kids[j].tagName) && !kids[j].matches('.blc-btns, .blc-cols, .blc-cards, section')) { body.push(kids[j]); j++; }
         run.push({ h: k, body: body }); i = j - 1;
       } else flush();
     }
