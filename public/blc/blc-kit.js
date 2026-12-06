@@ -109,7 +109,7 @@
     if (w.classList.contains('kt-steps-v')) {
       outer = d.createElement('div'); outer.className = 'kt-scroll'; w.parentNode.insertBefore(outer, w); outer.appendChild(w);
       var sz = function () {
-        if (innerWidth > 860 && !RMq) { outer.classList.add('on'); outer.style.height = ''; total = (data.length - 1) * Math.max(220, innerHeight * 0.32); outer.style.height = (w.offsetHeight + total) + 'px'; }
+        if (innerWidth > 860 && !RMq) { outer.classList.add('on'); outer.style.height = ''; total = (data.length - 1) * Math.max(130, innerHeight * 0.18); outer.style.height = (w.offsetHeight + total) + 'px'; }
         else { outer.classList.remove('on'); outer.style.height = ''; total = 0; }
       };
       var follow = function () {

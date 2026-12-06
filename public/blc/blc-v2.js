@@ -3,6 +3,34 @@
    Runs last, after the other page scripts have added their sections. */
 (function () {
   var d = document, b = d.body, p = location.pathname.toLowerCase().replace(/^\/[a-z]{2}(?=\/)/, '');
+  /* numbered cards hold only a heading; the list and notes that follow belong inside the card */
+  [].forEach.call(d.querySelectorAll('.blc-card'), function (c) {
+    if (!c.querySelector(':scope > .blc-card-n')) return;
+    c.classList.add('v2-ncard');
+    var n = c.nextElementSibling;
+    while (n && !n.matches('.blc-card,h2,h3,h4,section,.blc-cards,.blc-cols,.blc-cta,.kt-steps') && /^(UL|OL|P|BLOCKQUOTE|DIV)$/.test(n.tagName) && !(n.tagName === 'DIV' && !n.matches('.blc-table,.blc-quote,.blc-note'))) { var nx = n.nextElementSibling; c.appendChild(n); n = nx; }
+  });
+  function mkWheel(g) {
+      g.classList.remove('bx-cycle'); g.classList.add('bx', 'bx-wheel', 'bx-in');
+      var cs = [].slice.call(g.children), n = cs.length, st = 360 / n, R = Math.round(Math.max(260, 150 / Math.tan(Math.PI / n)));
+      g.style.setProperty('--wr', R + 'px');
+      cs.forEach(function (c, i) { c.style.setProperty('--wa', (i * st) + 'deg'); });
+      var dots = d.createElement('div'); dots.className = 'wh-dots'; dots.innerHTML = cs.map(function (c, i) { return '<i>' + (i + 1) + '</i>'; }).join(''); g.parentNode.insertBefore(dots, g.nextSibling);
+      var di = [].slice.call(dots.children), wq = 0;
+      var wup = function () { wq = 0; var r = g.getBoundingClientRect(), vh = innerHeight, pr = Math.max(0, Math.min(1, (vh * .85 - r.top) / (vh * .85 + r.height * .3))); var a = pr * (n - 1) * st, on = Math.round(a / st); g.style.setProperty('--wrot', (-a) + 'deg'); cs.forEach(function (c, i) { c.classList.toggle('wh-on', i === on); }); di.forEach(function (x, i) { x.classList.toggle('on', i === on); x.classList.toggle('done', i < on); }); };
+      addEventListener('scroll', function () { if (!wq) wq = requestAnimationFrame(wup); }, { passive: true }); wup();
+      }
+  /* card grids rotate through five looks: card, wire, tree, cycle, leaf */
+  var BX = ['bx-card', 'bx-wire', 'bx-tree', 'bx-cycle', 'bx-leaf'], bxi = 0;
+  [].forEach.call(d.querySelectorAll('.blc-cards, .blc-cards-s'), function (g) {
+    if (g.closest('.v2-pane,.v2-who,.blc-dir,.rv-sec') || g.children.length < 2 || g.matches('.blc-deck,.blc-stack')) return;
+    var k = BX[bxi++ % BX.length]; if (k === 'bx-cycle' && g.children.length > 6) k = 'bx-wire';
+    g.classList.add('bx', k); var gc = getComputedStyle(g).gridTemplateColumns; if (!gc || gc === 'none' || gc.split(' ').length < 2) g.classList.add('bx-col');
+    if (k === 'bx-cycle') [].forEach.call(g.children, function (c, i) { c.setAttribute('data-bx', (i < 9 ? '0' : '') + (i + 1)); });
+    if (k === 'bx-cycle' && !g.classList.contains('bx-col') && innerWidth > 1000 && g.children.length >= 3 && g.children.length <= 8) mkWheel(g);
+  });
+  if ('IntersectionObserver' in window) { var bxo = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('bx-in'); bxo.unobserve(e.target); } }); }, { threshold: .2 }); [].forEach.call(d.querySelectorAll('.bx'), function (g) { bxo.observe(g); }); }
+  else [].forEach.call(d.querySelectorAll('.bx'), function (g) { g.classList.add('bx-in'); });
   if (!b.classList.contains('has-sh')) return;
   var hero = d.querySelector('.sh-hero'), page = hero && hero.parentElement;
   if (!page || page.querySelector('.v2-stats')) return;
@@ -41,6 +69,7 @@
     var fr = d.createElement('div'); fr.className = 'wf'; [].slice.call(a.childNodes).forEach(function (n) { fr.appendChild(n); }); fr.insertAdjacentHTML('beforeend', '<small>Tap to see more ↻</small>');
     a.appendChild(fr); a.appendChild(bk); a.tabIndex = 0; a.addEventListener('click', function (e) { if (!e.target.closest('a')) a.classList.toggle('flip'); });
   });
+  if (V === 0 && innerWidth > 1000) { d.body.appendChild(who); who.style.position = 'absolute'; who.style.visibility = 'hidden'; mkWheel(who.querySelector('.v2-who-g')); who.style.position = ''; who.style.visibility = ''; who.remove(); }
   /* 4. risk section with a ticking 3D watch */
   var RISK = {
     biz: ['What happens if you wait?', ['Government fines start to build up after expiry.', 'Bank, visa and tenancy services can be blocked.', 'Clients, contracts and tenders can be lost.']],
@@ -405,7 +434,7 @@
     if (innerWidth > 900) { var bq = 0; addEventListener('scroll', function () { if (!bq) bq = requestAnimationFrame(function () { bq = 0; backUpd(); }); }, { passive: true }); }
     /* card grids: a line joins the cards and draws itself when it comes into view */
     if ('IntersectionObserver' in window) { var lo = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('lk-in'); lo.unobserve(e.target); } }); }, { threshold: .3 });
-      [].forEach.call(page.querySelectorAll('.v2-who-g,.pk-grid,.sh-tiles,.v2-stats .v2-in,.blc-cards,.db-pts,.v2-rt ul'), function (g) { if (g.children.length > 1) { g.classList.add('v2-link'); lo.observe(g); } }); }
+      [].forEach.call(page.querySelectorAll('.v2-who-g,.pk-grid,.sh-tiles,.v2-stats .v2-in,.db-pts,.v2-rt ul'), function (g) { if (g.children.length > 1) { g.classList.add('v2-link'); lo.observe(g); } }); }
     /* light glare follows the pointer on cards */
     if (matchMedia('(pointer: fine)').matches) [].forEach.call(page.querySelectorAll('.v2-who-g article,.pk-card,.tl-body,.v2-stats>div,.blc-card,.v2-pane ul.blc-list>li,.rv-card'), function (c) {
       c.classList.add('v2-glr');
