@@ -3166,3 +3166,9 @@ body.blc .blc-pcards .blc-btn{box-shadow:none!important}body.blc .blc-pcards>.bl
 .bk-head h2{line-height:1.15!important}
 .vt-tabs{display:flex;gap:6px;margin:0 0 16px}
 .vt-sec [hidden]{display:none!important}
+.pr-ps button i{font:800 13px/1 Geist,sans-serif;font-style:normal}
+.pr-steps{list-style:none!important;counter-reset:ps;margin:10px 0 14px!important;padding:0!important;display:grid;gap:8px}
+.pr-steps li{counter-increment:ps;position:relative;padding:10px 12px 10px 46px!important;margin:0!important;background:#FAF7F5!important;border:0!important;border-radius:12px;font-size:14.5px;font-weight:600;color:#141012}
+.pr-steps li:before{content:counter(ps)!important;position:absolute;left:12px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:#EB2433!important;color:#fff!important;display:grid!important;place-items:center;font:800 12px/1 Geist,sans-serif}
+.pr-sec .bk-ready:first-child{margin-top:0}
+@media (max-width:600px){.bk-sec>.blc-wrap,.ct-sec>.blc-wrap,.sv-tool>.blc-wrap{padding-left:16px!important;padding-right:16px!important}.bk-ready{padding:18px!important}}
