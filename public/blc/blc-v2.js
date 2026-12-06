@@ -40,8 +40,7 @@
   var hsh = 0; for (var q = 0; q < p.length; q++) hsh = (hsh * 31 + p.charCodeAt(q)) >>> 0;
   var V = FIX[p] != null ? FIX[p] : hsh % 6;
   b.classList.add('v2s-' + V);
-  var HP = { '/golden-visa/property-golden-visa/': 'https://brightlink.ae/images/golden-visa/pages/property-golden-visa-hero.png' };
-  if (HP[p]) { b.classList.add('hero-photo'); d.documentElement.style.setProperty('--hero-img', 'url("' + HP[p] + '")'); }
+  if (p === '/golden-visa/property-golden-visa/') b.classList.add('hero-photo', 'hero-gold');
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function ic(path, s) { return '<svg viewBox="0 0 24 24" width="' + (s || 22) + '" height="' + (s || 22) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path + '"/></svg>'; }
   function sec(cls, inner) { var s = d.createElement('section'); s.className = 'v2 ' + cls; s.innerHTML = '<div class="v2-in">' + inner + '</div>'; return s; }
@@ -438,7 +437,7 @@
     if (innerWidth > 900) { var bq = 0; addEventListener('scroll', function () { if (!bq) bq = requestAnimationFrame(function () { bq = 0; backUpd(); }); }, { passive: true }); }
     /* card grids: a line joins the cards and draws itself when it comes into view */
     if ('IntersectionObserver' in window) { var lo = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('lk-in'); lo.unobserve(e.target); } }); }, { threshold: .3 });
-      [].forEach.call(page.querySelectorAll('.v2-who-g,.pk-grid,.sh-tiles,.v2-stats .v2-in,.db-pts,.v2-rt ul'), function (g) { if (g.children.length > 1) { g.classList.add('v2-link'); lo.observe(g); } }); }
+      [].forEach.call(page.querySelectorAll('.v2-who-g,.pk-grid,.v2-stats .v2-in,.db-pts,.v2-rt ul'), function (g) { if (g.children.length > 1) { g.classList.add('v2-link'); lo.observe(g); } }); }
     /* light glare follows the pointer on cards */
     if (matchMedia('(pointer: fine)').matches) [].forEach.call(page.querySelectorAll('.v2-who-g article,.pk-card,.tl-body,.v2-stats>div,.blc-card,.v2-pane ul.blc-list>li,.rv-card'), function (c) {
       c.classList.add('v2-glr');

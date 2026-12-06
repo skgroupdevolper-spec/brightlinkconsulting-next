@@ -4240,3 +4240,13 @@ html body.hero-photo .sh-hero .sh-tiles>div{background:rgba(255,255,255,.1)!impo
 html body.hero-photo .sh-hero .sh-b2{background:rgba(255,255,255,.12)!important;color:#fff!important;border-color:rgba(255,255,255,.3)!important}
 html body.hero-photo .sh-3d{opacity:.4}
 @media (max-width:980px){html body.hero-photo .sh-hero.blc-hero{background:linear-gradient(180deg,rgba(14,8,10,.82),rgba(14,8,10,.92)),var(--hero-img) center/cover no-repeat!important}}
+
+/* property golden visa: dark gold hero (colour, no photo) */
+html body.hero-gold .sh-hero.blc-hero{background:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(135deg,#1c1408,#3b2a0a)!important;border-radius:0 0 40px 40px;overflow:hidden}
+html body.hero-gold .sh-hero.blc-hero::before{content:"";position:absolute;top:0;bottom:0;left:-35%;width:33%;background:linear-gradient(to right,transparent,rgba(255,255,255,.12) 50%,transparent);animation:goldSweep 6s ease-in-out infinite;pointer-events:none;z-index:0}
+@keyframes goldSweep{0%{left:-35%}60%,100%{left:110%}}
+html body.hero-gold .sh-hero h1 em,html body.hero-gold.v2-on .sh-hero h1 em{background:linear-gradient(100deg,#e9b949,#fff1c4,#e9b949)!important;background-size:220% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+html body.hero-gold .sh-hero .blc-crumbs span:last-child{color:#e9b949!important}
+html body.hero-gold .sh-hero .sh-tiles i{background:rgba(233,185,73,.18)!important;color:#e9b949!important}
+html body.hero-gold .sh-3d .f-ring{border-color:rgba(233,185,73,.18)}html body.hero-gold .sh-3d .f-dot{background:#e9b949}
+@media (max-width:980px){html body.hero-gold .sh-hero.blc-hero{background:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(135deg,#1c1408,#3b2a0a)!important}}
