@@ -3507,3 +3507,47 @@ html[dir=rtl] body.blc .v2-pane ul.blc-list>li::before{left:auto;right:14px}
 html body.blc .v2-pane ul.blc-list>li:nth-child(2){animation-delay:.05s}html body.blc .v2-pane ul.blc-list>li:nth-child(3){animation-delay:.1s}html body.blc .v2-pane ul.blc-list>li:nth-child(4){animation-delay:.15s}html body.blc .v2-pane ul.blc-list>li:nth-child(5){animation-delay:.2s}html body.blc .v2-pane ul.blc-list>li:nth-child(n+6){animation-delay:.25s}
 html body.blc .v2-pane ul.blc-list>li:hover{transform:translateY(-3px) rotateX(5deg);border-color:#f3b8bd;box-shadow:0 16px 28px -18px rgba(235,36,51,.45)}
 @media (max-width:600px){html body.blc .v2-pane ul.blc-list{grid-template-columns:1fr}}
+
+/* ===== v165: cards fly in on scroll (left, up, right, flip) ===== */
+.v2-rv.v2-fly{opacity:0;filter:blur(6px);transition:opacity .8s cubic-bezier(.2,.8,.2,1) var(--d,0ms),transform 1.05s cubic-bezier(.16,1,.3,1) var(--d,0ms),filter .8s ease var(--d,0ms)!important;transform-origin:50% 100%;backface-visibility:hidden}
+.v2-rv.v2-fly.fl-l{transform:perspective(1000px) translateX(-90px) rotateY(32deg) scale(.88)}
+.v2-rv.v2-fly.fl-r{transform:perspective(1000px) translateX(90px) rotateY(-32deg) scale(.88)}
+.v2-rv.v2-fly.fl-u{transform:perspective(1000px) translateY(90px) rotateX(38deg) scale(.9)}
+.v2-rv.v2-fly.fl-f{transform:perspective(1000px) translateY(40px) rotateX(-70deg) scale(.92);transform-origin:50% 0}
+.v2-rv.v2-fly.v2-in-v{opacity:1;filter:none;transform:none}
+@media (max-width:700px){.v2-rv.v2-fly.fl-l{transform:perspective(900px) translateX(-40px) rotateY(22deg) scale(.94)}.v2-rv.v2-fly.fl-r{transform:perspective(900px) translateX(40px) rotateY(-22deg) scale(.94)}.v2-rv.v2-fly.fl-u,.v2-rv.v2-fly.fl-f{transform:perspective(900px) translateY(50px) rotateX(28deg) scale(.95)}}
+.v2-glr{position:relative;overflow:hidden}
+.v2-glr::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(260px circle at var(--lx,50%) var(--ly,0%),rgba(235,36,51,.10),transparent 60%);opacity:0;transition:opacity .3s}
+.v2-glr:hover::after{opacity:1}
+@media (prefers-reduced-motion:reduce){.v2-rv.v2-fly{opacity:1;filter:none;transform:none}}
+
+/* ===== v165b: colour that lights up on scroll ===== */
+.v2-glow{position:relative;isolation:isolate}
+.v2-glow::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:50%;top:50%;width:min(900px,90vw);height:70%;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,rgba(235,36,51,.10),rgba(255,138,147,.06) 55%,transparent);opacity:0;scale:.7;filter:blur(10px);transition:opacity 1s ease,scale 1.2s cubic-bezier(.16,1,.3,1)}
+.v2-glow.v2-lit::before{opacity:1;scale:1}
+.v2-stats.v2-glow::before,.v2-glow.blc-ctasec::before{background:radial-gradient(closest-side,rgba(235,36,51,.35),transparent)}
+body.v2-on .bl-page section h2 em,body.v2-on .sh-hero h1 em,body.v2-on .v2-head h2 em{background:linear-gradient(100deg,#C4121F 0%,#EB2433 30%,#ff6b77 50%,#EB2433 70%,#C4121F 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent!important;animation:v2hue 5s linear infinite}
+@keyframes v2hue{to{background-position:-220% 0}}
+.v2-glow.v2-lit .v2-k,.v2-glow.v2-lit .blc-kicker{text-shadow:0 0 18px rgba(235,36,51,.35)}
+.v2-head p.v2-k::before{transition:width .6s cubic-bezier(.16,1,.3,1)}
+body.v2-on .blc-progress,body.v2-on #blc-progress{background:linear-gradient(90deg,#EB2433,hsl(calc(355 + var(--sp,0)*25),90%,60%))!important}
+/* ===== right-side dock: glow and motion ===== */
+.blc-dock{isolation:isolate}
+.blc-dock::before{content:"";position:absolute;inset:-2px;z-index:-1;border-radius:inherit;padding:2px;background:conic-gradient(from var(--da,0deg),rgba(235,36,51,0),rgba(235,36,51,.85),rgba(255,138,147,.6),rgba(235,36,51,0) 40%,rgba(235,36,51,0));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:dockSpin 4s linear infinite}
+@property --da{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes dockSpin{to{--da:360deg}}
+.blc-dock{box-shadow:0 18px 40px -16px rgba(235,36,51,.45),0 0 0 1px rgba(235,36,51,.06)!important;animation:dockGlow 3.2s ease-in-out infinite}
+@keyframes dockGlow{50%{box-shadow:0 18px 50px -12px rgba(235,36,51,.65),0 0 26px -4px rgba(235,36,51,.35)}}
+.blc-dock-btn{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,background .35s!important}
+.blc-dock-btn:hover{transform:translateX(-4px) scale(1.12)!important;box-shadow:0 0 0 6px rgba(235,36,51,.08),0 10px 22px -8px rgba(235,36,51,.6)!important}
+html[dir=rtl] .blc-dock-btn:hover{transform:translateX(4px) scale(1.12)!important}
+.blc-dock-btn svg{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.blc-dock-btn:hover svg{transform:rotate(-12deg) scale(1.1)}
+.blc-dock-btn.is-main{animation:dockMain 2.4s ease-in-out infinite}
+@keyframes dockMain{50%{box-shadow:0 0 0 8px rgba(235,36,51,.12),0 0 30px rgba(235,36,51,.55)}}
+.blc-dock-btn.is-wa{animation:dockWa 2.8s ease-in-out infinite .6s;border-radius:50%}
+@keyframes dockWa{50%{box-shadow:0 0 0 7px rgba(37,211,102,.12),0 0 22px rgba(37,211,102,.45)}}
+.blc-dock>*{animation-fill-mode:both}
+.blc-dock>*:nth-child(1){--i:0}.blc-dock>*:nth-child(2){--i:1}.blc-dock>*:nth-child(3){--i:2}.blc-dock>*:nth-child(4){--i:3}.blc-dock>*:nth-child(5){--i:4}.blc-dock>*:nth-child(6){--i:5}
+@media (prefers-reduced-motion:reduce){.blc-dock,.blc-dock::before,.blc-dock-btn,body.v2-on .bl-page section h2 em{animation:none!important}}
+.v2-rv.v2-fly.v2-in-v.v2-in-v{opacity:1;filter:none;transform:none}

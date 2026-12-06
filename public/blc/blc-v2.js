@@ -125,12 +125,13 @@
 
   /* scroll motion: cards rise in with a 3D tilt */
   var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var REV = '.v2-who-g article,.v2-rt li,.v2-stats .v2-in>div,.sh-tiles>div,.tl-item,.rt-cond li,.bk-ps button,.gv-ps button,.pk-card,.sv-qs li,.kt-step,.blc-card,.blc-step';
+  var REV = '.v2-who-g article,.v2-rt li,.v2-stats .v2-in>div,.sh-tiles>div,.tl-item,.rt-cond li,.bk-ps button,.gv-ps button,.pk-card,.sv-qs li,.kt-step,.blc-card,.blc-step,.v2-gl button,.rv-card,.rv-side,.kt-faq>*,.blc-accs>*,.sv-tool .sv-opts>*,.sv-need-g>*,.blc-dir a,.blc-pcards>*,.v2-risk .v2-rk,.blc-cols>.blc-col,.v2-pane table';
   if (!RM && 'IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('v2-in-v'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
     [].forEach.call(page.querySelectorAll(REV), function (el, i) {
       var r = el.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) return;
-      el.classList.add('v2-rv'); el.style.setProperty('--d', (i % 4) * 70 + 'ms'); io.observe(el);
+      var sib = el.parentNode ? [].indexOf.call(el.parentNode.children, el) : i;
+      el.classList.add('v2-rv', 'v2-fly', ['fl-l', 'fl-u', 'fl-r', 'fl-f'][sib % 4]); el.style.setProperty('--d', (sib % 6) * 90 + 'ms'); io.observe(el);
     });
   }
 
@@ -181,6 +182,23 @@
     dep.forEach(function (d) { d.classList.add('v2-dp'); });
     function depUpd() { var vh = innerHeight; dep.forEach(function (d) { var r = d.getBoundingClientRect(); if (r.bottom < -50 || r.top > vh + 50) return; var k = ((r.top + r.height / 2) / vh - .5) * 2; k = Math.max(-1, Math.min(1, k)); d.style.setProperty('--dk', k.toFixed(3)); }); }
     var dq = 0; addEventListener('scroll', function () { if (!dq) dq = requestAnimationFrame(function () { dq = 0; depUpd(); }); }, { passive: true }); depUpd();
+    /* safety: anything that should have flown in but was missed shows once it is on screen */
+    var flyLeft = [].slice.call(page.querySelectorAll('.v2-fly:not(.v2-in-v)'));
+    /* colour on scroll: the section in view lights up, page tint follows scroll progress */
+    var secs = [].slice.call(page.children).filter(function (c) { return c.tagName === 'SECTION' && !c.matches('.sh-hero'); });
+    secs.forEach(function (c) { c.classList.add('v2-glow'); });
+    function litUpd() {
+      var vh = innerHeight, de = d.documentElement;
+      de.style.setProperty('--sp', Math.min(1, scrollY / Math.max(1, de.scrollHeight - vh)).toFixed(3));
+      secs.forEach(function (c) { var r = c.getBoundingClientRect(), on = r.top < vh * .6 && r.bottom > vh * .4; if (on !== c.classList.contains('v2-lit')) c.classList.toggle('v2-lit', on); });
+      if (flyLeft.length) flyLeft = flyLeft.filter(function (e) { if (e.classList.contains('v2-in-v')) return false; var r = e.getBoundingClientRect(); if (r.height && r.top < vh * .95 && r.bottom > 0) { e.classList.add('v2-in-v'); return false; } return true; });
+    }
+    var lq = 0; addEventListener('scroll', function () { if (!lq) lq = requestAnimationFrame(function () { lq = 0; litUpd(); }); }, { passive: true }); litUpd();
+    /* light glare follows the pointer on cards */
+    if (matchMedia('(pointer: fine)').matches) [].forEach.call(page.querySelectorAll('.v2-who-g article,.pk-card,.tl-body,.v2-stats>div,.blc-card,.v2-pane ul.blc-list>li,.rv-card'), function (c) {
+      c.classList.add('v2-glr');
+      c.addEventListener('mousemove', function (e) { var r = c.getBoundingClientRect(); c.style.setProperty('--lx', (e.clientX - r.left) + 'px'); c.style.setProperty('--ly', (e.clientY - r.top) + 'px'); });
+    });
     /* hero tiles and who-cards follow the mouse slightly */
     [].forEach.call(page.querySelectorAll('.v2-who-g article,.sh-tiles>div,.pk-card,.v2-stats>div,.tl-body'), function (c) {
       c.addEventListener('mousemove', function (e) { var r = c.getBoundingClientRect(); c.style.transform = 'perspective(800px) rotateX(' + (((e.clientY - r.top) / r.height - .5) * -8).toFixed(2) + 'deg) rotateY(' + (((e.clientX - r.left) / r.width - .5) * 10).toFixed(2) + 'deg) translateY(-4px)'; });
