@@ -28,6 +28,13 @@
       ['Is your yearly revenue above AED 50 million?', 1]],
       ok: 'You need audited financial statements. Start the audit two to three months before your deadline.',
       no: 'An audit may not be compulsory for you, but clean books are still required for corporate tax.' },
+    { m: /free-zone|freezone/, t: 'Is a free zone right for your business?', q: [
+      ['Will most of your customers be outside the UAE or online?', 1],
+      ['Do you want 100% ownership with a quick, low-cost start?', 1],
+      ['Do you need to sell directly to shops, homes or government in the UAE?', 0]],
+      ok: 'A free zone suits you: full ownership, fast setup and simple running costs. Use the explorer below to compare zones.',
+      mid: 'A free zone can work, but selling directly inside the UAE needs a distributor or a mainland licence. Ask us which route costs less for you.',
+      no: 'A mainland licence may suit you better, as it lets you trade anywhere in the UAE. Compare both with an advisor.' },
     { m: /aml|ubo|beneficial/, t: 'Do AML rules apply to your business?', q: [
       ['Do you work in real estate brokerage?', 1],
       ['Do you trade gold, precious metals or stones?', 1],
@@ -65,9 +72,9 @@
       [].forEach.call(g.children, function (x) { x.classList.toggle('on', x === bt); });
       if (Object.keys(ans).length < need.q.length) return;
       var strong = need.q.some(function (q, i) { return q[1] && ans[i]; }), soft = need.q.some(function (q, i) { return !q[1] && ans[i]; });
-      var key = strong ? 'ok' : soft && need.mid ? 'mid' : soft ? 'ok' : 'no';
+      var key = need.m.source.indexOf('free-zone') > -1 ? (ans[2] ? (strong ? 'mid' : 'no') : (strong ? 'ok' : 'mid')) : strong ? 'ok' : soft && need.mid ? 'mid' : soft ? 'ok' : 'no';
       var msg = 'Hi Brightlink, I did the check "' + need.t + '". ' + need.q.map(function (q, i) { return q[0] + ' ' + (ans[i] ? 'Yes' : 'No'); }).join('; ') + '. Can you confirm?';
-      nq.querySelector('.sv-out').innerHTML = '<div class="sv-res sv-' + key + '"><b>' + (key === 'ok' ? 'You need it' : key === 'mid' ? 'Optional for you' : 'Probably not yet') + '</b><p>' + esc(need[key]) + '</p><a target="_blank" rel="noopener" href="' + WA + encodeURIComponent(msg) + '">Confirm with an advisor →</a></div>';
+      nq.querySelector('.sv-out').innerHTML = '<div class="sv-res sv-' + key + '"><b>' + (need.m.source.indexOf('free-zone') > -1 ? (key === 'ok' ? 'Free zone fits you' : key === 'mid' ? 'Possible, with a catch' : 'Look at mainland') : key === 'ok' ? 'You need it' : key === 'mid' ? 'Optional for you' : 'Probably not yet') + '</b><p>' + esc(need[key]) + '</p><a target="_blank" rel="noopener" href="' + WA + encodeURIComponent(msg) + '">Confirm with an advisor →</a></div>';
     });
     if (heroSec) after(d.querySelector('.tc-inline-sec') && d.querySelector('.tc-inline-sec').previousElementSibling === heroSec ? d.querySelector('.tc-inline-sec') : heroSec, nq);
   }

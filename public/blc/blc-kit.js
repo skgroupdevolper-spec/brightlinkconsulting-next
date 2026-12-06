@@ -201,7 +201,7 @@
   [].forEach.call(d.querySelectorAll('.blc-sec'), function (s) {
     var h2 = s.querySelector('h2'); if (!h2 || /^why/i.test(txt(h2)) || !/type|option|categor|which|choose|route|structure|kinds|forms? of|compar/i.test(txt(h2))) return;
     var grid = s.querySelector('.blc-cards:not(.blc-deck):not(.blc-stack):not(.blc-steps-grid)'), cards, data;
-    var titleOf = function (c) { var h = c.querySelector('h3,h4'); if (h) return h; var p = c.querySelector('p'); return p && p.querySelector('strong,b') && txt(p) === txt(p.querySelector('strong,b')) && txt(p).length < 90 ? p : null; };
+    var titleOf = function (c) { var h = c.querySelector('h3,h4,h5'); if (h) return h; var p = c.querySelector('p'); return p && p.querySelector('strong,b') && txt(p) === txt(p.querySelector('strong,b')) && txt(p).length < 90 ? p : null; };
     if (grid && !grid.closest('.kt-choose')) { cards = [].filter.call(grid.children, function (c) { return c.classList.contains('blc-card') && c.querySelector('h3,h4'); }); if (cards.length !== grid.children.length) cards = []; }
     if (!cards || cards.length < 3) { grid = s.querySelector('.blc-cols'); if (!grid || grid.closest('.kt-choose')) return; cards = [].filter.call(grid.children, function (c) { return c.classList.contains('blc-col') && titleOf(c); }); if (cards.length !== grid.children.length) return; }
     if (cards.length < 3 || cards.length > 8) return;
@@ -407,5 +407,11 @@
       } else flush();
     }
     flush();
+  });
+
+  /* photo link cards: mark grids of 3+ so they lay out as a clean 3-column grid */
+  [].forEach.call(d.querySelectorAll('.blc-cols'), function (g) {
+    var k = [].filter.call(g.children, function (c) { return c.classList.contains('blc-colphoto'); });
+    if (k.length >= 3 && k.length === g.children.length) { g.classList.add('blc-pcards'); g.removeAttribute('style'); k.forEach(function (c) { c.removeAttribute('style'); }); }
   });
 })();
