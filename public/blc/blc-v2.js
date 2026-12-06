@@ -28,12 +28,12 @@
   function mkRealTree(g) {
     var cs = [].slice.call(g.children), n = cs.length;
     var w = d.createElement('div'); w.className = 'rtree';
-    var svg = '<svg class="rt-svg" viewBox="0 0 100 ' + (n * 100 + 60) + '" preserveAspectRatio="none" aria-hidden="true"><path class="rt-trunk" pathLength="100" d="M50 ' + (n * 100 + 60) + ' C46 ' + (n * 70) + ' 54 ' + (n * 40) + ' 50 0"/>';
-    cs.forEach(function (c, i) { var y = i * 100 + 60, dx = i % 2 ? 1 : -1; svg += '<path class="rt-br" pathLength="100" d="M50 ' + (y + 30) + ' Q' + (50 + dx * 18) + ' ' + (y + 10) + ' ' + (50 + dx * 42) + ' ' + (y + 6) + '"/>'; });
-    svg += '</svg>'; w.innerHTML = svg + '<span class="rt-root"></span>';
-    g.parentNode.insertBefore(w, g); cs.forEach(function (c, i) { c.classList.add('rt-box', i % 2 ? 'rt-r' : 'rt-l'); c.insertAdjacentHTML('afterbegin', '<i class="rt-leaf" aria-hidden="true"></i>'); w.appendChild(c); }); g.remove();
-    w.style.setProperty('--rows', n);
-    var q = 0; function up() { q = 0; var r = w.getBoundingClientRect(), k = Math.max(0, Math.min(1, (innerHeight * .85 - r.top) / (r.height * .9))); w.style.setProperty('--grow', k.toFixed(3)); cs.forEach(function (c, i) { c.classList.toggle('rt-on', k > (i + .3) / n); }); }
+    w.innerHTML = '<span class="rt-trunk" aria-hidden="true"></span><span class="rt-root" aria-hidden="true"></span><span class="rt-crown" aria-hidden="true"></span>';
+    g.parentNode.insertBefore(w, g);
+    cs.forEach(function (c, i) { c.removeAttribute('data-bx'); c.className = c.className.replace(/\bv2-(rv|fly|in-v)\b|\bfl-\w\b/g, ''); c.classList.add('rt-box', i % 2 ? 'rt-r' : 'rt-l'); c.insertAdjacentHTML('afterbegin', '<i class="rt-leaf" aria-hidden="true"></i><i class="rt-br" aria-hidden="true"></i>'); w.appendChild(c); });
+    g.remove();
+    if ('IntersectionObserver' in window) { var o = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('rt-on'); o.unobserve(e.target); } }); }, { threshold: .25 }); cs.forEach(function (c) { o.observe(c); }); } else cs.forEach(function (c) { c.classList.add('rt-on'); });
+    var q = 0; function up() { q = 0; var r = w.getBoundingClientRect(); w.style.setProperty('--grow', Math.max(0, Math.min(1, (innerHeight * .9 - r.top) / Math.max(1, r.height))).toFixed(3)); }
     addEventListener('scroll', function () { if (!q) q = requestAnimationFrame(up); }, { passive: true }); up();
   }
   /* two wheels: they roll as you scroll and each wheel carries the next box */
@@ -85,7 +85,7 @@
   });
 
   /* card grids rotate through five looks: card, wire, tree, cycle, leaf */
-  var BX = ['bx-card', 'bx-wire', 'bx-tree', 'bx-cycle', 'bx-leaf'], bxi = 0;
+  var BX = ['bx-tree', 'bx-cycle', 'bx-leaf', 'bx-wire', 'bx-card'], bxi = (location.pathname.length % 2);
   [].forEach.call(d.querySelectorAll('.blc-cards, .blc-cards-s'), function (g) {
     if (g.closest('.v2-who,.blc-dir,.rv-sec,.tsw') || g.children.length < 2 || g.matches('.blc-deck,.blc-stack')) return;
     var k = BX[bxi++ % BX.length]; if (k === 'bx-cycle' && g.children.length > 6) k = 'bx-wire';
