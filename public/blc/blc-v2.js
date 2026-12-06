@@ -276,7 +276,7 @@
     var gsq = 0; addEventListener('scroll', function () { if (gsq) return; gsq = requestAnimationFrame(function () { gsq = 0; if (!gbox.classList.contains('v2-gscroll')) return; var k = 0; guide.forEach(function (g, j) { if (g.getBoundingClientRect().top < innerHeight * .45) k = j; }); if (k !== curG) show(k); var r = gp.getBoundingClientRect(); gbox.style.setProperty('--gp', Math.max(0, Math.min(1, (innerHeight * .45 - r.top) / Math.max(1, r.height))).toFixed(3)); }); }, { passive: true });
     show(0);
     /* tree and cycle modes: click a node (or use the arrows) to open a topic */
-    var GM = ['scroll', 'tree', 'cycle'][V % 3]; if (GM === 'cycle' && (guide.length < 3 || guide.length > 10)) GM = 'tree';
+    var GM = ['scroll', 'tree', 'tree'][V % 3]; if (GM === 'cycle' && (guide.length < 3 || guide.length > 10)) GM = 'tree';
     if (GM !== 'scroll' && guide.length > 1) {
       gbox.classList.remove('v2-gscroll'); gbox.classList.add('v2-g' + GM);
       var nG = guide.length, curM = 0;
@@ -359,7 +359,7 @@
   [].forEach.call(d.querySelectorAll('.bl-page > section.v2-old, .bl-page > section.blc-sec'), function (sx) {
     if (sx.querySelector('.o3,.kt-faq,.v2-split,.tsw,.bx-wheel') || sx.closest('.v2-guide') || sx.matches('.blc-ctasec')) return;
     var h = sx.querySelector('.blc-wrap > h2, .blc-flow > h2'); if (!h || sx.offsetHeight < 300) return;
-    sx.classList.add('has-o3'); sx.insertAdjacentHTML('afterbegin', obj3d(O3[o3i++ % O3.length]));
+    sx.classList.add('has-o3'); h.insertAdjacentHTML('beforebegin', obj3d(O3[o3i++ % O3.length]));
   });
   if ('IntersectionObserver' in window) { var fbo = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('bloom'); fbo.unobserve(e.target); } }); }, { threshold: .4 }); setTimeout(function () { [].forEach.call(d.querySelectorAll('.o3-flower'), function (f) { fbo.observe(f); }); }, 0); }
   [].forEach.call(d.querySelectorAll('.blc-wrap:has(>.kt-faq)'), function (w) { if (!w.querySelector('.o3')) { w.classList.add('faq-o3'); w.insertAdjacentHTML('afterbegin', obj3d(O3[(o3i + 1) % O3.length])); } });

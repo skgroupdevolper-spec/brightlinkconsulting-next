@@ -4903,3 +4903,27 @@ html body.pg-dubai .v2-head h2 em{background:linear-gradient(100deg,#b8862b,#EB2
 html body.pg-dubai .sh-hero .sh-tiles i{background:linear-gradient(135deg,rgba(255,90,103,.35),rgba(184,15,28,.35))!important;color:#ffd2d6!important}
 html body.pg-dubai .sh-hero .sh-tiles i *{color:#ffd2d6!important;stroke:#ffd2d6!important}
 html body .sh-form .sh-badge{top:-38px!important}
+
+/* 3D objects float beside the heading, text flows around them, never on top */
+html body .has-o3 .o3{position:relative!important;float:right;right:auto!important;top:auto!important;margin:0 0 16px 30px;shape-outside:margin-box}
+html body .has-o3>.blc-wrap::after,html body .has-o3 .blc-flow::after{content:"";display:block;clear:both}
+@media (min-width:1200px){html body .has-o3>.blc-wrap>h2,html body .has-o3 .blc-flow>h2,html body .has-o3 .v2-oh,html body .has-o3 .v2-op{max-width:none!important}}
+html body .has-o3 h2+*{clear:none}
+html body .has-o3 .kt-scroll,html body .has-o3 .kt-steps,html body .has-o3 .tsw,html body .has-o3 .rt-bar,html body .has-o3 .blc-cards,html body .has-o3 .blc-cols,html body .has-o3 .tl-list,html body .has-o3 .stp-path,html body .has-o3 table,html body .has-o3 .blc-table{clear:both}
+/* stats readable in every style */
+html body.v2s-2 .v2-stats b{-webkit-text-fill-color:#fff!important;color:#fff!important;-webkit-text-stroke:0!important}
+/* ===================== v205 ===================== */
+/* wheel nodes keep their place on the ring */
+html body .gm-ring>button.v2-rv,html body .gm-ring>button.v2-rv.v2-fly,html body .gm-ring>button.v2-fly.v2-in-v{opacity:1!important;transform:rotate(var(--a)) translateY(calc(var(--ws) * -.5)) rotate(calc(-1 * var(--a))) rotate(calc(-1 * var(--rot,0deg)))!important}
+/* card text links read as text; apply link always a clear pill */
+html body .blc-card a.blc-more{color:#3b3235!important;-webkit-text-fill-color:#3b3235!important;font-weight:600!important;text-decoration:none!important}
+html body .blc-card a.blc-more:hover{color:#C4121F!important;-webkit-text-fill-color:#C4121F!important}
+html body .blc-card a.kt-apply{display:inline-flex!important;align-items:center;gap:8px;margin-top:12px;padding:10px 16px!important;border-radius:999px!important;background:linear-gradient(135deg,#ff5a67,#EB2433 50%,#b80f1c)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important;opacity:1!important;font-weight:800!important;box-shadow:0 10px 20px -10px rgba(235,36,51,.7)}
+html body .blc-card a.kt-apply *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+/* golden visa profile chips: title and years on one line, nothing clipped */
+html body .gv-ps{padding-top:6px!important;overflow:visible!important}
+html body .gv-ps button{display:grid!important;grid-template-columns:36px 1fr;grid-template-rows:auto auto;column-gap:10px;row-gap:2px;align-items:center;min-height:62px}
+html body .gv-ps button i{grid-row:1/3}
+html body .gv-ps button b{font-size:13.5px!important;line-height:1.2!important;align-self:end}
+html body .gv-ps button small,html body .gv-ps button span{grid-column:2;align-self:start;font-size:11.5px!important;font-weight:700;color:#C4121F!important;display:inline-block}
+html body .gv-ps button.on small,html body .gv-ps button.on span{color:#ff8a94!important}
