@@ -69,6 +69,33 @@
   else { tick(); setInterval(tick, 1000); }
   risk.addEventListener('mousemove', function (e) { var w = risk.querySelector('.v2-watch,.v2-vis'), r = w.getBoundingClientRect(); w.style.setProperty('--rx', ((e.clientY - r.top) / r.height - .5) * -14 + 'deg'); w.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 18 + 'deg'); });
 
+  /* 5. how it works with us: five live screens (apply, WhatsApp, documents, payment, PDF) */
+  var jt = title.length > 34 ? title.slice(0, 32).replace(/\s\S*$/, '') + '…' : title;
+  var JS = [
+    ['Apply online', 'Fill one short form. Takes about two minutes.', I.doc],
+    ['Chat on WhatsApp', 'Your own advisor confirms what you need and the fixed price.', I.chat],
+    ['Share documents', 'Send photos or PDFs on WhatsApp. We check every page.', I.shield],
+    ['Pay by secure link', 'Pay only the agreed amount through a secure payment link.', I.lock],
+    ['Get your PDF', 'Approved documents arrive on WhatsApp and email as PDF.', I.star]];
+  var SCR = [
+    '<div class="jx-win"><div class="jx-bar"><i></i><i></i><i></i><span>brightlinkconsulting.ae/apply</span></div><div class="jx-form"><b class="jx-h">Start your application</b><label>Service<span class="jx-in t1">' + esc(jt) + '</span></label><label>Full name<span class="jx-in t2">Your name</span></label><label>WhatsApp number<span class="jx-in t3">+971 5x xxx xxxx</span></label><span class="jx-go">Submit application →</span><em class="jx-ok">' + ic('M20 6 9 17l-5-5', 14) + 'Application received</em></div></div>',
+    '<div class="jx-phone"><div class="jx-wa-h"><span class="jx-av">B</span><div><b>Brightlink Advisor</b><small>online</small></div></div><div class="jx-wa-b"><span class="jx-day">Today</span><p class="in m1">Hi! Thanks for applying for <strong>' + esc(jt) + '</strong>. I am your advisor.<small>10:32</small></p><p class="out m2">Great, what do you need from me?<small>10:33 ✓✓</small></p><p class="in m3">Just your passport copy and photo. Your fixed price is ready.<small>10:33</small></p><p class="jx-typing m4"><i></i><i></i><i></i></p></div></div>',
+    '<div class="jx-phone"><div class="jx-wa-h"><span class="jx-av">B</span><div><b>Brightlink Advisor</b><small>online</small></div></div><div class="jx-wa-b"><p class="out jx-file m1">' + ic(I.doc, 18) + '<span>passport.pdf<small>1 page · 420 KB</small></span><small>10:40 ✓✓</small></p><p class="out jx-file m2">' + ic(I.doc, 18) + '<span>photo.jpg<small>image · 180 KB</small></span><small>10:41 ✓✓</small></p><p class="in m3">✅ All received and checked. Nothing missing.<small>10:45</small></p></div></div>',
+    '<div class="jx-pay"><div class="jx-pay-h">' + ic(I.lock, 16) + 'Secure payment</div><div class="jx-pay-r"><span>Service</span><b>' + esc(jt) + '</b></div><div class="jx-pay-r"><span>Amount</span><b>As agreed in your quote</b></div><div class="jx-card"><i></i><span>•••• •••• •••• 4242</span></div><span class="jx-paybtn">Pay securely</span><div class="jx-paid">' + ic('M20 6 9 17l-5-5', 22) + 'Paid · receipt sent</div></div>',
+    '<div class="jx-pdf"><div class="jx-doc"><div class="jx-doc-h"><b>PDF</b><span>' + esc(jt) + '</span></div><i></i><i></i><i class="s"></i><i></i><i class="s"></i><div class="jx-seal">APPROVED</div></div><div class="jx-dl">' + ic('M12 3v12m0 0 5-5m-5 5-5-5M5 21h14', 18) + '<span>Sent to your WhatsApp &amp; email</span></div></div>'];
+  var journey = sec('v2-jr', '<div class="v2-head"><p class="v2-k">How it works with us</p><h2>From form to <em>finished PDF</em></h2><p>What it looks like on your screen, step by step. No office visit needed.</p></div><div class="jr-g"><ol class="jr-steps">' +
+    JS.map(function (j, i) { return '<li><button type="button"><span class="jr-n">' + ic(j[2], 18) + '</span><span class="jr-t"><b>' + esc(j[0]) + '</b><small>' + esc(j[1]) + '</small></span><span class="jr-p"><i></i></span></button></li>'; }).join('') +
+    '</ol><div class="jr-stage">' + SCR.map(function (x, i) { return '<div class="jr-scr s' + i + '">' + x + '</div>'; }).join('') + '<span class="jr-note">Example screens · your details stay private</span></div></div>');
+  (function () {
+    var bs = [].slice.call(journey.querySelectorAll('.jr-steps button')), sc = [].slice.call(journey.querySelectorAll('.jr-scr')), cur = -1, t = null, hold = false, seen = false;
+    function show(i) { if (i === cur) return; cur = i; bs.forEach(function (x, j) { x.parentNode.classList.toggle('on', j === i); x.parentNode.classList.toggle('done', j < i); }); sc.forEach(function (x, j) { x.classList.toggle('on', j === i); x.classList.toggle('prev', j < i); x.classList.remove('play'); }); void sc[i].offsetWidth; sc[i].classList.add('play'); }
+    bs.forEach(function (x, i) { x.addEventListener('click', function () { show(i); clearInterval(t); t = setInterval(step, 5200); }); });
+    function step() { if (!hold && seen) show((cur + 1) % bs.length); }
+    journey.addEventListener('mouseenter', function () { hold = true; journey.classList.add('hold'); }); journey.addEventListener('mouseleave', function () { hold = false; journey.classList.remove('hold'); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; journey.classList.toggle('run', seen); }, { threshold: .3 }).observe(journey); else seen = true;
+    show(0); t = setInterval(step, 5200);
+  })();
+
   /* numbered step grids become the same scroll timeline */
   [].forEach.call(page.querySelectorAll('.blc-vsteps'), function (vs) {
     var steps = [].filter.call(vs.children, function (c) { return c.classList.contains('blc-vstep'); }); if (steps.length < 3) return;
@@ -145,12 +172,12 @@
   }
   var G = gbox ? [gbox] : [];
   var MID = [
-    [tools, [who, risk], process, quote, G],
-    [[who], tools, process, [risk], quote, G],
-    [[risk], tools, [who], process, G, quote],
-    [tools, process, [who, risk], G, quote],
-    [[who, risk], tools, process, quote, G],
-    [process, tools, [risk, who], quote, G]][V];
+    [tools, [who, risk], process, [journey], quote, G],
+    [[who], tools, [journey], process, [risk], quote, G],
+    [[risk], tools, [who], [journey], process, G, quote],
+    [tools, process, [journey], [who, risk], G, quote],
+    [[who, risk], [journey], tools, process, quote, G],
+    [process, [journey], tools, [risk, who], quote, G]][V];
   var TOP = V === 2 ? [stats] : V === 5 ? [auth, stats] : [stats, auth];
   var mid = [].concat.apply([], MID); if (V === 2) mid.splice(2, 0, auth);
   var order = [hero].concat(kids.filter(function (c) { return c.matches && c.matches('.tc-inline-sec'); }), TOP, mid, faq, reviews, cta, tail);
@@ -159,7 +186,7 @@
 
   /* scroll motion: cards rise in with a 3D tilt */
   var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var REV = '.v2-who-g article,.v2-rt li,.v2-stats .v2-in>div,.sh-tiles>div,.tl-item,.rt-cond li,.bk-ps button,.gv-ps button,.pk-card,.sv-qs li,.kt-step,.blc-card,.blc-step,.v2-gl button,.rv-card,.rv-side,.kt-faq>*,.blc-accs>*,.sv-tool .sv-opts>*,.sv-need-g>*,.blc-dir a,.blc-pcards>*,.v2-risk .v2-rk,.blc-cols>.blc-col,.v2-pane table';
+  var REV = '.jr-steps li,.v2-who-g article,.v2-rt li,.v2-stats .v2-in>div,.sh-tiles>div,.tl-item,.rt-cond li,.bk-ps button,.gv-ps button,.pk-card,.sv-qs li,.kt-step,.blc-card,.blc-step,.v2-gl button,.rv-card,.rv-side,.kt-faq>*,.blc-accs>*,.sv-tool .sv-opts>*,.sv-need-g>*,.blc-dir a,.blc-pcards>*,.v2-risk .v2-rk,.blc-cols>.blc-col,.v2-pane table';
   if (!RM && 'IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('v2-in-v'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
     [].forEach.call(page.querySelectorAll(REV), function (el, i) {
