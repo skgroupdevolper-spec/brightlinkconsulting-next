@@ -3172,3 +3172,4 @@ body.blc .blc-pcards .blc-btn{box-shadow:none!important}body.blc .blc-pcards>.bl
 .pr-steps li:before{content:counter(ps)!important;position:absolute;left:12px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:#EB2433!important;color:#fff!important;display:grid!important;place-items:center;font:800 12px/1 Geist,sans-serif}
 .pr-sec .bk-ready:first-child{margin-top:0}
 @media (max-width:600px){.bk-sec>.blc-wrap,.ct-sec>.blc-wrap,.sv-tool>.blc-wrap{padding-left:16px!important;padding-right:16px!important}.bk-ready{padding:18px!important}}
+.pk-warn{font-size:14px;background:#fff8eb;border:1px solid #f6dca6;border-radius:12px;padding:10px 12px;color:#5b4a2a}.pk-warn b{color:#b36b00}.bk-head h2 em{font-style:normal;color:#EB2433}
