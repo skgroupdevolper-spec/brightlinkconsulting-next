@@ -4740,3 +4740,45 @@ html body.blc .bl-page ul.leaf-list>li:nth-child(2){transition-delay:.08s}html b
 html[dir=rtl] body.blc .bl-page ul.leaf-list>li{padding:16px 52px 16px 18px!important}html[dir=rtl] body.blc .bl-page ul.leaf-list>li::before{left:auto;right:14px}
 .lf-fall i{margin-top:var(--lsy,0)}
 @media (prefers-reduced-motion:reduce){html body.blc .bl-page ul.wire-tree>li,html body.blc .bl-page ul.leaf-list>li{opacity:1;transform:none}}
+
+/* ===================== v195 ===================== */
+/* FAQ full width */
+html body.blc.v2-on[class*=pv-] .bl-page .blc-sec .blc-wrap:has(>.kt-faq){max-width:min(1280px,calc(100vw - 200px))!important;width:100%!important}
+html body.blc.v2-on[class*=pv-] .bl-page .blc-sec .blc-wrap>.kt-faq{width:100%!important;max-width:none!important}
+@media (max-width:1000px){html body.blc.v2-on[class*=pv-] .bl-page .blc-sec .blc-wrap:has(>.kt-faq){max-width:100%!important}}
+/* falling leaves drawn in CSS, no emoji */
+.lf-fall i{width:14px;height:22px;border-radius:0 100% 0 100%;background:linear-gradient(135deg,#ffb3ba,#EB2433);opacity:.35;font-size:0}
+.lf-fall i.lf1{background:linear-gradient(135deg,#ffd6da,#ff8a94);width:10px;height:16px}
+.lf-fall i.lf2{border-radius:50%;width:9px;height:9px;background:radial-gradient(circle,#fff1c4,#ff8a94);opacity:.45}
+/* leaf tree: a trunk in the middle, numbered knots, leaf boxes left and right joined by wires */
+html body.blc .bl-page ul.leaf-list{counter-reset:lf;display:grid!important;grid-template-columns:1fr 64px 1fr!important;gap:18px 0!important;position:relative;padding:10px 0!important}
+html body.blc .bl-page ul.leaf-list::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;border-radius:3px;background:linear-gradient(#EB2433,#ff8a93,#EB2433,#ff8a93);background-size:100% 200%;animation:wireFlowY 1.6s linear infinite;box-shadow:0 0 10px rgba(235,36,51,.45);transform:scaleY(0);transform-origin:top;transition:transform 1.4s cubic-bezier(.16,1,.3,1)}
+html body.blc .bl-page ul.leaf-list.ls-in::before{transform:scaleY(1)}
+html body.blc .bl-page ul.leaf-list>li{counter-increment:lf;grid-column:1!important;padding:16px 20px!important;border-radius:30px 6px 30px 6px!important;overflow:visible!important}
+html body.blc .bl-page ul.leaf-list>li:nth-child(even){grid-column:3!important;border-radius:6px 30px 6px 30px!important}
+html body.blc .bl-page ul.leaf-list>li::before{content:counter(lf,decimal-leading-zero)!important;display:grid!important;place-items:center;position:absolute!important;top:50%!important;left:auto!important;right:-50px!important;width:36px!important;height:36px!important;margin-top:-18px;border-radius:50%!important;font:800 12px/1 Geist,sans-serif!important;color:#fff!important;background:linear-gradient(135deg,#ff5a67,#b80f1c)!important;box-shadow:0 0 0 5px #fff,0 8px 16px -6px rgba(235,36,51,.6)!important;z-index:2}
+html body.blc .bl-page ul.leaf-list>li:nth-child(even)::before{right:auto!important;left:-50px!important}
+html body.blc .bl-page ul.leaf-list>li::after{content:"";position:absolute;top:50%;right:-32px;width:32px;height:2px;background:repeating-linear-gradient(90deg,#EB2433 0 5px,transparent 5px 9px);z-index:1}
+html body.blc .bl-page ul.leaf-list>li:nth-child(even)::after{right:auto;left:-32px}
+html body.blc .bl-page ul.leaf-list>li:nth-child(odd){transform:translateX(-30px) rotate(-4deg)}
+html body.blc .bl-page ul.leaf-list>li:nth-child(even){transform:translateX(30px) rotate(4deg)}
+html body.blc .bl-page ul.leaf-list.ls-in>li{transform:none!important}
+html body.blc .bl-page ul.leaf-list.ls-in>li:hover{transform:translateY(-3px)!important}
+@media (max-width:760px){
+html body.blc .bl-page ul.leaf-list{grid-template-columns:44px 1fr!important}
+html body.blc .bl-page ul.leaf-list::before{left:22px}
+html body.blc .bl-page ul.leaf-list>li,html body.blc .bl-page ul.leaf-list>li:nth-child(even){grid-column:2!important}
+html body.blc .bl-page ul.leaf-list>li::before,html body.blc .bl-page ul.leaf-list>li:nth-child(even)::before{left:-40px!important;right:auto!important}
+html body.blc .bl-page ul.leaf-list>li::after,html body.blc .bl-page ul.leaf-list>li:nth-child(even)::after{left:-22px;right:auto;width:22px}}
+html[dir=rtl] body.blc .bl-page ul.leaf-list>li{padding:16px 20px!important}
+html body.blc .bl-page ul.leaf-list>li,html body.blc .bl-page ul.wire-tree>li{clip-path:none!important}html body.blc .bl-page ul.leaf-list>li.v2-glr::after{opacity:1!important;inset:auto!important;border-radius:0!important}
+html body.blc .bl-page ul.leaf-list>li:nth-child(3n+2)::before{content:counter(lf,decimal-leading-zero)!important}
+html body.blc .bl-page ul.leaf-list{display:flex!important;flex-direction:column!important;gap:16px!important}
+html body.blc .bl-page ul.leaf-list>li{width:calc(50% - 46px)!important;align-self:flex-start}
+html body.blc .bl-page ul.leaf-list>li:nth-child(even){align-self:flex-end}
+html body.blc .bl-page ul.leaf-list>li::before{right:-64px!important;margin-top:-18px!important}
+html body.blc .bl-page ul.leaf-list>li:nth-child(even)::before{left:-64px!important;right:auto!important}
+html body.blc .bl-page ul.leaf-list>li::after,html body.blc .bl-page ul.leaf-list>li.v2-glr::after{content:""!important;position:absolute!important;top:50%!important;bottom:auto!important;right:-46px!important;left:auto!important;width:46px!important;height:2px!important;background:repeating-linear-gradient(90deg,#EB2433 0 5px,transparent 5px 9px)!important;opacity:1!important;border-radius:0!important}
+html body.blc .bl-page ul.leaf-list>li:nth-child(even)::after,html body.blc .bl-page ul.leaf-list>li:nth-child(even).v2-glr::after{right:auto!important;left:-46px!important}
+@media (max-width:760px){html body.blc .bl-page ul.leaf-list{padding-left:48px!important}html body.blc .bl-page ul.leaf-list>li,html body.blc .bl-page ul.leaf-list>li:nth-child(even){width:100%!important;align-self:stretch}html body.blc .bl-page ul.leaf-list>li::before,html body.blc .bl-page ul.leaf-list>li:nth-child(even)::before{left:-44px!important;right:auto!important}html body.blc .bl-page ul.leaf-list>li::after,html body.blc .bl-page ul.leaf-list>li:nth-child(even)::after,html body.blc .bl-page ul.leaf-list>li.v2-glr::after{left:-26px!important;right:auto!important;width:26px!important}}
+@media (min-width:761px){html body.blc .bl-page ul.leaf-list>li:nth-child(n+2){margin-top:-56px!important}}

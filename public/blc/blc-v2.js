@@ -362,7 +362,7 @@
   [].forEach.call(d.querySelectorAll('.bl-page > section'), function (sx, k) {
     if (k % 3 !== (hsh % 3) || sx.matches('.sh-hero,.v2-stats,.v2-auth,.blc-ctasec') || sx.offsetHeight < 260) return;
     var f = d.createElement('div'); f.className = 'lf-fall'; f.setAttribute('aria-hidden', 'true');
-    for (var q = 0; q < 6; q++) f.insertAdjacentHTML('beforeend', '<i style="--x:' + (8 + q * 16 + (hsh % 7)) + '%;--t:' + (9 + (q * 3) % 7) + 's;--dl:' + (q * 1.7).toFixed(1) + 's">' + LF[(q + k) % 4] + '</i>');
+    for (var q = 0; q < 6; q++) f.insertAdjacentHTML('beforeend', '<i class="lf' + ((q + k) % 3) + '" style="--x:' + (8 + q * 16 + (hsh % 7)) + '%;--t:' + (9 + (q * 3) % 7) + 's;--dl:' + (q * 1.7).toFixed(1) + 's"></i>');
     sx.classList.add('has-lf'); sx.insertBefore(f, sx.firstChild);
   });
   /* plain lists in topics become a wired tree with current running along it */
