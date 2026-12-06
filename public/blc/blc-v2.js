@@ -96,6 +96,34 @@
     show(0); t = setInterval(step, 5200);
   })();
 
+  /* 6. client dashboard: the same statuses as our portal, moving live */
+  var FL = kind === 'visa' ? [['Submitted', 'Application received', 'Day 1'], ['Under Review', 'Advisor checking your file', 'Day 1'], ['Documents Required', 'Waiting for one document', 'Day 2'], ['Processing', 'Filed with the authority', 'Day 2–4'], ['Initial Approval', 'Entry permit issued', 'Day 4–6'], ['Medical & Biometrics', 'Appointment booked', 'Day 6–8'], ['Approved', 'Visa approved', 'Day 8–10'], ['Completed', 'PDF sent to you', 'Day 10']]
+    : [['Submitted', 'Application received', 'Day 1'], ['Under Review', 'Advisor checking your file', 'Day 1'], ['Documents Required', 'Waiting for one document', 'Day 2'], ['Processing', 'Filed with the authority', 'Day 2–4'], ['Initial Approval', 'Authority accepted the file', 'Day 4–5'], ['Approved', 'Approval issued', 'Day 5–6'], ['Completed', 'PDF sent to you', 'Day 6']];
+  var dash = sec('v2-dash', '<div class="v2-head"><p class="v2-k">Your client dashboard</p><h2>Track every step <em>live</em></h2><p>After you apply you get your own dashboard. Status, documents, invoices and chat in one place, on any phone.</p></div>' +
+    '<div class="db-win"><div class="db-top"><span class="db-logo">B</span><b>My dashboard</b><span class="db-live"><i></i>Updating</span></div><div class="db-in"><nav class="db-nav">' +
+    [['Applications', I.doc], ['Quotes', I.chat], ['Invoices', I.bank], ['Files', I.lock], ['Messages', I.chat]].map(function (x, i) { return '<span' + (i ? '' : ' class="on"') + '>' + ic(x[1], 16) + '<em>' + x[0] + '</em></span>'; }).join('') + '</nav>' +
+    '<div class="db-main"><div class="db-app"><div class="db-app-h"><div><small>Application · BL-' + (2400 + (hsh % 500)) + '</small><b>' + esc(jt) + '</b></div><span class="db-badge">Submitted</span></div><div class="db-prog"><i></i></div><div class="db-pc"><span>Progress</span><b>10%</b></div></div>' +
+    '<div class="db-cols"><div class="db-tl"><p class="db-k">Live processing timeline<span><i></i>Updating</span></p><ol>' + FL.map(function (f, i) { return '<li><span class="db-dot"></span><div><b>' + esc(f[0]) + '<em></em></b><small>' + esc(f[2]) + ' · ' + esc(f[1]) + '</small></div></li>'; }).join('') + '</ol></div>' +
+    '<div class="db-side"><div class="db-card db-inv"><p class="db-k">Invoice</p><div class="db-row"><span>INV-' + (1100 + (hsh % 300)) + '</span><em class="db-st">Awaiting payment</em></div><span class="db-pay">Pay securely</span></div>' +
+    '<div class="db-card db-files"><p class="db-k">Files</p><div class="db-f">' + ic(I.doc, 16) + '<span>passport.pdf</span><em>Checked</em></div><div class="db-f db-out">' + ic(I.doc, 16) + '<span>Approval.pdf</span><em>' + ic('M12 3v12m0 0 5-5m-5 5-5-5M5 21h14', 14) + 'Download</em></div></div>' +
+    '<div class="db-card db-msg"><p class="db-k">Messages</p><p class="db-bub">Your file is with the authority now. Next update tomorrow.</p></div></div></div></div></div></div><p class="db-note">Example dashboard · same steps and statuses you will see in your account</p>');
+  (function () {
+    var lis = [].slice.call(dash.querySelectorAll('.db-tl li')), n = lis.length, k = 0, seen = false, PC = kind === 'visa' ? [10, 25, 30, 50, 65, 80, 95, 100] : [10, 25, 30, 50, 70, 90, 100];
+    var badge = dash.querySelector('.db-badge'), bar = dash.querySelector('.db-prog i'), pc = dash.querySelector('.db-pc b'), st = dash.querySelector('.db-st'), inv = dash.querySelector('.db-inv'), out = dash.querySelector('.db-out'), bub = dash.querySelector('.db-bub');
+    var MSG = ['We received your application. An advisor is on it.', 'Checking your documents now.', 'Please upload a clear copy of your passport.', 'Your file is with the authority now. Next update tomorrow.', 'Good news: first approval received.', kind === 'visa' ? 'Medical test and biometrics are booked.' : 'Almost there. Final approval expected soon.', 'Approved! Preparing your documents.', 'Done. Your PDF is ready to download.'];
+    function set(i) {
+      lis.forEach(function (l, j) { l.className = j < i ? 'done' : j === i ? (FL[i][0] === 'Documents Required' ? 'wait' : 'on') : ''; var e = l.querySelector('em'); e.textContent = j < i ? 'Done' : j === i ? (FL[i][0] === 'Documents Required' ? 'Waiting' : i === n - 1 ? 'Done' : 'In progress') : 'Pending'; });
+      badge.textContent = FL[i][0]; badge.setAttribute('data-s', i === n - 1 ? 'ok' : FL[i][0] === 'Documents Required' ? 'wait' : 'run');
+      bar.style.width = PC[i] + '%'; pc.textContent = PC[i] + '%';
+      var paid = i >= 3; st.textContent = paid ? 'Paid' : 'Awaiting payment'; inv.classList.toggle('paid', paid);
+      out.classList.toggle('show', i === n - 1);
+      bub.classList.remove('pop'); void bub.offsetWidth; bub.textContent = MSG[Math.min(i, MSG.length - 1)]; bub.classList.add('pop');
+    }
+    set(0);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }, { threshold: .3 }).observe(dash); else seen = true;
+    setInterval(function () { if (!seen) return; k = (k + 1) % (n + 2); set(Math.min(k, n - 1)); }, 2200);
+  })();
+
   /* numbered step grids become the same scroll timeline */
   [].forEach.call(page.querySelectorAll('.blc-vsteps'), function (vs) {
     var steps = [].filter.call(vs.children, function (c) { return c.classList.contains('blc-vstep'); }); if (steps.length < 3) return;
@@ -172,12 +200,12 @@
   }
   var G = gbox ? [gbox] : [];
   var MID = [
-    [tools, [who, risk], process, [journey], quote, G],
-    [[who], tools, [journey], process, [risk], quote, G],
-    [[risk], tools, [who], [journey], process, G, quote],
-    [tools, process, [journey], [who, risk], G, quote],
-    [[who, risk], [journey], tools, process, quote, G],
-    [process, [journey], tools, [risk, who], quote, G]][V];
+    [tools, [who, risk], process, [journey, dash], quote, G],
+    [[who], tools, [journey, dash], process, [risk], quote, G],
+    [[risk], tools, [who], [journey, dash], process, G, quote],
+    [tools, process, [journey, dash], [who, risk], G, quote],
+    [[who, risk], [journey, dash], tools, process, quote, G],
+    [process, [journey, dash], tools, [risk, who], quote, G]][V];
   var TOP = V === 2 ? [stats] : V === 5 ? [auth, stats] : [stats, auth];
   var mid = [].concat.apply([], MID); if (V === 2) mid.splice(2, 0, auth);
   var order = [hero].concat(kids.filter(function (c) { return c.matches && c.matches('.tc-inline-sec'); }), TOP, mid, faq, reviews, cta, tail);
