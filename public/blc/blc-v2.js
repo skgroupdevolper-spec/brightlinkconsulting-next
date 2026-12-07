@@ -368,6 +368,19 @@
       nav.querySelector('.gm-n').onclick = function () { openM(curM + 1); };
       show = function (i) { openM(i); };
       openM(0);
+      // reading on: when the open topic ends, the next one opens below it, one by one
+      var shownTo = 0, rq = 0, lastRv = 0;
+      var baseOpen = openM; openM = function (i) { baseOpen(i); shownTo = curM; };
+      addEventListener('scroll', function () {
+        if (rq) return; rq = requestAnimationFrame(function () {
+          rq = 0; if (shownTo >= nG - 1 || Date.now() - lastRv < 650) { setTimeout(function () { dispatchEvent(new Event('scroll')); }, 700); return; }
+          var last = guide[shownTo]; if (!last || last.hidden) return;
+          var r = last.getBoundingClientRect(), gr = gbox.getBoundingClientRect(); if (!r.height || r.bottom > innerHeight * 0.92 || gr.bottom < -innerHeight * 0.5 || gr.top > innerHeight) return;
+          lastRv = Date.now(); shownTo++; var nx = guide[shownTo]; nx.hidden = false; nx.classList.remove('v2-pin'); void nx.offsetWidth; nx.classList.add('v2-pin', 'v2-next');
+          btns.forEach(function (x, j) { x.classList.toggle('on', j === shownTo); x.classList.toggle('done', j < shownTo); });
+          nav.querySelector('.gm-c').textContent = (shownTo + 1) + ' / ' + nG;
+        });
+      }, { passive: true });
     }
     /* scroll guides: the topic list turns into a wheel; it rotates as you read and the topic in front changes */
     if (gbox.classList.contains('v2-gscroll') && btns.length >= 3) (function () {

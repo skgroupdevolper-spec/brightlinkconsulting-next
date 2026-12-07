@@ -240,10 +240,43 @@
     if (outer) { sz(); follow(); }
   });
 
+  /* ---------- 3a. FAQs written as heading + answer become the same question list, so every page uses one FAQ design ---------- */
+  [].forEach.call(d.querySelectorAll('h2'), function (h2) {
+    if (!/faq|frequently asked|common questions|questions\s*(&|and)\s*answers/i.test(txt(h2))) return;
+    var nx = h2.nextElementSibling, groups = [], cur = null, stop = null;
+    while (nx) {
+      if (nx.tagName === 'H2' || nx.matches('.blc-accs,.kt-faq,.blc-btns')) { stop = nx; break; }
+      if (/^H[3-5]$/.test(nx.tagName)) { cur = { q: nx, a: [] }; groups.push(cur); }
+      else if (cur) cur.a.push(nx);
+      nx = nx.nextElementSibling;
+    }
+    groups = groups.filter(function (g) { return g.a.length && txt(g.q).length > 5; });
+    if (groups.length < 2) {
+      // questions written as <p><strong>Question?</strong><br>Answer</p>
+      groups = []; var n2 = h2.nextElementSibling;
+      while (n2 && n2.tagName !== 'H2') {
+        var st = n2.tagName === 'P' && n2.firstElementChild && n2.firstElementChild.matches('strong,b') ? n2.firstElementChild : null;
+        if (st && /\?\s*$/.test(txt(st))) { var q = d.createElement('span'); q.textContent = txt(st); st.remove(); var br = n2.firstElementChild; if (br && br.tagName === 'BR') br.remove(); groups.push({ q: q, a: [n2] }); }
+        else if (groups.length && n2.tagName !== 'H2') groups[groups.length - 1].a.push(n2);
+        n2 = n2.nextElementSibling; if (n2 && n2.matches && n2.matches('.blc-btns,.blc-accs,.kt-faq')) break;
+      }
+      groups = groups.filter(function (g) { return txt(g.a[0]).length > 1; });
+    }
+    if (groups.length < 2 || h2.parentNode.querySelector(':scope > .blc-accs')) return;
+    var acc = d.createElement('div'); acc.className = 'blc-accs';
+    groups.forEach(function (g) {
+      var det = d.createElement('details'); det.className = 'blc-acc';
+      var sm = d.createElement('summary'); sm.textContent = txt(g.q); det.appendChild(sm);
+      var bd = d.createElement('div'); bd.className = 'blc-acc-b'; g.a.forEach(function (e) { bd.appendChild(e); }); det.appendChild(bd);
+      acc.appendChild(det); g.q.remove();
+    });
+    h2.parentNode.insertBefore(acc, stop && stop.parentNode === h2.parentNode ? stop : null);
+  });
+
   /* ---------- 3. FAQ: questions on the left, the answer large on the right ---------- */
   [].forEach.call(d.querySelectorAll('.blc-accs'), function (a) {
     var items = [].filter.call(a.children, function (c) { return c.matches('details.blc-acc'); });
-    if (items.length < 4) return;
+    if (items.length < 2) return;
     var data = items.map(function (it) { return { q: txt(it.querySelector('summary')), a: (it.querySelector('.blc-acc-b') || it).innerHTML }; });
     var w = d.createElement('div'); w.className = 'kt-faq';
     w.innerHTML = '<div class="kt-fl"><p class="kt-fh"><span></span>' + data.length + ' questions</p>' + data.map(function (x, i) { return '<button type="button" class="kt-fq" data-i="' + i + '"><i>' + String(i + 1).padStart(2, '0') + '</i>' + esc(x.q) + '</button>'; }).join('') + '</div><div class="kt-fr" aria-live="polite"></div>';
