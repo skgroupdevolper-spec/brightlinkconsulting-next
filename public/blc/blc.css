@@ -5021,3 +5021,7 @@ html body .blc-subhead::before,html body h3.blc-subhead::before,html body .blc-s
 html body .blc-subhead{padding-left:0!important;text-indent:0!important}
 html body .v2-auth .v2-marq span,html body .v2-auth [class*=marq] span{background:#fff!important;color:#141012!important;-webkit-text-fill-color:#141012!important;border-color:#f1e3e5!important}
 html body .v2-auth .v2-marq span svg{color:#EB2433!important}
+/* topic list: scrolls inside itself and never spills into the next section */
+@media (min-width:900px){html body .v2-guide .v2-gl{max-height:calc(100vh - 150px)!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#f3b8bd transparent}
+html body .v2-guide .v2-gt{align-items:start}
+html body .v2-guide{overflow:clip!important}}
