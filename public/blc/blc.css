@@ -5594,3 +5594,25 @@ html body .v2-gp>section.v2-next{animation:gmNext .7s cubic-bezier(.16,1,.3,1) b
 @keyframes gmNext{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
 html body .sh-hero.blc-hero{padding-bottom:clamp(56px,7vw,90px)!important}
 html body .sh-hero .sh-cta{margin-bottom:8px}
+/* v230 stats on phones: two equal columns, nothing pushed outside (also right-to-left languages) */
+@media (max-width:700px){
+html body .v2-stats .v2-in{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+html body .v2-stats .v2-in>div{min-width:0!important;width:auto!important;grid-template-columns:36px minmax(0,1fr)!important}
+html body .v2-stats .v2-in>div b,html body .v2-stats .v2-in>div span{min-width:0;overflow-wrap:anywhere}
+}
+/* v230 long words (German, Russian ...) wrap inside their box instead of running out */
+html body .bl-page :is(p,li,h1,h2,h3,h4,h5,b,strong,span,a,button,label,summary,small,em){overflow-wrap:break-word}
+html body .bl-page :is(p,li,summary){hyphens:auto;-webkit-hyphens:auto}
+html body .bl-page :is(ol,ul).blc-steps{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+html body .bl-page :is(ol,ul)>li{min-width:0!important;max-width:100%!important;box-sizing:border-box}
+html body .bl-page :is(.blc-card,.blc-col,.tsw-card,.rtl-card,.gt-box,.kt-faq,.kt-fq,.v2-gl>button,.gm-br>button)>*{min-width:0}
+/* v230 hero never wider than the screen, in any language */
+html body .sh-hero .sh-in,html body .sh-hero .sh-in>*,html body .sh-hero .sh-l>*{min-width:0!important;max-width:100%}
+html body .sh-hero .sh-h1{overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+html body .sh-hero .sh-hl,html body .sh-hero .sh-tiles,html body .sh-hero .sh-pills{flex-wrap:wrap!important}
+@media (max-width:700px){
+html body .sh-hero .sh-in{grid-template-columns:minmax(0,1fr)!important}
+html body .sh-hero .sh-h1{font-size:clamp(28px,8.6vw,44px)!important;line-height:1.08!important}
+html body .sh-hero .sh-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html body .sh-hero .sh-tiles>div{min-width:0!important}
+}
