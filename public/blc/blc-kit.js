@@ -19,7 +19,8 @@
     clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2', bolt: 'M13 2 4 14h7l-1 8 9-12h-7z', cal: 'M4 5h16v16H4zM4 10h16M9 3v4M15 3v4', check: 'M20 6 9 17l-5-5',
     arrow: 'M5 12h14M13 6l6 6-6 6', back: 'M19 12H5M11 18l-6-6 6-6', wa: 'M3 21l1.6-4.6A8.5 8.5 0 1 1 8 20z'
   };
-  function ic(k, s) { return '<svg viewBox="0 0 24 24" width="' + (s || 20) + '" height="' + (s || 20) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + I[k] + '"/></svg>'; }
+  var WA_LOGO = '<path fill="currentColor" stroke="none" d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.34z"/><path fill="currentColor" stroke="none" d="M12.04 2C6.5 2 2 6.48 2 12c0 1.76.46 3.47 1.34 4.98L2 22l5.16-1.35A10.02 10.02 0 0 0 12.04 22C17.57 22 22 17.52 22 12S17.57 2 12.04 2zm0 18.3c-1.5 0-2.97-.4-4.25-1.16l-.3-.18-3.06.8.82-2.98-.2-.31A8.26 8.26 0 0 1 3.76 12c0-4.57 3.72-8.28 8.28-8.28 4.57 0 8.26 3.71 8.26 8.28 0 4.57-3.7 8.3-8.26 8.3z"/>';
+  function ic(k, s) { if (k === 'wa') return '<svg viewBox="0 0 24 24" width="' + (s || 20) + '" height="' + (s || 20) + '" aria-hidden="true">' + WA_LOGO + '</svg>'; return '<svg viewBox="0 0 24 24" width="' + (s || 20) + '" height="' + (s || 20) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + I[k] + '"/></svg>'; }
 
   /* ---------- 1. hero: find your path ---------- */
   var KINDS = [
@@ -415,6 +416,8 @@
     if (!/cost|fee|price|aed|charge|amount|budget/.test(head)) return;
     var hdr = [].map.call((t.querySelector('tr') || d.createElement('tr')).children, function (c) { return txt(c).toLowerCase(); });
     var totalCol = -1; hdr.forEach(function (h, i) { if (i && /total/.test(h)) totalCol = i; });
+    if (totalCol < 0) hdr.forEach(function (h, i) { if (i && totalCol < 0 && /^(from|price|cost|you pay|amount)\b|\bfrom\b.*applicant|starting/.test(h)) totalCol = i; });
+    if (totalCol < 0 && hdr.length > 2) { var lc = hdr.length - 1, okc = rows.filter(function (r) { var c = r.querySelectorAll('td')[lc]; return c && /^\s*(aed\s*)?[\d,]+(\.\d+)?\s*(aed)?\s*$/i.test(txt(c)); }).length; if (okc >= rows.length * .7) totalCol = lc; }
     function nums(r) {
       var cells = [].slice.call(r.querySelectorAll('td')); var best = null;
       var pool = totalCol > 0 && cells[totalCol] ? [cells[totalCol]] : cells.slice(1);
@@ -426,7 +429,7 @@
     t.classList.add('kt-costt');
     data.forEach(function (x, i) {
       var td = x.r.querySelector('td'); var lab = d.createElement('label'); lab.className = 'kt-ck';
-      lab.innerHTML = '<input type="checkbox" checked data-i="' + i + '"><span></span>'; td.insertBefore(lab, td.firstChild);
+      lab.innerHTML = '<input type="checkbox" data-i="' + i + '"><span></span>'; td.insertBefore(lab, td.firstChild);
     });
     var bar = d.createElement('div'); bar.className = 'kt-total';
     bar.innerHTML = '<div><small>Your estimate · tick what applies</small><b class="kt-sum"></b><em>From the figures on this page. Your advisor confirms the final quote.</em></div><div class="kt-tb"><a class="kt-wa" target="_blank" rel="noopener" href="#">' + ic('wa', 16) + ' Send me this estimate</a><a class="kt-go" href="/portal/apply?service=' + encodeURIComponent(slug) + '">Apply ' + ic('arrow', 16) + '</a></div>';
@@ -435,7 +438,8 @@
     function upd() {
       var lo = 0, hi = 0, picked = [];
       data.forEach(function (x, i) { var on = x.r.querySelector('input').checked; x.r.classList.toggle('kt-off', !on); if (on) { lo += x.v[0]; hi += x.v[1]; picked.push(x.n); } });
-      bar.querySelector('.kt-sum').textContent = picked.length ? 'AED ' + fmt(lo) + (hi > lo ? ' – ' + fmt(hi) : '') : 'Tick an item';
+      bar.querySelector('.kt-sum').textContent = picked.length ? 'AED ' + fmt(lo) + (hi > lo ? ' – ' + fmt(hi) : '') : 'Tick a row above';
+      bar.classList.toggle('kt-empty', !picked.length);
       bar.querySelector('.kt-wa').href = WA + encodeURIComponent('Hi Brightlink, please confirm my estimate for ' + title + ': ' + picked.join(', ') + ' — about AED ' + fmt(lo) + (hi > lo ? ' to ' + fmt(hi) : '') + '.');
       bar.classList.remove('kt-pop'); void bar.offsetWidth; bar.classList.add('kt-pop');
     }

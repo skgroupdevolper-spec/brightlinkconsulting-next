@@ -981,3 +981,34 @@ if (document.readyState === 'complete') setTimeout(wsRun, 1200); else addEventLi
   if (document.readyState === 'complete') setTimeout(run, 900); else addEventListener('load', function () { setTimeout(run, 900); });
   setInterval(run, 5000);
 })();
+
+/* a card heading followed by its own lists becomes one box (heading + points together) */
+(function () {
+  function run() {
+    [].forEach.call(document.querySelectorAll('.blc-sec .blc-wrap > .blc-card, .v2-pane .blc-wrap > .blc-card, .v2-pane .blc-flow > .blc-card, .blc-sec .blc-flow > .blc-card'), function (c) {
+      if (c.closest('.grp-box') || c.parentElement.matches('.blc-cards,.blc-cols')) return;
+      var take = [], n = c.nextElementSibling;
+      while (n && (n.matches('ul.blc-list,ol') || (n.tagName === 'P' && n.textContent.trim().length < 140 && !n.querySelector('a.blc-btn,img')))) { take.push(n); n = n.nextElementSibling; }
+      if (!take.some(function (x) { return x.matches('ul,ol'); })) return;
+      var g = document.createElement('div'); g.className = 'grp-box';
+      c.parentNode.insertBefore(g, c); g.appendChild(c); take.forEach(function (x) { g.appendChild(x); });
+    });
+  }
+  if (document.readyState === 'complete') setTimeout(run, 400); else addEventListener('load', function () { setTimeout(run, 400); });
+})();
+/* sections take turns: white, then light red, so each section is easy to tell apart */
+(function () {
+  function rgb(c) { var m = (c || '').match(/[\d.]+/g); return m ? { r: +m[0], g: +m[1], b: +m[2], a: m[3] === undefined ? 1 : +m[3] } : null; }
+  function run() {
+    var page = document.querySelector('.bl-page'); if (!page) return;
+    var secs = [].filter.call(page.querySelectorAll('section'), function (s) { return !s.parentElement.closest('section') && s.offsetHeight > 120; });
+    var k = 0;
+    secs.forEach(function (s, i) {
+      if (i === 0) return;
+      var st = getComputedStyle(s), c = rgb(st.backgroundColor), lightBg = (!c || c.a < .2 || (c.r > 240 && c.g > 232 && c.b > 232)) && !/url\(/.test(st.backgroundImage);
+      if (!lightBg || s.matches('.v2-stats,.blc-ctasec,[class*=cta],.nt-sec')) { k = 0; return; }
+      s.classList.toggle('sec-tint', k % 2 === 1); s.classList.add('sec-alt'); k++;
+    });
+  }
+  if (document.readyState === 'complete') setTimeout(run, 900); else addEventListener('load', function () { setTimeout(run, 900); });
+})();

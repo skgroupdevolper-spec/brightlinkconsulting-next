@@ -5844,3 +5844,32 @@ html body.blc .bl-page .wire-tree li:has(>span+b){display:flex;justify-content:s
 /* route tree boxes are only as tall as their content */
 html body.blc .bl-page .rtree>.rt-box,html body.blc .bl-page .rtree>:is(.rt-l,.rt-r){align-self:start!important;height:auto!important}
 html body.blc .bl-page :is(.blc-cards,.blc-cols)>.rt-box{align-self:start!important}
+/* ===== v243 ===== */
+/* estimate: nothing ticked at start */
+html body.blc .kt-total.kt-empty .kt-sum{font-size:20px!important;opacity:.85}
+html body.blc .kt-total .kt-wa svg{flex:none}
+/* stats strip: icons sit inside their box with space */
+html body.blc .bl-page .v2-stats .v2-in>div{padding:12px 16px!important;gap:12px!important;align-items:center!important}
+html body.blc .bl-page .v2-stats .v2-in>div>i{flex:none;margin:0!important}
+/* hero: no grid lines, no wire cube */
+html body.blc .sh-3d{background:none!important;background-image:none!important}
+html body.blc .sh-3d .f-cube{display:none!important}
+/* heading card + its points as one box */
+html body.blc .bl-page .grp-box{margin:22px 0;padding:22px 22px 10px;border-radius:22px;background:#fff;border:1px solid #f1e2e5;box-shadow:0 14px 30px -26px rgba(120,20,30,.35)}
+html body.blc .bl-page .grp-box:nth-of-type(even){background:#FFF7F8}
+html body.blc .bl-page .grp-box>.blc-card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0 0 10px!important;margin:0 0 8px!important;min-height:0!important;transform:none!important;border-bottom:1px solid #f3e4e7!important;border-radius:0!important}
+html body.blc .bl-page .grp-box>.blc-card::before,html body.blc .bl-page .grp-box>.blc-card::after{display:none!important}
+html body.blc .bl-page .grp-box>p{margin:10px 2px 8px!important}
+html body.blc .bl-page .grp-box>ul.blc-list{margin:0 0 12px!important}
+html body.blc .bl-page .grp-box>ul.blc-list>li{background:#fff!important}
+/* sections alternate white / light red */
+html body.blc .bl-page section.sec-alt{background:#fff!important}
+html body.blc .bl-page section.sec-alt.sec-tint{background:#FFF6F7!important}
+/* guide: each topic reads as its own block with a clear end */
+html body.blc .bl-page .v2-guide.v2-gscroll .v2-pane{padding:30px 30px 26px!important;margin:0 0 28px!important;border-radius:24px!important;border:1px solid #f1e2e5!important;background:#fff!important;box-shadow:0 16px 34px -30px rgba(120,20,30,.4)!important}
+html body.blc .bl-page .v2-guide.v2-gscroll .v2-pane:nth-child(even){background:#FFF7F8!important}
+@media (max-width:700px){html body.blc .bl-page .v2-guide.v2-gscroll .v2-pane{padding:20px 16px!important}}
+html body.blc .bl-page .grp-box>.blc-card{display:grid!important;grid-template-columns:auto 1fr;column-gap:16px;align-items:center;text-align:left!important}
+html body.blc .bl-page .grp-box>.blc-card>*{grid-column:2;margin-left:0!important;text-align:left!important}
+html body.blc .bl-page .grp-box>.blc-card>:is(.blc-card-ic,.blc-ictile){grid-column:1;grid-row:1 / span 4;margin:0!important;align-self:start}
+@media (max-width:600px){html body.blc .bl-page .grp-box{padding:16px 14px 6px}html body.blc .bl-page .grp-box>.blc-card{grid-template-columns:1fr}html body.blc .bl-page .grp-box>.blc-card>*{grid-column:1}html body.blc .bl-page .grp-box>.blc-card>:is(.blc-card-ic,.blc-ictile){grid-row:auto;width:42px!important;height:42px!important;margin-bottom:10px!important}}
