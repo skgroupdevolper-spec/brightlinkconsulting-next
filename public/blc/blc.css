@@ -4476,7 +4476,7 @@ html body .bx-wheel>.wh-on{cursor:default;box-shadow:0 40px 70px -30px rgba(235,
 @media (max-width:1000px){.wh-dots{display:flex!important}html body .bx-wheel{height:320px}html body .bx-wheel>*{width:250px!important;margin-left:-125px!important;transform:translateX(calc(var(--o,0) * 210px)) scale(calc(1 - var(--ao,0) * .12))!important}}
 html[dir=rtl] .wh-dots button{transform:scaleX(-1)}
 /* page waits for the new layout instead of flashing the old one */
-html.v2-wait body.blc .bl-page{opacity:0}
+html.v2-wait body.blc .bl-page{opacity:0!important;animation:none!important;visibility:hidden!important}
 html body.blc .bl-page{transition:opacity .35s ease}
 html body .bx-wheel>.v2-rv.v2-fly.v2-in-v.v2-in-v,html body .bx-wheel>*{transform:translateX(calc(var(--o,0) * 330px)) rotateY(calc(var(--o,0) * -18deg)) scale(calc(1 - var(--ao,0) * .1))!important;rotate:none!important;scale:none!important}
 @media (max-width:1000px){html body .bx-wheel>.v2-rv.v2-fly.v2-in-v.v2-in-v,html body .bx-wheel>*{transform:translateX(calc(var(--o,0) * 210px)) scale(calc(1 - var(--ao,0) * .12))!important}}
