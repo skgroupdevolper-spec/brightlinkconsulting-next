@@ -81,6 +81,67 @@
     var after = hero.closest('section') || hero; after.parentNode.insertBefore(band, after.nextSibling);
   }
 
+  /* ---------- 1b. route tree: "Required Documents" + "Procedure" of a route grow as one tree
+     (trunk in the middle, documents on the left branches, steps on the right branches) ---------- */
+  (function () {
+    if (!/\/golden-visa\/dubai-golden-visa\/$/.test(path)) return;
+    function nextGrid(h) { var n = h && h.nextElementSibling; return n && n.classList.contains('blc-steps-grid') ? n : null; }
+    function items(g) { return [].filter.call(g.children, function (c) { return c.nodeType === 1 && txt(c); }).map(function (c) { var h = c.querySelector('h3,h4,h5,strong'), p = c.querySelector('p'); var t = txt(h) || txt(c); return { t: t, p: p && txt(p) !== t ? txt(p) : '' }; }); }
+    var LEAF = '<svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12C10 1 26-1 38 12 26 25 10 23 2 12Z"/><path d="M4 12h30" class="gt-vein"/></svg>';
+    var gtN = 0;
+    [].forEach.call(d.querySelectorAll('h3.blc-subhead'), function (ph) {
+      if (!/^(procedure|process|application process|steps)$/i.test(txt(ph))) return;
+      var pg = nextGrid(ph); if (!pg) return;
+      var steps = items(pg); if (steps.length < 3) return;
+      // the documents list of the same route, if it sits right before
+      var dh = null, dEls = [], docs = [], prev = ph.previousElementSibling, walk = [];
+      while (prev) {
+        if (prev.tagName === 'H3' && /document/i.test(txt(prev))) { dh = prev; break; }
+        if (/^(H2|H3|FIGURE|UL)$/.test(prev.tagName) || prev.classList.contains('rt-bar')) break;
+        walk.unshift(prev); prev = prev.previousElementSibling;
+      }
+      if (dh) {
+        dEls = walk;
+        walk.forEach(function (e) {
+          if (/^H[4-6]$/.test(e.tagName)) docs.push({ g: txt(e) });
+          else if (e.matches('.blc-steps-grid,.blc-cards,.blc-cards-s,[class*="grid"]')) docs = docs.concat(items(e));
+        });
+        if (!docs.filter(function (x) { return !x.g; }).length) { dh = null; dEls = []; docs = []; }
+      }
+      // route name: the nearest route title above
+      var route = '', k = (dh || ph).previousElementSibling;
+      while (k && !route) { if (k.tagName === 'H3' && !/document|procedure/i.test(txt(k))) route = txt(k); if (k.tagName === 'H2') break; k = k.previousElementSibling; }
+      gtN++;
+      var tree = d.createElement('div'); tree.className = 'gtree' + (docs.length ? '' : ' gt-one') + ' gt-s' + (gtN % 3);
+      var col = function (list, cls, num) {
+        var n = 0;
+        return list.map(function (x) {
+          if (x.g) return '<p class="gt-g">' + esc(x.g) + '</p>';
+          var i = n++;
+          return '<div class="gt-it ' + cls + '" style="--i:' + i + '"><span class="gt-br" aria-hidden="true"></span><span class="gt-lf" aria-hidden="true">' + LEAF + '</span>' +
+            '<div class="gt-box">' + (num ? '<em class="gt-n">' + (i + 1) + '</em>' : '<em class="gt-ic">' + ic('doc', 18) + '</em>') + '<div><b>' + esc(x.t) + '</b>' + (x.p ? '<p>' + esc(x.p) + '</p>' : '') + '</div></div></div>';
+        }).join('');
+      };
+      tree.innerHTML = '<div class="gt-crown" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>' +
+        '<div class="gt-top"><small>' + (route ? esc(route) + ' route' : 'Your route') + '</small><b>From papers to your Golden Visa</b></div>' +
+        '<div class="gt-body"><span class="gt-trunk" aria-hidden="true"><i></i></span>' +
+        (docs.length ? '<div class="gt-col gt-docs"><p class="gt-h"><span>' + ic('doc', 16) + '</span>What you bring · ' + docs.filter(function (x) { return !x.g; }).length + '</p>' + col(docs, 'gt-l', false) + '</div>' : '') +
+        '<div class="gt-col gt-steps"><p class="gt-h"><span>' + ic('check', 16) + '</span>What happens · ' + steps.length + ' steps</p>' + col(steps, 'gt-r', true) + '</div></div>' +
+        '<div class="gt-ground" aria-hidden="true"><span class="gt-roots"><svg viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M100 0C100 20 70 30 30 52M100 0c0 22 30 32 70 52M100 0c0 26-8 40-22 58M100 0c0 26 8 40 22 58"/></svg></span></div>' +
+        '<div class="gt-end"><span>' + ic('star', 18) + '</span>10-year Golden Visa &amp; Emirates ID in hand</div>';
+      var anchor = dh || ph;
+      anchor.parentNode.insertBefore(tree, anchor);
+      [dh, ph, pg].concat(dEls).forEach(function (e) { if (e) e.remove(); });
+      var its = tree.querySelectorAll('.gt-it');
+      if ('IntersectionObserver' in window) {
+        var o = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('gt-on'); o.unobserve(e.target); } }); }, { threshold: .2 });
+        [].forEach.call(its, function (x) { o.observe(x); });
+      } else [].forEach.call(its, function (x) { x.classList.add('gt-on'); });
+      var q = 0; function up() { q = 0; var r = tree.getBoundingClientRect(); if (!r.height) return; tree.style.setProperty('--grow', Math.max(0, Math.min(1, (innerHeight * .85 - r.top) / r.height)).toFixed(3)); }
+      addEventListener('scroll', function () { if (!q) q = requestAnimationFrame(up); }, { passive: true }); addEventListener('resize', up); up();
+    });
+  })();
+
   /* ---------- 2. process: an interactive stepper ---------- */
   [].forEach.call(d.querySelectorAll('.blc-steps-grid'), function (g) {
     var steps = [].filter.call(g.children, function (c) { return c.classList.contains('blc-step'); });

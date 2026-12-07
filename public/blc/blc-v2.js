@@ -85,14 +85,25 @@
   });
 
   /* card grids rotate through five looks: card, wire, tree, cycle, leaf */
-  var BX = ['bx-tree', 'bx-cycle', 'bx-leaf', 'bx-wire', 'bx-card'], bxi = (location.pathname.length % 2);
-  [].forEach.call(d.querySelectorAll('.blc-cards, .blc-cards-s'), function (g) {
-    if (g.closest('.v2-who,.blc-dir,.rv-sec,.tsw') || g.children.length < 2 || g.matches('.blc-deck,.blc-stack')) return;
-    var k = BX[bxi++ % BX.length]; if (k === 'bx-cycle' && g.children.length > 6) k = 'bx-wire';
+  var bxh = 0; for (var q0 = 0; q0 < location.pathname.length; q0++) bxh = (bxh * 31 + location.pathname.charCodeAt(q0)) >>> 0;
+  var BX = ['bx-tree', 'bx-cycle', 'bx-wheel', 'bx-leaf'], bxi = bxh % BX.length;
+  function bxFits(k, n) { return k === 'bx-tree' ? n >= 3 && n <= 8 : k === 'bx-cycle' ? n >= 2 && n <= 10 : k === 'bx-wheel' ? n >= 3 && n <= 12 && innerWidth > 900 : true; }
+  var BXG = [].slice.call(d.querySelectorAll('.blc-cards, .blc-cards-s')).concat([].filter.call(d.querySelectorAll('.blc-cols'), function (g) {
+    var kids = [].filter.call(g.children, function (c) { return c.nodeType === 1; });
+    if (kids.length < 2 || g.matches('.ask-strip') || kids.some(function (c) { return c.querySelector('table,form,iframe,.blc-doccheck'); })) return false;
+    if (kids.length === 2 && g.querySelector('img')) return false;
+    return kids.every(function (c) { return c.querySelector('h3,h4,h5,strong,a') || c.textContent.length > 80; });
+  }));
+  BXG.forEach(function (g) {
+    if (!g.parentNode || g.closest('.v2-who,.blc-dir,.rv-sec,.tsw,.gtree,.rtree,.bike,.blc-ctasec') || g.children.length < 2 || g.matches('.blc-deck,.blc-stack')) return;
+    var n = g.children.length, k = BX[bxi % BX.length], t = 0;
+    var long = [].some.call(g.children, function (c) { return c.textContent.length > 600; });
+    if (long) k = 'bx-leaf';
+    else { while (!bxFits(k, n) && t < 4) { bxi++; t++; k = BX[bxi % BX.length]; } bxi++; }
     g.classList.add('bx', k); var gc = getComputedStyle(g).gridTemplateColumns; if (!gc || gc === 'none' || gc.split(' ').length < 2) g.classList.add('bx-col');
-    if (k === 'bx-cycle') [].forEach.call(g.children, function (c, i) { c.setAttribute('data-bx', (i < 9 ? '0' : '') + (i + 1)); });
-    if (k === 'bx-cycle' && g.children.length >= 2 && g.children.length <= 10) mkBike(g);
-    else if (k === 'bx-tree' && g.children.length >= 3 && g.children.length <= 8) mkRealTree(g);
+    if (k === 'bx-cycle') { [].forEach.call(g.children, function (c, i) { c.setAttribute('data-bx', (i < 9 ? '0' : '') + (i + 1)); }); mkBike(g); }
+    else if (k === 'bx-tree') mkRealTree(g);
+    else if (k === 'bx-wheel') mkWheel(g);
   });
   if ('IntersectionObserver' in window) { var bxo = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var gc2 = getComputedStyle(e.target).gridTemplateColumns; if (!e.target.classList.contains('bx-wheel')) e.target.classList.toggle('bx-col', !gc2 || gc2 === 'none' || gc2.split(' ').length < 2); e.target.classList.add('bx-in'); bxo.unobserve(e.target); } }); }, { threshold: .2 }); [].forEach.call(d.querySelectorAll('.bx'), function (g) { bxo.observe(g); }); }
   else [].forEach.call(d.querySelectorAll('.bx'), function (g) { g.classList.add('bx-in'); });
@@ -156,7 +167,19 @@
     /* 4: countdown ring */
     '<div class="v2-vis v2-ring" aria-hidden="true"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" fill="none" stroke="#f1e3e5" stroke-width="12"/><circle class="rg" cx="100" cy="100" r="86" fill="none" stroke="#EB2433" stroke-width="12" stroke-linecap="round" pathLength="100" transform="rotate(-90 100 100)"/></svg><div class="rg-c"><b>30</b><span>days left</span></div><div class="rg-dots">' + RK.map(function (r, i) { return '<em class="d' + i + '">' + esc(r) + '</em>'; }).join('') + '</div></div>',
     /* 5: rotating 3D cube */
-    '<div class="v2-vis v2-cube" aria-hidden="true"><div class="cb">' + RK.concat(['Act now', 'Stay safe', 'Brightlink']).map(function (r, i) { return '<div class="f f' + i + '">' + ic([I.alert, I.lock, I.clock, I.rocket, I.shield, I.star][i], 26) + '<b>' + esc(r) + '</b></div>'; }).join('') + '</div><div class="cb-sh"></div></div>'][V];
+    '<div class="v2-vis v2-cube" aria-hidden="true"><div class="cb">' + RK.concat(['Act now', 'Stay safe', 'Brightlink']).map(function (r, i) { return '<div class="f f' + i + '">' + ic([I.alert, I.lock, I.clock, I.rocket, I.shield, I.star][i], 26) + '<b>' + esc(r) + '</b></div>'; }).join('') + '</div><div class="cb-sh"></div></div>',
+    /* 6: hourglass, sand runs as you scroll */
+    '<div class="v2-vis v2-hg" aria-hidden="true"><div class="hg"><i class="hg-cap"></i><div class="hg-gl"><span class="hg-t"></span><span class="hg-s"></span><span class="hg-b"></span></div><i class="hg-cap hg-cb"></i><i class="hg-p hg-p1"></i><i class="hg-p hg-p2"></i></div><div class="vx-tags">' + RK.map(function (r, i) { return '<em style="--i:' + i + '">' + ic(I.clock, 14) + esc(r) + '</em>'; }).join('') + '</div></div>',
+    /* 7: traffic light turns from green to red */
+    '<div class="v2-vis v2-tl" aria-hidden="true"><div class="tlx"><i class="tlx-r"></i><i class="tlx-a"></i><i class="tlx-g"></i></div><ul class="tlx-l"><li><b class="c0"></b>' + esc(RK[0]) + '</li><li><b class="c1"></b>' + esc(RK[1]) + '</li><li><b class="c2"></b>' + esc(RK[2]) + '</li></ul></div>',
+    /* 8: costs that rise month after month */
+    '<div class="v2-vis v2-bars" aria-hidden="true"><div class="bx-card"><p><b>Cost of waiting</b><span>' + esc(RK[0]) + '</span></p><div class="bx-ch">' + [18, 32, 48, 70, 96].map(function (h, i) { return '<i style="--h:' + h + ';--i:' + i + '"><u>M' + (i + 1) + '</u></i>'; }).join('') + '<svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M4 52 26 44 48 34 70 20 96 4" pathLength="100"/></svg></div><div class="vx-tags">' + RK.map(function (r) { return '<em>' + esc(r) + '</em>'; }).join('') + '</div></div></div>',
+    /* 9: dominoes fall one after another */
+    '<div class="v2-vis v2-dom" aria-hidden="true"><div class="dm">' + ['Delay'].concat(RK).concat(['Restart']).map(function (r, i) { return '<i style="--i:' + i + '"><b>' + esc(r) + '</b></i>'; }).join('') + '</div><div class="dm-floor"></div></div>',
+    /* 10: padlock that snaps shut */
+    '<div class="v2-vis v2-lock" aria-hidden="true"><div class="lk"><span class="lk-sh"></span><div class="lk-b"><i class="lk-k"></i><b>' + esc(RK[1]) + '</b></div></div><div class="vx-tags">' + RK.map(function (r) { return '<em>' + ic(I.lock, 14) + esc(r) + '</em>'; }).join('') + '</div></div>',
+    /* 11: application with a rejected stamp */
+    '<div class="v2-vis v2-rej" aria-hidden="true"><div class="rj"><div class="rj-p rj-p2"></div><div class="rj-p"><b>Application</b><i></i><i></i><i class="s"></i><i></i><i class="s"></i><span class="rj-st">Rejected</span></div></div><div class="vx-tags">' + RK.map(function (r) { return '<em>' + ic(I.alert, 14) + esc(r) + '</em>'; }).join('') + '</div></div>'][(V + Math.floor(hsh / 6)) % 12];
   var ticks = ''; for (var t = 0; t < 60; t++) ticks += '<i style="transform:rotate(' + t * 6 + 'deg)"' + (t % 5 ? '' : ' class="h"') + '></i>';
   var risk = sec('v2-risk', '<div class="v2-watch" aria-hidden="true"><div class="v2-wf">' + ticks + '<b class="wh"></b><b class="wm"></b><b class="ws"></b><em></em><span class="v2-wl">ACT IN TIME</span></div><span class="v2-tag t1">' + ic(I.alert, 14) + 'Deadline</span><span class="v2-tag t2">' + ic(I.clock, 14) + 'Ticking</span><span class="v2-tag t3">' + ic(I.lock, 14) + 'Blocked</span></div>' +
     '<div class="v2-rt"><p class="v2-k">The wake-up call</p><h2>' + esc(RISK[0]) + '</h2><ul>' + RISK[1].map(function (r) { return '<li><i>' + ic(I.alert, 18) + '</i>' + esc(r) + '</li>'; }).join('') + '</ul><a class="v2-btn" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hi Brightlink, I need help with ' + title + ' before a deadline.') + '">Sort it out now <span>→</span></a></div>');
@@ -372,6 +395,13 @@
     if (t === 'tower') return '<div class="o3 o3-tower" aria-hidden="true"><div class="o3-in"><i class="t1"></i><i class="t2"></i><i class="t3"></i><i class="t4"></i><b></b><em>DUBAI</em></div></div>';
     if (t === 'house') return '<div class="o3 o3-house" aria-hidden="true"><div class="o3-in"><i class="hw hw1"></i><i class="hw hw2"></i><i class="hr"></i><i class="hd"></i><i class="hwin"></i><b class="hkey">AED</b></div></div>';
     if (t === 'coins') return '<div class="o3 o3-coins" aria-hidden="true"><div class="o3-in">' + [0, 1, 2, 3, 4].map(function (k) { return '<i style="--k:' + k + '"></i>'; }).join('') + '<b>AED</b></div></div>';
+    if (t === 'globe') return '<div class="o3 o3-globe" aria-hidden="true"><div class="o3-in"><b></b>' + [0, 1, 2, 3, 4, 5].map(function (k) { return '<i style="--r:' + (k * 30) + 'deg"></i>'; }).join('') + '<u></u><u class="u2"></u><em>✈</em></div></div>';
+    if (t === 'shield') return '<div class="o3 o3-shield" aria-hidden="true"><div class="o3-in"><i class="sd sd1"></i><i class="sd sd2"></i><i class="sd sd3"></i><b>✓</b></div></div>';
+    if (t === 'case') return '<div class="o3 o3-case" aria-hidden="true"><div class="o3-in"><i class="cs-h"></i><i class="cs-b"></i><i class="cs-l"></i><i class="cs-c c1"></i><i class="cs-c c2"></i><em>BRIGHTLINK</em></div></div>';
+    if (t === 'stamp') return '<div class="o3 o3-stamp" aria-hidden="true"><div class="o3-in"><i class="st-pp"></i><b class="st-ink">APPROVED</b><i class="st-k"></i><i class="st-n"></i><i class="st-bs"></i></div></div>';
+    if (t === 'key') return '<div class="o3 o3-key" aria-hidden="true"><div class="o3-in"><i class="ky-r"></i><i class="ky-s"></i><i class="ky-t t1"></i><i class="ky-t t2"></i><b>LICENCE</b></div></div>';
+    if (t === 'calc') return '<div class="o3 o3-calc" aria-hidden="true"><div class="o3-in"><div class="cl"><span class="cl-s">AED 0.00</span><div class="cl-k">' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(function (k) { return '<i' + (k === 11 ? ' class="eq"' : '') + '></i>'; }).join('') + '</div></div></div></div>';
+    if (t === 'scale') return '<div class="o3 o3-scale" aria-hidden="true"><div class="o3-in"><i class="sc-p"></i><i class="sc-base"></i><div class="sc-bm"><span class="sc-pan l"></span><span class="sc-pan r"></span></div><b></b></div></div>';
     return '<div class="o3 o3-flower" aria-hidden="true"><div class="o3-in">' + [0, 1, 2, 3, 4, 5, 6, 7].map(function (k) { return '<i style="--r:' + (k * 45) + 'deg"></i>'; }).join('') + '<b></b></div></div>';
   }
   /* pick objects by what the page is about, so pages differ */
@@ -381,9 +411,19 @@
   if (/attest|document|translat|notar|certificate|passport|degree|mofa|mea/.test(PT)) O3.push('book');
   if (/visa|golden|residen|permit|emirates id|green/.test(PT)) O3.push('card');
   if (/licen|company|business|setup|formation|liquidat|amend|trade|free zone|mainland|office/.test(PT)) O3.push('house');
+  if (/tax|vat|audit|account|book-?keep|payroll|excise|financ|cost|fee|price/.test(PT)) O3.push('calc');
+  if (/legal|law|poa|power of attorney|notar|court|contract|liquidat|dispute|aml|complian/.test(PT)) O3.push('scale');
+  if (/attest|legaliz|mofa|mea|apostille|approv|certific|stamp/.test(PT)) O3.push('stamp');
+  if (/licen|renew|setup|formation|trade|start/.test(PT)) O3.push('key');
+  if (/company|business|office|investor|partner|bank|corporate|employ|job|manager/.test(PT)) O3.push('case');
+  if (/visa|golden|travel|abroad|global|international|nomad|tourist|entry|translat/.test(PT)) O3.push('globe');
+  if (/insur|protect|secur|safe|aml|complian|health|medical/.test(PT)) O3.push('shield');
   if (/dubai/.test(PT)) O3.unshift('tower');
-  if (O3.indexOf('flower') < 0) O3.splice(1, 0, 'flower');
-  ['card', 'book', 'flower', 'house'].forEach(function (k) { if (O3.indexOf(k) < 0) O3.push(k); });
+  // unique per page: the same topic still starts with a different object
+  O3 = O3.filter(function (k, i) { return O3.indexOf(k) === i; });
+  var ALL3 = ['globe', 'shield', 'case', 'stamp', 'key', 'calc', 'scale', 'card', 'book', 'flower', 'house'];
+  for (var a3 = 0; O3.length < 5; a3++) { var k3 = ALL3[(hsh + a3 * 3) % ALL3.length]; if (O3.indexOf(k3) < 0) O3.push(k3); }
+  if (O3[0] !== 'tower') { var sh3 = hsh % O3.length; O3 = O3.slice(sh3).concat(O3.slice(0, sh3)); }
   var o3i = 0;
   [].forEach.call(d.querySelectorAll('.bl-page > section.v2-old, .bl-page > section.blc-sec'), function (sx) {
     if (sx.querySelector('.o3,.kt-faq,.v2-split,.tsw,.bx-wheel') || sx.closest('.v2-guide') || sx.matches('.blc-ctasec')) return;
