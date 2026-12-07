@@ -5250,3 +5250,42 @@ html body .v2-guide .gm-br>button.on span{color:#fff!important}
 html body .v2-guide .gm-br>button.on::after{color:#ff8a94!important;opacity:1!important}
 @media (max-width:700px){html body .v2-guide .gm-br{grid-template-columns:1fr!important}}
 html body .v2-guide .gm-br>button.on i{background:linear-gradient(135deg,#ff5a67,#b80f1c)!important;color:#fff!important}
+/* v216 topic index looks, one per page (gx-0 = slim rows, default) */
+/* gx-1: timeline - two columns, a red rail with numbered stops */
+html body .v2-guide.gx-1 .gm-br{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 40px!important}
+html body .v2-guide.gx-1 .gm-br>button{border:0!important;border-left:2px solid #f3c2c7!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:14px 10px 14px 30px!important;position:relative}
+html body .v2-guide.gx-1 .gm-br>button i{position:absolute!important;left:-17px;width:32px!important;height:32px!important;border-radius:50%!important;background:#fff!important;border:2px solid #EB2433;font-size:12px!important}
+html body .v2-guide.gx-1 .gm-br>button:hover{transform:none!important;border-left-color:#EB2433!important}
+html body .v2-guide.gx-1 .gm-br>button:hover span{color:#C4121F!important}
+html body .v2-guide.gx-1 .gm-br>button.on{background:linear-gradient(90deg,#fdecee,transparent)!important;border-left-color:#EB2433!important}
+html body .v2-guide.gx-1 .gm-br>button.on span{color:#C4121F!important}
+html body .v2-guide.gx-1 .gm-br>button.on i{border-color:#C4121F}
+/* gx-2: dark board - black panel with glowing tiles */
+html body .v2-guide.gx-2 .gm-br{background:linear-gradient(135deg,#1d1518,#0f0b0d);border-radius:26px;padding:26px!important;margin-top:30px;box-shadow:0 30px 60px -30px rgba(20,5,8,.7)}
+html body .v2-guide.gx-2 .gm-br::before,html body .v2-guide.gx-2 .gm-br::after{display:none!important}
+html body .v2-guide.gx-2 .gm-br>button{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.1)!important;border-left:3px solid rgba(235,36,51,.6)!important}
+html body .v2-guide.gx-2 .gm-br>button span{color:#f4eeef!important}
+html body .v2-guide.gx-2 .gm-br>button i{background:rgba(235,36,51,.18)!important;color:#ff8a94!important}
+html body .v2-guide.gx-2 .gm-br>button:hover{background:rgba(255,255,255,.1)!important}
+html body .v2-guide.gx-2 .gm-br>button.on{background:linear-gradient(135deg,#ff5a67,#EB2433 55%,#b80f1c)!important;border-color:transparent!important}
+html body .v2-guide.gx-2 .gm-br>button.on i{background:rgba(255,255,255,.22)!important;color:#fff!important}
+/* gx-3: pills - compact chips that wrap like tags */
+html body .v2-guide.gx-3 .gm-br{display:flex!important;flex-wrap:wrap;justify-content:center;gap:10px!important}
+html body .v2-guide.gx-3 .gm-br>button{flex:0 1 auto!important;border-radius:999px!important;border-left:1px solid #f0e4e6!important;padding:8px 18px 8px 8px!important}
+html body .v2-guide.gx-3 .gm-br>button i{border-radius:50%!important;width:30px!important;height:30px!important}
+html body .v2-guide.gx-3 .gm-br>button::after{display:none!important}
+html body .v2-guide.gx-3 .gm-br>button:hover{transform:translateY(-3px)!important;border-color:#f3a2a9!important}
+html body .v2-guide.gx-3 .gm-br>button.on{border-color:#141012!important}
+/* gx-4: numbered cards - big number on the left, soft gradient edge */
+html body .v2-guide.gx-4 .gm-br{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important;gap:12px!important}
+html body .v2-guide.gx-4 .gm-br>button{border-left:1px solid #f0e4e6!important;border-radius:18px!important;padding:14px 16px 14px 14px!important;background:linear-gradient(180deg,#fff,#fdf7f7)!important;overflow:hidden}
+html body .v2-guide.gx-4 .gm-br>button i{background:none!important;width:auto!important;height:auto!important;font-size:26px!important;font-weight:900!important;color:transparent!important;-webkit-text-stroke:1.4px #EB2433;letter-spacing:-.04em}
+html body .v2-guide.gx-4 .gm-br>button::before{display:block!important;content:""!important;position:absolute;left:0;right:0;bottom:0;top:auto!important;width:auto!important;height:3px!important;background:linear-gradient(90deg,#EB2433,#ff8a94)!important;transform:scaleX(0);transform-origin:left;transition:transform .4s}
+html body .v2-guide.gx-4 .gm-br>button:hover::before,html body .v2-guide.gx-4 .gm-br>button.on::before{transform:scaleX(1)}
+html body .v2-guide.gx-4 .gm-br>button:hover{transform:translateY(-3px)!important}
+html body .v2-guide.gx-4 .gm-br>button.on i{background:none!important;-webkit-text-stroke:1.4px #ff8a94}
+@media (max-width:700px){html body .v2-guide.gx-1 .gm-br,html body .v2-guide.gx-4 .gm-br{grid-template-columns:1fr!important}html body .v2-guide.gx-1 .gm-br>button i{left:-17px}html body .v2-guide.gx-1 .gm-br{padding-left:16px!important}}
+html body .v2-guide.gx-1 .gm-br>button.on i{background:linear-gradient(135deg,#ff5a67,#b80f1c)!important;color:#fff!important;border-color:#b80f1c!important}
+html body .v2-guide.gx-4 .gm-br>button.on{background:linear-gradient(135deg,#2a1d20,#141012)!important;border-color:#141012!important}
+html body .v2-guide.gx-4 .gm-br>button.on span{color:#fff!important}
+html body .v2-guide.gx-4 .gm-br>button.on i{color:transparent!important;-webkit-text-stroke:1.4px #ff8a94!important}

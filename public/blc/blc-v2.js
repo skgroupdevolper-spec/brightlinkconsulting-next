@@ -336,7 +336,7 @@
     var gsq = 0; addEventListener('scroll', function () { if (gsq) return; gsq = requestAnimationFrame(function () { gsq = 0; if (!gbox.classList.contains('v2-gscroll')) return; var k = 0; guide.forEach(function (g, j) { if (g.getBoundingClientRect().top < innerHeight * .45) k = j; }); if (k !== curG) show(k); var r = gp.getBoundingClientRect(); gbox.style.setProperty('--gp', Math.max(0, Math.min(1, (innerHeight * .45 - r.top) / Math.max(1, r.height))).toFixed(3)); }); }, { passive: true });
     show(0);
     /* tree and cycle modes: click a node (or use the arrows) to open a topic */
-    var GM = ['scroll', 'tree', 'tree'][V % 3]; if (GM === 'cycle' && (guide.length < 3 || guide.length > 10)) GM = 'tree';
+    var GM = ['scroll', 'tree', 'tree'][V % 3]; gbox.classList.add('gx-' + (Math.floor(hsh / 11) % 5)); if (GM === 'cycle' && (guide.length < 3 || guide.length > 10)) GM = 'tree';
     if (GM !== 'scroll' && guide.length > 1) {
       gbox.classList.remove('v2-gscroll'); gbox.classList.add('v2-g' + GM);
       var nG = guide.length, curM = 0;
