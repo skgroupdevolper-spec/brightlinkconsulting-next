@@ -5961,3 +5961,43 @@ html body.blc .bl-page .blc-sec .blc-wrap:has(.tm-founder,.blc-team){display:blo
 html body.blc .bl-page .blc-sec .blc-wrap:has(.tm-founder,.blc-team)>*{grid-column:auto!important;max-width:none!important;width:auto!important}
 html body.blc .bl-page .blc-sec .blc-wrap:has(.tm-founder,.blc-team)>h2{position:static!important;margin-bottom:12px!important}
 html body.blc .bl-page .tm-founder .tm-fimg{align-self:stretch}html body.blc .bl-page .tm-founder .tm-fimg img{height:100%!important;width:100%!important;object-fit:cover;object-position:50% 20%}
+/* ===== v246 hero cost calculator ===== */
+html body.blc .sh-form.sh-hascalc{padding:0!important;overflow:hidden;border-radius:26px!important}
+html body.blc .sh-calc[hidden],html body.blc .sh-fwrap[hidden]{display:none!important}
+html body.blc .sh-ch{display:flex;align-items:center;gap:12px;padding:16px 18px;background:linear-gradient(135deg,#231a1d,#3a1820);color:#fff}
+html body.blc .sh-ci{width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#ff5a67,#C4121F);color:#fff;box-shadow:0 10px 20px -10px rgba(235,36,51,.8)}
+html body.blc .sh-ci svg{width:20px;height:20px}
+html body.blc .sh-ch>b{font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:#fff;min-width:0;flex:1}
+html body.blc .sh-cb{flex:none;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9ff0bd;white-space:nowrap}
+html body.blc .sh-cb i{width:6px;height:6px;border-radius:50%;background:#25D366;box-shadow:0 0 0 3px rgba(37,211,102,.25)}
+html body.blc .sh-cbody{padding:16px 16px 12px;background:#fff}
+html body.blc .sh-ck{margin:0!important;font-size:11px!important;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#C4121F!important}
+html body.blc .sh-cbody h3{margin:4px 0 2px!important;font-size:20px!important;line-height:1.2!important;color:#141012!important;text-align:left}
+html body.blc .sh-cs{margin:0 0 12px!important;font-size:13px!important;line-height:1.45!important;color:#6b6164!important;text-align:left}
+html body.blc .sh-opts{display:grid;gap:8px;max-height:min(46vh,380px);overflow-y:auto;padding-right:2px;scrollbar-width:thin}
+html body.blc .sh-opt{display:grid!important;grid-template-columns:40px minmax(0,1fr) auto 16px;align-items:center;gap:12px;width:100%;padding:10px 12px!important;border-radius:16px!important;border:1px solid #efe4e6!important;background:#fff!important;color:#141012!important;text-align:left;cursor:pointer;transition:border-color .25s,box-shadow .25s,transform .25s;box-shadow:none!important;min-height:0!important;margin:0!important}
+html body.blc .sh-opt:hover,html body.blc .sh-opt:focus-visible{border-color:#f2b3bb!important;box-shadow:0 12px 24px -18px rgba(196,18,31,.55)!important;transform:translateY(-1px)}
+html body.blc .sh-opt i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#FFF0F1;color:#C4121F}
+html body.blc .sh-opt i svg{width:19px;height:19px}
+html body.blc .sh-opt span{min-width:0}
+html body.blc .sh-opt span b{display:block;font-size:14.5px;font-weight:800;line-height:1.25;color:#141012}
+html body.blc .sh-opt span small{display:block;font-size:12px;line-height:1.35;color:#7a6f72;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.blc .sh-opt em{font-style:normal;text-align:right;font-weight:800;font-size:14px;color:#141012;white-space:nowrap}
+html body.blc .sh-opt em small{display:block;font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#9a8f92}
+html body.blc .sh-opt u{text-decoration:none;color:#b9aeb1;display:grid;place-items:center}
+html body.blc .sh-opt u svg{width:16px;height:16px}
+html body.blc .sh-cfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;background:#FAF6F6;border-top:1px solid #f1e6e8;font-size:13px;color:#6b6164!important;text-decoration:none!important}
+html body.blc .sh-cfoot b{color:#C4121F;font-weight:800;white-space:nowrap}
+html body.blc .sh-fwrap{padding:18px 18px 14px}
+html body.blc .sh-fwrap .sh-fh{position:relative;padding-right:120px}
+html body.blc .sh-chg{position:absolute;right:0;top:2px;padding:6px 12px!important;border-radius:999px!important;border:1px solid #f0dde0!important;background:#fff!important;color:#C4121F!important;font-size:12px!important;font-weight:800!important;cursor:pointer;min-height:0!important}
+html body.blc .sh-picked{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:10px 12px;margin:0 0 12px;border-radius:14px;background:#FFF4F5;border:1px solid #f6dde1}
+html body.blc .sh-picked span{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9a8f92;width:100%}
+html body.blc .sh-picked b{font-size:15px;color:#141012}
+html body.blc .sh-picked em{font-style:normal;font-weight:800;color:#C4121F;margin-left:auto}
+@media (max-width:520px){html body.blc .sh-cb{display:none}html body.blc .sh-opt{grid-template-columns:36px minmax(0,1fr) auto;padding:10px!important}html body.blc .sh-opt u{display:none}html body.blc .sh-opt i{width:36px;height:36px}}
+html body.blc .sh-form.sh-hascalc .sh-stamp{display:none!important}
+html body.blc .sh-ch>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body.blc .sh-form .sh-nav :is(button,a),html body.blc .sh-form .sh-opt,html body.blc .sh-form .sh-chg{translate:none!important}
+html body.blc .sh-form .sh-nav :is(button,a):not(:hover){transform:none!important}
+html body.blc .sh-form .sh-nav :is(button,a):hover{transform:none!important}
