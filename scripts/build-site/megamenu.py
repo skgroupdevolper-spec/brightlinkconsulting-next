@@ -77,6 +77,9 @@ TABS = [
         ]),
     ], ('Free check', 'Am I eligible for a Golden Visa?', 'Answer a few questions about property, salary or talent — we tell you which route fits and what it costs.', ('10', 'Years'), ('0', 'Sponsor needed'), 'Check my eligibility', '/contact-us/')),
 ]
+FEAT = [('Golden Visa', '/golden-visa/', 'crown'), ('Family Visa', '/services/dependent-and-family-visas/', 'family'), ('Mainland Company', '/business-setup/mainland-company-formation-in-uae/', 'building'),
+        ('Free Zone Company', '/business-setup/free-zone-company-formation/', 'globe'), ('Work Visa', '/services/employment-visas/', 'briefcase'), ('Emirates ID & Medical', '/services/emirates-id-and-medical-typing/', 'idcard'),
+        ('Attestation', '/services/embassy-and-mofa-attestation-uae/', 'stamp'), ('VAT & Tax', '/services/vat-registration-de-registration-uae/', 'receipt')]
 QUICK = [('Home', '/'), ('About us', '/about-us/'), ('Contact', '/contact-us/'), ('Insights', '/articles/'), ('Glossary', '/glossary/'), ('Sitemap', '/sitemap/')]
 
 
@@ -98,7 +101,8 @@ def panel(active):
             '<div class="mm-stats"><div><b>%s</b><small>%s</small></div><div><b>%s</b><small>%s</small></div></div>'
             '<a class="mm-card-btn" href="%s">%s %s</a><small class="mm-card-f">Free consultation with a specialist</small></div></div>' % (
                 ' on' if k == active else '', k, cols, svg('shield', 13), E(kick), E(title), E(text), E(s1[0]), E(s1[1]), E(s2[0]), E(s2[1]), href, E(btn), svg('arrow', 16)))
-    return ('<div class="bl-ddm mm" data-active="%s"><div class="mm-in">' % active +
+    tiles = ''.join('<a class="mm-ft" href="%s"><span class="mm-ft-ic">%s</span><span>%s</span></a>' % (h, svg(ic, 20), E(t)) for t, h, ic in FEAT)
+    return ('<div class="bl-ddm mm mm-dark" data-active="%s"><div class="mm-feat"><span class="mm-cap">Featured services</span><div class="mm-fts">' % active + tiles + '</div></div><div class="mm-in">' +
             ''
             '<aside class="mm-rail"><span class="mm-cap">Our services</span>%s<span class="mm-cap mm-cap2">Quick links</span><div class="mm-quick">%s</div></aside>'
             '<div class="mm-main">%s<div class="mm-foot"><div><small>Email</small><a href="mailto:visa@brightlinkconsulting.ae">visa@brightlinkconsulting.ae</a></div>'

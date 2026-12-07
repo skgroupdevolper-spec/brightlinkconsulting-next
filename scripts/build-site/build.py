@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '246'
+ASSETS_V = '247'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1969,21 +1969,28 @@ GRADS = ['linear-gradient(145deg, #ff5c68, #C4121F)', 'linear-gradient(145deg, #
 
 
 def post_card(p, i=0):
+    """a blog row: text on the left (category, date, author, reading time, title, summary), picture on the right"""
+    from icons import svg as ic
     img = featured(p) or '/blc/img/c010a5cf238c.webp'
     cat = cat_by_id.get((p.get('categories') or [0])[0], {}).get('name', 'Insights')
-    ex = plain(p.get('excerpt'))[:150]
+    full = plain(p.get('excerpt'))
+    ex = full[:160]
     slugs = ' '.join(cat_by_id[c]['slug'] for c in p.get('categories') or [] if c in cat_by_id)
-    return ('<article class="bl-card bl-rv blc-post-card" data-cats="%s" style="border-radius: 30px; background: #fff; border: 1px solid rgba(20,16,18,.07); overflow: hidden; display: flex; flex-direction: column">'
-            '<a href="%s" class="blc-post-img" style="display:block;aspect-ratio: %s; background: %s; position: relative; overflow: hidden"><img src="%s" alt="%s" loading="lazy" class="hx-post" style="display:block;object-fit: cover; width:100%%; height:100%%"><span style="position: absolute; left: 18px; top: 18px; padding: 6px 12px; border-radius: 999px; background: #fff; color: #C4121F; font-size: 12px; font-weight: 800">%s</span></a>'
-            '<div style="padding: 24px; display: flex; flex-direction: column; flex: 1"><span style="font-size: 13px; color: #6B6164; font-weight: 700">%s</span>'
-            '<h3 style="font-family: \'Geist\', sans-serif; font-size: 22px; line-height: 1.2; margin: 8px 0 10px"><a href="%s" style="color:inherit;text-decoration:none">%s</a></h3>'
-            '<p style="color: #6B6164; font-size: 15px; margin: 0 0 18px">%s</p>'
-            '<a href="%s" style="margin-top: auto; font-weight: 800; color: #EB2433; text-decoration: none">Read article →</a></div></article>') % (
-        attr(slugs), attr(p['path']), featured_ratio(p), GRADS[i % 3], attr(img), attr(plain(p['title'])), esc(u(cat)), esc(date_str(p.get('date', ''))), attr(p['path']), esc(plain(p['title'])), esc(ex + ('…' if len(plain(p.get('excerpt'))) > 150 else '')), attr(p['path']))
+    mins = reading_time(p.get('content') or p.get('excerpt') or '')
+    return ('<article class="bl-rv blc-post-card blc-post-row" data-cats="%s">'
+            '<div class="pr-txt"><span class="pr-cat">%s</span>'
+            '<h3 class="pr-t"><a href="%s">%s</a></h3>'
+            '<p class="pr-ex">%s</p>'
+            '<div class="pr-meta"><span>%s%s</span><span>%sBrightlink team</span><span>%s%d min read</span></div>'
+            '<a class="pr-go" href="%s">Read article <i>%s</i></a></div>'
+            '<a href="%s" class="pr-img blc-post-img" tabindex="-1" aria-hidden="true"><img src="%s" alt="" loading="lazy" class="hx-post" style="position:absolute!important;inset:0!important;width:100%%!important;height:100%%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;padding:0!important;filter:none!important"></a></article>') % (
+        attr(slugs), esc(u(cat)), attr(p['path']), esc(plain(p['title'])), esc(ex + ('…' if len(full) > 160 else '')),
+        ic('calendar', 15), esc(date_str(p.get('date', ''))), ic('users', 15), ic('clock', 15), mins,
+        attr(p['path']), ic('arrow', 15), attr(p['path']), attr(img))
 
 
 def cards_grid(items, extra_cls=''):
-    return '<section class="blc-cards-s" style="padding: 90px 4vw 110px; background: #FAF7F5"><div class="blc-post-grid %s" style="max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px">%s</div></section>' % (extra_cls, ''.join(post_card(p, i) for i, p in enumerate(items)))
+    return '<section class="blc-cards-s" style="padding: 90px 4vw 110px; background: #FAF7F5"><div class="blc-post-grid blc-post-list %s" style="max-width: 1240px; margin: 0 auto">%s</div></section>' % (extra_cls, ''.join(post_card(p, i) for i, p in enumerate(items)))
 
 
 # ---------------- content pages ----------------
@@ -2068,14 +2075,15 @@ def build_post(p):
     c0 = cat_by_id.get((p.get('categories') or [0])[0])
     crumb = [('Home', '/'), ('Insights', '/articles/')] + ([(u(c0['name']), c0['path'])] if c0 else []) + [(title, path)]
     img = featured(p)
-    meta_line = '<div class="blc-post-meta"><span>%s</span><span>·</span><span>%d min read</span><span>·</span><span>%s</span></div>' % (esc(date_str(p.get('date', ''))), reading_time(p['content']), esc(authors.get(p.get('author'), 'Brightlink team')))
+    from icons import svg as _ic
+    meta_line = '<div class="blc-post-meta pm-icons"><span>%s%s</span><span>%s%d min read</span><span>%s%s</span></div>' % (_ic('calendar', 15), esc(date_str(p.get('date', ''))), _ic('clock', 15), reading_time(p['content']), _ic('users', 15), esc(authors.get(p.get('author'), 'Brightlink team')))
     top = hero(esc(title), meta_line, crumb, img)
     toc = ''
     if len(ctx.headings) >= 3:
         toc = '<nav class="blc-toc" aria-label="On this page"><b>On this page</b><ol>%s</ol></nav>' % ''.join('<li><a href="#%s">%s</a></li>' % (i, esc(t)) for i, t in ctx.headings[:14])
     article = '<article class="blc-article">%s</article>' % ''.join(sections)
     same = [q for q in posts if q['id'] != p['id'] and set(q.get('categories') or []) & set(p.get('categories') or [])][:3]
-    rel = ('<section class="blc-sec" style="background:#FAF7F5"><div class="blc-wrap"><h2>Related guides</h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px">%s</div></div></section>' % ''.join(post_card(q, i) for i, q in enumerate(same))) if same else ''
+    rel = ('<section class="blc-sec" style="background:#FAF7F5"><div class="blc-wrap"><h2>Related guides</h2><div class="blc-post-list">%s</div></div></section>' % ''.join(post_card(q, i) for i, q in enumerate(same))) if same else ''
     body = '<section class="blc-sec blc-post-s" id="blc-main"><div class="blc-wrap blc-with-side">%s%s</div></section>' % (article, SIDE % toc)
     meta = page_meta(path, title, plain(p.get('excerpt'))[:160])
     meta['ogType'] = meta.get('ogType') or 'article'
