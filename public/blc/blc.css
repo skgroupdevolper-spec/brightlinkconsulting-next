@@ -5716,3 +5716,10 @@ html body.blc-v-services .svt-tabs{top:70px}
 }
 @media (prefers-reduced-motion:reduce){html body.blc-v-services .blc-dgrid.svt>.blc-dcard{opacity:1!important;transition:none!important}}
 @media (min-width:761px){html body.blc-v-services .blc-dgrid.svt>.svt-r{position:relative!important;top:56px}html body.blc-v-services .blc-dgrid.svt{padding-bottom:120px!important}}
+/* v235 services tree: every card stays on its own side, also the last one after filtering */
+html body.blc-v-services .blc-dgrid.svt>.blc-dcard{grid-column:auto!important;width:auto!important;max-width:none!important}
+@media (min-width:761px){
+html body.blc-v-services .blc-dgrid.svt>.blc-dcard.svt-l{grid-column:1!important}
+html body.blc-v-services .blc-dgrid.svt>.blc-dcard.svt-r{grid-column:2!important}
+}
+@media (max-width:760px){html body.blc-v-services .blc-dgrid.svt>.blc-dcard{grid-column:1!important}}
