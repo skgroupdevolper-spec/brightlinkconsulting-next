@@ -5470,3 +5470,47 @@ html[dir=rtl] body .jr-steps .jr-line{left:auto;right:29px}html[dir=rtl] body .j
 html body .jr-k2 .jr-veh{width:14px!important;height:26px!important}
 html body .jr-k1 .jr-veh{width:12px!important;height:24px!important}
 html body .jr-k3 .jr-veh{width:20px!important;height:20px!important}
+/* v224 clean pass: calm shadows, no glows, lighter icons, less colour */
+html body .v2-glow::before{display:none!important}
+html body .bl-page :is(h1,h2,h3,h4,.v2-k,.blc-kicker,.blc-feel){text-shadow:none!important}
+html body.blc .bl-page :is(.blc-card,.blc-col.blc-colcard,.blc-colcard,.tsw-card,.rtl-card,.gt-box,.v2-who-g article,.pk-card,.kt-step,.stp-c,.sh-tiles>div,.ask-btns a,.db-card,.rt-box,.bk-card,.ph-card,.tl-item,.v2-stats .v2-in>div,.gm-br>button,.v2-gl>button.on,.jr-steps li.on button,.rv-card,.vs-c,.kt-faq,.tsw-panel,.gt-top,.kt-panel,.ck-card,.cw-grid>*){box-shadow:0 1px 2px rgba(20,10,12,.04),0 10px 26px -20px rgba(20,10,12,.22)!important}
+html body.blc .bl-page :is(.blc-card,.blc-colcard,.tsw-card,.rtl-card,.gt-box,.v2-who-g article,.pk-card,.stp-c,.sh-tiles>div,.bk-card,.rv-card,.gm-br>button):hover{box-shadow:0 2px 4px rgba(20,10,12,.05),0 16px 32px -20px rgba(20,10,12,.3)!important}
+html body.blc .bl-page :is(.blc-card-ic,.blc-ictile,.jr-n,.gt-n,.gt-ic,.kt-tab i,.sh-tiles i,.rtl-pin i,.gm-br>button i,.v2-gl>button i,.tl-n,.stp-n,.ph-c,.v2-rt li i,.vs-c i,.db-pts i,.gt-h span,.ask-btns i){box-shadow:none!important;filter:none!important}
+html body.blc .bl-page :is(.blc-card-ic,.blc-ictile):not(.on){background:#fbf0f1!important;color:#C4121F!important;border:1px solid #f4dde0!important}
+html body.blc .bl-page :is(.blc-card-ic,.blc-ictile) svg{color:#C4121F!important;stroke:currentColor}
+html body.blc .bl-page .kt-faq :is(.kt-fl,.kt-faq-l,[class*=faq-list]){background:#faf8f8!important}
+html body.blc .bl-page .o3{filter:none!important}
+html body.blc .bl-page .o3 *{box-shadow:none!important}
+html body.blc .bl-page .gtree,html body.blc .bl-page .rtl-card{border-color:#eee7e8!important}
+html body.blc .bl-page .rtl-pin.on i{box-shadow:none!important}
+html body.blc .bl-page .rtl-road .rtl-lane{box-shadow:none!important}
+/* v224 strips: nothing cut at the edges */
+@media (min-width:900px){
+html body .ph-rail{overflow:visible!important;-webkit-mask:none!important;mask:none!important}
+html body .ph-track{width:100%!important;min-width:0!important}
+html body .ph-dot{flex:1 1 0!important;min-width:0!important;max-width:none!important}
+html body .ph-dot span:not(.ph-c),html body .ph-dot b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center;font-size:13px!important;line-height:1.3!important}
+html body .rv-tabs{flex-wrap:wrap!important;overflow:visible!important;scroll-snap-type:none!important;justify-content:flex-start}
+html body .rv-tabs>*{flex:0 0 auto!important}
+}
+html body .rv-tabs>.on,html body .rv-tabs>[aria-selected="true"]{background:#fff!important;border:1px solid #f3c2c7!important;border-left:3px solid #EB2433!important;color:#1d1416!important}
+html body .rv-tabs>.on *,html body .rv-tabs>[aria-selected="true"] *{color:#1d1416!important}
+html body .rv-tabs>.on small,html body .rv-tabs>.on span:last-child,html body .rv-tabs>[aria-selected="true"] small{color:#C4121F!important}
+/* v225 every box gets inner space; leaf boxes drift and sway on scroll */
+html body.blc .bl-page .bx>*:not(.lf-ic){padding:clamp(18px,2.4vw,26px) clamp(18px,2.4vw,28px)!important;box-sizing:border-box!important;overflow:visible!important}
+html body.blc .bl-page .bx>* :is(h3,h4){margin-top:0!important;overflow-wrap:break-word}
+html body.blc .bl-page .bx-leaf{overflow:visible!important}
+html body.blc .bl-page .bx-leaf.bx-in>*{position:relative;transform:translateX(calc((var(--lp,.5) - .5) * (var(--li,0) - 1) * 22px)) rotate(calc((var(--lp,.5) - .5) * (var(--li,0) - 1) * 2.4deg))!important;transition:transform .35s ease-out,box-shadow .3s,border-color .3s!important;border:1px solid #efe5e6!important}
+html body.blc .bl-page .bx-leaf.bx-in>*:nth-child(even){transform:translateX(calc((.5 - var(--lp,.5)) * var(--li,0) * 14px)) rotate(calc((.5 - var(--lp,.5)) * 2deg))!important}
+html body.blc .bl-page .bx-leaf.bx-in>*:hover{transform:translateY(-4px) rotate(-1deg)!important;border-color:#f3b8bd!important}
+html body.blc .bl-page .bx-leaf .lf-ic{position:absolute;right:14px;top:12px;width:26px;height:16px;transform-origin:0 50%;animation:lfSway 4.5s ease-in-out infinite;animation-delay:calc(var(--li,0) * -.7s);pointer-events:none}
+html body.blc .bl-page .bx-leaf .lf-ic svg{width:100%;height:100%;fill:#7fbf8c}
+html body.blc .bl-page .bx-leaf .lf-ic .v{fill:none;stroke:#3d8a50;stroke-width:1.3}
+html body.blc .bl-page .bx-leaf>*:hover .lf-ic{animation-duration:1.4s}
+html[dir=rtl] body.blc .bl-page .bx-leaf .lf-ic{right:auto;left:14px;transform:scaleX(-1)}
+@keyframes lfSway{0%,100%{rotate:-14deg}50%{rotate:12deg}}
+html body.blc .bl-page .bx-leaf>* :is(h3,h4){padding-right:30px}
+@media (prefers-reduced-motion:reduce){html body.blc .bl-page .bx-leaf .lf-ic{animation:none}html body.blc .bl-page .bx-leaf.bx-in>*{transform:none!important}}
+html body.blc .bl-page .bx>*:not(.lf-ic){box-shadow:0 1px 2px rgba(20,10,12,.04),0 10px 26px -20px rgba(20,10,12,.22)!important}
+html body.blc .bl-page .bx-leaf:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media (max-width:700px){html body.blc .bl-page .bx-leaf:has(>:nth-child(4):last-child){grid-template-columns:1fr!important}}

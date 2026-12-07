@@ -788,3 +788,24 @@
   }
   if (document.readyState === 'complete') setTimeout(setup, 200); else addEventListener('load', function () { setTimeout(setup, 200); });
 })();
+/* leaf boxes: each box drifts like a leaf as you scroll (left to right, a little sway), with a small leaf on its corner */
+(function () {
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var LEAF = '<svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12C10 1 26-1 38 12 26 25 10 23 2 12Z"/><path class="v" d="M4 12h30"/></svg>';
+  function setup() {
+    var gs = [].slice.call(document.querySelectorAll('.bx-leaf'));
+    gs.forEach(function (g) {
+      if (g.dataset.lf) return; g.dataset.lf = '1';
+      [].forEach.call(g.children, function (c, i) { if (c.nodeType !== 1 || c.querySelector(':scope > .lf-ic')) return; c.style.setProperty('--li', i); var s = document.createElement('span'); s.className = 'lf-ic'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = LEAF; c.appendChild(s); });
+    });
+    if (RM || !gs.length) return;
+    var q = 0;
+    function up() {
+      q = 0; var vh = innerHeight;
+      gs.forEach(function (g) { var r = g.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return; var p = Math.max(0, Math.min(1, (vh - r.top) / (vh + r.height))); g.style.setProperty('--lp', p.toFixed(3)); });
+    }
+    addEventListener('scroll', function () { if (!q) q = requestAnimationFrame(up); }, { passive: true }); up();
+  }
+  if (document.readyState === 'complete') setTimeout(setup, 300); else addEventListener('load', function () { setTimeout(setup, 300); });
+  document.addEventListener('click', function () { setTimeout(setup, 500); }, true);
+})();
