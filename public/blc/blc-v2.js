@@ -336,7 +336,7 @@
     var gsq = 0; addEventListener('scroll', function () { if (gsq) return; gsq = requestAnimationFrame(function () { gsq = 0; if (!gbox.classList.contains('v2-gscroll')) return; var k = 0; guide.forEach(function (g, j) { if (g.getBoundingClientRect().top < innerHeight * .45) k = j; }); if (k !== curG) show(k); var r = gp.getBoundingClientRect(); gbox.style.setProperty('--gp', Math.max(0, Math.min(1, (innerHeight * .45 - r.top) / Math.max(1, r.height))).toFixed(3)); }); }, { passive: true });
     show(0);
     /* tree and cycle modes: click a node (or use the arrows) to open a topic */
-    var GM = ['scroll', 'tree', 'tree'][V % 3]; gbox.classList.add('gx-' + (Math.floor(hsh / 11) % 5)); if (GM === 'cycle' && (guide.length < 3 || guide.length > 10)) GM = 'tree';
+    var GM = 'scroll'; gbox.classList.add('gx-' + (Math.floor(hsh / 11) % 5)); if (GM === 'cycle' && (guide.length < 3 || guide.length > 10)) GM = 'tree';
     if (GM !== 'scroll' && guide.length > 1) {
       gbox.classList.remove('v2-gscroll'); gbox.classList.add('v2-g' + GM);
       var nG = guide.length, curM = 0;
@@ -869,4 +869,18 @@
   var t = 0; addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(check, 700); }, { passive: true });
   document.addEventListener('click', function () { setTimeout(check, 900); }, true);
   setTimeout(check, 2500); setInterval(check, 3000);
+})();
+/* icons: on a red or dark card the tile turns white with a red icon; on a light card the tile is light with a red icon */
+(function () {
+  function lum(c) { var m = c.match(/[\d.]+/g); if (!m) return null; var a = m[3] !== undefined ? +m[3] : 1; if (a < .5) return null; var f = function (x) { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }; return .2126 * f(+m[0]) + .7152 * f(+m[1]) + .0722 * f(+m[2]); }
+  function bgOf(e) { var x = e; while (x && x !== document.documentElement) { var s = getComputedStyle(x), l = lum(s.backgroundColor); if (l !== null) return l; var bi = s.backgroundImage; if (bi && /gradient/.test(bi)) { var ms = bi.match(/rgba?\([^)]*\)/g); if (ms) { var ls = ms.map(lum).filter(function (v) { return v !== null; }); if (ls.length) return ls.reduce(function (a, b) { return a + b; }, 0) / ls.length; } } x = x.parentElement; } return 1; }
+  function run() {
+    [].forEach.call(document.querySelectorAll('.blc-card-ic,.blc-ictile'), function (t) {
+      var l = bgOf(t.parentElement);
+      t.classList.toggle('ic-dark', l < 0.3); t.classList.toggle('ic-light', l >= 0.3);
+    });
+  }
+  if (document.readyState === 'complete') setTimeout(run, 600); else addEventListener('load', function () { setTimeout(run, 600); });
+  document.addEventListener('click', function () { setTimeout(run, 700); }, true);
+  setInterval(run, 4000);
 })();
