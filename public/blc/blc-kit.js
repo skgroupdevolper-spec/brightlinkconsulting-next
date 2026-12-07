@@ -279,13 +279,13 @@
     if (items.length < 2) return;
     var data = items.map(function (it) { return { q: txt(it.querySelector('summary')), a: (it.querySelector('.blc-acc-b') || it).innerHTML }; });
     var w = d.createElement('div'); w.className = 'kt-faq';
-    w.innerHTML = '<div class="kt-fl"><p class="kt-fh"><span></span>' + data.length + ' questions</p>' + data.map(function (x, i) { return '<button type="button" class="kt-fq" data-i="' + i + '"><i>' + String(i + 1).padStart(2, '0') + '</i>' + esc(x.q) + '</button>'; }).join('') + '</div><div class="kt-fr" aria-live="polite"></div>';
+    w.innerHTML = '<div class="kt-fl"><p class="kt-fh"><span></span>' + data.length + ' questions</p>' + data.map(function (x, i) { return '<button type="button" class="kt-fq" data-i="' + i + '"><i>' + (i + 1) + '</i>' + esc(x.q) + '</button>'; }).join('') + '</div><div class="kt-fr" aria-live="polite"></div>';
     a.parentNode.insertBefore(w, a); a.classList.add('kt-desk-hide');
     var mq = matchMedia('(min-width: 900px)'); var sync = function () { if (mq.matches) a.style.setProperty('display', 'none', 'important'); else a.style.removeProperty('display'); }; sync(); mq.addEventListener ? mq.addEventListener('change', sync) : mq.addListener(sync);
     var qs = [].slice.call(w.querySelectorAll('.kt-fq')), r = w.querySelector('.kt-fr');
     function show(i) {
       qs.forEach(function (q, j) { q.classList.toggle('on', j === i); });
-      r.innerHTML = '<span class="kt-fbig">' + String(i + 1).padStart(2, '0') + '</span><small>Question ' + (i + 1) + ' of ' + data.length + '</small><h3>' + esc(data[i].q) + '</h3><i class="kt-fbar"></i><div class="kt-fa">' + data[i].a + '</div>' +
+      r.innerHTML = '<span class="kt-fbig">' + (i + 1) + '</span><small>Question ' + (i + 1) + ' of ' + data.length + '</small><h3>' + esc(data[i].q) + '</h3><i class="kt-fbar"></i><div class="kt-fa">' + data[i].a + '</div>' +
         '<p class="kt-fmore">Still unsure? <a target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hi Brightlink, a question about ' + title + ': ' + data[i].q) + '">Ask an advisor on WhatsApp</a></p>';
       r.classList.remove('kt-pop'); void r.offsetWidth; r.classList.add('kt-pop');
     }

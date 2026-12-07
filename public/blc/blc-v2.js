@@ -315,7 +315,7 @@
   var seenT = {};
   guide = guide.filter(function (g) { var h = g.querySelector('h2,h3'), t = h ? h.textContent : ''; var key = t.toLowerCase().replace(/[^a-z0-9]+/g, ''); if (key && seenT[key]) { var keep = guide[seenT[key] - 1]; if (keep) { var w = keep.querySelector('.blc-flow') || keep.querySelector('.blc-wrap') || keep; [].slice.call((g.querySelector('.blc-flow') || g.querySelector('.blc-wrap') || g).children).forEach(function (n) { if (n !== h) w.appendChild(n); }); } g.remove(); return false; } if (key) seenT[key] = guide.indexOf(g) + 1; if (/let brightlink|services today|contact (brightlink|us)|need help|apply (now|today)|why choose|^\s*complete guide|get started|start (your|today)/i.test(t)) { g.remove(); return false; } return true; });
   if (guide.length) {
-    gbox = sec('v2-guide', '<div class="v2-head"><div class="v2g-scene" aria-hidden="true"><div class="sc"><i class="pg"></i><i class="pg"></i><i class="pg"></i></div></div><p class="v2-k">Complete guide</p><h2>Everything about <em>' + esc(title) + '</em></h2><p>Scroll through every topic, or jump straight to one from the list.</p></div><div class="v2-gt"><div class="v2-gl" role="tablist"></div><div class="v2-gp"></div></div>');
+    gbox = sec('v2-guide', '<div class="v2-head"><div class="v2g-scene v2g-book" aria-hidden="true"><div class="bk"><i class="bk-l"></i><i class="bk-r"></i><i class="bk-pg p2"></i><i class="bk-pg p1"></i><i class="bk-cv"><b class="f"></b><b class="k"></b></i><i class="bk-sp"></i></div></div><p class="v2-k">Complete guide</p><h2>Everything about <em>' + esc(title) + '</em></h2><p>Scroll through every topic, or jump straight to one from the list.</p></div><div class="v2-gt"><div class="v2-gl" role="tablist"></div><div class="v2-gp"></div></div>');
     var gl = gbox.querySelector('.v2-gl'), gp = gbox.querySelector('.v2-gp'), btns = [];
     guide.forEach(function (g, i) {
       var h = g.querySelector('h2') || g.querySelector('h3'), t = h ? h.textContent.replace(/\s+/g, ' ').trim() : 'More details';
@@ -385,20 +385,65 @@
     /* scroll guides: the topic list turns into a wheel; it rotates as you read and the topic in front changes */
     if (gbox.classList.contains('v2-gscroll') && btns.length >= 3) (function () {
       gbox.classList.add('gw-on'); gl.style.setProperty('--gn', btns.length);
-      var tk = ''; for (var t = 0; t < 36; t++) tk += '<line x1="100" y1="' + (t % 3 ? 10 : 4) + '" x2="100" y2="20" transform="rotate(' + t * 10 + ' 100 100)"/>';
-      var sp = ''; for (var t2 = 0; t2 < 8; t2++) sp += '<line class="sp" x1="100" y1="100" x2="100" y2="34" transform="rotate(' + t2 * 45 + ' 100 100)"/>';
-      var wd = d.createElement('div'); wd.className = 'gw-wheel'; wd.setAttribute('aria-hidden', 'true');
-      wd.innerHTML = '<svg viewBox="0 0 200 200"><circle class="rim" cx="100" cy="100" r="92"/><circle class="in" cx="100" cy="100" r="66"/>' + tk + sp + '<circle class="hub" cx="100" cy="100" r="16"/></svg>';
+      var FLY = {
+        plane: '<path d="M12 2c.9 0 1.5 1.1 1.5 2.6V9l7.5 4.4v2l-7.5-2.3v4.6l2.2 1.7V21L12 20l-3.7 1v-1.6l2.2-1.7v-4.6L3 15.4v-2L10.5 9V4.6C10.5 3.1 11.1 2 12 2z"/>',
+        rocket: '<path d="M12 1.8c2.9 2.2 4.3 5.6 4.3 9.4v4.3l2.2 2.4v2.4l-3.6-1.5h-5.8l-3.6 1.5v-2.4l2.2-2.4v-4.3c0-3.8 1.4-7.2 4.3-9.4z"/><circle cx="12" cy="9.5" r="1.9" fill="#fff"/><path class="fl" d="M10.3 19.6h3.4L12 23.2z"/>',
+        car: '<path d="M8.2 3.5h7.6c1.3 0 2.3 1 2.4 2.3l.6 12.6c.1 1.4-1 2.6-2.4 2.6H7.6c-1.4 0-2.5-1.2-2.4-2.6l.6-12.6c.1-1.3 1.1-2.3 2.4-2.3z"/><path d="M8.6 7.6h6.8l-.8 3.2H9.4zM9.2 15.4h5.6l.7 2.4H8.5z" fill="#fff" opacity=".9"/><rect x="3.6" y="6" width="1.6" height="3.4" rx=".8"/><rect x="18.8" y="6" width="1.6" height="3.4" rx=".8"/><rect x="3.6" y="14.5" width="1.6" height="3.4" rx=".8"/><rect x="18.8" y="14.5" width="1.6" height="3.4" rx=".8"/>',
+        paper: '<path d="M12 1.5l8.5 19.5-8.5-4.2L3.5 21z"/><path d="M12 1.5v15.3" stroke="#fff" stroke-width="1.1" fill="none" opacity=".8"/>',
+        heli: '<rect x="1.5" y="7.6" width="21" height="1.4" rx=".7"/><ellipse cx="12" cy="11.5" rx="4" ry="5.2"/><rect x="11.2" y="15.5" width="1.6" height="7" rx=".8"/><rect x="9" y="21" width="6" height="1.4" rx=".7"/><circle cx="12" cy="8.3" r="1.3" fill="#fff"/>',
+        boat: '<path d="M12 1.8c2.6 2.6 4 6.2 4 10.4v8.2c0 1-.8 1.8-1.8 1.8H9.8c-1 0-1.8-.8-1.8-1.8v-8.2c0-4.2 1.4-7.8 4-10.4z"/><rect x="10" y="10" width="4" height="5" rx="1" fill="#fff" opacity=".9"/>'
+      };
+      var path = location.pathname, ks = /golden-visa/.test(path) ? ['plane', 'paper', 'heli', 'plane'] : /business-setup|company|licen/.test(path) ? ['rocket', 'car', 'plane', 'rocket'] : ['car', 'paper', 'boat', 'rocket', 'heli', 'plane'];
+      /* about half the pages keep the turning wheel; the others get a vehicle that flies between topics */
+      var kind = (hsh >>> 4) % 2 === 0 ? 'wheel' : ks[(hsh >>> 6) % ks.length];
+      gbox.classList.add('gwk-' + kind);
+      var wd = d.createElement('div'); wd.setAttribute('aria-hidden', 'true');
+      if (kind === 'wheel') {
+        var tk = ''; for (var t = 0; t < 36; t++) tk += '<line x1="100" y1="' + (t % 3 ? 10 : 4) + '" x2="100" y2="20" transform="rotate(' + t * 10 + ' 100 100)"/>';
+        var sp = ''; for (var t2 = 0; t2 < 8; t2++) sp += '<line class="sp" x1="100" y1="100" x2="100" y2="34" transform="rotate(' + t2 * 45 + ' 100 100)"/>';
+        wd.className = 'gw-wheel';
+        wd.innerHTML = '<svg viewBox="0 0 200 200"><circle class="rim" cx="100" cy="100" r="92"/><circle class="in" cx="100" cy="100" r="66"/>' + tk + sp + '<circle class="hub" cx="100" cy="100" r="16"/></svg><span class="gw-veh"></span>';
+      } else {
+        wd.className = 'gw-wheel gw-fly';
+        wd.innerHTML = '<span class="gw-trk"></span><span class="gw-veh"><svg viewBox="0 0 24 24">' + FLY[kind] + '</svg><i class="gw-trail"></i></span>';
+      }
       var cnt = d.createElement('div'); cnt.className = 'gw-count'; cnt.setAttribute('aria-hidden', 'true');
-      gl.insertBefore(wd, gl.firstChild); gl.appendChild(cnt);
+      var nv = d.createElement('div'); nv.className = 'gw-nav';
+      nv.innerHTML = '<button type="button" class="gw-prev" aria-label="Previous topic"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button type="button" class="gw-next" aria-label="Next topic"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>';
+      gl.insertBefore(wd, gl.firstChild); gl.appendChild(cnt); gl.appendChild(nv);
+      var veh = wd.querySelector('.gw-veh');
+      function cur() { var a = 0; btns.forEach(function (x, j) { if (x.classList.contains('on')) a = j; }); return a; }
+      nv.addEventListener('click', function (e) {
+        var bt = e.target.closest('button'); if (!bt) return; e.preventDefault(); e.stopPropagation();
+        var a = cur() + (bt.classList.contains('gw-next') ? 1 : -1); if (a < 0 || a >= btns.length) return;
+        btns[a].click();
+      });
       var la = -1;
       function upd() {
-        var a = 0; btns.forEach(function (x, j) { if (x.classList.contains('on')) a = j; });
-        if (a === la) return; la = a;
+        var a = cur();
+        nv.querySelector('.gw-prev').disabled = a === 0; nv.querySelector('.gw-next').disabled = a === btns.length - 1;
+        if (a === la) return;
+        var dir = la < 0 ? 0 : (a > la ? 1 : -1); la = a;
         gl.style.setProperty('--a', a);
-        btns.forEach(function (x, j) { var o = j - a; x.style.setProperty('--o', o); x.style.setProperty('--ao', Math.abs(o)); x.setAttribute('data-far', Math.abs(o) > 2 ? '1' : '0'); });
+        btns.forEach(function (x, j) { var o = j - a; x.style.setProperty('--o', o); x.style.setProperty('--ao', Math.abs(o)); x.setAttribute('data-far', Math.abs(o) > 2 ? '1' : '0'); x.classList.remove('gw-knock'); });
         cnt.innerHTML = '<b>' + String(a + 1).padStart(2, '0') + '</b><span>/ ' + String(btns.length).padStart(2, '0') + '</span>';
+        if (dir) {
+          /* the vehicle comes from the topic it left and lands on the new one, then taps it */
+          veh.classList.remove('go'); veh.style.setProperty('--from', (-dir * 74) + 'px'); veh.style.setProperty('--rot', dir > 0 ? '180deg' : '0deg');
+          void veh.offsetWidth; veh.classList.add('go');
+          var btn = btns[a]; setTimeout(function () { btn.classList.add('gw-knock'); setTimeout(function () { btn.classList.remove('gw-knock'); }, 520); }, 720);
+        }
       }
+      /* while reading, the vehicle drifts a little with the scroll and points the way you are going */
+      var ly = scrollY, rt = 0;
+      addEventListener('scroll', function () {
+        var dy = scrollY - ly; ly = scrollY; if (!dy) return;
+        veh.style.setProperty('--bob', Math.max(-10, Math.min(10, dy * .35)) + 'px');
+        var gr = gbox.getBoundingClientRect(); if (gr.top < innerHeight && gr.bottom > 0) gl.style.setProperty('--sp', ((scrollY * .12) % 360).toFixed(1) + 'deg');
+        if (!veh.classList.contains('go')) veh.style.setProperty('--rot', dy > 0 ? '180deg' : '0deg');
+        clearTimeout(rt); rt = setTimeout(function () { veh.style.setProperty('--bob', '0px'); }, 260);
+      }, { passive: true });
+      veh.addEventListener('animationend', function () { veh.classList.remove('go'); });
       new MutationObserver(upd).observe(gl, { subtree: true, attributes: true, attributeFilter: ['class'] }); upd();
     })();
     d.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('.tc a'); if (!a) return; var tgt = d.getElementById(a.getAttribute('href').slice(1)); if (!tgt) return; guide.forEach(function (g, j) { if (g.contains(tgt)) show(j); }); }, true);
@@ -883,4 +928,56 @@
   if (document.readyState === 'complete') setTimeout(run, 600); else addEventListener('load', function () { setTimeout(run, 600); });
   document.addEventListener('click', function () { setTimeout(run, 700); }, true);
   setInterval(run, 4000);
+})();
+/* v241 reveal safety: anything still hidden once on screen is shown */
+(function () {
+  function sweep() {
+    var vh = window.innerHeight || 800;
+    [].forEach.call(document.querySelectorAll('.blc-anim:not(.blc-in)'), function (e) {
+      var r = e.getBoundingClientRect();
+      if (r.height && r.top < vh * 0.92 && r.bottom > 0) e.classList.add('blc-in');
+    });
+  }
+  var t; window.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(sweep, 250); }, { passive: true });
+  setInterval(sweep, 1500); window.addEventListener('load', sweep);
+})();
+
+/* stacked short headings with a button under them become one compact strip */
+(function () {
+function wsRun() {
+  [].forEach.call(document.querySelectorAll('h3.blc-subhead'), function (h) {
+    if (h.closest('.ws-bar') || (h.previousElementSibling && h.previousElementSibling.matches('h3.blc-subhead'))) return;
+    var grp = [h], n = h.nextElementSibling; while (n && n.matches('h3.blc-subhead')) { grp.push(n); n = n.nextElementSibling; }
+    if (grp.length < 2 && !(n && n.matches('.blc-btns'))) return;
+    var bar = document.createElement('div'); bar.className = 'ws-bar';
+    var ul = document.createElement('ul'); ul.className = 'ws-chips';
+    grp.forEach(function (x) { var li = document.createElement('li'); li.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span></span>'; li.querySelector('span').textContent = x.textContent.trim(); ul.appendChild(li); });
+    h.parentNode.insertBefore(bar, h); bar.appendChild(ul);
+    if (n && n.matches('.blc-btns')) bar.appendChild(n);
+    grp.forEach(function (x) { x.remove(); });
+  });
+}
+if (document.readyState === 'complete') setTimeout(wsRun, 1200); else addEventListener('load', function () { setTimeout(wsRun, 1200); });
+})();
+/* dark text on a dark box turns white (headings, bold text, list text) */
+(function () {
+  function rgb(c) { var m = (c || '').match(/[\d.]+/g); if (!m) return null; return { r: +m[0], g: +m[1], b: +m[2], a: m[3] === undefined ? 1 : +m[3] }; }
+  function L(o) { return (0.2126 * o.r + 0.7152 * o.g + 0.0722 * o.b) / 255; }
+  function bg(e) {
+    for (var x = e; x && x !== document.documentElement; x = x.parentElement) {
+      var s = getComputedStyle(x), c = rgb(s.backgroundColor);
+      if (c && c.a > .55) return L(c);
+      if (/gradient/.test(s.backgroundImage)) { var ms = s.backgroundImage.match(/rgba?\([^)]*\)/g); if (ms) { var v = ms.map(rgb).filter(function (o) { return o && o.a > .55; }); if (v.length) return v.reduce(function (a, o) { return a + L(o); }, 0) / v.length; } }
+    }
+    return 1;
+  }
+  function run() {
+    [].forEach.call(document.querySelectorAll('.bl-page h1,.bl-page h2,.bl-page h3,.bl-page h4,.bl-page strong,.bl-page b,.bl-page p,.bl-page li'), function (e) {
+      if (!e.offsetParent || e.closest('.tx-on-dark') && e.closest('.tx-on-dark') !== e) return;
+      var c = rgb(getComputedStyle(e).color); if (!c) return;
+      if (L(c) < .3 && bg(e) < .2) e.classList.add('tx-on-dark');
+    });
+  }
+  if (document.readyState === 'complete') setTimeout(run, 900); else addEventListener('load', function () { setTimeout(run, 900); });
+  setInterval(run, 5000);
 })();
