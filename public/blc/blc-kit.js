@@ -142,6 +142,36 @@
     });
   })();
 
+  /* real timelines: the steps sit along a road (a car drives as you scroll) or a metro line (a train moves station to station) */
+  function mkReal(g, data, kind) {
+    var n = data.length;
+    var CAR = '<svg viewBox="0 0 64 32" aria-hidden="true"><path class="cb" d="M6 22v-6l6-2 8-8h20l10 8 8 2v6z"/><path class="cw" d="M22 8h8v7H16zM34 8h6l7 7H34z"/><circle class="tr" cx="18" cy="23" r="6"/><circle class="tr" cx="48" cy="23" r="6"/><circle class="hb" cx="18" cy="23" r="2.2"/><circle class="hb" cx="48" cy="23" r="2.2"/><rect class="hl" x="56" y="16" width="5" height="3" rx="1.5"/></svg>';
+    var TRAIN = '<svg viewBox="0 0 72 28" aria-hidden="true"><rect class="cb" x="2" y="3" width="66" height="20" rx="10"/><rect class="cw" x="10" y="7" width="10" height="8" rx="2"/><rect class="cw" x="24" y="7" width="10" height="8" rx="2"/><rect class="cw" x="38" y="7" width="10" height="8" rx="2"/><path class="cw" d="M52 7h7a6 6 0 0 1 5 5v3H52z"/><rect class="hl" x="8" y="18" width="56" height="2" rx="1"/></svg>';
+    var w = d.createElement('div'); w.className = 'rtl rtl-' + kind; w.style.setProperty('--n', n);
+    var h = '<div class="rtl-g">';
+    h += '<div class="rtl-track" aria-hidden="true" style="grid-column:1 / span ' + n + '"><span class="rtl-lane"></span><span class="rtl-done"></span><span class="rtl-veh">' + (kind === 'road' ? CAR : TRAIN) + '</span>' + (kind === 'road' ? '<span class="rtl-flag">' + ic('check', 14) + '</span>' : '') + '</div>';
+    data.forEach(function (st, i) {
+      var up = kind === 'road' && i % 2 === 0;
+      h += '<span class="rtl-pin" style="--i:' + i + ';grid-column:' + (i + 1) + '"><i>' + (i + 1) + '</i></span>' +
+        '<div class="rtl-card' + (up ? ' rtl-up' : '') + '" style="--i:' + i + ';grid-column:' + (i + 1) + '"><b>' + esc(st.t) + '</b><div class="rtl-t">' + st.h + '</div></div>';
+    });
+    h += '</div>';
+    w.innerHTML = h;
+    g.parentNode.insertBefore(w, g); g.classList.add('kt-hidden'); g.style.setProperty('display', 'none', 'important');
+    var pins = w.querySelectorAll('.rtl-pin'), cards = w.querySelectorAll('.rtl-card'), q = 0;
+    function up() {
+      q = 0; var r = w.getBoundingClientRect(); if (!r.height) return;
+      var vert = innerWidth <= 860, vh = innerHeight;
+      var p = vert ? (vh * .7 - r.top) / Math.max(1, r.height) : (vh * .85 - r.top) / (vh * .55);
+      p = Math.max(0, Math.min(1, p)); w.style.setProperty('--p', p.toFixed(4));
+      var at = p * (n - 1) + .35;
+      [].forEach.call(pins, function (x, i) { x.classList.toggle('on', i <= at); });
+      [].forEach.call(cards, function (x, i) { x.classList.toggle('on', i <= at + .4); x.classList.toggle('now', i === Math.min(n - 1, Math.floor(at))); });
+      w.classList.toggle('rtl-end', p > .98);
+    }
+    addEventListener('scroll', function () { if (!q) q = requestAnimationFrame(up); }, { passive: true }); addEventListener('resize', up); up();
+  }
+
   /* ---------- 2. process: an interactive stepper ---------- */
   [].forEach.call(d.querySelectorAll('.blc-steps-grid'), function (g) {
     var steps = [].filter.call(g.children, function (c) { return c.classList.contains('blc-step'); });
@@ -150,6 +180,10 @@
     for (var k = 0; prev && k < 4; k++, prev = prev.previousElementSibling) { if (/^(H2|H3|H4|H5|H6)$/.test(prev.tagName) || prev.querySelector && prev.querySelector('h2,h3')) { lab = txt(prev); break; } }
     if (/document|require|need|checklist|paper/i.test(lab)) return;
     var data = steps.map(function (s) { var h = s.querySelector('h3,h4'); var body = s.cloneNode(true); [].forEach.call(body.querySelectorAll('.blc-card-n,h3,h4,.blc-card-ic,.m3-glare'), function (x) { x.remove(); }); [].forEach.call(body.querySelectorAll('*'), function (x) { x.classList.remove('blc-anim', 'blc-in', 'm3', 'm3-in'); }); return { t: txt(h), h: body.innerHTML }; });
+    // some pages: a real timeline instead of the stepper (a road with a car, or a metro line with a train)
+    var ph = 0; for (var q1 = 0; q1 < path.length; q1++) ph = (ph * 31 + path.charCodeAt(q1)) >>> 0;
+    var RT = ['road', 'metro', ''][(ph >> 2) % 3];
+    if (RT && data.length <= 8) { mkReal(g, data, RT); return; }
     var w = d.createElement('div'); w.className = 'kt-steps' + (data.length > 5 ? ' kt-steps-v' : '');
     w.innerHTML = '<div class="kt-tabs" role="tablist">' + data.map(function (s, i) { return '<button type="button" role="tab" class="kt-tab" data-i="' + i + '"><i>' + (i + 1) + '</i><span><small>Step ' + (i + 1) + '</small>' + esc(s.t) + '</span></button>'; }).join('') +
       '<span class="kt-line"><b></b></span></div><div class="kt-panel" role="tabpanel"></div>';
