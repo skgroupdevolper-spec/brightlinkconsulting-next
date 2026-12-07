@@ -5753,3 +5753,6 @@ html body.blc .bl-page :is(.blc-card-ic,.blc-ictile).ic-light{background:#fbf0f1
 html body.blc .bl-page :is(.blc-card-ic,.blc-ictile).ic-light svg,html body.blc .bl-page :is(.blc-card-ic,.blc-ictile).ic-light svg :is(path,rect,circle,line,polyline,polygon,ellipse,g){color:#C4121F!important;stroke:#C4121F!important}
 html body.blc .bl-page :is(.blc-deck,.blc-stack,.kt-band,.v2-risk,section,div) :is(.blc-card-ic,.blc-ictile).ic-dark.ic-dark{background:#fff!important;border:1px solid rgba(255,255,255,.9)!important}
 html body.blc .bl-page :is(.blc-deck,.blc-stack,.kt-band,.v2-risk,section,div) :is(.blc-card-ic,.blc-ictile).ic-dark.ic-dark svg,html body.blc .bl-page :is(.blc-deck,.blc-stack,.kt-band,.v2-risk,section,div) :is(.blc-card-ic,.blc-ictile).ic-dark.ic-dark svg :is(path,rect,circle,line,polyline,polygon,ellipse,g){color:#C4121F!important;stroke:#C4121F!important}
+/* v240 phone edge fixes */
+@media (max-width:760px){html body .rtree .rt-root{width:80px;margin-left:-40px}}
+@media (max-width:600px){html body.blc .bl-page .v2-guide .blc-deck{overflow-x:clip;overflow-y:visible;padding-inline:6px}}
