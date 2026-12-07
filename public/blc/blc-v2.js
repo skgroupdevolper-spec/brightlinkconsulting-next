@@ -1080,7 +1080,9 @@ if (document.readyState === 'complete') setTimeout(wsRun, 1200); else addEventLi
     var k = 0;
     secs.forEach(function (s, i) {
       if (i === 0) return;
-      var st = getComputedStyle(s), c = rgb(st.backgroundColor), lightBg = (!c || c.a < .2 || (c.r > 240 && c.g > 232 && c.b > 232)) && !/url\(/.test(st.backgroundImage);
+      var st = getComputedStyle(s), c = rgb(st.backgroundColor), tc = rgb(st.color), h2 = s.querySelector('h2'), hc = h2 ? rgb(getComputedStyle(h2).color) : null;
+      var lightText = function (x) { return x && x.r > 200 && x.g > 200 && x.b > 200; };
+      var lightBg = (!c || c.a < .2 || (c.r > 240 && c.g > 232 && c.b > 232)) && !/url\(|gradient/.test(st.backgroundImage) && !lightText(tc) && !lightText(hc);
       if (!lightBg || s.matches('.v2-stats,.blc-ctasec,[class*=cta],.nt-sec')) { k = 0; return; }
       s.classList.toggle('sec-tint', k % 2 === 1); s.classList.add('sec-alt'); k++;
     });

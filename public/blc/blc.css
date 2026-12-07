@@ -6078,3 +6078,28 @@ html body.blc-content .blc-article :is(h2,h3)::before{display:none!important}
 html body.blc-content .blc-article :is(h2,h3) mark{background:none!important;color:inherit!important;-webkit-text-fill-color:currentColor!important;padding:0!important}
 html body .blc-post-row .pr-img img.hx-post{max-width:none!important;min-width:100%!important;left:0!important;right:0!important;transform-origin:center}
 html body .blc-post-row .pr-img img.hx-post,html body .blc-post-row .pr-img img{height:100%!important;max-height:none!important;min-height:100%!important;object-fit:cover!important;aspect-ratio:auto!important;border-radius:0!important}html body .blc-post-row .pr-img{aspect-ratio:auto;min-height:100%}@media (max-width:560px){html body .blc-post-row .pr-img{aspect-ratio:16/9;min-height:0}}
+html body .blc-post-row .pr-img{background:#efe6e8!important}html body .blc-post-row:hover .pr-img img.pr-bg{transform:none!important}
+/* ===== v248 audit fixes ===== */
+/* guide next-step band: real padding, softer corners so text never touches the edge */
+html body.blc .bl-page aside.kt-next{border-radius:26px!important;padding:26px 28px!important;gap:20px 28px!important}
+@media (max-width:700px){html body.blc .bl-page aside.kt-next{padding:22px 18px!important}}
+/* article headings: underline sits under the heading */
+html body.blc-content .blc-article :is(h2,h3){flex-wrap:wrap!important}
+html body.blc-content .blc-article :is(h2,h3)::after{flex-basis:100%!important;order:99}
+/* home banner picture fills the whole banner */
+/* hero: no floating square behind the title */
+html body.blc .sh-3d .f-disc,html body.blc .sh-3d .f-dot{display:none!important}
+/* calculator header: rounded corners and full title */
+html body.blc .sh-hero .sh-form.sh-hascalc{border-radius:26px!important;overflow:hidden!important;clip-path:inset(0 round 26px)}
+html body.blc .sh-ch{flex-wrap:wrap;row-gap:8px}
+html body.blc .sh-ch>b{white-space:normal!important;overflow:visible!important;font-size:16.5px!important;min-width:140px}
+html body.blc .sh-cb{order:3;margin-left:54px}
+/* tabs with long names wrap instead of being cut */
+html body.blc .bl-page .tsw button b,html body.blc .bl-page .tsw-tree button b{white-space:normal!important;-webkit-line-clamp:unset!important;display:block!important;overflow:visible!important;text-overflow:clip!important}
+html body .ph-banner>img{width:100%!important;max-width:none!important;height:100%!important;object-fit:cover!important;object-position:60% 40%!important}
+html body .bl-page .ph-banner>img:not(#a):not(#b):not(#c){width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;object-fit:cover!important;object-position:60% 40%!important}
+html body .bl-page .blc-post-row .pr-img img:not(#a):not(#b):not(#c){width:100%!important;max-width:none!important;height:100%!important;max-height:none!important}
+html body .bl-page .blc-post-row .pr-img img.pr-bg:not(#a):not(#b):not(#c){object-fit:cover!important;width:calc(100% + 24px)!important;height:calc(100% + 24px)!important}
+html body .bl-page .blc-post-row>a.pr-img:not(#a):not(#b){width:auto!important;max-width:none!important;min-width:0!important;height:auto!important;aspect-ratio:auto!important;margin:0!important;grid-column:2;grid-row:1;align-self:stretch}
+html body .bl-page .blc-post-row{grid-template-columns:minmax(0,1fr) 220px!important}
+@media (max-width:560px){html body .bl-page .blc-post-row{grid-template-columns:1fr!important}html body .bl-page .blc-post-row>a.pr-img:not(#a):not(#b){grid-column:1;grid-row:1;aspect-ratio:16/9!important}}

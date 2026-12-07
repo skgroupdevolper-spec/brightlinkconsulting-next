@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '247'
+ASSETS_V = '249'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1983,10 +1983,10 @@ def post_card(p, i=0):
             '<p class="pr-ex">%s</p>'
             '<div class="pr-meta"><span>%s%s</span><span>%sBrightlink team</span><span>%s%d min read</span></div>'
             '<a class="pr-go" href="%s">Read article <i>%s</i></a></div>'
-            '<a href="%s" class="pr-img blc-post-img" tabindex="-1" aria-hidden="true"><img src="%s" alt="" loading="lazy" class="hx-post" style="position:absolute!important;inset:0!important;width:100%%!important;height:100%%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;padding:0!important;filter:none!important"></a></article>') % (
+            '<a href="%s" class="pr-img blc-post-img" tabindex="-1" aria-hidden="true"><img src="%s" alt="" loading="lazy" class="pr-bg" style="position:absolute!important;inset:-12px!important;width:calc(100%% + 24px)!important;height:calc(100%% + 24px)!important;max-width:none!important;max-height:none!important;object-fit:cover!important;filter:blur(14px) saturate(1.1)!important;opacity:.55"><img src="%s" alt="" loading="lazy" class="pr-main" style="position:absolute!important;inset:0!important;width:100%%!important;height:100%%!important;max-width:none!important;max-height:none!important;transform:none!important;object-fit:contain!important;padding:0!important;filter:none!important"></a></article>') % (
         attr(slugs), esc(u(cat)), attr(p['path']), esc(plain(p['title'])), esc(ex + ('…' if len(full) > 160 else '')),
         ic('calendar', 15), esc(date_str(p.get('date', ''))), ic('users', 15), ic('clock', 15), mins,
-        attr(p['path']), ic('arrow', 15), attr(p['path']), attr(img))
+        attr(p['path']), ic('arrow', 15), attr(p['path']), attr(img), attr(img))
 
 
 def cards_grid(items, extra_cls=''):
