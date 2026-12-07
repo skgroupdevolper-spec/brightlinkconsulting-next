@@ -939,7 +939,7 @@
     });
   }
   var t; window.addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(sweep, 250); }, { passive: true });
-  setInterval(sweep, 1500); window.addEventListener('load', sweep);
+  setInterval(sweep, 700); window.addEventListener('load', sweep);
 })();
 
 /* stacked short headings with a button under them become one compact strip */

@@ -5841,3 +5841,6 @@ html body.blc .bl-page .ws-bar{opacity:1!important;transform:none!important}
 /* label + value pairs keep a gap (e.g. "Sunday  Closed") */
 html body.blc .bl-page li>span+:is(b,strong){margin-left:.45em}
 html body.blc .bl-page .wire-tree li:has(>span+b){display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+/* route tree boxes are only as tall as their content */
+html body.blc .bl-page .rtree>.rt-box,html body.blc .bl-page .rtree>:is(.rt-l,.rt-r){align-self:start!important;height:auto!important}
+html body.blc .bl-page :is(.blc-cards,.blc-cols)>.rt-box{align-self:start!important}
