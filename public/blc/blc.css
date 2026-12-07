@@ -5000,3 +5000,24 @@ html body.blc .bl-page .rtree>.rt-box>*{position:relative;max-width:100%;grid-co
 html body.blc .bl-page .rtree>.rt-box .blc-card-ic,html body.blc .bl-page .rtree>.rt-box .blc-ictile{margin:0 0 12px!important;position:static!important}
 html body.blc .bl-page .rtree>.rt-box h3,html body.blc .bl-page .rtree>.rt-box h4{font-size:19px!important;line-height:1.25!important;margin:0 0 8px!important}
 html body.blc .bl-page .rtree>.rt-box .rt-leaf,html body.blc .bl-page .rtree>.rt-box .rt-br{position:absolute!important}
+/* ===================== v209: stats readable, images sized, hover everywhere ===================== */
+html body:not(.v2s-3) .v2-stats .v2-in>div{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)!important;box-shadow:none!important}
+html body:not(.v2s-3) .v2-stats .v2-in>div b{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body:not(.v2s-3) .v2-stats .v2-in>div span{color:rgba(255,255,255,.72)!important;-webkit-text-fill-color:rgba(255,255,255,.72)!important}
+html body:not(.v2s-3) .v2-stats .v2-in>div i{background:rgba(235,36,51,.22)!important;border-color:rgba(255,90,103,.3)!important;color:#ff8a94!important}
+html body.v2s-3 .v2-stats .v2-in>div b{color:#141012!important;-webkit-text-fill-color:#141012!important}
+/* images: sensible size, gentle zoom on hover */
+html body.v2-on .bl-page .blc-sec img:not(.o3 img):not([class*=logo]):not([class*=icon]),html body.v2-on .bl-page .v2-gp img{max-height:380px!important;width:100%;object-fit:cover;border-radius:20px;transition:transform .7s cubic-bezier(.16,1,.3,1),filter .5s}
+html body.v2-on .bl-page figure,html body.v2-on .bl-page .blc-img,html body.v2-on .bl-page .blc-media{overflow:hidden;border-radius:20px;max-height:380px}
+html body.v2-on .bl-page figure:hover img,html body.v2-on .bl-page .blc-img:hover img,html body.v2-on .bl-page .blc-media:hover img{transform:scale(1.05);filter:saturate(1.1)}
+/* text links and headings react on hover */
+html body.v2-on .bl-page :is(h2,h3,h4){transition:color .3s}
+html body.v2-on .bl-page :is(.blc-card,.rt-box,.bk-card,.tsw-panel,.stp-c,.v2-pane ul>li):hover :is(h3,h4){color:#C4121F}
+html body.v2-on .bl-page ul>li{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
+html body.v2-on .bl-page ul:is(.wire-tree,.leaf-list,.blc-list,.blc-check)>li:hover{transform:translateX(6px);border-color:#f3b8bd!important;box-shadow:0 18px 32px -24px rgba(235,36,51,.45)!important}
+html body.v2-on .bl-page p a:not([class]){background:linear-gradient(#EB2433,#EB2433) 0 100%/0 2px no-repeat;transition:background-size .35s}
+html body.v2-on .bl-page p a:not([class]):hover{background-size:100% 2px}
+html body .blc-subhead::before,html body h3.blc-subhead::before,html body .blc-subhead.v2-ph::before{content:none!important;display:none!important}
+html body .blc-subhead{padding-left:0!important;text-indent:0!important}
+html body .v2-auth .v2-marq span,html body .v2-auth [class*=marq] span{background:#fff!important;color:#141012!important;-webkit-text-fill-color:#141012!important;border-color:#f1e3e5!important}
+html body .v2-auth .v2-marq span svg{color:#EB2433!important}
