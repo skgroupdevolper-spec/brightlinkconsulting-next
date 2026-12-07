@@ -187,6 +187,7 @@
     addEventListener('scroll', function () { if (!q) q = requestAnimationFrame(up); }, { passive: true }); addEventListener('resize', up); up();
   }
 
+  window.blcReal = mkReal;
   /* ---------- 2. process: an interactive stepper ---------- */
   [].forEach.call(d.querySelectorAll('.blc-steps-grid'), function (g) {
     var steps = [].filter.call(g.children, function (c) { return c.classList.contains('blc-step'); });
@@ -197,8 +198,8 @@
     var data = steps.map(function (s) { var h = s.querySelector('h3,h4'); var body = s.cloneNode(true); [].forEach.call(body.querySelectorAll('.blc-card-n,h3,h4,.blc-card-ic,.m3-glare'), function (x) { x.remove(); }); [].forEach.call(body.querySelectorAll('*'), function (x) { x.classList.remove('blc-anim', 'blc-in', 'm3', 'm3-in'); }); return { t: txt(h), h: body.innerHTML }; });
     // some pages: a real timeline instead of the stepper (a road with a car, or a metro line with a train)
     var ph = 0; for (var q1 = 0; q1 < path.length; q1++) ph = (ph * 31 + path.charCodeAt(q1)) >>> 0;
-    var RT = ['road', 'metro', ''][(ph >> 2) % 3];
-    if (RT && data.length <= 8) { mkReal(g, data, RT); return; }
+    var RT = ['road', 'metro'][(ph >> 2) % 2];
+    if (data.length <= 10) { mkReal(g, data, RT); return; }
     var w = d.createElement('div'); w.className = 'kt-steps' + (data.length > 5 ? ' kt-steps-v' : '');
     w.innerHTML = '<div class="kt-tabs" role="tablist">' + data.map(function (s, i) { return '<button type="button" role="tab" class="kt-tab" data-i="' + i + '"><i>' + (i + 1) + '</i><span><small>Step ' + (i + 1) + '</small>' + esc(s.t) + '</span></button>'; }).join('') +
       '<span class="kt-line"><b></b></span></div><div class="kt-panel" role="tabpanel"></div>';

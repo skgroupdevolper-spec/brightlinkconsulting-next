@@ -598,6 +598,11 @@
   [].slice.call(page.querySelectorAll('.tl-list')).forEach(function (tl) {
     var items = [].slice.call(tl.children).filter(function (c) { return c.classList.contains('tl-item'); }), n = items.length;
     if (n < 3) return;
+    // live timeline (road or metro) when the kit offers it
+    if (window.blcReal && n <= 10 && !tl.closest('.rtl')) {
+      var dat = items.map(function (it, i) { var b0 = (it.querySelector('.tl-b') || it).cloneNode(true); var h = b0.querySelector('h3,h4,h5'); if (h) h.remove(); [].forEach.call(b0.querySelectorAll('.tl-n'), function (x) { x.remove(); }); return { t: stTitle(it, i), h: b0.innerHTML }; });
+      window.blcReal(tl, dat, ['road', 'metro'][(hsh >> 3) % 2]); return;
+    }
     if (PM === 'zig') { tl.classList.add('tl-zig'); return; }
     if (PM === 'vert') return;
     var titles = items.map(stTitle), bodies = items.map(function (it) { var b0 = it.querySelector('.tl-b') || it; var h = b0.querySelector('h3,h4,h5'); if (h && h.parentNode === b0) h.remove(); return b0; });
@@ -750,4 +755,31 @@
   function all() { [].forEach.call(document.querySelectorAll('.bl-page img'), function (im) { if (im.complete) fit(im); else im.addEventListener('load', function () { fit(im); }, { once: true }); }); }
   if (document.readyState === 'complete') setTimeout(all, 300); else addEventListener('load', function () { setTimeout(all, 300); });
   document.addEventListener('click', function () { setTimeout(all, 500); }, true);
+})();
+/* journey steps: a small road runs through the steps and a car drives to the step in focus */
+(function () {
+  var CAR = '<svg viewBox="0 0 64 32" aria-hidden="true"><path fill="#EB2433" d="M6 22v-6l6-2 8-8h20l10 8 8 2v6z"/><path fill="#d9ecff" d="M22 8h8v7H16zM34 8h6l7 7H34z"/><circle fill="#141012" cx="18" cy="23" r="6"/><circle fill="#141012" cx="48" cy="23" r="6"/><circle fill="#c9c2c4" cx="18" cy="23" r="2"/><circle fill="#c9c2c4" cx="48" cy="23" r="2"/><rect fill="#ffd36b" x="56" y="16" width="5" height="3" rx="1.5"/></svg>';
+  function setup() {
+    [].forEach.call(document.querySelectorAll('.jr-steps'), function (ol) {
+      if (ol.querySelector('.jr-road')) return;
+      ol.classList.add('jr-live');
+      var road = document.createElement('span'); road.className = 'jr-road'; road.setAttribute('aria-hidden', 'true');
+      var car = document.createElement('span'); car.className = 'jr-car'; car.setAttribute('aria-hidden', 'true'); car.innerHTML = CAR;
+      ol.insertBefore(road, ol.firstChild); ol.appendChild(car);
+      var last = -1;
+      function place() {
+        var lis = [].slice.call(ol.querySelectorAll(':scope > li')); if (!lis.length) return;
+        var a = 0; lis.forEach(function (l, i) { if (l.classList.contains('on')) a = i; });
+        var o = ol.getBoundingClientRect(); if (!o.height) return;
+        var c = function (l) { var r = l.getBoundingClientRect(); return r.top - o.top + r.height / 2; };
+        var y = a < lis.length - 1 ? (c(lis[a]) + c(lis[a + 1])) / 2 : c(lis[a]) + 26;
+        car.style.top = y.toFixed(1) + 'px';
+        road.style.setProperty('--done', Math.max(0, y - 30).toFixed(1) + 'px');
+        if (a !== last) { car.classList.remove('jr-go'); void car.offsetWidth; car.classList.add('jr-go'); last = a; }
+      }
+      new MutationObserver(place).observe(ol, { subtree: true, attributes: true, attributeFilter: ['class'] });
+      addEventListener('resize', place); place(); setTimeout(place, 800);
+    });
+  }
+  if (document.readyState === 'complete') setTimeout(setup, 200); else addEventListener('load', function () { setTimeout(setup, 200); });
 })();
