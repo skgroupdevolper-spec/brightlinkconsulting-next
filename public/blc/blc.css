@@ -5563,3 +5563,11 @@ html body .rv-tabs>* *{overflow-wrap:normal!important;word-break:normal!importan
 html body .rv-tabs>*>:first-child{flex:none!important;width:38px!important;height:38px!important;min-width:38px!important;display:grid!important;place-items:center!important;font-size:12px!important;letter-spacing:0!important}
 html body .rv-tabs>*>:not(:first-child){flex:1;min-width:0}
 }
+/* v228 icons on dark or red cards stay white */
+html body.blc .bl-page :is(.blc-deck,.blc-stack,.v2s-3 .v2-risk,.kt-band,.sh-hero) :is(.blc-card-ic,.blc-ictile){background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.28)!important;color:#fff!important}
+html body.blc .bl-page :is(.blc-deck,.blc-stack) :is(.blc-card-ic,.blc-ictile) svg,html body.blc .bl-page :is(.blc-deck,.blc-stack) :is(.blc-card-ic,.blc-ictile) svg *{color:#fff!important;stroke:#fff!important}
+/* shield badge carries a clear tick */
+html body.blc .bl-page .o3-shield b{color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:46px!important;top:54px!important;text-shadow:0 2px 0 rgba(0,0,0,.25)!important;font-weight:900!important}
+html body.blc .bl-page .o3-shield .sd3{background:linear-gradient(135deg,#2b2226,#141012)!important}
+html body.blc .bl-page .o3-shield:hover b{animation:o3Tick .6s cubic-bezier(.2,1.5,.4,1)}
+@keyframes o3Tick{from{transform:translateX(-50%) translateZ(12px) scale(.4)}to{transform:translateX(-50%) translateZ(12px) scale(1)}}
