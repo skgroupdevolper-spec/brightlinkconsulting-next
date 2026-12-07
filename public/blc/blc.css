@@ -5621,3 +5621,32 @@ html body .v2-vs .vs-g{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 html body .v2-vs .vs-c{min-width:0!important;overflow:hidden}
 html body .v2-vs .vs-stamp{max-width:calc(100% - 10px)!important;white-space:normal!important;text-align:center;overflow-wrap:break-word;font-size:clamp(14px,3.6vw,22px)}
 @media (max-width:860px){html body .v2-vs .vs-g{grid-template-columns:minmax(0,1fr)!important}}
+/* v232 any language, any word length: text wraps inside its box everywhere */
+html body .bl-page :is(h1,h2,h3,h4,h5,h6,p,li,summary,dd,dt,td,th,label,blockquote,figcaption,.v2-k){overflow-wrap:anywhere}
+html body .bl-page :is(b,strong,small,em,mark,a,button,span):not(.rv-tab *){overflow-wrap:anywhere}
+html body .bl-page .wr,html body .bl-page .wr-in{max-width:100%}
+html body .bl-page :is(.v2-in,.v2-head,.v2-gp,.v2-gt,.db-pts,.db-pc,.db-card,.db-app,.db-app-h,.db-main,.db-side,.jx-pay-r,.pl-sum,.kt-find,.sv-l,.v2-dp,.fb,.rtl-card,.blc-col,.blc-card,.blc-cols,.blc-cards,.of-grid,.of-map,.v2-rt,.vs-c,.v2-who-g,.sh-tiles,.kt-band-in)>*{min-width:0}
+html body .bl-page :is(.db-pts li,.db-pts b,.db-pc b,.jx-pay-r b,.pl-sum b,.v2-stats b,.v2-stats span,.fb b,.kt-find button,.kt-find p){white-space:normal!important}
+html body .bl-page .v2-stats .v2-in>div{min-width:0}
+html body .bl-page .v2-head{max-width:100%}
+/* v232 icon shapes follow the tile colour (red on light tiles, white on dark/red cards) */
+html body.blc .bl-page :is(.blc-card-ic,.blc-ictile) svg :is(path,rect,circle,line,polyline,polygon,ellipse){stroke:currentColor!important}
+html body.blc .bl-page :is(.blc-deck,.blc-stack) :is(.blc-card-ic,.blc-ictile) svg :is(path,rect,circle,line,polyline,polygon,ellipse){stroke:#fff!important}
+html body .bl-page :is(h1,h2,h3,h4,h5,h6,p,li,summary,dd,dt,td,th,label,blockquote,figcaption,.v2-k){overflow-wrap:anywhere!important}
+html body .bl-page :is(b,strong,small,em,mark,a,button):not(.rv-tab *){overflow-wrap:anywhere!important}
+html body .bl-page :is(.bl-rv,.blc-dir-head,.sv-card,.sv-l,.sv-trust,.of-grid,.of-info,.of-card,.kt-tt,.kt-tabs,.blc-cta-s)>*{min-width:0!important}
+html body .bl-page .sv-card{grid-template-columns:minmax(0,1fr)!important}
+@media (min-width:901px){html body .bl-page .sv-card{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important}}
+html body .bl-page :is(.of-card,.sv-send,.kt-tt,.blc-btn){white-space:normal!important;max-width:100%}
+/* v232 quote form footnote readable on the white form */
+html body .sh-form .sh-trust span,html body .sh-form .sh-trust{color:#6b5f62!important}
+html body .sh-form .sh-trust span:first-child{color:#b8860b!important}
+/* phones: last long-word spots */
+@media (max-width:700px){
+html body .bl-page :is(.leaf-list,.blc-list,.dc-list)>li{max-width:100%!important;box-sizing:border-box;min-width:0}
+html body .bl-page .bk-card,html body .bl-page .bk-card *{min-width:0;max-width:100%}
+html body .bl-page .kt-tt,html body .bl-page .kt-apply{white-space:normal!important;max-width:100%;height:auto!important}
+html body .bl-page .v2-ph{max-width:100%}
+}
+html body.blc .bl-page :is(.blc-card-ic,.blc-ictile) svg :is(path,rect,circle,line,polyline,polygon,ellipse,g){color:#C4121F!important;stroke:#C4121F!important}
+html body.blc .bl-page :is(.blc-deck,.blc-stack,.kt-band,.v2s-3 .v2-risk) :is(.blc-card-ic,.blc-ictile) svg :is(path,rect,circle,line,polyline,polygon,ellipse,g){color:#fff!important;stroke:#fff!important}
