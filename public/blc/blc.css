@@ -5514,3 +5514,34 @@ html body.blc .bl-page .bx-leaf>* :is(h3,h4){padding-right:30px}
 html body.blc .bl-page .bx>*:not(.lf-ic){box-shadow:0 1px 2px rgba(20,10,12,.04),0 10px 26px -20px rgba(20,10,12,.22)!important}
 html body.blc .bl-page .bx-leaf:has(>:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))!important}
 @media (max-width:700px){html body.blc .bl-page .bx-leaf:has(>:nth-child(4):last-child){grid-template-columns:1fr!important}}
+/* v226 no vehicles, no icon decorations: a beam of light runs along the timelines as you scroll */
+html body .rtl-veh,html body .rtl-flag,html body .jr-steps .jr-veh,html body.blc .bl-page .bx-leaf .lf-ic{display:none!important}
+html body.blc .bl-page .bx-leaf>* :is(h3,h4){padding-right:0!important}
+/* step timelines: a slim track */
+html body.blc .bl-page .rtl .rtl-lane{height:6px!important;margin-top:-3px!important;border-radius:3px!important;background:#ece4e5!important;box-shadow:none!important}
+html body.blc .bl-page .rtl .rtl-done{height:6px!important;margin-top:-3px!important;border-radius:3px!important;background:linear-gradient(90deg,#141012,#EB2433)!important;box-shadow:none!important}
+html body.blc .bl-page .rtl .rtl-done::after{content:"";position:absolute;right:-2px;top:50%;width:90px;height:14px;margin-top:-7px;border-radius:7px;background:linear-gradient(90deg,rgba(235,36,51,0),rgba(255,138,148,.85) 70%,#fff);filter:blur(2px);opacity:calc(var(--p,0) * 40);pointer-events:none}
+html body.blc .bl-page .rtl-road .rtl-pin{margin-top:0!important}
+html body.blc .bl-page .rtl-road .rtl-pin::after{display:none!important}
+html body.blc .bl-page .rtl-g{grid-template-rows:auto 70px auto!important}
+html body.blc .bl-page .rtl-metro .rtl-g{grid-template-rows:0 60px auto!important}
+html body.blc .bl-page .rtl-pin i{width:30px!important;height:30px!important;border-width:2px!important;font-size:12px!important}
+/* vertical tracks (phones and crowded timelines) */
+@media (max-width:860px){
+html body.blc .bl-page .rtl .rtl-lane{width:4px!important;height:auto!important;margin:0 0 0 -2px!important;left:50%!important;top:0!important;bottom:0!important;background:#ece4e5!important}
+html body.blc .bl-page .rtl .rtl-done{width:4px!important;height:calc(var(--p,0) * 100%)!important;margin:0 0 0 -2px!important;background:linear-gradient(#141012,#EB2433)!important}
+html body.blc .bl-page .rtl .rtl-done::after{right:auto;left:50%;top:auto;bottom:-2px;width:12px;height:80px;margin:0 0 0 -6px;background:linear-gradient(rgba(235,36,51,0),rgba(255,138,148,.85) 70%,#fff)}
+}
+html body.blc .bl-page .rtl.rtl-v .rtl-lane{width:4px!important;height:auto!important;margin:0 0 0 -2px!important;left:50%!important;top:0!important;bottom:0!important;background:#ece4e5!important}
+html body.blc .bl-page .rtl.rtl-v .rtl-done{width:4px!important;height:calc(var(--p,0) * 100%)!important;margin:0 0 0 -2px!important;background:linear-gradient(#141012,#EB2433)!important}
+html body.blc .bl-page .rtl.rtl-v .rtl-done::after{right:auto;left:50%;top:auto;bottom:-2px;width:12px;height:80px;margin:0 0 0 -6px;background:linear-gradient(rgba(235,36,51,0),rgba(255,138,148,.85) 70%,#fff)}
+/* a card lights up with a soft sweep when the beam reaches it */
+html body.blc .bl-page .rtl-card.now,html body .jr-steps li.on button{background-image:linear-gradient(110deg,transparent 35%,rgba(235,36,51,.07) 50%,transparent 65%)!important;background-size:260% 100%!important;background-repeat:no-repeat!important;animation:beamSweep 1.6s ease-out 1 both}
+@keyframes beamSweep{from{background-position:120% 0}to{background-position:-60% 0}}
+/* journey list: a thin line with the same beam */
+html body .jr-steps .jr-line{width:3px!important;left:31px!important;background:#efe5e7!important;box-shadow:none!important;border-radius:2px!important}
+html body .jr-steps .jr-line::after{width:3px!important;left:0!important;right:auto!important;background:linear-gradient(#141012,#EB2433)!important;box-shadow:none!important}
+html body .jr-steps .jr-line::before{content:"";position:absolute;left:50%;top:var(--done,0px);width:10px;height:70px;margin:-70px 0 0 -5px;border-radius:5px;background:linear-gradient(rgba(235,36,51,0),rgba(255,138,148,.9) 75%,#fff);filter:blur(2px);transition:top 1s cubic-bezier(.45,0,.2,1);z-index:1}
+html body .jr-k1 .jr-line{background:repeating-linear-gradient(#e9dfe1 0 8px,transparent 8px 14px)!important}
+html body .jr-k3 .jr-line{width:1px!important;left:32px!important}
+@media (prefers-reduced-motion:reduce){html body.blc .bl-page .rtl-card.now,html body .jr-steps li.on button{animation:none}}
