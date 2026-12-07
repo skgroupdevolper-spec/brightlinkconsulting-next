@@ -5923,3 +5923,41 @@ html body.blc .bl-page .sc-card p{margin:0 18px!important;font-size:14px!importa
 @keyframes scMark{0%,30%{opacity:0;transform:scale(1.3)}36%{opacity:1;transform:scale(1)}85%{opacity:1}100%{opacity:0}}
 @keyframes scLic{0%,10%{transform:translateX(40px) rotate(8deg);opacity:0}30%,80%{transform:none;opacity:1}100%{transform:translateX(-10px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.sc-pic *{animation:none!important}}
+/* ===== v245 ===== */
+/* decorative pen lines between sections removed */
+html body.blc .bg-draw{display:none!important}
+/* WhatsApp logos are WhatsApp green */
+html body.blc .wa-logo{color:#25D366}
+html body.blc .bl-page .jr-n.jr-wa{background:#25D366!important;color:#fff!important;border-color:#25D366!important}
+html body.blc .bl-page .jr-n.jr-wa .wa-logo{color:#fff}
+html body.blc .bl-page .db-pts i.db-wa{background:#E9FBF0!important;color:#25D366!important}
+html body.blc .bl-page .sh-tiles .sh-t-wa i{background:#25D366!important;color:#fff!important;border-color:#25D366!important}
+html body.blc .bl-page .sh-tiles .sh-t-wa i svg{color:#fff!important;stroke:none!important}
+html body.blc .bl-page .sh-tiles .sh-t-wa i svg path{stroke:none!important;fill:#fff!important}
+/* chat header with our icon */
+html body.blc .bl-page .jx-av{background:#fff!important;padding:0!important;overflow:hidden;display:grid;place-items:center}
+html body.blc .bl-page .jx-av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+/* dashboard header with our logo */
+html body.blc .bl-page .db-top{display:flex;align-items:center;gap:10px}
+html body.blc .bl-page .db-top .db-icon{width:26px;height:26px;border-radius:7px;flex:none}
+html body.blc .bl-page .db-top .db-word{height:18px;width:auto;flex:none}
+html body.blc .bl-page .db-top b{font-size:12px!important;color:#8a7f82!important;font-weight:700!important;padding-left:10px;border-left:1px solid #eee3e5;white-space:nowrap}
+html body.blc .bl-page .db-top .db-live{margin-left:auto}
+/* stamps: rejected stays on one line; sent back is red, approved is green */
+html body.blc .bl-page .rj-st{white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;font-size:clamp(16px,2.2vw,24px)!important;padding:6px 14px!important;letter-spacing:2px}
+html body.blc .bl-page .vs-bad .vs-stamp{color:#D11F2E!important;border-color:#D11F2E!important;background:rgba(209,31,46,.05)!important}
+html body.blc .bl-page .vs-good .vs-stamp{color:#159947!important;border-color:#159947!important;background:rgba(21,153,71,.06)!important}
+html body.blc .bl-page .vs-stamp small{color:inherit!important}
+html body.blc .bl-page .vs-stamp{white-space:nowrap!important;overflow-wrap:normal!important}
+html body.blc .bl-page .vs-good li i{background:#159947!important;color:#fff!important}
+html body.blc .bl-page .vs-bad li i{background:#fde8ea!important;color:#D11F2E!important}
+html body.blc .bl-page .db-win .db-top img.db-icon{width:24px!important;height:24px!important;max-width:24px!important;max-height:24px!important;min-width:0!important}
+html body.blc .bl-page .db-win .db-top img.db-word{height:16px!important;width:auto!important;max-width:120px!important;max-height:16px!important;min-width:0!important;object-fit:contain}
+html body.blc .bl-page .jx-wa-h .jx-av img{width:34px!important;height:34px!important;max-width:34px!important;max-height:34px!important}
+html body.blc .bl-page .vs-good li{background:#F0FAF3!important}
+html body.blc .bl-page .vs-good .vs-h{color:#159947!important}
+/* team section: heading on top, founder card full width and horizontal */
+html body.blc .bl-page .blc-sec .blc-wrap:has(.tm-founder,.blc-team){display:block!important;grid-template-columns:none!important}
+html body.blc .bl-page .blc-sec .blc-wrap:has(.tm-founder,.blc-team)>*{grid-column:auto!important;max-width:none!important;width:auto!important}
+html body.blc .bl-page .blc-sec .blc-wrap:has(.tm-founder,.blc-team)>h2{position:static!important;margin-bottom:12px!important}
+html body.blc .bl-page .tm-founder .tm-fimg{align-self:stretch}html body.blc .bl-page .tm-founder .tm-fimg img{height:100%!important;width:100%!important;object-fit:cover;object-position:50% 20%}

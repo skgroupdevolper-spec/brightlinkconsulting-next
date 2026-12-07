@@ -1076,7 +1076,7 @@
       face();
     }
     var short = function (t) { t = t.replace(/\s+/g, ' ').trim(); if (t.length <= 24) return t; var w = t.split(' '); return w.slice(-3).join(' '); };
-    if (refer) { item('gift', short(refer.textContent.trim())).addEventListener('click', function () { var sec = refer.closest('div,section') || refer; scrollTo({ top: sec.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' }); }); }
+    if (refer) { item('gift', short(refer.textContent.trim())).addEventListener('click', function () { location.href = '/referral-program/'; }); }
     item('user', (acc && acc.getAttribute('aria-label')) || 'My account', 'a', function (el) { el.href = appHref('/portal'); });
     var up = item('top', (top0 && top0.getAttribute('aria-label')) || 'Back to top');
     up.classList.add('bl-dock-top');

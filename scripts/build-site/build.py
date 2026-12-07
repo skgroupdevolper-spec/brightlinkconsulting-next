@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '244'
+ASSETS_V = '245'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1058,8 +1058,7 @@ def review_band(html):
         g, href = m.group(1), m.group(2)
         return ('<div class="blc-gband"><div class="g-l"><span class="g-logo">%s</span><div><b>4.9 out of 5</b>'
                 '<span class="g-stars" aria-hidden="true">★★★★★</span><small>Rated by our clients on Google</small></div></div>'
-                '<div class="g-r"><a class="blc-btn" href="%s" target="_blank" rel="noopener">Write a review</a>'
-                '<a class="blc-btn blc-btn-2" href="https://www.google.com/maps/search/?api=1&amp;query=Brightlink+Management+Consultancy+Business+Bay" target="_blank" rel="noopener">Read reviews</a></div></div>') % (g, href)
+                '</div>') % g
     return re.sub(r'<div class="blc-card"><div class="blc-card-ic blc-google">(<svg.*?</svg>)</div><h3>Write a Review[^<]*</h3><a class="blc-more" href="([^"]+)">[^<]*</a></div>', fix, html, flags=re.S)
 
 
@@ -1764,6 +1763,8 @@ def write(path, html):
     html = iconize(resolve_paths(resolve_anchors(resolve_empty(html, path))))
     html = long_titles(editorial(merge_title_cols(group_cards(title_cards(unwrap_mixed_grids(tidy_visuals(number_rows(people(visual_panels(html, path))))))))))
     html = office_section(html)
+    if re.match(r'^/?(services/|golden-visa|business-setup/|uae-golden-visa)', path or ''):
+        html = re.sub(r'<section class="blc-sec blc-office".*?</div></div></section>', '', html, flags=re.S)
     html = empty_reviews(html)
     html = balance_cols(html)
     html = dedupe_ctas(html)
@@ -1805,6 +1806,20 @@ def write(path, html):
     d = os.path.join(EN, path.strip('/'))
     os.makedirs(d, exist_ok=True)
     open(os.path.join(d, 'index.html'), 'w').write(html)
+
+
+def referral_links():
+    """the referral programme has its own page: footer links, the About button and the side gift point there"""
+    import glob
+    for f in glob.glob(os.path.join(EN, '**', 'index.html'), recursive=True):
+        html = open(f).read()
+        new = re.sub(r'href="/contact-us/"((?:(?!>).)*>)(\s*Referral programme)', r'href="/referral-program/"\1\2', html)
+        new = re.sub(r'href="https://wa\.me/971566556645"((?:(?!>).)*>)(\s*Become a referral partner)', r'href="/referral-program/"\1\2', new)
+        new = new.replace('href="/referral-program/" target="_blank" rel="noopener"', 'href="/referral-program/"')
+        if f.replace(os.sep, '/').endswith('/referral-program/index.html'):
+            new = re.sub(r'<a ([^>]*)href="/portal/apply[^"]*"([^>]*)>Apply online</a>', lambda m: '<a %shref="https://wa.me/971566556645?text=%s" target="_blank" rel="noopener"%s>Become a referral partner</a>' % (m.group(1), 'Hi%20Brightlink%2C%20I%20would%20like%20to%20join%20the%20referral%20programme.', m.group(2)), new)
+        if new != html:
+            open(f, 'w').write(new)
 
 
 def unique_titles():
@@ -2455,6 +2470,7 @@ def main():
     json.dump(man, open(os.path.join(OUT, 'posts.json'), 'w'), ensure_ascii=False)
     open(os.path.join(OUT, 'robots.txt'), 'w').write('User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /portal\nAllow: /\n\nSitemap: %s/sitemap.xml\n' % SITE_URL)
     unique_titles()
+    referral_links()
     print('pages written', n, 'sitemap urls', sitemap())
 
 

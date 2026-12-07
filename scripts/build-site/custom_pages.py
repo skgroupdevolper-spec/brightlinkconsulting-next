@@ -4,6 +4,39 @@ Pictures start as placeholders — replace them in the admin (visual editor → 
 
 PAGES = [
     {
+        'path': '/referral-program/',
+        'crumb': ('About', '/about-us/'),
+        'title': 'Brightlink Referral Programme',
+        'seo_title': 'Referral Programme | Refer Clients to Brightlink Consulting',
+        'desc': 'Refer friends, clients or partners who need business setup, Golden Visa, family visa, attestation, tax or PRO services. Brightlink looks after them and keeps you updated.',
+        'lead': 'Know someone who needs help with a UAE licence, visa or tax file? Introduce them to Brightlink. We look after them as our own client, keep you in the loop and thank you under a clear, written referral agreement.',
+        'chips': ['For individuals & companies', 'Written referral terms', 'One partner contact'],
+        'blocks': [
+            ('cards', 'Who can join', [
+                ('users', 'Individuals', 'Friends, colleagues and past clients who know someone moving to or starting a business in the UAE.'),
+                ('building', 'Real estate agents', 'Your buyers may qualify for a property or Golden Visa. We handle the residency side for them.'),
+                ('briefcase', 'Accountants & consultants', 'Your clients need licences, visas, VAT or corporate tax support that sits outside your service.'),
+                ('globe', 'Relocation & HR partners', 'Teams moving to the UAE need employment visas, family visas and attestation.'),
+            ]),
+            ('steps', 'How it works', [
+                ('Talk to us', 'Send a WhatsApp message to our partner desk. We explain the referral terms in writing before you refer anyone.'),
+                ('Introduce your contact', 'Share their name and what they need, with their permission. You can also send them our link.'),
+                ('We take care of them', 'An advisor contacts them, gives a fixed written quote and handles the file from start to finish.'),
+                ('You stay informed', 'We let you know when the client signs up and when the service is completed, as agreed in your terms.'),
+            ]),
+            ('split', 'Services your contacts can use',
+             ['Referrals can be for any Brightlink service. The most common are company setups, Golden Visas and family visas, but we also handle attestation, tax and day-to-day PRO work for companies.',
+              'Every client receives the same care, the same fixed written quote and the same advisor-led process, whether they come to us directly or through you.'],
+             ['Business setup — mainland, free zone and offshore', 'Golden Visa and property visas', 'Family, employment and residence visas', 'Document attestation and legal translation', 'VAT, corporate tax and accounting', 'PRO services, renewals and amendments']),
+            ('faq', [
+                ('Is there a cost to join?', 'No. Joining the referral programme is free.'),
+                ('How is the referral reward agreed?', 'The terms are shared with you in writing by our partner desk before your first referral, so you know exactly how and when you are thanked.'),
+                ('Do I need my contact’s permission?', 'Yes. Please only share a contact’s details with their consent, or simply send them our website or WhatsApp link.'),
+                ('Can a company join as a partner?', 'Yes. Agencies, consultancies and relocation companies can join with a dedicated partner contact at Brightlink.'),
+            ]),
+        ],
+    },
+    {
         'path': '/services/trade-license-amendment-uae/',
         'crumb': ('Services', '/services/'),
         'title': 'Trade Licence Amendment in the UAE',
