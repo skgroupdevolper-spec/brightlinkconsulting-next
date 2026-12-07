@@ -369,6 +369,25 @@
       show = function (i) { openM(i); };
       openM(0);
     }
+    /* scroll guides: the topic list turns into a wheel; it rotates as you read and the topic in front changes */
+    if (gbox.classList.contains('v2-gscroll') && btns.length >= 3) (function () {
+      gbox.classList.add('gw-on'); gl.style.setProperty('--gn', btns.length);
+      var tk = ''; for (var t = 0; t < 36; t++) tk += '<line x1="100" y1="' + (t % 3 ? 10 : 4) + '" x2="100" y2="20" transform="rotate(' + t * 10 + ' 100 100)"/>';
+      var sp = ''; for (var t2 = 0; t2 < 8; t2++) sp += '<line class="sp" x1="100" y1="100" x2="100" y2="34" transform="rotate(' + t2 * 45 + ' 100 100)"/>';
+      var wd = d.createElement('div'); wd.className = 'gw-wheel'; wd.setAttribute('aria-hidden', 'true');
+      wd.innerHTML = '<svg viewBox="0 0 200 200"><circle class="rim" cx="100" cy="100" r="92"/><circle class="in" cx="100" cy="100" r="66"/>' + tk + sp + '<circle class="hub" cx="100" cy="100" r="16"/></svg>';
+      var cnt = d.createElement('div'); cnt.className = 'gw-count'; cnt.setAttribute('aria-hidden', 'true');
+      gl.insertBefore(wd, gl.firstChild); gl.appendChild(cnt);
+      var la = -1;
+      function upd() {
+        var a = 0; btns.forEach(function (x, j) { if (x.classList.contains('on')) a = j; });
+        if (a === la) return; la = a;
+        gl.style.setProperty('--a', a);
+        btns.forEach(function (x, j) { var o = j - a; x.style.setProperty('--o', o); x.style.setProperty('--ao', Math.abs(o)); x.setAttribute('data-far', Math.abs(o) > 2 ? '1' : '0'); });
+        cnt.innerHTML = '<b>' + String(a + 1).padStart(2, '0') + '</b><span>/ ' + String(btns.length).padStart(2, '0') + '</span>';
+      }
+      new MutationObserver(upd).observe(gl, { subtree: true, attributes: true, attributeFilter: ['class'] }); upd();
+    })();
     d.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('.tc a'); if (!a) return; var tgt = d.getElementById(a.getAttribute('href').slice(1)); if (!tgt) return; guide.forEach(function (g, j) { if (g.contains(tgt)) show(j); }); }, true);
   }
   var G = gbox ? [gbox] : [];
