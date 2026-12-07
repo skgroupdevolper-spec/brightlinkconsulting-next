@@ -5545,3 +5545,21 @@ html body .jr-steps .jr-line::before{content:"";position:absolute;left:50%;top:v
 html body .jr-k1 .jr-line{background:repeating-linear-gradient(#e9dfe1 0 8px,transparent 8px 14px)!important}
 html body .jr-k3 .jr-line{width:1px!important;left:32px!important}
 @media (prefers-reduced-motion:reduce){html body.blc .bl-page .rtl-card.now,html body .jr-steps li.on button{animation:none}}
+/* v227 phones: calm image height; strips wrap instead of cutting */
+@media (max-width:700px){
+html body.blc .bl-page img:not(.o3 img):not([class*=logo]):not(.sh-hero img):not(.rv-sec img):not(.v2-auth img){max-height:300px!important;width:auto!important;max-width:100%!important;height:auto!important;object-fit:contain!important;margin-left:auto;margin-right:auto}
+html body .rv-tabs{display:grid!important;grid-template-columns:1fr 1fr!important;overflow:visible!important;scroll-snap-type:none!important;gap:8px!important}
+html body .rv-tabs>*{min-width:0!important;width:auto!important}
+html body .rv-tabs>* *{white-space:normal!important;overflow-wrap:anywhere}
+html body .tsw-nodes{flex-wrap:wrap!important;overflow:visible!important;justify-content:flex-start!important}
+html body .tsw-nodes>button{flex:1 1 140px!important;min-width:0!important}
+html body .tsw-nodes>button *{white-space:normal!important}
+}
+@media (min-width:701px){html body.blc .bl-page img:not(.o3 img):not([class*=logo]):not(.sh-hero img):not(.rv-sec img):not(.v2-auth img):not(.bx-wheel img){max-height:400px!important;width:auto!important;max-width:100%!important;height:auto!important;object-fit:contain!important}}
+@media (max-width:700px){
+html body .rv-tabs{grid-template-columns:1fr!important;gap:6px!important}
+html body .rv-tabs>*{display:flex!important;align-items:center!important;gap:12px!important;padding:10px 12px!important;text-align:left!important}
+html body .rv-tabs>* *{overflow-wrap:normal!important;word-break:normal!important}
+html body .rv-tabs>*>:first-child{flex:none!important;width:38px!important;height:38px!important;min-width:38px!important;display:grid!important;place-items:center!important;font-size:12px!important;letter-spacing:0!important}
+html body .rv-tabs>*>:not(:first-child){flex:1;min-width:0}
+}
