@@ -95,7 +95,7 @@
     return kids.every(function (c) { return c.querySelector('h3,h4,h5,strong,a') || c.textContent.length > 80; });
   }));
   BXG.forEach(function (g) {
-    if (!g.parentNode || g.closest('.v2-who,.blc-dir,.rv-sec,.tsw,.gtree,.rtree,.bike,.blc-ctasec') || g.children.length < 2 || g.matches('.blc-deck,.blc-stack')) return;
+    if (!g.parentNode || g.closest('.v2-who,.blc-dir,.rv-sec,.tsw,.gtree,.rtree,.bike,.blc-ctasec') || g.children.length < 2 || g.matches('.blc-deck,.blc-stack,.blc-pcards') || g.querySelector(':scope > .blc-colphoto')) return;
     var n = g.children.length, k = BX[bxi % BX.length], t = 0;
     var long = [].some.call(g.children, function (c) { return c.textContent.length > 600; });
     if (long) k = 'bx-leaf';
@@ -821,4 +821,39 @@
   }
   if (document.readyState === 'complete') setTimeout(setup, 300); else addEventListener('load', function () { setTimeout(setup, 300); });
   document.addEventListener('click', function () { setTimeout(setup, 500); }, true);
+})();
+/* services page: every service hangs on one tree (left and right branches), the trunk grows as you scroll; the filter stays on top */
+(function () {
+  var d = document, grid = d.querySelector('.blc-v-services .blc-dgrid');
+  if (!grid || grid.dataset.tree) return; grid.dataset.tree = '1';
+  var tabs = d.querySelector('.blc-v-services .blc-dtabs');
+  var head = d.createElement('div'); head.className = 'svt-top'; head.setAttribute('aria-hidden', 'false');
+  head.innerHTML = '<div class="svt-crown" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="svt-title"><small>Brightlink</small><b>Our Services</b><span class="svt-n"></span></div>';
+  grid.parentNode.insertBefore(head, grid);
+  grid.classList.add('svt');
+  var trunk = d.createElement('span'); trunk.className = 'svt-trunk'; trunk.setAttribute('aria-hidden', 'true'); trunk.innerHTML = '<i></i>';
+  grid.insertBefore(trunk, grid.firstChild);
+  var foot = d.createElement('div'); foot.className = 'svt-roots'; foot.setAttribute('aria-hidden', 'true');
+  foot.innerHTML = '<svg viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M100 0C100 20 70 30 30 52M100 0c0 22 30 32 70 52M100 0c0 26-8 40-22 58M100 0c0 26 8 40 22 58"/></svg>';
+  grid.parentNode.insertBefore(foot, grid.nextSibling);
+  var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('svt-on'); io.unobserve(e.target); } }); }, { threshold: .15 }) : null;
+  function lay() {
+    var cards = [].filter.call(grid.querySelectorAll(':scope > .blc-dcard'), function (c) { return c.offsetParent !== null && getComputedStyle(c).display !== 'none'; });
+    cards.forEach(function (c, i) {
+      c.classList.toggle('svt-l', i % 2 === 0); c.classList.toggle('svt-r', i % 2 === 1);
+      if (!c.querySelector(':scope > .svt-br')) c.insertAdjacentHTML('afterbegin', '<span class="svt-br" aria-hidden="true"></span><span class="svt-lf" aria-hidden="true"></span>');
+      if (io && !c.classList.contains('svt-on')) io.observe(c); else if (!io) c.classList.add('svt-on');
+    });
+    head.querySelector('.svt-n').textContent = cards.length + ' services';
+    grow();
+  }
+  var q = 0;
+  function grow() { q = 0; var r = grid.getBoundingClientRect(); if (!r.height) return; trunk.style.setProperty('--grow', Math.max(0, Math.min(1, (innerHeight * .8 - r.top) / r.height)).toFixed(3)); }
+  addEventListener('scroll', function () { if (!q) q = requestAnimationFrame(grow); }, { passive: true });
+  addEventListener('resize', lay);
+  new MutationObserver(function (ms) { if (!ms.some(function (m) { return m.target !== trunk && !trunk.contains(m.target); })) return; clearTimeout(lay.t); lay.t = setTimeout(lay, 60); }).observe(grid, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'hidden'] });
+  d.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.blc-dtabs button')) setTimeout(lay, 80); });
+  d.addEventListener('input', function () { setTimeout(lay, 80); });
+  if (tabs) tabs.classList.add('svt-tabs');
+  lay(); setTimeout(lay, 600);
 })();
