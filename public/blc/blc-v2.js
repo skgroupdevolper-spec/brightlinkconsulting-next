@@ -740,3 +740,14 @@
   // a topic opened later can reveal a map: check again on clicks
   document.addEventListener('click', function () { setTimeout(fixMaps, 600); }, true);
 })();
+/* images never stretch past their own size (no blur), and stay a calm size */
+(function () {
+  function fit(im) {
+    if (!im.naturalWidth || im.closest('.o3,header,[class*=logo],.v2-auth,.sh-hero,.rv-sec,.bx-wheel,.bk-card')) return;
+    var w = im.getBoundingClientRect().width;
+    if (w > im.naturalWidth * 1.15) { im.style.maxWidth = Math.round(im.naturalWidth * 1.1) + 'px'; im.style.marginLeft = 'auto'; im.style.marginRight = 'auto'; im.classList.add('img-fit'); }
+  }
+  function all() { [].forEach.call(document.querySelectorAll('.bl-page img'), function (im) { if (im.complete) fit(im); else im.addEventListener('load', function () { fit(im); }, { once: true }); }); }
+  if (document.readyState === 'complete') setTimeout(all, 300); else addEventListener('load', function () { setTimeout(all, 300); });
+  document.addEventListener('click', function () { setTimeout(all, 500); }, true);
+})();

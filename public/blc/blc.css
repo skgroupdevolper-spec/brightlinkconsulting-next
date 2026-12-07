@@ -5397,3 +5397,46 @@ html body .tsw-panel>.tsw-card,html body .tsw-panel>.blc-card,html body .tsw-pan
 html body .tsw-panel h3,html body .tsw-panel h4{overflow-wrap:break-word;word-break:normal;line-height:1.25!important;padding-top:2px}
 html body .of-grid.of-nomap{grid-template-columns:1fr!important}
 html body .of-grid.of-nomap>*{max-width:none!important}
+/* v220 no ring over section headings */
+html body.blc .pv-4 .blc-sec:not(.blc-ctasec)>.blc-wrap::after,html body .pv-4 .blc-sec:not(.blc-ctasec)>.blc-wrap:after{position:static!important;width:auto!important;height:0!important;border:0!important;box-shadow:none!important;background:none!important;border-radius:0!important}
+html body.blc .pv-4 .blc-sec:not(.blc-ctasec)>.blc-wrap::before,html body.pv-4 .blc-sec>.blc-wrap:before{content:none!important;display:none!important}
+/* v220 FAQ: full width of the section, everything aligned left */
+html body.blc .bl-page .blc-flow:has(>.kt-faq),html body.blc .bl-page .blc-wrap:has(>.kt-faq),html body.blc .bl-page .blc-wrap:has(>.blc-flow>.kt-faq){max-width:min(1280px,calc(100vw - 48px))!important;width:100%!important;margin-left:auto!important;margin-right:auto!important;padding-left:0!important;padding-right:0!important;text-align:left!important}
+html body.blc .bl-page .kt-faq{max-width:none!important;width:100%!important;margin-left:0!important;margin-right:0!important}
+html body.blc .bl-page .blc-sec:has(.kt-faq) :is(h2,.blc-feel,.blc-flow>p,.blc-wrap>p,.v2-k){text-align:left!important;margin-left:0!important;margin-right:0!important;max-width:none!important}
+@media (min-width:1200px){html body.blc .bl-page .blc-sec:has(.kt-faq) .blc-wrap,html body.blc .bl-page .blc-sec:has(.kt-faq) .blc-flow{max-width:min(1280px,calc(100vw - 200px))!important}}
+html body.pv-4 .blc-sec:not(.blc-ctasec)>.blc-wrap::after{position:static!important;width:auto!important;height:0!important;border:0!important;box-shadow:none!important;background:none!important;border-radius:0!important}
+html body.pv-4 .blc-sec:not(.blc-ctasec)>.blc-wrap::before{content:none!important;display:none!important}
+/* v220 no moving dot or round badge over text */
+html body .v2-link::after,html body .v2-link.lk-in::after{content:none!important;display:none!important;animation:none!important}
+html body.blc-content :is(.blc-card,.blc-colcard,.blc-dcard)::after,html body.blc-content :is(.blc-card,.blc-colcard,.blc-dcard):hover::after{content:none!important;display:none!important}
+/* v220 images: calm size, rounded, nothing oversized */
+html body.blc .bl-page :is(.blc-chap,.blc-flow,.blc-wrap,.v2-gp) figure img:not(.o3 img),html body.blc .bl-page :is(.blc-chap,.blc-flow,.v2-gp)>p>img,html body.blc .bl-page .blc-chap img:not(.o3 img){max-height:360px!important;width:auto!important;max-width:100%!important;height:auto!important;object-fit:contain!important;display:block;margin-left:auto;margin-right:auto;border-radius:18px;box-shadow:0 18px 40px -26px rgba(40,10,15,.35)}
+html body.blc .bl-page img.img-fit{width:100%!important;height:auto!important;object-fit:contain!important}
+@media (max-width:700px){html body.blc .bl-page :is(.blc-chap,.blc-flow,.blc-wrap,.v2-gp) figure img:not(.o3 img),html body.blc .bl-page .blc-chap img:not(.o3 img){max-height:260px!important}}
+
+/* v220 crowded timelines turn vertical on desktop too */
+html body.blc .bl-page .rtl.rtl-v .rtl-g{display:grid;grid-template-columns:56px minmax(0,1fr)!important;grid-template-rows:none!important;row-gap:14px;column-gap:12px;max-width:820px}
+html body.blc .bl-page .rtl.rtl-v .rtl-track{position:absolute;left:0;top:0!important;bottom:0!important;width:56px;grid-row:auto!important;grid-column:auto!important}
+html body.blc .bl-page .rtl.rtl-v .rtl-pin{grid-column:1!important;grid-row:auto!important;align-self:start;margin:12px 0 0!important}
+html body.blc .bl-page .rtl.rtl-v .rtl-card,html body.blc .bl-page .rtl.rtl-v .rtl-card.rtl-up{grid-column:2!important;grid-row:auto!important;margin:0!important;align-self:start}
+html body.blc .bl-page .rtl.rtl-v .rtl-card::before,html body.blc .bl-page .rtl-road.rtl-v .rtl-pin::after{display:none}
+html body.blc .bl-page .rtl.rtl-v .rtl-lane{left:50%;right:auto;top:0;bottom:0;margin:0!important}
+html body.blc .bl-page .rtl-road.rtl-v .rtl-lane{width:40px;margin-left:-20px!important;height:auto;background:repeating-linear-gradient(180deg,#fff 0 22px,transparent 22px 40px) center/3px 100% no-repeat,linear-gradient(90deg,#3a3437,#221d20 55%,#2b2629)}
+html body.blc .bl-page .rtl-metro.rtl-v .rtl-lane{width:8px;margin-left:-4px!important;height:auto}
+html body.blc .bl-page .rtl.rtl-v .rtl-done{left:50%;top:0;width:4px!important;margin:0 0 0 -2px!important;height:calc(var(--p,0) * 100%)}
+html body.blc .bl-page .rtl-metro.rtl-v .rtl-done{width:8px!important;margin-left:-4px!important}
+html body.blc .bl-page .rtl-road.rtl-v .rtl-done{margin-left:14px!important}
+html body.blc .bl-page .rtl.rtl-v .rtl-veh{left:50%;top:calc(var(--p,0) * (100% - 40px) + 20px);transform:translate(-50%,-50%) rotate(90deg);margin:0!important}
+html body.blc .bl-page .rtl.rtl-v .rtl-veh svg{width:46px;height:23px}
+html body.blc .bl-page .rtl.rtl-v .rtl-flag{right:auto;left:50%;top:auto;bottom:-14px;margin:0 0 0 -15px}
+/* v220 professional drive: no CSS lag, smooth JS glide, turning wheels, lean, headlight */
+html body.blc .bl-page .rtl-veh,html body.blc .bl-page .rtl-done{transition:none!important}
+html body.blc .bl-page .rtl-road .rtl-veh svg{animation:none!important;transform:rotate(var(--lean,0deg));transform-origin:50% 90%;transition:transform .25s ease-out;overflow:visible}
+html body.blc .bl-page .rtl-road .rtl-veh.moving svg{animation:rtlBump .35s ease-in-out infinite alternate!important}
+html body.blc .bl-page .rtl-veh .whl{transform-box:view-box}
+html body.blc .bl-page .rtl-veh .sk{stroke:#6d6468;stroke-width:1.4}
+html body.blc .bl-page .rtl-road .rtl-veh::before{content:"";position:absolute;right:-34px;top:50%;width:40px;height:16px;margin-top:-4px;background:radial-gradient(closest-side at 0 50%,rgba(255,220,120,.55),transparent);opacity:.9;pointer-events:none}
+html body.blc .bl-page .rtl-road .rtl-veh::after{content:"";position:absolute;left:-6px;bottom:2px;width:56px;height:6px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.45),transparent);z-index:-1}
+@media (max-width:860px){html body.blc .bl-page .rtl-road .rtl-veh::before{display:none}}
+html body.blc .bl-page .rtl-road.rtl-v .rtl-veh::before{display:none}

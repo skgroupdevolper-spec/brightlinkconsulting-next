@@ -145,7 +145,7 @@
   /* real timelines: the steps sit along a road (a car drives as you scroll) or a metro line (a train moves station to station) */
   function mkReal(g, data, kind) {
     var n = data.length;
-    var CAR = '<svg viewBox="0 0 64 32" aria-hidden="true"><path class="cb" d="M6 22v-6l6-2 8-8h20l10 8 8 2v6z"/><path class="cw" d="M22 8h8v7H16zM34 8h6l7 7H34z"/><circle class="tr" cx="18" cy="23" r="6"/><circle class="tr" cx="48" cy="23" r="6"/><circle class="hb" cx="18" cy="23" r="2.2"/><circle class="hb" cx="48" cy="23" r="2.2"/><rect class="hl" x="56" y="16" width="5" height="3" rx="1.5"/></svg>';
+    var CAR = '<svg viewBox="0 0 64 32" aria-hidden="true"><path class="cb" d="M6 22v-6l6-2 8-8h20l10 8 8 2v6z"/><path class="cw" d="M22 8h8v7H16zM34 8h6l7 7H34z"/><g class="whl" style="transform-origin:18px 23px"><circle class="tr" cx="18" cy="23" r="6"/><path class="sk" d="M18 18v10M13 23h10"/><circle class="hb" cx="18" cy="23" r="1.8"/></g><g class="whl" style="transform-origin:48px 23px"><circle class="tr" cx="48" cy="23" r="6"/><path class="sk" d="M48 18v10M43 23h10"/><circle class="hb" cx="48" cy="23" r="1.8"/></g><rect class="hl" x="56" y="16" width="5" height="3" rx="1.5"/></svg>';
     var TRAIN = '<svg viewBox="0 0 72 28" aria-hidden="true"><rect class="cb" x="2" y="3" width="66" height="20" rx="10"/><rect class="cw" x="10" y="7" width="10" height="8" rx="2"/><rect class="cw" x="24" y="7" width="10" height="8" rx="2"/><rect class="cw" x="38" y="7" width="10" height="8" rx="2"/><path class="cw" d="M52 7h7a6 6 0 0 1 5 5v3H52z"/><rect class="hl" x="8" y="18" width="56" height="2" rx="1"/></svg>';
     var w = d.createElement('div'); w.className = 'rtl rtl-' + kind; w.style.setProperty('--n', n);
     var h = '<div class="rtl-g">';
@@ -159,11 +159,26 @@
     w.innerHTML = h;
     g.parentNode.insertBefore(w, g); g.classList.add('kt-hidden'); g.style.setProperty('display', 'none', 'important');
     var pins = w.querySelectorAll('.rtl-pin'), cards = w.querySelectorAll('.rtl-card'), q = 0;
+    // the vehicle glides to where the reader is: it eases in and out, wheels turn with the distance, and it leans a little with speed
+    var cur = 0, tgt = 0, run = false, rot = 0, veh = w.querySelector('.rtl-veh'), whl = w.querySelectorAll('.whl'), RMv = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function drive() {
+      var d = tgt - cur, step = RMv ? d : d * 0.085;
+      if (Math.abs(d) < 0.0004) { cur = tgt; run = false; } else cur += step;
+      w.style.setProperty('--p', cur.toFixed(4));
+      var len = (w.classList.contains('rtl-v') || innerWidth <= 860 ? w.offsetHeight : w.offsetWidth) || 800;
+      rot += step * len / 19 * 57.3;
+      [].forEach.call(whl, function (g) { g.style.transform = 'rotate(' + rot.toFixed(1) + 'deg)'; });
+      var lean = Math.max(-6, Math.min(6, step * 900));
+      veh.style.setProperty('--lean', (-lean).toFixed(2) + 'deg');
+      veh.classList.toggle('moving', run);
+      if (run) requestAnimationFrame(drive); else veh.style.setProperty('--lean', '0deg');
+    }
     function up() {
       q = 0; var r = w.getBoundingClientRect(); if (!r.height) return;
-      var vert = innerWidth <= 860, vh = innerHeight;
+      w.classList.toggle('rtl-v', innerWidth > 860 && r.width / n < 200);
+      var vert = innerWidth <= 860 || w.classList.contains('rtl-v'), vh = innerHeight;
       var p = vert ? (vh * .7 - r.top) / Math.max(1, r.height) : (vh * .85 - r.top) / (vh * .55);
-      p = Math.max(0, Math.min(1, p)); w.style.setProperty('--p', p.toFixed(4));
+      p = Math.max(0, Math.min(1, p)); tgt = p; if (!run) { run = true; requestAnimationFrame(drive); }
       var at = p * (n - 1) + .35;
       [].forEach.call(pins, function (x, i) { x.classList.toggle('on', i <= at); });
       [].forEach.call(cards, function (x, i) { x.classList.toggle('on', i <= at + .4); x.classList.toggle('now', i === Math.min(n - 1, Math.floor(at))); });
