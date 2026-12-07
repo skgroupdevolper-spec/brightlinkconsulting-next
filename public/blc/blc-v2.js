@@ -756,26 +756,31 @@
   if (document.readyState === 'complete') setTimeout(all, 300); else addEventListener('load', function () { setTimeout(all, 300); });
   document.addEventListener('click', function () { setTimeout(all, 500); }, true);
 })();
-/* journey steps: a small road runs through the steps and a car drives to the step in focus */
+/* journey steps: each page gets its own live line (plain, metro, road with a car, or a glowing flight path) */
 (function () {
-  var CAR = '<svg viewBox="0 0 64 32" aria-hidden="true"><path fill="#EB2433" d="M6 22v-6l6-2 8-8h20l10 8 8 2v6z"/><path fill="#d9ecff" d="M22 8h8v7H16zM34 8h6l7 7H34z"/><circle fill="#141012" cx="18" cy="23" r="6"/><circle fill="#141012" cx="48" cy="23" r="6"/><circle fill="#c9c2c4" cx="18" cy="23" r="2"/><circle fill="#c9c2c4" cx="48" cy="23" r="2"/><rect fill="#ffd36b" x="56" y="16" width="5" height="3" rx="1.5"/></svg>';
+  var p = location.pathname, h = 0; for (var q = 0; q < p.length; q++) h = (h * 31 + p.charCodeAt(q)) >>> 0;
+  var K = (h >>> 5) % 4;
+  if (K === 0) return;
+  var V = {
+    1: '<svg viewBox="0 0 24 44" aria-hidden="true"><rect x="2" y="2" width="20" height="40" rx="10" fill="#141012"/><rect x="6" y="8" width="12" height="7" rx="2" fill="#d9ecff"/><rect x="6" y="18" width="12" height="7" rx="2" fill="#d9ecff"/><rect x="6" y="28" width="12" height="7" rx="2" fill="#d9ecff"/><rect x="9" y="38" width="6" height="2" rx="1" fill="#EB2433"/></svg>',
+    2: '<svg viewBox="0 0 32 60" aria-hidden="true"><rect x="3" y="4" width="26" height="52" rx="9" fill="#EB2433"/><rect x="7" y="14" width="18" height="10" rx="3" fill="#d9ecff"/><rect x="7" y="36" width="18" height="8" rx="3" fill="#ffd0d4"/><rect x="0" y="12" width="4" height="10" rx="2" fill="#141012"/><rect x="28" y="12" width="4" height="10" rx="2" fill="#141012"/><rect x="0" y="40" width="4" height="10" rx="2" fill="#141012"/><rect x="28" y="40" width="4" height="10" rx="2" fill="#141012"/><rect x="8" y="53" width="5" height="3" rx="1.5" fill="#ffd36b"/><rect x="19" y="53" width="5" height="3" rx="1.5" fill="#ffd36b"/></svg>',
+    3: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EB2433" d="M21.4 13.6 14 9.2V3.8a2 2 0 0 0-4 0v5.4l-7.4 4.4a1 1 0 0 0-.5.9v.9a.5.5 0 0 0 .7.5L10 13.6v4.6l-2.2 1.6a.6.6 0 0 0-.3.5v.6a.4.4 0 0 0 .5.4L12 20.2l4 1.1a.4.4 0 0 0 .5-.4v-.6a.6.6 0 0 0-.3-.5L14 18.2v-4.6l7.2 2.3a.5.5 0 0 0 .7-.5v-.9a1 1 0 0 0-.5-.9Z" transform="rotate(180 12 12)"/></svg>'
+  }[K];
   function setup() {
     [].forEach.call(document.querySelectorAll('.jr-steps'), function (ol) {
-      if (ol.querySelector('.jr-road')) return;
-      ol.classList.add('jr-live');
-      var road = document.createElement('span'); road.className = 'jr-road'; road.setAttribute('aria-hidden', 'true');
-      var car = document.createElement('span'); car.className = 'jr-car'; car.setAttribute('aria-hidden', 'true'); car.innerHTML = CAR;
-      ol.insertBefore(road, ol.firstChild); ol.appendChild(car);
-      var last = -1;
+      if (ol.querySelector('.jr-line')) return;
+      ol.classList.add('jr-live', 'jr-k' + K);
+      var line = document.createElement('span'); line.className = 'jr-line'; line.setAttribute('aria-hidden', 'true');
+      var veh = document.createElement('span'); veh.className = 'jr-veh'; veh.setAttribute('aria-hidden', 'true'); veh.innerHTML = V;
+      ol.insertBefore(line, ol.firstChild); ol.appendChild(veh);
       function place() {
         var lis = [].slice.call(ol.querySelectorAll(':scope > li')); if (!lis.length) return;
         var a = 0; lis.forEach(function (l, i) { if (l.classList.contains('on')) a = i; });
         var o = ol.getBoundingClientRect(); if (!o.height) return;
-        var c = function (l) { var r = l.getBoundingClientRect(); return r.top - o.top + r.height / 2; };
-        var y = a < lis.length - 1 ? (c(lis[a]) + c(lis[a + 1])) / 2 : c(lis[a]) + 26;
-        car.style.top = y.toFixed(1) + 'px';
-        road.style.setProperty('--done', Math.max(0, y - 30).toFixed(1) + 'px');
-        if (a !== last) { car.classList.remove('jr-go'); void car.offsetWidth; car.classList.add('jr-go'); last = a; }
+        var c = function (l) { var n = l.querySelector('.jr-n') || l, r = n.getBoundingClientRect(); return [r.top - o.top, r.bottom - o.top]; };
+        var y = a < lis.length - 1 ? (c(lis[a])[1] + c(lis[a + 1])[0]) / 2 : c(lis[a])[1] + 22;
+        veh.style.top = y.toFixed(1) + 'px';
+        line.style.setProperty('--done', Math.max(0, y - 28).toFixed(1) + 'px');
       }
       new MutationObserver(place).observe(ol, { subtree: true, attributes: true, attributeFilter: ['class'] });
       addEventListener('resize', place); place(); setTimeout(place, 800);

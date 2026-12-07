@@ -5445,16 +5445,28 @@ html body.blc .bl-page .rtl-pin i{cursor:default}
 html body.blc .bl-page .rtl-card:hover{border-color:#f3a2a9;box-shadow:0 22px 38px -20px rgba(235,36,51,.45);transform:translateY(-4px)!important}
 html body.blc .bl-page .rtl-card:hover b{color:#C4121F}
 html body.blc .bl-page .rtl-pin:hover i{transform:scale(1.15)}
-/* v221 journey: road through the steps, car drives to the step in focus */
+/* v222 journey lines: four looks, one per page */
 html body .jr-steps.jr-live::before{display:none!important}
-html body .jr-steps .jr-road{position:absolute;left:21px;top:30px;bottom:30px;width:22px;border-radius:11px;background:repeating-linear-gradient(180deg,#fff 0 9px,transparent 9px 18px) center/2px 100% no-repeat,linear-gradient(90deg,#3a3437,#221d20 55%,#2b2629);box-shadow:0 10px 20px -12px rgba(0,0,0,.5);z-index:0}
-html body .jr-steps .jr-road::after{content:"";position:absolute;left:-3px;top:0;width:3px;height:var(--done,0px);border-radius:2px;background:linear-gradient(#ff8a94,#EB2433);box-shadow:0 0 10px rgba(235,36,51,.7);transition:height .9s cubic-bezier(.45,0,.2,1)}
 html body .jr-steps li{z-index:1}
-html body .jr-steps .jr-car{position:absolute;left:32px;top:30px;width:34px;height:17px;margin:-8px 0 0 -17px;transform:rotate(90deg);z-index:2;pointer-events:none;transition:top .9s cubic-bezier(.45,0,.2,1);filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
-html body .jr-steps .jr-car svg{display:block;width:100%;height:100%}
-html body .jr-steps .jr-car.jr-go svg{animation:jrBump .3s ease-in-out 3 alternate}
-@keyframes jrBump{to{transform:translateY(-1px)}}
+html body .jr-steps .jr-line{position:absolute;left:29px;top:28px;bottom:28px;width:6px;border-radius:3px;background:#f1e5e7;z-index:0}
+html body .jr-steps .jr-line::after{content:"";position:absolute;left:0;top:0;width:100%;height:var(--done,0px);border-radius:3px;background:linear-gradient(#ff8a94,#EB2433);transition:height 1s cubic-bezier(.45,0,.2,1)}
+html body .jr-steps .jr-veh{position:absolute;left:32px;top:28px;z-index:3;pointer-events:none;transform:translate(-50%,-50%);transition:top 1s cubic-bezier(.45,0,.2,1);filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
+html body .jr-steps .jr-veh svg{display:block;width:100%;height:100%}
+/* metro: slim line, a small train glides between stations */
+html body .jr-k1 .jr-line{width:8px;left:28px;background:#ece2e4}
+html body .jr-k1 .jr-line::after{background:linear-gradient(#141012,#EB2433)}
+html body .jr-k1 .jr-veh{width:16px;height:30px}
+/* road: a proper lane with kerbs, a car seen from above */
+html body .jr-k2 .jr-line{width:26px;left:19px;border-radius:8px;background:repeating-linear-gradient(180deg,#fff 0 10px,transparent 10px 20px) center/2px 100% no-repeat,linear-gradient(90deg,#d8d0d2 0 2px,#3a3437 2px,#262124 50%,#3a3437 calc(100% - 2px),#d8d0d2 calc(100% - 2px));box-shadow:0 12px 22px -14px rgba(0,0,0,.6)}
+html body .jr-k2 .jr-line::after{left:auto;right:-5px;width:3px;box-shadow:0 0 10px rgba(235,36,51,.7)}
+html body .jr-k2 .jr-veh{width:18px;height:34px}
+/* flight path: thin glowing route, a plane flies down it */
+html body .jr-k3 .jr-line{width:2px;left:31px;background:repeating-linear-gradient(#e7d6d9 0 6px,transparent 6px 12px)}
+html body .jr-k3 .jr-line::after{width:3px;margin-left:-.5px;box-shadow:0 0 12px rgba(235,36,51,.8)}
+html body .jr-k3 .jr-veh{width:26px;height:26px;filter:drop-shadow(0 4px 10px rgba(235,36,51,.45))}
 html body .jr-steps li button:hover{transform:translateX(6px);border-color:#f3c5ca}
-html body .jr-steps li button:hover .jr-n{transform:scale(1.08)}
-html[dir=rtl] body .jr-steps .jr-road{left:auto;right:21px}html[dir=rtl] body .jr-steps .jr-car{left:auto;right:15px}
-@media (prefers-reduced-motion:reduce){html body .jr-steps .jr-car,html body .jr-steps .jr-road::after{transition:none}}
+html[dir=rtl] body .jr-steps .jr-line{left:auto;right:29px}html[dir=rtl] body .jr-steps .jr-veh{left:auto;right:32px;transform:translate(50%,-50%)}
+@media (prefers-reduced-motion:reduce){html body .jr-steps .jr-veh,html body .jr-steps .jr-line::after{transition:none}}
+html body .jr-k2 .jr-veh{width:14px!important;height:26px!important}
+html body .jr-k1 .jr-veh{width:12px!important;height:24px!important}
+html body .jr-k3 .jr-veh{width:20px!important;height:20px!important}
