@@ -727,3 +727,16 @@
     });
   }
 })();
+/* a map squeezed into a tall narrow strip reads badly: remove it and let the office details take the space */
+(function () {
+  function fixMaps() {
+    [].forEach.call(document.querySelectorAll('.of-map'), function (m) {
+      var r = m.getBoundingClientRect(); if (!r.width && !r.height) return;
+      if (r.width < 300 || r.width < r.height * 0.8) { var g = m.closest('.of-grid'); if (g) g.classList.add('of-nomap'); m.remove(); }
+    });
+  }
+  if (document.readyState === 'complete') setTimeout(fixMaps, 400); else addEventListener('load', function () { setTimeout(fixMaps, 400); });
+  var t = 0; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(fixMaps, 300); });
+  // a topic opened later can reveal a map: check again on clicks
+  document.addEventListener('click', function () { setTimeout(fixMaps, 600); }, true);
+})();

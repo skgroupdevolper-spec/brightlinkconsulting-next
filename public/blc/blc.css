@@ -5392,3 +5392,8 @@ html body .v2-guide.gw-on .v2-gl>button i{flex:none}
 html body .v2-guide.gw-on.v2-gscroll .v2-gl>button.v2-rv.v2-fly.v2-in-v.v2-in-v,html body .v2-guide.gw-on.v2-gscroll .v2-gl>button.v2-rv,html body .v2-guide.gw-on.v2-gscroll .v2-gl>button{transform:rotateX(calc(var(--o,0) * -18deg))!important;transform-origin:50% 50% -300px!important;opacity:calc(1 - var(--ao,0) * .38)!important}
 html body .v2-guide.gw-on.v2-gscroll .v2-gl>button[data-far="1"]{opacity:0!important}
 }
+/* v219 boxes in the tree switch get inner space so headings never touch the edge; no squeezed map */
+html body .tsw-panel>.tsw-card,html body .tsw-panel>.blc-card,html body .tsw-panel>*{padding:clamp(20px,3vw,32px) clamp(18px,3vw,34px)!important;box-sizing:border-box!important;overflow:visible!important}
+html body .tsw-panel h3,html body .tsw-panel h4{overflow-wrap:break-word;word-break:normal;line-height:1.25!important;padding-top:2px}
+html body .of-grid.of-nomap{grid-template-columns:1fr!important}
+html body .of-grid.of-nomap>*{max-width:none!important}
