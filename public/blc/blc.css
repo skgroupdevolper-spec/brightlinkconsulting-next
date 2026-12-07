@@ -5723,3 +5723,26 @@ html body.blc-v-services .blc-dgrid.svt>.blc-dcard.svt-l{grid-column:1!important
 html body.blc-v-services .blc-dgrid.svt>.blc-dcard.svt-r{grid-column:2!important}
 }
 @media (max-width:760px){html body.blc-v-services .blc-dgrid.svt>.blc-dcard{grid-column:1!important}}
+/* v236 reveal animations never move things sideways (nothing waits half off its box) */
+html body .v2-rv.v2-fly:not(.v2-in-v){transform:translateY(26px)!important;translate:none!important;rotate:none!important;scale:none!important;filter:none!important}
+html body .v2-rv.v2-fly.v2-in-v,html body .v2-rv.v2-in-v{transform:none!important;translate:none!important;rotate:none!important;scale:none!important;filter:none!important;opacity:1!important}
+html body .bx-wheel>.v2-rv.v2-fly.v2-in-v.v2-in-v,html body .bx-wheel>*{transform:translateX(calc(var(--o,0) * 330px)) rotateY(calc(var(--o,0) * -18deg)) scale(calc(1 - var(--ao,0) * .1))!important}
+@media (max-width:1000px){html body .bx-wheel>.v2-rv.v2-fly.v2-in-v.v2-in-v,html body .bx-wheel>*{transform:translateX(calc(var(--o,0) * 210px)) scale(calc(1 - var(--ao,0) * .12))!important}}
+/* v236 inside topics, card and column groups stay inside the topic (no full-width stretch that gets cut on both sides) */
+html body .v2-gp :is(.blc-cards,.blc-dgrid,.blc-steps-grid,.blc-cols,.blc-cards-s),html body .v2-pane :is(.blc-cards,.blc-dgrid,.blc-steps-grid,.blc-cols,.blc-cards-s){width:auto!important;max-width:100%!important;transform:none!important;margin-left:0!important;margin-right:0!important}
+html body .v2-gp .blc-cols.blc-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+html body .v2-gp .blc-cols.blc-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body .v2-gp .blc-cols.blc-cols-4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+@media (max-width:760px){html body .v2-gp :is(.blc-cols.blc-cols-2,.blc-cols.blc-cols-3,.blc-cols.blc-cols-4){grid-template-columns:minmax(0,1fr)!important}}
+html body .bl-page .v2-gp>section.blc-sec>.blc-wrap:has(>h2)>:is(.blc-cards,.blc-dgrid,.blc-steps-grid,.blc-cols,.blc-cards-s),html body .bl-page .v2-gp>section>.blc-wrap>:is(.blc-cards,.blc-dgrid,.blc-steps-grid,.blc-cols,.blc-cards-s),html body .bl-page .v2-gp section .blc-wrap :is(.blc-cards,.blc-dgrid,.blc-steps-grid,.blc-cols,.blc-cards-s){width:auto!important;max-width:100%!important;transform:none!important;margin-left:0!important;margin-right:0!important;translate:none!important}
+/* v237 one alignment everywhere: text starts on the left */
+html body .bl-page :is(section,.v2) :is(h2,h3,h4,h5,p,li,blockquote,.v2-k,.blc-feel,.blc-kicker,.blc-subhead,summary,dd,dt):not(.svt-title *):not(.gt-top *):not(.gt-end):not(.sh-trust *):not(.rtl-pin *):not(.vs-stamp):not(.vs-h):not(.cal *):not(.rg-c *):not(.gg-n *):not(.gg-l):not(.o3 *):not(.v2-stats *):not(.gm-root *){text-align:left!important}
+html[dir=rtl] body .bl-page :is(section,.v2) :is(h2,h3,h4,h5,p,li,blockquote,.v2-k,.blc-feel,.blc-kicker,.blc-subhead,summary,dd,dt):not(.svt-title *):not(.gt-top *):not(.gt-end):not(.o3 *):not(.v2-stats *){text-align:right!important}
+html body .bl-page :is(.v2-head,.blc-sec .blc-wrap>h2,.blc-sec .blc-wrap>p,.blc-sec .blc-flow>h2,.blc-sec .blc-flow>p){margin-left:0!important;margin-right:auto!important}
+html body .bl-page .v2-head{text-align:left!important;max-width:none!important}
+html body .bl-page .v2-head>*{margin-left:0!important}
+html body .bl-page :is(.v2-head,.blc-sec) :is(.v2-k,.blc-feel){justify-content:flex-start!important}
+html body .bl-page .blc-sec .blc-btns,html body .bl-page .v2 .v2-cta,html body .bl-page .blc-sec .blc-cta-row{justify-content:flex-start!important}
+html body .bl-page .v2-gp .blc-deck-wrap,html body .bl-page .v2-pane .blc-deck-wrap{width:auto!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;transform:none!important;translate:none!important;left:auto!important}
+html body .bl-page .v2-gp .blc-deck-wrap .blc-deck-stage{max-width:100%!important}
+html body[class*=pv-] .bl-page .v2-gp .blc-sec:not(.blc-ctasec)>.blc-wrap:has(>h2)>:is(.blc-cards,.blc-steps-grid,.blc-cols,.blc-table,.blc-vsteps,.blc-dgrid,.blc-accs,.blc-deck-wrap,.blc-cards-s),html body[class*=pv-] .bl-page .v2-gp .blc-sec>.blc-wrap>:is(.blc-cards,.blc-steps-grid,.blc-cols,.blc-table,.blc-vsteps,.blc-dgrid,.blc-accs,.blc-deck-wrap,.blc-cards-s){margin-left:0!important;margin-right:0!important;width:auto!important;max-width:100%!important;transform:none!important;translate:none!important}

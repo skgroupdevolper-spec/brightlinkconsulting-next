@@ -98,8 +98,8 @@
     if (!g.parentNode || g.closest('.v2-who,.blc-dir,.rv-sec,.tsw,.gtree,.rtree,.bike,.blc-ctasec') || g.children.length < 2 || g.matches('.blc-deck,.blc-stack,.blc-pcards') || g.querySelector(':scope > .blc-colphoto')) return;
     var n = g.children.length, k = BX[bxi % BX.length], t = 0;
     var long = [].some.call(g.children, function (c) { return c.textContent.length > 600; });
-    if (long) k = 'bx-leaf';
-    else { while (!bxFits(k, n) && t < 4) { bxi++; t++; k = BX[bxi % BX.length]; } bxi++; }
+    // mostly the real tree; very long groups use the leaf look
+    if (long || n > 10) k = 'bx-leaf'; else k = 'bx-tree';
     g.classList.add('bx', k); var gc = getComputedStyle(g).gridTemplateColumns; if (!gc || gc === 'none' || gc.split(' ').length < 2) g.classList.add('bx-col');
     if (k === 'bx-cycle') { [].forEach.call(g.children, function (c, i) { c.setAttribute('data-bx', (i < 9 ? '0' : '') + (i + 1)); }); mkBike(g); }
     else if (k === 'bx-tree') mkRealTree(g);
@@ -856,4 +856,17 @@
   d.addEventListener('input', function () { setTimeout(lay, 80); });
   if (tabs) tabs.classList.add('svt-tabs');
   lay(); setTimeout(lay, 600);
+})();
+/* safety: anything on screen that has not been revealed yet is revealed */
+(function () {
+  function check() {
+    var vh = innerHeight;
+    [].forEach.call(document.querySelectorAll('.v2-rv:not(.v2-in-v)'), function (e) {
+      var r = e.getBoundingClientRect(); if (!r.width && !r.height) return;
+      if (r.top < vh - 20 && r.bottom > 20) e.classList.add('v2-in-v');
+    });
+  }
+  var t = 0; addEventListener('scroll', function () { clearTimeout(t); t = setTimeout(check, 700); }, { passive: true });
+  document.addEventListener('click', function () { setTimeout(check, 900); }, true);
+  setTimeout(check, 2500); setInterval(check, 3000);
 })();
