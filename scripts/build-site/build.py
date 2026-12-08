@@ -1598,7 +1598,10 @@ def office_map(html, path):
     """contact page: a 3D map of Dubai with our office pinned in Business Bay"""
     if path.strip('/') != 'contact-us':
         return html
-    return re.sub(r'<a href="https://maps\.google\.com/\?q=Crystal\+Tower\+Business\+Bay\+Dubai" class="bl-card"[^>]*>.*?</a>', lambda m: OFFICE_MAP, html, flags=re.S)
+    # the map is its own full-width section at the bottom of the page, just before the footer
+    html = re.sub(r'<a href="https://maps\.google\.com/\?q=Crystal\+Tower\+Business\+Bay\+Dubai" class="bl-card"[^>]*>.*?</a>', '', html, flags=re.S)
+    band = '<section class="om3-band" aria-label="Our office on the map">' + OFFICE_MAP.replace('<div class="om3" data-om3>', '<div class="om3 om3-wide" data-om3>', 1) + '</section>'
+    return html.replace('<footer ', band + '<footer ')
 
 
 def _reviews_data():
@@ -1703,6 +1706,13 @@ def static_extras(html, path):
         html = each(lambda part: part.replace('<section class="rv-sec', sec + '<section class="rv-sec', 1))
     if 'class="om3' in html and 'ck-card' not in html:
         def put(part):
+            # the clock keeps its place under the ways to reach us, beside the form
+            k = part.find('<div class="cw-grid">')
+            if k >= 0:
+                e = part.find('</a></div>', k)
+                if e >= 0:
+                    e += len('</a></div>')
+                    return part[:e] + CLOCK_HTML + part[e:]
             k = part.find('class="om3')
             if k < 0:
                 return part
