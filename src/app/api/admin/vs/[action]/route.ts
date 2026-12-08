@@ -7,7 +7,7 @@ import path from 'path';
 import { requireAdmin, requireStaff } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { json, readJson } from '@/lib/vs/http';
-import { getVs, saveVs, STYLE_VARS, DEFAULT_PRICES, type VsBlogPost, type VsReview } from '@/lib/vs/store';
+import { getVs, saveVs, STYLE_VARS, DEFAULT_PRICES, SECTION_TYPES, safeColor, type VsBlogPost, type VsReview, type SectionRule } from '@/lib/vs/store';
 import { LANG_LIST, SITE_ROOT, guideZone, listBuiltGuides, loadLangMap, zoneToText, builtPostPath } from '@/lib/vs/render';
 import { ziinaConfigured } from '@/lib/vs/pay';
 
@@ -61,6 +61,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ action: string 
     }
     case 'styling':
       return json(200, { ok: true, styling: await getVs('vs.styling'), vars: STYLE_VARS, pages: sitePages().map((p) => ({ path: p })) });
+    case 'sections':
+      return json(200, { ok: true, sections: await getVs('vs.sections'), types: SECTION_TYPES.map(({ key, label }) => ({ key, label })), pages: sitePages().map((p) => ({ path: p, title: pageTitle(p) })) });
     case 'pages': {
       const st = await getVs('vs.styling');
       return json(200, { ok: true, pages: sitePages().map((p) => ({ path: p, title: pageTitle(p), styled: !!(st.pages || {})[p]?.trim() })) });
@@ -118,6 +120,26 @@ export async function POST(req: Request, ctx: { params: Promise<{ action: string
   const { action } = await ctx.params;
   const b = await readJson(req);
   switch (action) {
+    case 'sections': {
+      const keys = SECTION_TYPES.map((t) => t.key);
+      const clean = (r: any): SectionRule | undefined => {
+        if (!r || typeof r !== 'object') return undefined;
+        const out: SectionRule = {};
+        const hide = (Array.isArray(r.hide) ? r.hide : []).filter((k: string) => keys.includes(k));
+        if (hide.length) out.hide = hide;
+        for (const f of ['bg', 'fg'] as const) {
+          const o: Record<string, string> = {};
+          for (const k of keys) { const c = safeColor(r[f]?.[k]); if (c) o[k] = c; }
+          if (Object.keys(o).length) out[f] = o;
+        }
+        const pb = safeColor(r.pageBg); if (pb) out.pageBg = pb;
+        return Object.keys(out).length ? out : undefined;
+      };
+      const pages: Record<string, SectionRule> = {};
+      for (const k of Object.keys(b.pages || {}).slice(0, 400)) { const r = clean(b.pages[k]); if (r && /^\/[a-z0-9/_-]*$/i.test(k)) pages[k] = r; }
+      await saveVs('vs.sections', { all: clean(b.all), pages });
+      return json(200, { ok: true });
+    }
     case 'site': {
       const s = await getVs('vs.site');
       s.whatsapp = String(b.whatsapp ?? s.whatsapp).replace(/[^0-9]/g, '').slice(0, 20) || s.whatsapp;

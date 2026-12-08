@@ -81,6 +81,7 @@ const NAV = [
       { href: '/admin/site-posts', label: 'Posts & guides', icon: Newspaper, adminOnly: true },
       { href: '/admin/languages', label: 'Languages & auto-translate', icon: Languages, adminOnly: true },
       { href: '/admin/site-texts', label: 'Translations (texts)', icon: Languages, adminOnly: true },
+      { href: '/admin/site-sections', label: 'Website sections', icon: PanelTop, adminOnly: true },
       { href: '/admin/site-styling', label: 'Page styling', icon: Palette, adminOnly: true },
       { href: '/admin/chatbot', label: 'Website chat (AI)', icon: Bot, adminOnly: true },
       { href: '/admin/autopublisher', label: 'Auto Publisher (AI)', icon: Sparkles, adminOnly: true },

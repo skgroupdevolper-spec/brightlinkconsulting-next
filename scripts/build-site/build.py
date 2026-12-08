@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '253'
+ASSETS_V = '254'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1982,14 +1982,13 @@ def post_card(p, i=0):
     mins = reading_time(p.get('content') or p.get('excerpt') or '')
     return ('<article class="bl-rv blc-post-card blc-post-tile" data-cats="%s">'
             '<a href="%s" class="pt-img" tabindex="-1" aria-hidden="true">'
-            '<img src="%s" alt="" loading="lazy" class="pt-bg" style="position:absolute!important;inset:-14px!important;width:calc(100%% + 28px)!important;height:calc(100%% + 28px)!important;max-width:none!important;max-height:none!important;object-fit:cover!important;filter:blur(16px) saturate(1.1)!important;opacity:.6;transform:none!important">'
-            '<img src="%s" alt="" loading="lazy" class="pt-main" style="position:absolute!important;inset:0!important;width:100%%!important;height:100%%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;transform:none!important;padding:0!important">'
+            '<img src="%s" alt="" loading="lazy" class="pt-main" style="display:block!important;width:100%%!important;height:100%%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center top!important;transform:none!important;padding:0!important;margin:0!important;border-radius:0!important;aspect-ratio:auto!important">'
             '</a>'
             '<div class="pt-txt"><div class="pt-meta"><span class="pt-cat">%s</span><span>%s%s</span><span>%s%d min read</span></div>'
             '<h3 class="pt-t"><a href="%s">%s</a></h3>'
             '<p class="pt-ex">%s</p>'
             '<div class="pt-foot"><span><img class="bl-av" src="/wp-content/uploads/2026/09/cropped-brightlink-consulting-web-icon-192x192.png" alt="" width="18" height="18" loading="lazy" style="width:18px!important;height:18px!important;max-width:18px!important;border-radius:5px;flex:none">Brightlink team</span><a class="pt-go" href="%s">Read article <i>%s</i></a></div></div></article>') % (
-        attr(slugs), attr(p['path']), attr(img), attr(img), esc(u(cat)),
+        attr(slugs), attr(p['path']), attr(img), esc(u(cat)),
         ic('calendar', 15), esc(date_str(p.get('date', ''))), ic('clock', 15), mins,
         attr(p['path']), esc(plain(p['title'])), esc(ex + ('…' if len(full) > 150 else '')),
         attr(p['path']), ic('arrow', 15))

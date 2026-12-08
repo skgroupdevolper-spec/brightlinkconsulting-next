@@ -61,6 +61,46 @@ export const DEFAULT_PRICES: Record<string, VsPrice> = {};
 export const DEFAULT_VS_SITE: VsSite = { whatsapp: '971566556645', email: SITE_EMAIL, notifyEmail: '', prices: DEFAULT_PRICES, payments: { enabled: false, provider: '' } };
 export const DEFAULT_STYLING: Styling = { css: '', pages: {} };
 
+/** Admin → Website sections: show/hide each section type and set its colours, for all pages or one page */
+export type SectionRule = { hide?: string[]; bg?: Record<string, string>; fg?: Record<string, string>; pageBg?: string; accent?: string };
+export type SectionsStore = { all?: SectionRule; pages?: Record<string, SectionRule> };
+export const SECTION_TYPES: { key: string; label: string; sel: string }[] = [
+  { key: 'hero', label: 'Top banner (hero)', sel: '.sh-hero' },
+  { key: 'calculator', label: 'Cost calculator (in the top banner)', sel: '.sh-hero .sh-r' },
+  { key: 'stats', label: 'Numbers strip', sel: 'section.v2-stats' },
+  { key: 'scenes', label: 'How we work (3 pictures)', sel: 'section.sc-strip' },
+  { key: 'author', label: 'Advisor / author card', sel: 'section.v2-auth' },
+  { key: 'who', label: 'Is this service right for you?', sel: 'section.v2-who' },
+  { key: 'risk', label: 'Why timing matters', sel: 'section.v2-risk' },
+  { key: 'versus', label: 'Doing it alone vs with Brightlink', sel: 'section.v2-vs' },
+  { key: 'journey', label: 'How to apply online', sel: 'section.v2-jr' },
+  { key: 'dashboard', label: 'Client dashboard preview', sel: 'section.v2-dash' },
+  { key: 'planner', label: 'Cost planner', sel: 'section.pl-sec' },
+  { key: 'guide', label: 'Everything about… (guide)', sel: 'section.v2-guide' },
+  { key: 'faq', label: 'Questions (FAQ)', sel: 'section:has(.kt-faq)' },
+  { key: 'reviews', label: 'Google reviews', sel: 'section.rv-sec' },
+  { key: 'cta', label: 'Start now box', sel: 'section.blc-ctasec' },
+  { key: 'related', label: 'More services', sel: 'section.blc-rel' },
+  { key: 'advisor', label: 'Talk to an advisor (red band)', sel: 'section.blc-cta-s' },
+];
+const COLOR_RE = /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|hsla?\([\d\s.,%deg]+\)|transparent|white|black)$/i;
+export const safeColor = (v: unknown) => { const c = String(v || '').trim(); return COLOR_RE.test(c) ? c : ''; };
+/** the CSS for one rule (all pages or one page) */
+export function sectionsCss(r?: SectionRule) {
+  if (!r) return '';
+  const out: string[] = [];
+  const P = 'html body .bl-page ';
+  for (const t of SECTION_TYPES) {
+    if ((r.hide || []).includes(t.key)) { out.push(`${P}${t.sel}{display:none!important}`); continue; }
+    const bg = safeColor(r.bg?.[t.key]), fg = safeColor(r.fg?.[t.key]);
+    if (bg) out.push(`${P}${t.sel}{background:${bg}!important}`);
+    if (fg) out.push(`${P}${t.sel},${P}${t.sel} :is(h1,h2,h3,h4,p,li,span,b,strong,small){color:${fg}!important;-webkit-text-fill-color:${fg}!important}`);
+  }
+  const pb = safeColor(r.pageBg);
+  if (pb) out.push(`html body,html body .bl-page{background:${pb}!important}`);
+  return out.join('\n');
+}
+
 /** Admin → Page styling: website colour variables, Google fonts, CSS for all pages and per page */
 export type StylingStore = Styling & { vars?: Record<string, string>; googleFonts?: string[] };
 export const STYLE_VARS: { key: string; label: string; def: string; kind: 'color' | 'text' }[] = [
@@ -97,6 +137,8 @@ type Stores = {
   'vs.chrome': Chrome;
   /** Admin → Pages → Visual editor: changed texts, pictures, colours and sizes (page path -> place -> change) */
   'vs.visual': Record<string, PageVisual>;
+  /** Admin → Website sections */
+  'vs.sections': SectionsStore;
 };
 const DEFAULTS: Stores = {
   'vs.site': DEFAULT_VS_SITE,
@@ -112,6 +154,7 @@ const DEFAULTS: Stores = {
   'vs.html': {},
   'vs.chrome': {},
   'vs.visual': {},
+  'vs.sections': {},
 };
 
 const cache = new Map<string, { at: number; v: unknown }>();
@@ -165,8 +208,13 @@ export async function stylingCss(): Promise<Styling | null> {
   const vars = Object.entries(s.vars || {}).filter(([k, v]) => /^--[a-z0-9-]+$/i.test(k) && v && v.trim() && v.trim() !== def[k] && /^[#(),.%'"\w\s-]+$/.test(v));
   if (vars.length) parts.push(':root{' + vars.map(([k, v]) => `${k}:${v.trim()}`).join(';') + '}');
   if (s.css?.trim()) parts.push(s.css.trim());
+  // Admin → Website sections: shown/hidden sections and their colours
+  const sec = await getVs('vs.sections');
+  const allCss = sectionsCss(sec.all);
+  if (allCss) parts.push(allCss);
   const css = parts.join('\n');
-  const pages = s.pages || {};
+  const pages: Record<string, string> = { ...(s.pages || {}) };
+  for (const [k, r] of Object.entries(sec.pages || {})) { const c = sectionsCss(r); if (c) pages[k] = ((pages[k] || '') + '\n' + c).trim(); }
   if (!css && !Object.values(pages).some((x) => x && x.trim())) return null;
   return { css, pages };
 }

@@ -6261,3 +6261,30 @@ html body.blc .sh-calc .sc-ex.inc input+i{background:#159947!important;border-co
 html body.blc .sh-calc .sc-ex span small{display:block;font-size:11px;font-weight:600;color:#9a8f92}
 html body .sc-pic svg{max-width:240px!important;height:130px!important}html body.blc .bl-page .sc-pic{height:140px!important}
 html body.blc .bl-page .kt-total:not(#a){position:relative!important;bottom:auto!important;top:auto!important;margin-top:16px!important;z-index:1}
+/* ===== v254 ===== */
+/* headings in full-width grids keep their place (no hanging indent) */
+html body.blc .bl-page .blc-wrap:has(>.blc-post-tiles)>*,html body.blc .bl-page .blc-wrap:has(>.blc-cards)>:is(h2,h3,p),html body.blc .bl-page .blc-wrap:has(>.blc-cols)>:is(h2,h3,p),html body.blc .bl-page .blc-wrap:has(>.blc-steps-grid)>:is(h2,h3,p){margin-left:0!important;text-indent:0!important}
+/* blog card picture: the whole picture at its own shape, clean, no side fill, no crop */
+html body .bl-page .blc-post-tile>a.pt-img:not(#a):not(#b){aspect-ratio:auto!important;height:auto!important;background:none!important;border-radius:0!important;overflow:hidden;line-height:0}
+html body .bl-page .blc-post-tile .pt-img img.pt-main:not(#a):not(#b){position:static!important;width:100%!important;height:auto!important;object-fit:fill!important;border-radius:0!important}
+html body .bl-page .blc-post-tile:hover .pt-img img.pt-main:not(#a):not(#b){transform:none!important}
+/* page contents: a slim inline bar at the bottom instead of the tall rail on the left */
+@media (min-width:1100px){
+ html body .tc-float{left:50%!important;top:auto!important;bottom:18px!important;transform:translate(-50%,12px)!important;width:auto!important;max-width:min(760px,70vw)!important;max-height:none!important;overflow:auto hidden!important;padding:7px 12px!important;border-radius:999px!important;display:flex!important;align-items:center;gap:8px}
+ html body .tc-float.show{transform:translate(-50%,0)!important}
+ html body .tc-float .tc-k{display:none!important}
+ html body .tc-float :is(ol,ul){display:flex!important;flex-direction:row!important;align-items:center;gap:6px!important;margin:0!important;padding:0!important}
+ html body .tc-float :is(ol,ul)>li{margin:0!important;flex:none}
+ html body .tc-float :is(ol,ul)>li::before,html body .tc-float :is(ol,ul)>li::after,html body .tc-float::before,html body .tc-float::after{display:none!important}
+}
+@media (max-width:1099px){html body .tc-float{display:none!important}}
+html body .bl-page .blc-post-tile>a.pt-img:not(#a):not(#b){aspect-ratio:3/2!important}
+html body .bl-page .blc-post-tile .pt-img img.pt-main:not(#a):not(#b){width:100%!important;height:100%!important;object-fit:cover!important;object-position:center top!important}
+@media (min-width:1100px){html body .tc-float :is(ol,ul)>li{width:auto!important;min-width:0!important}html body .tc-float :is(ol,ul)>li>*{width:auto!important}html body .tc-float{gap:4px!important}}
+@media (min-width:1100px){
+ html body .tc-float ol.rr{width:auto!important}
+ html body .tc-float ol.rr>li>a>span{display:none!important}
+ html body .tc-float ol.rr>li:is(.done+li:not(.done),:first-child:not(.done))>a>span{display:block!important;opacity:1!important;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;font-weight:700;color:#141012;margin-left:8px;transform:none!important}
+ html body .tc-float ol.rr>li>a{width:auto!important;gap:0!important;padding:0!important}
+ html body .tc-float ol.rr>li em.rr-l{display:none!important}
+}
