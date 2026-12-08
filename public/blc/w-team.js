@@ -2,7 +2,7 @@
 (function () {
   // ▼ Replace names, roles and photo paths with your real team.
   const TEAM = [
-    { name: 'Mohammed Bilal Saleem', role: 'Chairman & Founder', tag: 'Leadership', langs: ['English', 'Arabic', 'Urdu'], photo: '/wp-content/ext/propertyvisadubai.com/wp-content/uploads/2025/07/Bilal-saleem.jpg' },
+    { name: 'Mohammed Bilal Saleem', role: 'Chairman & Founder', tag: 'Leadership', langs: ['English', 'Arabic', 'Urdu'], photo: '/blc/img/ceo-bilal.webp' },
     { name: 'Muhammad Anas', role: 'Managing Partner', tag: 'Leadership', langs: ['English', 'Urdu', 'Arabic'], photo: '/wp-content/ext/propertyvisadubai.com/wp-content/uploads/2025/07/Anas.jpeg' },
     { name: 'Aziza Kamilova', role: 'Director Operations', tag: 'Operations', langs: ['English', 'Russian', 'Uzbek'], photo: '/wp-content/ext/propertyvisadubai.com/wp-content/uploads/2025/07/Aziza-Kamilova.jpeg' },
     { name: 'Faizan Riaz', role: 'Director Operations', tag: 'Operations', langs: ['English', 'Urdu'], photo: '/wp-content/uploads/2026/09/faizan-riaz.webp' },

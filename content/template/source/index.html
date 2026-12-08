@@ -1123,66 +1123,7 @@ input[type=range]{accent-color:#EB2433}
     </div>
 
     <!-- globe + passport -->
-    <div class="hx-vis" style="flex: 1 1 460px; min-width: 0; position: relative; max-width: 600px; aspect-ratio: 1; margin: 0 auto">
-      <div aria-hidden="true" style="position: absolute; inset: -2%; border: 1px dashed rgba(20,16,18,.14); border-radius: 50%; animation: bl-spin 60s linear infinite"></div>
-      <div aria-hidden="true" style="position: absolute; inset: 7%; border: 1px dashed rgba(235,36,51,.25); border-radius: 50%; animation: bl-spin 40s linear infinite reverse"></div>
-      <div id="x3d-heroglobe" data-keep="1" data-3d="heroglobe" style="position: absolute; inset: 0">
-      <svg role="img" aria-label="Globe with flights from Dubai to the world" viewBox="0 0 560 560" style="position: absolute; inset: 0; width: 100%; height: 100%">
-        <defs>
-          <radialGradient id="gSph" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#FFECEE"/><stop offset="1" stop-color="#F7C9CE"/></radialGradient>
-          <radialGradient id="gShade" cx="70%" cy="70%" r="70%"><stop offset=".5" stop-color="#EB2433" stop-opacity="0"/><stop offset="1" stop-color="#8D0C16" stop-opacity=".22"/></radialGradient>
-          <pattern id="gDots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1.4" fill="#C4121F" opacity=".22"/><animateTransform attributeName="patternTransform" type="translate" from="0 0" to="-12 0" dur="1.6s" repeatCount="indefinite"/></pattern>
-          <pattern id="gLand" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2" fill="#EB2433" opacity=".75"/></pattern>
-          <clipPath id="gClip"><circle cx="280" cy="280" r="200"/></clipPath>
-          <g id="gPlane"><path d="M10 0 -6 -3 -4 -9 -8 -9 -11 -2 -15 -2 -16 -5 -18 -5 -17 0 -18 5 -16 5 -15 2 -11 2 -8 9 -4 9 -6 3Z" fill="#EB2433"/></g>
-        </defs>
-        <circle cx="280" cy="280" r="236" fill="#EB2433" opacity=".05"/>
-        <circle cx="280" cy="280" r="200" fill="url(#gSph)"/>
-        <g clip-path="url(#gClip)">
-          <rect x="60" y="60" width="440" height="440" fill="url(#gDots)"/>
-          <g>
-            <g fill="url(#gLand)">
-              <path d="M40 150c40-30 120-40 160-10s20 70-20 90-90 30-120 10-50-60-20-90Z"/>
-              <path d="M150 300c30-10 70 0 80 40s-10 90-40 110-60-10-60-60 0-80 20-90Z"/>
-              <path d="M260 140c50-30 150-30 210 0s40 60 0 80-110 10-150 0-90-50-60-80Z"/>
-              <path d="M280 240c30-10 70 10 70 50s-20 110-50 120-50-40-50-90 0-70 30-80Z"/>
-              <path d="M400 250c40-10 90 10 100 40s-30 50-60 50-70-10-70-40 0-40 30-50Z"/>
-              <path d="M480 360c20-10 50 0 50 20s-20 30-40 30-30-40-10-50Z"/>
-              <path d="M600 150c40-30 120-40 160-10s20 70-20 90-90 30-120 10-50-60-20-90Z"/>
-              <path d="M710 300c30-10 70 0 80 40s-10 90-40 110-60-10-60-60 0-80 20-90Z"/>
-              <path d="M820 140c50-30 150-30 210 0s40 60 0 80-110 10-150 0-90-50-60-80Z"/>
-              <path d="M840 240c30-10 70 10 70 50s-20 110-50 120-50-40-50-90 0-70 30-80Z"/>
-              <path d="M960 250c40-10 90 10 100 40s-30 50-60 50-70-10-70-40 0-40 30-50Z"/>
-            </g>
-            <animateTransform attributeName="transform" type="translate" from="0 0" to="-560 0" dur="48s" repeatCount="indefinite"/>
-          </g>
-          <ellipse cx="280" cy="280" rx="200" ry="70" fill="none" stroke="#C4121F" stroke-opacity=".12"/>
-          <ellipse cx="280" cy="280" rx="200" ry="140" fill="none" stroke="#C4121F" stroke-opacity=".08"/>
-          <ellipse cx="280" cy="280" rx="70" ry="200" fill="none" stroke="#C4121F" stroke-opacity=".12"/>
-          <ellipse cx="280" cy="280" rx="140" ry="200" fill="none" stroke="#C4121F" stroke-opacity=".08"/>
-          <circle cx="280" cy="280" r="200" fill="url(#gShade)"/>
-        </g>
-        <circle cx="280" cy="280" r="200" fill="none" stroke="#EB2433" stroke-opacity=".25"/>
-        <g fill="none" stroke="#141012" stroke-opacity=".35" stroke-width="1.3" stroke-dasharray="4 5">
-          <path id="r1" d="M330 250 Q240 110 150 170"/>
-          <path id="r2" d="M330 250 Q470 140 470 230"/>
-          <path id="r3" d="M330 250 Q430 330 420 400"/>
-          <path id="r4" d="M330 250 Q200 300 190 400"/>
-          <path id="r5" d="M330 250 Q330 120 260 90"/>
-        </g>
-        <g><use href="#gPlane"/><animateMotion dur="6s" repeatCount="indefinite" rotate="auto"><mpath href="#r1"/></animateMotion></g>
-        <g><use href="#gPlane"/><animateMotion dur="7s" begin="1s" repeatCount="indefinite" rotate="auto"><mpath href="#r2"/></animateMotion></g>
-        <g><use href="#gPlane"/><animateMotion dur="5.5s" begin="2s" repeatCount="indefinite" rotate="auto"><mpath href="#r3"/></animateMotion></g>
-        <g><use href="#gPlane"/><animateMotion dur="6.5s" begin=".5s" repeatCount="indefinite" rotate="auto"><mpath href="#r4"/></animateMotion></g>
-        <g><use href="#gPlane"/><animateMotion dur="5s" begin="3s" repeatCount="indefinite" rotate="auto"><mpath href="#r5"/></animateMotion></g>
-        <g fill="#141012"><circle cx="150" cy="170" r="4"/><circle cx="470" cy="230" r="4"/><circle cx="420" cy="400" r="4"/><circle cx="190" cy="400" r="4"/><circle cx="260" cy="90" r="4"/></g>
-        <circle cx="330" cy="250" r="7" fill="#EB2433"/>
-        <circle cx="330" cy="250" r="7" fill="none" stroke="#EB2433" stroke-width="2"><animate attributeName="r" values="7;28" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="2s" repeatCount="indefinite"/></circle>
-        <text x="342" y="240" font-family="Geist, sans-serif" font-weight="800" font-size="13" fill="#141012">DUBAI</text>
-      </svg>
-      </div>
-
-    </div>
+    <div class="hx-vis hx-docs" style="flex: 1 1 460px; min-width: 0; position: relative; max-width: 640px; margin: 0 auto"><div class="hd-glow" aria-hidden="true"></div><div class="hd-ring" aria-hidden="true"></div><picture class="hd-pic"><source media="(max-width: 760px)" srcset="/blc/img/hero-docs-m.webp"><img src="/blc/img/hero-docs.webp" width="1264" height="843" alt="UAE passport, Emirates ID and visa in front of the Dubai skyline" fetchpriority="high" decoding="async"></picture><svg class="hd-path" viewBox="0 0 600 400" aria-hidden="true"><path id="hdArc" d="M40 330 C 160 60, 440 40, 570 150" fill="none" stroke="rgba(235,36,51,.35)" stroke-width="2" stroke-dasharray="6 9"/><g class="hd-plane"><path d="M10 0 -6 -3 -4 -9 -8 -9 -11 -2 -15 -2 -16 -5 -18 -5 -17 0 -18 5 -16 5 -15 2 -11 2 -8 9 -4 9 -6 3Z" fill="#EB2433"/><animateMotion dur="7s" repeatCount="indefinite" rotate="auto"><mpath href="#hdArc"/></animateMotion></g></svg><span class="hd-chip hd-c1"><i class="ok"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></i><span><small>Visa</small><b>Approved</b></span></span><span class="hd-chip hd-c2"><i><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></i><span><small>Emirates ID</small><b>Ready to collect</b></span></span><span class="hd-chip hd-c3"><i class="gd">★</i><span><small>Golden Visa</small><b>10 years</b></span></span></div>
   </div>
 
   <!-- stats -->
