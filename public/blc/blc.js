@@ -722,3 +722,23 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 })();
 
+
+/* phone menu: the arrow opens the pages of a menu item, the words open the page itself */
+(function () {
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.mob-tg'); if (!b || b.hasAttribute('data-on-click')) return;
+    e.preventDefault(); e.stopPropagation();
+    var dd = b.parentElement, open = !dd.classList.contains('open');
+    [].forEach.call(document.querySelectorAll('.mob-dd.open'), function (x) { if (x !== dd) { x.classList.remove('open'); var t = x.querySelector('.mob-tg'); if (t) t.setAttribute('aria-expanded', 'false'); } });
+    dd.classList.toggle('open', open); b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }, true);
+})();
+
+/* app bar middle button: opens the cost calculator panel when the page has it, otherwise the calculator page */
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('.bl-tabbar .tb-calc'); if (!a) return;
+  var t = document.querySelector('.w-calc-tab');
+  if (t) { e.preventDefault(); t.click(); return; }
+  var lp = (location.pathname.match(/^\/[a-z]{2}(?=\/)/) || [''])[0];
+  if (/golden|visa|residen|famil|depend|invest|retire/i.test(location.pathname)) { e.preventDefault(); location.href = lp + '/golden-visa-cost-calculator/'; }
+});

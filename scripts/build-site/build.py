@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '276'
+ASSETS_V = '277'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -324,6 +324,7 @@ SCRIPTS = '\n'.join([
     '<script src="/blc/blc-pick.js?v=%s" defer></script>' % ASSETS_V,
     '<script src="/blc/blc-gv.js?v=%s" defer></script>' % ASSETS_V,
     '<script src="/blc/blc-clock.js?v=%s" defer></script>' % ASSETS_V,
+    '<script src="/blc/mobsub.js?v=%s" defer></script>' % ASSETS_V,
     '<script src="/blc/blc-svcfaq.js?v=%s" defer></script>' % ASSETS_V,
     '<script src="/blc/blc-v2.js?v=%s" defer></script>' % ASSETS_V,
     '<script src="/blc/blc-i18n.js?v=%s" defer></script>' % ASSETS_V,
@@ -1606,6 +1607,19 @@ FOOT_NOTE = (
 )
 
 
+FOOT_REF = (
+    '<div class="bl-fref"><div class="bl-fref-in">'
+    '<span class="bl-fref-k">B2B &amp; corporate partners</span>'
+    '<h2>Grow together with our B2B Referral Program</h2>'
+    '<p>Refer clients who need business setup, Golden Visa, residency, corporate tax, PRO or corporate services through our structured B2B and corporate referral program, '
+    'and benefit from a transparent referral structure and long-term collaboration.</p>'
+    '<a class="bl-fref-btn" href="/referral-program/"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/>'
+    '<path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg>Become a Referral Partner <span aria-hidden="true">→</span></a>'
+    '</div></div>'
+)
+
+
 def footer_fix(html):
     """office landline taken off the footer; the address opens our exact Google Maps pin"""
     # company links: our team instead of careers, and real FAQ and policy pages
@@ -1622,6 +1636,9 @@ def footer_fix(html):
         html = html.replace(soc.group(0), '')
         row = '<div class="bl-fsoc"><span class="bl-fsoc-k">Follow us</span><div class="bl-fsoc-i">' + icons + '</div></div>'
         html = re.sub(r'(<div class="bl-fvisit">.*?<small class="bl-fhours-tz">[^<]*</small></div></div>)', lambda m: m.group(1) + row, html, flags=re.S)
+    # the B2B referral programme opens the footer
+    if 'class="bl-fref"' not in html:
+        html = re.sub(r'(<footer [^>]*>)', lambda m: m.group(1) + FOOT_REF, html)
     # the full company note and disclaimer under the copyright line
     when = datetime.now().strftime('%-d %B %Y')
     html = re.sub(r'<p style="font-size: 12px; color: rgba\(255,255,255,\.4\); margin: 0; padding-bottom: 30px; max-width: 900px">Brightlink is an independent private consultancy.*?</p>', lambda m: FOOT_NOTE % when, html, flags=re.S)
@@ -1641,6 +1658,56 @@ def card_lists(html, path):
         items = re.findall(card, m.group(0), flags=re.S)
         return '<ol class="blc-doclist">' + ''.join('<li>%s</li>' % t for t in items) + '</ol>'
     return re.sub(r'<div class="blc-steps-grid">(?:' + card + r'){2,}</div>', grid, html, flags=re.S)
+
+
+TB_CALC = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="2.5" width="15" height="19" rx="3.5"/><path d="M8 7h8"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01M8.5 15h.01M12 15h.01M8.5 18.3h.01M12 18.3h.01"/><path d="M15.5 14.5v4"/></svg>'
+TB_USER = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c.9-3.6 3.7-5.6 7.2-5.6s6.3 2 7.2 5.6"/></svg>'
+
+
+def tabbar_fix(html):
+    """phone app bar: the middle button opens the cost calculator, the Visas tab becomes the client account"""
+    html = re.sub(r'<a href="/golden-visa/" aria-label="Golden Visa check"( style="[^"]*")><svg.*?</svg></a>',
+                  lambda m: '<a href="/business-setup-cost-calculator-dubai/" class="tb-calc" aria-label="Cost calculator"%s>%s</a>' % (m.group(1), TB_CALC), html, flags=re.S)
+    html = re.sub(r'<a href="/services/visa-services/"( style="display:flex;flex-direction:column[^"]*")><svg.*?</svg>Visas</a>',
+                  lambda m: '<a href="/portal/" class="tb-acc"%s>%sAccount</a>' % (m.group(1), TB_USER), html, flags=re.S)
+    return html
+
+
+def mobile_submenus(html):
+    """phone menu: Golden Visa, Business Setup, Services and Visas open their pages with the arrow; the words open the page"""
+    from megamenu import TABS
+    tabs = {t[0]: t for t in TABS}
+    MAP = [('/golden-visa/', 'golden'), ('/business-setup/', 'company'), ('/services/', 'tax'), ('/services/visa-services/', 'visa')]
+    chev = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
+    for href, key in MAP:
+        t = tabs.get(key)
+        if not t:
+            continue
+        links = ''.join('<a href="%s">%s</a>' % (h, H.escape(n)) for _, _, items in t[3] for n, h, _ in items)
+        if key == 'tax':  # Services: every family of the menu
+            links = ''.join('<p class="mob-sub-h">%s</p>' % H.escape(tt[1]) + ''.join('<a href="%s">%s</a>' % (h, H.escape(n)) for _, _, items in tt[3] for n, h, _ in items) for tt in TABS) + '<a class="mob-sub-all" href="/services/">All services →</a>'
+        def rep(m, links=links, label=None):
+            return ('<div class="mob-dd">%s<button type="button" class="mob-tg" aria-expanded="false" aria-label="Show pages">%s</button><div class="mob-sub">%s</div></div>') % (
+                m.group(1) + m.group(2) + '</a>', chev, links)
+        html = re.sub(r'(<a href="' + re.escape(href) + r'"[^>]*font-size: 26px[^>]*>)([^<]+)<span style="color: #EB2433">→</span></a>', rep, html)
+        MOBSUB[key] = links
+    return html
+
+
+MOBSUB = {}
+
+
+def write_mobsub():
+    """the same sub-pages for menus that the page script draws (home, about, contact…): public/blc/mobsub.js"""
+    if not MOBSUB:
+        mobile_submenus('')
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public', 'blc', 'mobsub.js')
+    from megamenu import TABS
+    lists = {}
+    for t in TABS:
+        lists[t[0]] = [{'t': n, 'href': h} for _, _, items in t[3] for n, h, _ in items]
+    lists['tax'] = [x for tt in TABS for x in ([{'h': tt[1]}] + [{'t': n, 'href': h} for _, _, items in tt[3] for n, h, _ in items])] + [{'t': 'All services →', 'href': '/services/'}]
+    open(out, 'w').write('window.BL_MOBSUB_LIST=' + json.dumps(lists, ensure_ascii=False) + ';\n')
 
 
 def office_map(html, path):
@@ -1867,6 +1934,8 @@ def write(path, html):
     html = stat_cards(html)
     html = hide_uncategorized(html)
     html = office_map(html, path)
+    html = mobile_submenus(html)
+    html = tabbar_fix(html)
     html = contact_info_icons(html, path)
     html = card_lists(html, path)
     html = footer_fix(html)
@@ -2176,7 +2245,16 @@ def related(p):
     if not its:
         return ''
     name = next(n for k, n, *_ in GROUPS if k == g)
-    return '<section class="blc-dir blc-rel"><div class="blc-wrap"><div class="blc-dir-head"><div><span class="blc-kicker">Related</span><h2>More %s</h2></div><a class="blc-btn blc-btn-2" href="/services/#all-services">All services</a></div><div class="blc-dgrid">%s</div></div></section>' % (esc(name), ''.join(dir_card(g, q) for q in its))
+    return '<section class="blc-dir blc-rel"><div class="blc-wrap"><div class="blc-dir-head"><div><span class="blc-kicker">Related</span><h2>More %s</h2></div><a class="blc-btn blc-btn-2" href="/services/#all-services">All services</a></div><div class="rc-grid">%s</div></div></section>' % (esc(name), ''.join(rel_card(q) for q in its))
+
+
+def rel_card(q):
+    """related service: details link and an Apply now button that opens the application for this service"""
+    t = plain(q['title'])
+    slug = q['path'].strip('/').split('/')[-1]
+    return ('<div class="rc-card bl-rv"><a class="rc-main" href="%s"><span class="rc-ic">%s</span><span class="rc-b"><b>%s</b><small>%s</small></span></a>'
+            '<div class="rc-act"><a class="rc-apply" href="/portal/apply?service=%s">Apply now <span aria-hidden="true">→</span></a><a class="rc-more" href="%s">Details</a></div></div>') % (
+        attr(q['path']), svg(pick(t + ' ' + q['path'].replace('-', ' '))), esc(t), esc(short_desc(q)), quote(slug), attr(q['path']))
 
 
 def build_wp_page(p):
@@ -2613,6 +2691,7 @@ def main():
     referral_links()
     import prices
     prices.write(os.path.join(ROOT, 'public'))
+    write_mobsub()
     hp = os.path.join(EN, 'index.html')
     h = open(hp).read()
     if 'blc-prices.js' not in h:

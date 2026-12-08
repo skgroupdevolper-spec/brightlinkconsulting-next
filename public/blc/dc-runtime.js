@@ -236,7 +236,7 @@ class Component extends DCLogic {
       menuOpen: s.menu, menuOpenStr: s.menu ? 'true' : 'false',
       toggleMenu: () => this.setState({ menu: !s.menu }),
       toTop: () => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} },
-      pagesList: PAGES.map(([id, label]) => ({ id, label, go: go[id], mStyle: 'display: flex; justify-content: space-between; align-items: center; padding: 16px 4px; border-bottom: 1px solid rgba(255,255,255,.1); text-decoration: none; font-family: Geist, sans-serif; font-weight: 800; font-size: 26px; color: ' + (s.page === id ? '#ff6b76' : '#fff') })),
+      pagesList: PAGES.map(([id, label]) => { const subs = ((window.BL_MOBSUB_LIST || {})[{ golden: 'golden', setup: 'company', services: 'tax', visas: 'visa' }[id]]) || null; const open = !!subs && s.mobOpen === id; return { id, label, subs: subs || [], hasSub: !!subs, noSub: !subs, expanded: open ? 'true' : 'false', ddClass: subs ? 'mob-dd' + (open ? ' open' : '') : 'mob-row', toggle: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ mobOpen: s.mobOpen === id ? '' : id }); }, go: go[id], mStyle: 'display: flex; justify-content: space-between; align-items: center; padding: 16px 4px; border-bottom: 1px solid rgba(255,255,255,.1); text-decoration: none; font-family: Geist, sans-serif; font-weight: 800; font-size: 26px; color: ' + (s.page === id ? '#ff6b76' : '#fff') }; }),
       whyList: cards([
         ['Dedicated VIP support', 'Personal assistance from enquiry to completion — simple and stress-free.', 'M12 2.8 14.8 8.6l6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9L12 2.8Z'],
         ['Fast & efficient', 'Streamlined processes, priority appointments and fast-track options.', 'M13 2 4 14h7l-1 8 9-12h-7l1-8Z'],

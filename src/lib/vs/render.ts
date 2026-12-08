@@ -69,6 +69,9 @@ export function loadLangMap(lang: string): Record<string, string> {
     const map = JSON.parse(fs.readFileSync(fp, 'utf8'));
     // official names and short codes stay as they are in every language (the machine translation guessed some wrongly)
     for (const k of KEEP_NAMES) delete map[k];
+    // page-template placeholders ({{ x }}) must come back unchanged, or the text would vanish
+    const ph = (t: string) => (String(t).match(/\{\{[^}]*\}\}/g) || []).join('|');
+    for (const k of Object.keys(map)) if (k.includes('{{') && ph(k) !== ph(map[k])) delete map[k];
     mapCache[lang] = { mtime: st.mtimeMs, map };
     return map;
   } catch {

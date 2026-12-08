@@ -6483,3 +6483,80 @@ html body .bl-page .ci-card{display:flex!important;align-items:flex-start;gap:14
 html body .bl-page .ci-ic{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#ff5a67,#EB2433 55%,#b80f1c);color:#fff;box-shadow:0 10px 20px -10px rgba(235,36,51,.7)}
 html body .bl-page .ci-tx{min-width:0;overflow-wrap:anywhere;line-height:1.55}
 html body .bl-page .ci-tx b{margin-bottom:3px}
+
+/* related services: dark-to-red gradient cards with an Apply now button (v277) */
+html body .bl-page .rc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px}
+html body .bl-page .rc-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:18px;padding:22px;border-radius:24px;overflow:hidden;color:#fff;
+ background:radial-gradient(120% 90% at 100% 0%,rgba(255,107,118,.28),transparent 55%),linear-gradient(150deg,#1b1416 0%,#2a1418 55%,#4a161d 100%);
+ border:1px solid rgba(255,107,118,.18);box-shadow:0 30px 50px -36px rgba(20,8,10,.9);transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s}
+html body .bl-page .rc-card:hover{transform:translateY(-4px);box-shadow:0 40px 60px -34px rgba(235,36,51,.55)}
+html body .bl-page .rc-main{display:flex;gap:14px;align-items:flex-start;text-decoration:none!important;color:#fff!important}
+html body .bl-page .rc-ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(255,107,118,.16);color:#ff8a93;border:1px solid rgba(255,107,118,.25)}
+html body .bl-page .rc-ic svg{width:22px;height:22px}
+html body .bl-page .rc-b{display:grid;gap:6px;min-width:0}
+html body .bl-page .rc-b b{font:800 17px/1.25 Geist,sans-serif;color:#fff;overflow-wrap:anywhere}
+html body .bl-page .rc-b small{font-size:14px;line-height:1.55;color:rgba(255,255,255,.68);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+html body .bl-page .rc-act{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+html body .bl-page .rc-apply{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:linear-gradient(135deg,#ff5a67,#EB2433 55%,#c4121f);color:#fff!important;font:800 14px Geist,sans-serif;text-decoration:none!important;box-shadow:0 14px 24px -12px rgba(235,36,51,.9)}
+html body .bl-page .rc-apply:hover{filter:brightness(1.08)}
+html body .bl-page .rc-more{padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.9)!important;font:700 13.5px Geist,sans-serif;text-decoration:none!important}
+html body .bl-page .rc-more:hover{background:rgba(255,255,255,.08)}
+
+/* phone menu with sub-pages (v277) */
+html body .mob-dd{position:relative;border-bottom:1px solid rgba(255,255,255,.1)}
+html body .mob-dd>a{border-bottom:0!important;padding-right:64px!important}
+html body .mob-tg{position:absolute;right:0;top:10px;width:46px;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#ff6b76;display:grid;place-items:center;cursor:pointer;transition:background .2s}
+html body .mob-tg svg{transition:transform .3s}
+html body .mob-dd.open .mob-tg{background:#EB2433;color:#fff;border-color:#EB2433}
+html body .mob-dd.open .mob-tg svg{transform:rotate(180deg)}
+html body .mob-sub{display:none;padding:2px 4px 16px 14px;border-left:2px solid rgba(235,36,51,.6);margin:0 0 12px 6px}
+html body .mob-dd.open .mob-sub{display:grid;gap:2px}
+html body .mob-sub a{display:block;padding:9px 4px;color:rgba(255,255,255,.82)!important;font:600 15.5px/1.35 Geist,sans-serif;text-decoration:none!important}
+html body .mob-sub a:hover{color:#fff!important}
+html body .mob-sub .mob-sub-h{margin:12px 0 2px;font:800 11px Geist,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ff6b76}
+html body .mob-sub .mob-sub-all{color:#ff6b76!important;font-weight:800}
+html body a.mob-has{position:relative;padding-right:64px!important}
+html body a.mob-has>span{display:none!important}
+html body .mob-tg-in{top:50%;transform:translateY(-50%)}
+html body a.mob-has.open .mob-tg-in{background:#EB2433;color:#fff;border-color:#EB2433}
+html body a.mob-has.open .mob-tg-in svg{transform:rotate(180deg)}
+html body .mob-sub-in{display:none}
+html body .mob-sub-in.show{display:grid;gap:2px}
+
+/* phones and tablets: small chat + WhatsApp buttons on the right, back-to-top plane on the left, above the app bar (v277) */
+@media (max-width:900px){
+ html body .blc-dock{display:flex!important;position:fixed!important;top:auto!important;left:auto!important;right:10px!important;bottom:calc(96px + env(safe-area-inset-bottom))!important;transform:none!important;flex-direction:column!important;gap:8px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ html body .blc-dock>*:not(.is-wa):not(.is-chat){display:none!important}
+ html body .blc-dock .blc-dock-btn.is-wa,html body .blc-dock .blc-dock-btn.is-chat{width:44px!important;height:44px!important;margin:0!important;border-radius:50%!important;background:#fff!important;box-shadow:0 10px 22px -10px rgba(20,16,18,.55)!important;border:1px solid rgba(20,16,18,.08)!important}
+ html body .blc-dock .blc-dock-btn.is-wa{background:linear-gradient(140deg,#3ee07a,#139c4b)!important;color:#fff!important;border:0!important}
+ html body .blc-dock .blc-dock-btn.is-wa svg{width:22px!important;height:22px!important}
+ html body .blc-dock .blc-dock-btn.is-chat .blc-ava img{width:28px!important;height:28px!important}
+ html body .blc-dock .blc-dock-btn[data-tip]:after{display:none!important}
+ html body a[aria-label="Chat on WhatsApp"][style*="position:fixed"]{display:none!important}
+ html body .w-top{display:grid!important;left:10px!important;right:auto!important;bottom:calc(96px + env(safe-area-inset-bottom))!important;width:44px!important;height:44px!important}
+ html body .w-top svg{max-width:44px;max-height:44px}
+}
+/* phone header: slimmer, with a small gap above the page */
+@media (max-width:760px){
+ html body header{padding:8px 3vw 0!important}
+ html body header nav[aria-label="Main"]{padding:5px 6px 5px 6px!important;min-height:0!important}
+ html body header nav[aria-label="Main"] .blc-logo img{max-height:30px!important;width:auto!important}
+ html body header nav[aria-label="Main"] .bl-burger{width:40px!important;height:40px!important}
+ html body header nav[aria-label="Main"] .hd-apply,html body header nav[aria-label="Main"] a[href*="apply"]{padding:9px 14px!important;font-size:13.5px!important;min-height:0!important}
+ html body .bl-page>section:first-child,html body .bl-page>.hx:first-child{scroll-margin-top:70px}
+}
+/* app bar: calculator in the middle, account on the right */
+html body .bl-tabbar .tb-calc svg{width:26px;height:26px}
+
+/* footer opens with the B2B referral programme (v277) */
+html body footer .bl-fref{position:relative;padding:64px 4vw 58px;text-align:center;border-bottom:1px solid rgba(255,255,255,.08);background:radial-gradient(60% 120% at 50% 0%,rgba(235,36,51,.22),transparent 70%)}
+html body footer .bl-fref-in{max-width:880px;margin:0 auto;display:grid;justify-items:center;gap:14px}
+html body footer .bl-fref-k{font:800 11.5px Geist,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#ff6b76}
+html body footer .bl-fref h2{margin:0;font:800 clamp(28px,4vw,46px)/1.08 Geist,sans-serif;letter-spacing:-.03em;color:#fff!important;-webkit-text-fill-color:#fff}
+html body footer .bl-fref p{margin:0;max-width:760px;font-size:16px!important;line-height:1.7!important;color:rgba(255,255,255,.68)!important}
+html body footer .bl-fref-btn{margin-top:10px;display:inline-flex;align-items:center;gap:12px;padding:16px 28px;border-radius:999px;background:linear-gradient(135deg,#ff4d5b,#EB2433 55%,#c4121f);color:#fff!important;font:800 17px Geist,sans-serif;text-decoration:none!important;box-shadow:0 22px 40px -18px rgba(235,36,51,.95);transition:transform .25s,filter .25s}
+html body footer .bl-fref-btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+@media (max-width:640px){html body footer .bl-fref{padding:46px 5vw 40px}html body footer .bl-fref p{font-size:15px!important}html body footer .bl-fref-btn{font-size:15.5px;padding:14px 22px}}
+html[dir=rtl] body .mob-tg{right:auto;left:0}
+html[dir=rtl] body .mob-dd>a{padding-right:4px!important;padding-left:64px!important}
+html[dir=rtl] body .mob-sub{border-left:0;border-right:2px solid rgba(235,36,51,.6);margin:0 6px 12px 0;padding:2px 14px 16px 4px}
