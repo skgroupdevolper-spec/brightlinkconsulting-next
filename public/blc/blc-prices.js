@@ -4,7 +4,7 @@
   var d = document, V = ((d.currentScript && d.currentScript.src) || '').split('v=')[1] || '';
   function money(v) { return 'AED ' + Math.round(v).toLocaleString('en-US'); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  var NOTE = { 'cheapest route': 'Cheapest route on the page', 'total row': 'Total listed on the page', 'sum of listed fees': 'Listed fees added up', 'page': 'Starting price on the page' };
+  var NOTE = { 'own': 'Brightlink price', 'cheapest route': 'Cheapest route on the page', 'total row': 'Total listed on the page', 'sum of listed fees': 'Listed fees added up', 'page': 'Starting price on the page' };
   var ICON = {
     golden: 'M12 2 4 6v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6zM9 12l2 2 4-4',
     setup: 'M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6',
@@ -26,6 +26,8 @@
   }
 
   function build(data) {
+    var SP = (window.BL_SITE_DATA || {}).servicePrices || {};
+    data.items.forEach(function (it) { if (SP[it.slug]) { it.from = SP[it.slug]; it.src = 'own'; } });
     var ORDER = data.groups.map(function (g) { return g[0]; });
     var items = data.items.slice().sort(function (a, b) { return ((b.from ? 1 : 0) - (a.from ? 1 : 0)) || (ORDER.indexOf(a.group) - ORDER.indexOf(b.group)); });
     var anchor = d.querySelector('section#services') || d.querySelector('.bl-page section:nth-of-type(2)');

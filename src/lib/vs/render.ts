@@ -55,7 +55,7 @@ export type GuideOverride = {
   /** translations of the changed guide (language -> fields) */
   tr?: Record<string, { title?: string; cat?: string; excerpt?: string; body?: string; manual?: boolean; at?: string }>;
 };
-export type Styling = { css: string; pages: Record<string, string> }; // css for every page, extra css per clean path
+export type Styling = { css: string; pages: Record<string, string>; data?: string }; // css for every page, extra css per clean path, website data script
 
 const mapCache: Record<string, { mtime: number; map: Record<string, string> }> = {};
 export function loadLangMap(lang: string): Record<string, string> {
@@ -281,6 +281,8 @@ export function listBuiltGuides() {
 /** Adds the admin's page styling (if any) just before </head>; without styling the page is untouched */
 export function applyStyling(html: string, cleanPath: string, s?: Styling | null) {
   if (!s) return html;
+  // website data from Admin → Prices & reviews, read by the page scripts before they draw prices and reviews
+  if (s.data) html = html.replace('<head>', '<head><script id="bl-site-data">' + s.data.replace(/<\/script/gi, '<\\/script') + '</script>');
   const css = [s.css || '', (s.pages || {})[cleanPath] || ''].map((x) => x.trim()).filter(Boolean).join('\n');
   if (!css) return html;
   const safe = css.replace(/<\/style/gi, '<\\/style');

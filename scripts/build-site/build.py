@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '265'
+ASSETS_V = '268'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1608,7 +1608,6 @@ def reviews_section(path):
     topic = re.compile(r'famil|wife|visa', re.I) if re.search(r'famil|depend|spouse|child|parent|newborn', p) else re.compile(r'golden', re.I) if 'golden' in p else re.compile(r'pro|paper|business', re.I) if re.search(r'business|company|licen|pro|setup', p) else None
     if topic:
         items = sorted(items, key=lambda x: 0 if topic.search(x['s'] + x['t']) else 1)
-    items = items[:8]
     ini = lambda n: (''.join(w[0] for w in re.sub(r'[^\w ]', '', n).split()[:2]) or '*').upper()
     stars = '<span class="rv-st" aria-label="5 out of 5 stars">' + STAR_SVG * 5 + '</span>'
     e = lambda t: H.escape(t, quote=True)

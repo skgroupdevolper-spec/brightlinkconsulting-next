@@ -6373,3 +6373,5 @@ html body .dbk-page.cover img.dbk-logo:not(#a):not(#b){width:max(46px,15cqw)!imp
 @media (min-width:1300px) and (max-width:1459px){html.hm-rail-on .bl-page section:not(section section):not(.hx-hero):not(#home){padding-left:max(92px,4vw)!important;padding-right:max(100px,4vw)!important}}
 /* photo banners (who we help, road, passports…) keep their original full-bleed design: not touched by the global picture rule */
 html body.blc .bl-page .ph-band>img:not(#a):not(#b){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;object-fit:cover!important;aspect-ratio:auto!important;margin:0!important;border-radius:0!important;transform:none}
+/* home reviews: the five stars stay on one line */
+#reviews span[style*="letter-spacing: 2px"][style*="f5b301"]{white-space:nowrap;flex:none}

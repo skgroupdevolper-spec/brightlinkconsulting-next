@@ -76,11 +76,12 @@ class Component extends DCLogic {
     super(props);
     this.state = { vt: 'all', step: 0, route: null, amt: 2000000, r: 0, faq: 0, jx: 0, aud: 1, page: (window.__BL_PAGE || 'home'), menu: false, svc: 'all', q: '', jStep: 0, jMode: 'approve', jPlaying: false, track: 0, zAll: false };
   }
+  rvN() { const R = window.BL_REVIEWS; return (R && R.items && R.items.length) || 8; }
   componentDidMount() {
     this.onHash = () => {};
     try { fetch('/blc/prices.json').then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.items) return; const m = {}; j.items.forEach(i => { if (i.from) m[i.slug] = i.from; }); this.setState({ prices: m }); }).catch(() => {}); } catch (e) {}
     this.jPlay();
-    this.timer = setInterval(() => this.setState(s => ({ r: (s.r + 1) % 6 })), 6000);
+    this.timer = setInterval(() => this.setState(s => ({ r: (s.r + 1) % this.rvN() })), 6000);
   }
 
   jGo(i) { this.jPause(); this.setState({ jStep: i }); }
@@ -127,7 +128,7 @@ class Component extends DCLogic {
     if (s.route === 'business') vt = v >= 2e6 ? ['Strong Golden Visa candidate', 'Investment at this level commonly fits the investor route.'] : ['Start with an investor visa', 'A company setup with an investor visa is often the fastest path.'];
     if (talent) vt = v >= 30000 ? ['Likely eligible — skilled professional route', 'Professionals at this salary often qualify for the 10-year Golden Visa.'] : ['Green or employment visa first', 'We can plan your Golden Visa path from here.'];
     if (s.route === 'retire') vt = v >= 1e6 ? ['Likely eligible — 5-year Retirement visa', 'Retirees with savings or property at this level usually qualify.'] : ['Check the income route', 'Retirement visas can also be based on monthly income.'];
-    const reviews = [
+    const reviews = ((window.BL_REVIEWS && window.BL_REVIEWS.items && window.BL_REVIEWS.items.length) ? window.BL_REVIEWS.items.map(x => [x.n, x.s, x.t]) : [
       ['Ummad Jatala', 'PRO services', 'Abbas and the whole team were exceptional — they exceeded my expectations in all aspects of PRO. Customer experience is clearly at the heart of the company.'],
       ['Hakan Tekercioglu', 'Family Golden Visa', 'Our family\'s Golden Visa application was completed smoothly, on time, and at reasonable prices. I would definitely recommend this service.'],
       ['Tony Neri', 'Family visas', 'Very professional and effective. I have used various visa agencies for my family members in the past — this one is the best.'],
@@ -136,7 +137,7 @@ class Component extends DCLogic {
       ['Tausif Ahmad', 'PRO services', 'Excellent service — a very honest and helpful team. Got all paperwork done in a week with no hidden charges.'],
       ['Muhammad', 'Golden Visa', 'Professional, responsive and handled the entire process smoothly. Got the visa within 2 days. Highly recommended.'],
       ['Ritik Gupta', '2-year residency', 'Got my 2-year residency done in 4 business days, during Ramadan with shortened hours. Highly recommend the VIP package.']
-    ].map(([n, w, q], i) => ({ n, w, q, i: n[0], style: 'position: relative; flex: 0 0 min(470px, 86%); padding: 28px 28px 22px; background: rgba(255,255,255,.92); border-radius: 40px 0 40px 0; border: 2px solid ' + (i === s.r ? '#EB2433' : 'rgba(20,16,18,.1)') + '; transition: opacity .6s, transform .6s, filter .6s; ' + (i === s.r ? '' : 'opacity: .45; filter: grayscale(1); transform: scale(.96)') }));
+    ]).map(([n, w, q], i) => ({ n, w, q, i: n[0], style: 'position: relative; flex: 0 0 min(470px, 86%); padding: 28px 28px 22px; background: rgba(255,255,255,.92); border-radius: 40px 0 40px 0; border: 2px solid ' + (i === s.r ? '#EB2433' : 'rgba(20,16,18,.1)') + '; transition: opacity .6s, transform .6s, filter .6s; ' + (i === s.r ? '' : 'opacity: .45; filter: grayscale(1); transform: scale(.96)') }));
     const faqs = [
       ['What is a UAE mainland company?', 'An onshore company registered with the emirate\'s economic department (in Dubai, the Department of Economy and Tourism). It can trade anywhere in the UAE and internationally. Setup typically takes 3–7 working days.'],
       ['Do I need a local sponsor?', 'Many commercial and trading activities now allow 100% foreign ownership. Some professional activities still need a Local Service Agent, who holds no ownership or profit rights. We confirm this for your activity.'],
@@ -296,7 +297,7 @@ class Component extends DCLogic {
         { c: 'United States', type: 'B1 / B2', code: 'JFK', city: 'New York' }, { c: 'Canada', type: 'VISITOR', code: 'YYZ', city: 'Toronto' },
         { c: 'Australia', type: 'VISITOR', code: 'SYD', city: 'Sydney' }, { c: 'Türkiye', type: 'E-VISA', code: 'IST', city: 'Istanbul' },
         { c: 'Japan', type: 'TOURIST', code: 'HND', city: 'Tokyo' }, { c: 'Singapore', type: 'TOURIST', code: 'SIN', city: 'Singapore' }
-      ].map(bp => Object.assign({}, bp, { ap: '/portal/apply?service=visa-services&option=' + encodeURIComponent(bp.c + ' ' + bp.type.toLowerCase() + ' visa'), wa: 'https://wa.me/971566556645?text=' + encodeURIComponent('Hello Brightlink, I would like the price for a ' + bp.c + ' ' + bp.type.toLowerCase() + ' visa.') })),
+      ].map(bp => Object.assign({}, bp, { pt: (((window.BL_SITE_DATA || {}).worldPrices || {})[bp.c]) ? 'From ' + fmt(window.BL_SITE_DATA.worldPrices[bp.c]) : 'Ask on WhatsApp', ap: '/portal/apply?service=visa-services&option=' + encodeURIComponent(bp.c + ' ' + bp.type.toLowerCase() + ' visa'), wa: 'https://wa.me/971566556645?text=' + encodeURIComponent('Hello Brightlink, I would like the price for a ' + bp.c + ' ' + bp.type.toLowerCase() + ' visa.') })),
       posts: [
         { img: '__BLIMG_img_skyline__', fit: 'cover', cat: 'Visas', date: 'October 11, 2026', t: 'Business Visa in Dubai: 8 Types, Real Costs, and How to Choose (2026)', d: 'Compare visa options for investors, entrepreneurs, employees and freelancers.', bg: grads[0] },
         { img: '__BLIMG_img_podium__', fit: 'contain', cat: 'Golden Visa', date: 'July 10, 2026', t: 'Dubai Golden Visa for Property Owners: Requirements, Costs, and the New Simplified Process', d: 'The most sought-after long-term residency route in the UAE — what has changed and how to apply.', bg: grads[1] },
@@ -378,7 +379,8 @@ class Component extends DCLogic {
       ].map(sv => Object.assign({}, sv, { href: svcUrl(sv.t) })),
       vtTabs,
       visaList: visas.filter(x => s.vt === 'all' || x.c === s.vt).map(x => {
-        const pr = (s.prices || {})[x.sv] || 0, opt = x.o ? x.o : '';
+        const SD = window.BL_SITE_DATA || {}, own = (SD.visaPrices || {})[x.o || x.sv] || 0;
+        const pr = own || (s.prices || {})[x.sv] || 0, opt = x.o ? x.o : '';
         return Object.assign({}, x, {
           p: pr ? 'From ' + fmt(pr) : 'Price on request',
           ap: '/portal/apply?service=' + encodeURIComponent(x.sv) + (opt ? '&option=' + encodeURIComponent(opt) : '') + (pr ? '&estimate=' + pr : ''),
@@ -411,9 +413,9 @@ class Component extends DCLogic {
       ],
       reviews,
       trackStyle: 'display: flex; gap: 24px; transition: transform .8s cubic-bezier(.2,.8,.2,1); transform: translateX(calc(' + (-s.r) + ' * (min(470px, 86%) + 24px)))',
-      rNum: s.r + 1, rTot: 6,
-      prevR: () => this.setState({ r: (s.r + 5) % 6 }),
-      nextR: () => this.setState({ r: (s.r + 1) % 6 }),
+      rNum: s.r + 1, rTot: this.rvN(),
+      prevR: () => this.setState({ r: (s.r + this.rvN() - 1) % this.rvN() }),
+      nextR: () => this.setState({ r: (s.r + 1) % this.rvN() }),
       licences: [
         { t: 'Unified License', by: 'Dubai Department of Economy and Tourism (DET)', k1: 'License number', v1: '1053387', k2: 'Valid until', v2: '09 Apr 2027' },
         { t: 'VAT Registration', by: 'Federal Tax Authority (FTA) — UAE', k1: 'TRN', v1: '104189336100003', k2: 'Issued', v2: '27 Jan 2026' },

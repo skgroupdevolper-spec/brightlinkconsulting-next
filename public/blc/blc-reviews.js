@@ -6,6 +6,16 @@
   var stars = function (n) { return '<span class="rv-st" aria-label="' + n + ' out of 5 stars">' + Array(n + 1).join(STAR) + '</span>'; };
   var ini = function (n) { return n.replace(/[^\p{L} ]/gu, '').trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase() || '★'; };
   var cur = 0, timer = 0, paused = false;
+  // reviews edited in the admin: draw the name tabs from that list (the built-in tabs are written into the page)
+  function retab() {
+    var D = window.BL_SITE_DATA; if (!D || !D.reviews || !D.reviews.length) return;
+    [].forEach.call(d.querySelectorAll('.rv-sec .rv-tabs'), function (bar) {
+      var first = bar.querySelector('.rv-tab'); if (first && first.getAttribute('data-n') === R.items[0].n && bar.children.length === R.items.length) return;
+      bar.__wm = 1;
+      bar.innerHTML = R.items.map(function (x, i) { return '<button type="button" role="tab" class="rv-tab' + (i ? '' : ' on') + '" data-i="' + i + '" data-n="' + esc(x.n) + '" data-s="' + esc(x.s || '') + '" data-w="' + esc(x.w || '') + '" data-t="' + esc(x.t) + '"><i>' + esc(ini(x.n)) + '</i><span><b>' + esc(x.n) + '</b><small>' + esc(x.s || '') + '</small></span></button>'; }).join('');
+      var faces = bar.closest('.rv-sec').querySelector('.rv-faces'); if (faces) faces.__wm = 1; if (faces) faces.innerHTML = R.items.slice(0, 5).map(function (x) { return '<i>' + esc(ini(x.n)) + '</i>'; }).join('');
+    });
+  }
   // the section is written into the page at build time; bind to whichever copy is on screen now (the page engine may re-render it)
   function S() { return d.querySelector('.rv-sec'); }
   function show(i) {
@@ -19,6 +29,8 @@
   function auto() { clearInterval(timer); timer = setInterval(function () { if (!paused && !d.hidden && S()) show(cur + 1); }, 7000); }
   d.addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('.rv-sec')) return; var t = e.target.closest('.rv-tab'); if (t) { show(+t.getAttribute('data-i')); auto(); } if (e.target.closest('.rv-n, .rv-tr')) { show(cur + 1); auto(); } if (e.target.closest('.rv-p, .rv-tl')) { show(cur - 1); auto(); } });
   d.addEventListener('mouseover', function (e) { var on = !!(e.target.closest && e.target.closest('.rv-sec')); if (on !== paused) { paused = on; var sec = S(); if (sec) sec.classList.toggle('rv-hold', on); } });
+  retab(); setInterval(function () { var b = d.querySelector('.rv-sec .rv-tabs'), f = b && b.querySelector('.rv-tab'); retab(); if (f && b.querySelector('.rv-tab') !== f) show(0); }, 1500);
   if (!S()) return;
+  show(0);
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) auto();
 })();

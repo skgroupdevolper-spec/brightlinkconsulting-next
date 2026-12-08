@@ -103,6 +103,27 @@ export function sectionsCss(r?: SectionRule) {
 
 /** Admin → Page styling: website colour variables, Google fonts, CSS for all pages and per page */
 export type StylingStore = Styling & { vars?: Record<string, string>; googleFonts?: string[] };
+
+/* Website data edited in Admin → Prices & reviews: visa card prices, worldwide visa prices, service starting prices and the client reviews shown on the site */
+export type SiteReview = { n: string; w?: string; s?: string; t: string };
+export type SiteData = { visaPrices?: Record<string, number>; worldPrices?: Record<string, number>; servicePrices?: Record<string, number>; reviews?: SiteReview[] };
+export const VISA_CARDS: { key: string; label: string }[] = [
+  { key: '30-day-single', label: 'Tourist — 30 days, single entry' }, { key: '30-day-multiple', label: 'Tourist — 30 days, multiple entry' },
+  { key: '60-day-single', label: 'Tourist — 60 days, single entry' }, { key: '60-day-multiple', label: 'Tourist — 60 days, multiple entry' },
+  { key: 'transit-48h', label: 'Transit visa — 48 hours' }, { key: 'transit-96h', label: 'Transit visa — 96 hours' },
+  { key: 'business-visit-14d', label: 'Business visit visa — 14 days' }, { key: 'dubai-golden-visa', label: 'Golden Visa — 10 years (leave empty to use the fee table)' },
+];
+export const WORLD_VISAS = ['Schengen', 'United Kingdom', 'United States', 'Canada', 'Australia', 'Türkiye', 'Japan', 'Singapore'];
+/** the part of the website data the pages need, as a small script (empty when nothing is set) */
+export function siteDataScript(d: SiteData): string {
+  const o: SiteData = {};
+  if (d.visaPrices && Object.keys(d.visaPrices).length) o.visaPrices = d.visaPrices;
+  if (d.worldPrices && Object.keys(d.worldPrices).length) o.worldPrices = d.worldPrices;
+  if (d.servicePrices && Object.keys(d.servicePrices).length) o.servicePrices = d.servicePrices;
+  if (d.reviews && d.reviews.length) o.reviews = d.reviews;
+  if (!Object.keys(o).length) return '';
+  return 'window.BL_SITE_DATA=' + JSON.stringify(o).replace(/</g, '\\u003c') + ';';
+}
 export const STYLE_VARS: { key: string; label: string; def: string; kind: 'color' | 'text' }[] = [
   // brightlinkconsulting.ae's own colour variables (from its stylesheet)
   { key: '--color-primary', label: 'Main red', def: '#e31e25', kind: 'color' },
@@ -139,6 +160,7 @@ type Stores = {
   'vs.visual': Record<string, PageVisual>;
   /** Admin → Website sections */
   'vs.sections': SectionsStore;
+  'vs.sitedata': SiteData;
 };
 const DEFAULTS: Stores = {
   'vs.site': DEFAULT_VS_SITE,
@@ -155,6 +177,7 @@ const DEFAULTS: Stores = {
   'vs.chrome': {},
   'vs.visual': {},
   'vs.sections': {},
+  'vs.sitedata': {},
 };
 
 const cache = new Map<string, { at: number; v: unknown }>();
@@ -215,6 +238,7 @@ export async function stylingCss(): Promise<Styling | null> {
   const css = parts.join('\n');
   const pages: Record<string, string> = { ...(s.pages || {}) };
   for (const [k, r] of Object.entries(sec.pages || {})) { const c = sectionsCss(r); if (c) pages[k] = ((pages[k] || '') + '\n' + c).trim(); }
-  if (!css && !Object.values(pages).some((x) => x && x.trim())) return null;
-  return { css, pages };
+  const data = siteDataScript(await getVs('vs.sitedata'));
+  if (!css && !data && !Object.values(pages).some((x) => x && x.trim())) return null;
+  return { css, pages, data };
 }

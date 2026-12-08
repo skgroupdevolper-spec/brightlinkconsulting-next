@@ -20,3 +20,5 @@ window.BL_REVIEWS = {
     { n: 'M J', w: '5 months ago', s: 'Golden Visa', t: 'Excellent service with prompt response and follow up action. Used their service for Golden visa which took three days to process from start to finish.' }
   ]
 };
+/* reviews edited in Admin → Prices & reviews replace the list above */
+(function () { var D = window.BL_SITE_DATA; if (D && D.reviews && D.reviews.length) window.BL_REVIEWS.items = D.reviews; })();

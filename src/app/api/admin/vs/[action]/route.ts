@@ -7,7 +7,7 @@ import path from 'path';
 import { requireAdmin, requireStaff } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { json, readJson } from '@/lib/vs/http';
-import { getVs, saveVs, STYLE_VARS, DEFAULT_PRICES, SECTION_TYPES, safeColor, type VsBlogPost, type VsReview, type SectionRule } from '@/lib/vs/store';
+import { getVs, saveVs, STYLE_VARS, DEFAULT_PRICES, SECTION_TYPES, safeColor, VISA_CARDS, WORLD_VISAS, type VsBlogPost, type VsReview, type SectionRule, type SiteData, type SiteReview } from '@/lib/vs/store';
 import { LANG_LIST, SITE_ROOT, guideZone, listBuiltGuides, loadLangMap, zoneToText, builtPostPath } from '@/lib/vs/render';
 import { ziinaConfigured } from '@/lib/vs/pay';
 
@@ -61,6 +61,20 @@ export async function GET(req: Request, ctx: { params: Promise<{ action: string 
     }
     case 'styling':
       return json(200, { ok: true, styling: await getVs('vs.styling'), vars: STYLE_VARS, pages: sitePages().map((p) => ({ path: p })) });
+    case 'sitedata': {
+      let services: { slug: string; name: string; url: string; from: number }[] = [];
+      try {
+        const pj = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'blc', 'prices.json'), 'utf8'));
+        services = (pj.items || []).map((i: any) => ({ slug: String(i.slug), name: String(i.name), url: String(i.url), from: Number(i.from) || 0 }));
+      } catch {}
+      let reviews: SiteReview[] = [];
+      try {
+        const src = fs.readFileSync(path.join(process.cwd(), 'public', 'blc', 'reviews.js'), 'utf8');
+        const rows = src.match(/\{ n: [^\n]*\}/g) || [];
+        reviews = rows.map((r) => { const o: any = {}; for (const m of r.matchAll(/(\w): '((?:[^'\\]|\\.)*)'/g)) o[m[1]] = m[2].replace(/\\'/g, "'"); return o as SiteReview; });
+      } catch {}
+      return json(200, { ok: true, data: await getVs('vs.sitedata'), visaCards: VISA_CARDS, worldVisas: WORLD_VISAS, services, defaultReviews: reviews });
+    }
     case 'sections':
       return json(200, { ok: true, sections: await getVs('vs.sections'), types: SECTION_TYPES.map(({ key, label }) => ({ key, label })), pages: sitePages().map((p) => ({ path: p, title: pageTitle(p) })) });
     case 'pages': {
@@ -120,6 +134,24 @@ export async function POST(req: Request, ctx: { params: Promise<{ action: string
   const { action } = await ctx.params;
   const b = await readJson(req);
   switch (action) {
+    case 'sitedata': {
+      const num = (v: any) => { const n = Math.round(Number(String(v ?? '').replace(/[^\d.]/g, ''))); return n > 0 && n < 5_000_000 ? n : 0; };
+      const prices = (o: any, keys: string[] | null) => {
+        const out: Record<string, number> = {};
+        for (const k of Object.keys(o || {}).slice(0, 400)) { if (keys && !keys.includes(k)) continue; if (!/^[\w\s\u00C0-\u024F.'-]{1,80}$/.test(k)) continue; const n = num(o[k]); if (n) out[k] = n; }
+        return out;
+      };
+      const txt = (v: any, max: number) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
+      const reviews: SiteReview[] = Array.isArray(b.reviews) ? b.reviews.slice(0, 200).map((r: any) => ({ n: txt(r?.n, 60), w: txt(r?.w, 40), s: txt(r?.s, 60), t: txt(r?.t, 1200) })).filter((r: SiteReview) => r.n && r.t) : [];
+      const data: SiteData = {
+        visaPrices: prices(b.visaPrices, VISA_CARDS.map((v) => v.key)),
+        worldPrices: prices(b.worldPrices, WORLD_VISAS),
+        servicePrices: prices(b.servicePrices, null),
+        reviews: b.useReviews ? reviews : [],
+      };
+      await saveVs('vs.sitedata', data);
+      return json(200, { ok: true, data });
+    }
     case 'sections': {
       const keys = SECTION_TYPES.map((t) => t.key);
       const clean = (r: any): SectionRule | undefined => {

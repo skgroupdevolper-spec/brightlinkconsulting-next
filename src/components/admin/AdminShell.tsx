@@ -40,6 +40,7 @@ import {
   Wallet,
   FileStack,
   Megaphone,
+  Tags,
 } from 'lucide-react';
 import { Toaster, toast } from './ui';
 import { UiTranslate, UI_LANGS } from '@/components/UiTranslate';
@@ -82,6 +83,7 @@ const NAV = [
       { href: '/admin/languages', label: 'Languages & auto-translate', icon: Languages, adminOnly: true },
       { href: '/admin/site-texts', label: 'Translations (texts)', icon: Languages, adminOnly: true },
       { href: '/admin/site-sections', label: 'Website sections', icon: PanelTop, adminOnly: true },
+  { href: '/admin/site-data', label: 'Prices & reviews', icon: Tags, adminOnly: true },
       { href: '/admin/site-styling', label: 'Page styling', icon: Palette, adminOnly: true },
       { href: '/admin/chatbot', label: 'Website chat (AI)', icon: Bot, adminOnly: true },
       { href: '/admin/autopublisher', label: 'Auto Publisher (AI)', icon: Sparkles, adminOnly: true },
