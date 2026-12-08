@@ -6,7 +6,7 @@
   "<link rel=\"icon\" href=\"images/227e12ffd8fc.png\">",
   "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">",
   "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">",
-  "<link href=\"https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800;900&amp;family=Unbounded:wght@700&amp;family=Geist+Mono:wght@400;500;600&amp;family=Instrument+Serif:ital@0;1&amp;display=swap\" rel=\"stylesheet\">"
+  "<link rel=\"preload\" href=\"/fonts/Actay-Regular.woff2\" as=\"font\" type=\"font/woff2\" crossorigin><link rel=\"preload\" href=\"/fonts/ActayWide-Bold.woff2\" as=\"font\" type=\"font/woff2\" crossorigin><link href=\"https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;display=swap\" rel=\"stylesheet\">"
  ],
  "lazy": "(function(){function f(i){if(i.__lz)return;i.__lz=1;if(!i.closest('header,.hx-hero,.bl-logo-full,.hx-img')){if(!i.hasAttribute('loading'))i.loading='lazy';}i.decoding='async';if(!i.complete){i.classList.add('lz');i.addEventListener('load',function(){i.classList.add('lzd')},{once:true});i.addEventListener('error',function(){i.classList.add('lzd')},{once:true});}}function s(){document.querySelectorAll('img').forEach(f)}new MutationObserver(function(){s()}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',s);})();",
  "importmap": "{\"imports\":{\"three\":\"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js\",\"three/addons/\":\"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/\"}}",
