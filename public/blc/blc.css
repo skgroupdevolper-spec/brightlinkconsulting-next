@@ -6356,3 +6356,18 @@ html body .bl-rv:hover>span[style*="box-shadow: 0 0 0 6px rgba(235,36,51,.2)"][s
 @media (min-width:1100px){.pr-home{padding-right:max(110px,4vw)}}
 /* licence book cover: site icon on its own, clean rounded corners */
 html body .dbk-page.cover img.dbk-logo:not(#a):not(#b){width:max(46px,15cqw)!important;height:max(46px,15cqw)!important;max-width:none!important;max-height:none!important;aspect-ratio:1!important;object-fit:cover!important;border-radius:24%!important;display:block!important;margin:0 auto!important;box-shadow:0 0 0 1.5px rgba(244,210,154,.7),0 12px 26px -12px rgba(0,0,0,.6)!important;background:none!important;padding:0!important}
+/* ===== v263: home road — the plane flies with the scroll and lights the step it is over ===== */
+#process.rd-live #fp{transition:stroke-dashoffset .12s linear}
+#process .rd-plane{transition:transform .12s linear}
+#process .rd-plane.rd-land circle{fill:#EB2433;stroke:#fff}
+#process .rd-plane.rd-land path{fill:#fff}
+#process article.rd-card{transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s,border-color .45s,background .45s!important;position:relative}
+#process article.rd-card::before{content:"";position:absolute;left:24px;right:24px;top:0;height:3px;border-radius:0 0 3px 3px;background:#EB2433;transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+#process article.rd-card.rd-on{transform:translateY(-6px);border-color:rgba(235,36,51,.45)!important;box-shadow:0 26px 50px -28px rgba(200,30,43,.55)!important;background:linear-gradient(180deg,#FFF5F6,#fff)!important}
+#process article.rd-card.rd-on::before,#process article.rd-card.rd-done::before{transform:scaleX(1)}
+#process article.rd-card.rd-done{border-color:rgba(235,36,51,.25)!important}
+#process article.rd-card.rd-done>div:first-child>span:first-child::after{content:" ✓";color:#1f9d55;font-weight:800}
+#process article.rd-card.rd-on>div:first-child>span:last-child{background:#EB2433!important;color:#fff!important}
+@media (prefers-reduced-motion:reduce){#process article.rd-card.rd-on{transform:none}}
+/* home: room on the left for the "On this page" rail on laptop widths */
+@media (min-width:1300px) and (max-width:1459px){html.hm-rail-on .bl-page section:not(section section):not(.hx-hero):not(#home){padding-left:max(92px,4vw)!important;padding-right:max(100px,4vw)!important}}
