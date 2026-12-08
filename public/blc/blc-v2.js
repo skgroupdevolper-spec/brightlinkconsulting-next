@@ -1056,6 +1056,7 @@ if (document.readyState === 'complete') setTimeout(wsRun, 1200); else addEventLi
   function run() {
     [].forEach.call(document.querySelectorAll('.bl-page h1,.bl-page h2,.bl-page h3,.bl-page h4,.bl-page strong,.bl-page b,.bl-page p,.bl-page li'), function (e) {
       if (!e.offsetParent || e.closest('.tx-on-dark') && e.closest('.tx-on-dark') !== e) return;
+      if (e.closest('.pn-card,.wt-box,.sh-calc,.bl-ddm,.blc-side,.blc-article,.rc-card')) return; /* light boxes: never flip to white */
       var c = rgb(getComputedStyle(e).color); if (!c) return;
       if (L(c) < .3 && bg(e) < .2) e.classList.add('tx-on-dark');
     });

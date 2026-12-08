@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '284'
+ASSETS_V = '285'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -2325,6 +2325,18 @@ def build_post(p):
     same = [q for q in posts if q['id'] != p['id'] and set(q.get('categories') or []) & set(p.get('categories') or [])][:3]
     rel = ('<section class="blc-sec" style="background:#FAF7F5"><div class="blc-wrap"><h2>Related guides</h2><div class="blc-post-tiles">%s</div></div></section>' % ''.join(post_card(q, i) for i, q in enumerate(same))) if same else ''
     body = '<section class="blc-sec blc-post-s" id="blc-main"><div class="blc-wrap blc-with-side">%s%s</div></section>' % (article, SIDE % toc)
+    # previous and next guide, by date
+    order = sorted(posts, key=lambda q: q.get('date', ''), reverse=True)
+    k = next((i for i, q in enumerate(order) if q['id'] == p['id']), None)
+    if k is not None:
+        newer = order[k - 1] if k > 0 else None
+        older = order[k + 1] if k + 1 < len(order) else None
+        def pn(q, cls, lab):
+            if not q:
+                return '<span class="pn-empty"></span>'
+            im = featured(q) or '/blc/img/c010a5cf238c.webp'
+            return '<a class="pn-card %s" href="%s"><span class="pn-img"><img src="%s" alt="" loading="lazy"></span><span class="pn-t"><small>%s</small><b>%s</b></span></a>' % (cls, q['path'], im, lab, esc(plain(q['title'])))
+        body += '<section class="blc-sec blc-pn"><div class="blc-wrap"><nav class="pn-nav" aria-label="More guides">%s%s</nav></div></section>' % (pn(older, 'pn-prev', '← Previous guide'), pn(newer, 'pn-next', 'Next guide →'))
     meta = page_meta(path, title, plain(p.get('excerpt'))[:160])
     meta['ogType'] = meta.get('ogType') or 'article'
     if not meta.get('schema'):

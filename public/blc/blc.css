@@ -6912,3 +6912,42 @@ html body .tc.tc-float,html body .tc.v2-rail,html body nav.v2-rail{display:none!
 /* calculator headings keep their own size, not the big page heading style */
 html body :is(.sh-calc,.kt-calc,.w-calc,.wt-box) :is(h3,h4):not(#_){font-size:clamp(17px,1.6vw,20px)!important;line-height:1.25!important;text-transform:none!important}
 @media (min-width:1001px){html body .sh-hero .sh-in:not(#_){grid-template-columns:minmax(0,1.15fr) minmax(360px,.85fr)!important}html body .sh-hero .sh-in>.sh-l{order:0!important}html body .sh-hero .sh-in>.sh-r{order:1!important}}
+/* v285 service calculators: clean, no hover motion, brand black and red */
+html body .sh-calc :is(.sh-opt,button,a):not(#_){transition:background-color .15s,border-color .15s!important}
+html body .sh-calc :is(.sh-opt,button,a):hover:not(#_){transform:none!important;box-shadow:none!important;filter:none!important;translate:none!important}
+html body .sh-calc .sh-opt:not(#_){background:#fff!important;border:1px solid #ebdfe1!important;box-shadow:none!important}
+html body .sh-calc .sh-opt:hover:not(#_){border-color:#141012!important;background:#fff!important}
+html body .sh-calc .sh-opt:is(.on,[aria-pressed="true"],.sel):not(#_){border-color:#EB2433!important;background:#fff6f7!important}
+html body .sh-calc .sh-opt :is(i,.sh-oi,.sh-ic):first-child:not(#_){background:#141012!important;color:#fff!important}
+html body .sh-calc .sh-opt b:not(#_),html body .sh-calc .sh-opt strong:not(#_){color:#C4121F!important}
+html body .sh-calc .sh-opt::before,html body .sh-calc .sh-opt::after{display:none!important}
+html body .sh-calc>:first-child:not(#_){background:linear-gradient(135deg,#141012 0%,#2a1215 60%,#6e0f17 100%)!important}
+html body .sh-calc .sh-steps li.on:not(#_){color:#C4121F!important}
+html body .sh-calc .sh-opt b:not(#_),html body .sh-calc .sh-opt strong:not(#_){color:#141012!important}
+html body .sh-calc .sh-opt em:not(#_),html body .sh-calc .sh-opt em *:not(#_){color:#C4121F!important}
+/* v285 single posts: calm and clean */
+html body:has(.blc-post-s) .rv-sec,html body .blc-article .kt-sum,html body .blc-article :has(>.kt-sum):not(table):not(.blc-table):not(.blc-article){display:none!important}
+html body .kt-next,html body .kt-next *{transition:none!important}
+html body .kt-next:hover,html body .kt-next *:hover{transform:none!important;box-shadow:inherit;filter:none!important}
+html body .kt-next{transform:none!important}
+html body .blc-side,html body .blc-side *{overflow-x:visible!important}
+html body .blc-side :is(.kt-nb,div){max-width:100%}
+/* previous / next */
+.blc-pn{padding:10px 0 60px!important;background:#fff!important}
+.pn-nav{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.pn-card{display:flex;align-items:center;gap:16px;padding:14px;border-radius:22px;background:#fff;border:1px solid #ecdfe2;text-decoration:none!important;color:#141012!important;box-shadow:0 18px 40px -30px rgba(20,16,18,.35);transition:border-color .2s,box-shadow .2s;min-width:0}
+.pn-card:hover{border-color:#EB2433;box-shadow:0 24px 44px -28px rgba(196,18,31,.45)}
+.pn-next{flex-direction:row-reverse;text-align:right}
+.pn-img{flex:none;width:120px;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#FAF7F5}
+.pn-img img{width:100%;height:100%;object-fit:cover;display:block}
+.pn-t{min-width:0}.pn-t small{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#C4121F;margin-bottom:6px}
+.pn-t b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-family:'Actay Wide','Actay',sans-serif;font-weight:700;font-size:16px;line-height:1.3}
+@media (max-width:700px){.pn-nav{grid-template-columns:1fr}.pn-img{width:88px}.pn-next{flex-direction:row;text-align:left}.pn-empty{display:none}}
+html body .pn-card .pn-t b:not(#_){color:#141012!important;display:-webkit-box!important}
+html body .pn-card .pn-t :is(b,small):not(#_){-webkit-text-fill-color:currentColor!important}
+html body .bl-page section.blc-sec::before{display:none!important}
+@media (max-width:900px){.bl-ck{left:10px;transform:none;width:calc(100vw - 76px)}}
+/* v285 chat opens on the right, beside its button */
+html body #chatPanel:not(#_){left:auto!important;right:88px!important;bottom:24px!important}
+@media (max-width:640px){html body #chatPanel:not(#_){left:10px!important;right:10px!important;bottom:96px!important}}
+html[dir=rtl] body #chatPanel:not(#_){right:auto!important;left:88px!important}
