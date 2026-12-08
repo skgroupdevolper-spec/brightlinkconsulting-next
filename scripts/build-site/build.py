@@ -1889,6 +1889,9 @@ def write(path, html):
         html = html.replace('<script src="/blc/w-motion.js', '<script src="/blc/dc-static.js?v=%s" defer></script><script src="/blc/w-motion.js' % ASSETS_V, 1)
     html = chapters(html)
     html = dedupe_lists(html)
+    # page tools (cost calculator, estimator, eligibility, checklist) only where the page has the tables or lists
+    if re.search(r'<table|>Property Eligibility<|>Documents? Checklist<', html) and 'w-tools.js' not in html:
+        html = html.replace('</body>', '<script src="/blc/w-tools.js?v=%s" defer></script></body>' % ASSETS_V, 1)
     # footer: glossary and sitemap links (every page)
     html = html.replace('>FAQs</a></div>', '>FAQs</a><a class="bl-flink" href="/glossary/" style="display: flex; align-items: center; gap: 8px">Glossary</a><a class="bl-flink" href="/sitemap/" style="display: flex; align-items: center; gap: 8px">Sitemap</a></div>')
     if 'blc-sec' in html:
