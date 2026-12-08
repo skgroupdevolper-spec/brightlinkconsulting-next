@@ -33,9 +33,19 @@
     c.nodes.forEach(function (n) { var t = n.nodeValue.trim(); if (cache[t]) { n.nodeValue = n.nodeValue.replace(t, cache[t]); if (done) done.add(n); } });
     c.attrs.forEach(function (a) { if (cache[a[2]]) a[0].setAttribute(a[1], cache[a[2]]); });
   }
+  // texts the page scripts wrote anywhere on the page: the site's own translations first (no request per text)
+  if (!window.__blMapReady) window.__blMapReady = new Promise(function (res) { var t = setTimeout(res, 2500); fetch('/api/site-i18n/' + lang).then(function (r) { return r.ok ? r.json() : {}; }).then(function (m) { window.__blMap = m || {}; clearTimeout(t); res(); }, function () { clearTimeout(t); res(); }); });
+  function applyMap() {
+    var mp = window.__blMap; if (!mp) return;
+    var w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { var p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA|TEMPLATE)$/i.test(p.nodeName) || (p.closest && p.closest('.notranslate,[translate=no]'))) return 2; return /[A-Za-z]{2}/.test(n.nodeValue) ? 1 : 2; } });
+    var look = window.__blLook || (window.__blLook = function (m, k) { if (!k) return ''; if (m[k]) return m[k]; var x = /^([\s\u2190-\u21ff\u203a\u00bb\u2022\u00b7+\u2013\u2014:#*]*)([\s\S]*?)([\s\u2190-\u21ff\u203a\u00bb\u2022\u00b7+\u2013\u2014:.!?*]*)$/.exec(k); return x && x[2] && x[2] !== k && m[x[2]] ? x[1] + m[x[2]] + x[3] : ''; });
+    for (var n; (n = w.nextNode());) { var k = n.nodeValue.replace(/\s+/g, ' ').trim(), tr = look(mp, k); if (tr) { n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), tr); outs[tr] = 1; } }
+    [].forEach.call(d.querySelectorAll('[placeholder],a[aria-label],button[aria-label],input[aria-label],[title],img[alt]'), function (el) { if (/^(NAV|HEADER|SECTION|ASIDE|MAIN|FOOTER)$/.test(el.tagName)) return; ['placeholder', 'aria-label', 'title', 'alt'].forEach(function (a) { var v = el.getAttribute(a); if (v && mp[v.trim()]) el.setAttribute(a, mp[v.trim()]); }); });
+  }
   var busy = false, again = false;
   function run() {
     if (busy) { again = true; return; } busy = true;
+    applyMap();
     var c = collect(); apply(c);
     var need = {}; c.nodes.forEach(function (n) { var t = n.nodeValue.trim(); if (!cache[t] && !outs[t]) need[t] = 1; }); c.attrs.forEach(function (a) { if (!cache[a[2]]) need[a[2]] = 1; });
     var list = Object.keys(need).slice(0, 250);
@@ -51,6 +61,7 @@
       .then(function () { busy = false; if (again) { again = false; setTimeout(run, 50); } });
   }
   var tm = 0; function soon() { clearTimeout(tm); tm = setTimeout(run, 120); }
-  function start() { run(); new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) { var t = ms[i].target; if (t.nodeType === 1 ? t.closest(ROOTS) : t.parentNode && t.parentNode.closest && t.parentNode.closest(ROOTS)) { soon(); return; } if (ms[i].addedNodes.length) { soon(); return; } } }).observe(d.body, { childList: true, subtree: true, characterData: true }); }
-  if (d.readyState === 'complete') setTimeout(start, 600); else addEventListener('load', function () { setTimeout(start, 600); });
+  function start() { run(); new MutationObserver(function () { soon(); }).observe(d.body, { childList: true, subtree: true, characterData: true }); }
+  function boot() { window.__blMapReady.then(start, start); }
+  if (d.readyState === 'complete') setTimeout(boot, 600); else addEventListener('load', function () { setTimeout(boot, 600); });
 })();

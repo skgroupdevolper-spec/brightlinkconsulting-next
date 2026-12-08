@@ -33,6 +33,13 @@ for d, _, fs in os.walk(EN):
                     v = re.sub(r'\s+', ' ', c) if '\n' in c else c
                     segs.add(v); seen_here.add(v)
         freq.update(seen_here)
+# texts the page scripts write in the browser (public/blc/i18n-keys.json) are translated too
+try:
+    for v in json.load(open(os.path.join(ROOT, 'public/blc/i18n-keys.json'))):
+        if v and re.search('[A-Za-z]{2}', v):
+            segs.add(v); freq[v] += 1
+except FileNotFoundError:
+    pass
 # texts on many pages first (menu, footer, buttons), then short before long
 out = sorted(segs, key=lambda x: (-freq[x], len(x), x))
 json.dump(out, open(os.path.join(ROOT, 'scripts/site-i18n/strings.json'), 'w'), ensure_ascii=False, indent=0)

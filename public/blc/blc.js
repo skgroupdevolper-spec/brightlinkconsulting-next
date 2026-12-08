@@ -355,26 +355,32 @@
   function fitHeader() {
     var nav = d.querySelector('header nav[aria-label="Main"]'); if (!nav) return;
     var links = nav.querySelector('.bl-nav'), logo = nav.firstElementChild, right = nav.lastElementChild;
+    d.documentElement.classList.remove('nav-fold');
     if (!links || getComputedStyle(links).display === 'none') { d.documentElement.classList.remove('hfit-1', 'hfit-2', 'hfit-3', 'hfit-4'); return; }
     function bad() {
       var L = logo.getBoundingClientRect(), N = links.getBoundingClientRect(), R = right.getBoundingClientRect();
       var last = links.lastElementChild ? links.lastElementChild.getBoundingClientRect() : N, first = links.firstElementChild ? links.firstElementChild.getBoundingClientRect() : N;
       var tall = [].some.call(links.querySelectorAll(':scope>a,:scope>.bl-dd>a'), function (a) { return a.getBoundingClientRect().height > 46; });
       var rtl = getComputedStyle(nav).direction === 'rtl';
-      return (rtl ? (first.right > L.left + 1 || last.left < R.right - 1) : (first.left < L.right - 1 || last.right > R.left + 1)) || tall;
+      // nothing may run off the screen either (the Apply button in longer languages)
+      var out = [].some.call(nav.querySelectorAll(':scope>*,:scope>div:last-child>*'), function (c) { var r = c.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > innerWidth + 1); }) || nav.scrollWidth > nav.clientWidth + 1;
+      return (rtl ? (first.right > L.left + 1 || last.left < R.right - 1) : (first.left < L.right - 1 || last.right > R.left + 1)) || tall || out;
     }
     var h = d.documentElement;
-    for (var k = 0; k <= 4; k++) {
+    for (var k = 0; k <= 2; k++) {
       h.classList.remove('hfit-1', 'hfit-2', 'hfit-3', 'hfit-4');
       if (k) h.classList.add('hfit-' + k);
       if (!bad()) return;
     }
+    // still too long for one line: the menu folds into the burger button (as on tablets)
+    h.classList.remove('hfit-1', 'hfit-2', 'hfit-3', 'hfit-4');
+    h.classList.add('nav-fold');
   }
   var fitT;
   function fitSoon() { clearTimeout(fitT); fitT = setTimeout(fitHeader, 120); }
   addEventListener('resize', fitSoon); addEventListener('load', fitHeader);
   if (d.fonts && d.fonts.ready) d.fonts.ready.then(fitHeader);
-  setTimeout(fitHeader, 900); setTimeout(fitHeader, 2500);
+  setTimeout(fitHeader, 900); setTimeout(fitHeader, 2500); setTimeout(fitHeader, 5000);
 
   // section headings come in word by word
   (function () {
@@ -715,3 +721,4 @@
   addEventListener('resize', later); setTimeout(fit, 1200);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 })();
+

@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '274'
+ASSETS_V = '275'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1579,11 +1579,29 @@ def footer_fix(html):
     return html.replace('https://maps.google.com/?q=Crystal+Tower+Business+Bay+Dubai', 'https://maps.app.goo.gl/QFGXjvV6yqnNJ6vW7')
 
 
+def card_lists(html, path):
+    """cards never stand with a title only: a card that ends with "This includes:" takes the list (and the
+    note) that follow it, and a grid of title-only cards becomes a tidy numbered list"""
+    def take(m):
+        return m.group(1) + m.group(3) + (m.group(4) or '') + '</div>'
+    html = re.sub(r'(<div class="blc-card">(?:<div class="blc-card-n">\d+</div>)?<h3>(?:(?!</h3>).)*</h3><p>[^<]{2,80}:</p>)(</div>)(<ul class="blc-list">.*?</ul>)(<p>(?:(?!<div|<h[1-6]).){20,600}?</p>)?', take, html, flags=re.S)
+    if path.strip('/') == 'golden-visa/dubai-golden-visa':
+        return html  # the route tree there shows the documents as its leaves
+    card = r'<div class="blc-card blc-step"><div class="blc-card-n">\d+</div><h3>(.*?)</h3></div>'
+    def grid(m):
+        items = re.findall(card, m.group(0), flags=re.S)
+        return '<ol class="blc-doclist">' + ''.join('<li>%s</li>' % t for t in items) + '</ol>'
+    return re.sub(r'<div class="blc-steps-grid">(?:' + card + r'){2,}</div>', grid, html, flags=re.S)
+
+
 def office_map(html, path):
     """contact page: a 3D map of Dubai with our office pinned in Business Bay"""
     if path.strip('/') != 'contact-us':
         return html
-    return re.sub(r'<a href="https://maps\.google\.com/\?q=Crystal\+Tower\+Business\+Bay\+Dubai" class="bl-card"[^>]*>.*?</a>', lambda m: OFFICE_MAP, html, flags=re.S)
+    # the map is its own full-width section at the bottom of the page, just before the footer
+    html = re.sub(r'<a href="https://maps\.google\.com/\?q=Crystal\+Tower\+Business\+Bay\+Dubai" class="bl-card"[^>]*>.*?</a>', '', html, flags=re.S)
+    band = '<section class="om3-band" aria-label="Our office on the map">' + OFFICE_MAP.replace('<div class="om3" data-om3>', '<div class="om3 om3-wide" data-om3>', 1) + '</section>'
+    return html.replace('<footer ', band + '<footer ')
 
 
 def _reviews_data():
@@ -1793,6 +1811,7 @@ def write(path, html):
     html = stat_cards(html)
     html = hide_uncategorized(html)
     html = office_map(html, path)
+    html = card_lists(html, path)
     html = footer_fix(html)
     html = contact_cards(html, path)
     html = prune_template(html)
