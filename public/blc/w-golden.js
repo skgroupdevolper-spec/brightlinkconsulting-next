@@ -15,7 +15,8 @@
     { k: 'THE ENDING', t: 'Ten years. Yours.', s: 'Your UAE Golden Visa — renewable, family included, no sponsor needed.' }
   ];
   // sky keyframes: [top, bottom, sun glow]
-  const SKY = [['#f6c7a1', '#fde7d6', '#ffb27a'], ['#9fd2f5', '#e8f4ff', '#fff4c9'], ['#f08b5b', '#ffd2a8', '#ff7b47'], ['#4a1d3a', '#c2464f', '#ff6b4a'], ['#0d0a14', '#3a1220', '#EB2433']];
+  // a real day over Dubai: clear afternoon → golden hour → sunset → dusk → night (top of sky, horizon, sun glow)
+  const SKY = [['#2f6fb8', '#cfe6f7', '#fff3d1'], ['#4b7fc0', '#f7d6a4', '#ffd08a'], ['#5a3f7a', '#f2865a', '#ff8a4c'], ['#1c2450', '#a2476a', '#ff6a3d'], ['#03050d', '#101a3a', '#2a3a78']];
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const mix = (a, b, t, al = 1) => { const A = hex(a), B = hex(b); return `rgba(${A.map((v, i) => Math.round(lerp(v, B[i], t))).join(',')},${al})`; };
   const SKYLINE_BACK = 'M0 300V210h40v-30h30v40h50v-60h22v60h40v-90h18v90h50v-40h40v50h60v-70h30v70h40v-30h50v40h60v-100h20v100h40v-50h50v50h70v-40h40v40h60v-80h25v80h50v-30h50v30h55h50v-40h40v40h60v-60h30v60h40V300Z';
@@ -23,9 +24,10 @@
   function mountCine(host) {
     const N = CH.length;
     host.innerHTML = `<div class="cn" style="--n:${N}"><div class="cn-sticky">
-      <div class="cn-sky"></div><div class="cn-sun"></div><div class="cn-stars"></div>
+      <div class="cn-sky"></div><div class="cn-stars"></div><div class="cn-stars cn-stars2"></div><div class="cn-moon"></div><div class="cn-clouds"><i></i><i></i><i></i><i></i></div><div class="cn-sun"></div><div class="cn-haze"></div>
       <svg class="cn-city back" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="${SKYLINE_BACK}"/></svg>
       <svg class="cn-city front" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="${SKYLINE_FRONT}"/></svg>
+      <svg class="cn-city cn-lights" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><clipPath id="cnClipF"><path d="${SKYLINE_FRONT}"/></clipPath><clipPath id="cnClipB"><path d="${SKYLINE_BACK}"/></clipPath><pattern id="cnWinA" width="23" height="29" patternUnits="userSpaceOnUse"><rect x="4" y="5" width="3" height="4.5" fill="#ffd98a"/><rect x="15" y="17" width="2.6" height="4" fill="#ffe7b0" opacity=".75"/></pattern><pattern id="cnWinB" width="29" height="23" patternUnits="userSpaceOnUse"><rect x="5" y="3" width="3" height="5" fill="#fff1c9"/><rect x="18" y="14" width="3" height="4" fill="#ffc46b"/></pattern></defs><rect class="cn-wa" width="1200" height="300" fill="url(#cnWinA)" clip-path="url(#cnClipF)" opacity=".8"/><rect class="cn-wb" width="1200" height="300" fill="url(#cnWinB)" clip-path="url(#cnClipB)" opacity=".35"/></svg>
       <svg class="cn-plane" width="60" height="60" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5Z"/></svg>
       <div class="cn-text">${CH.map((c, i) => `<div class="cn-ch" data-i="${i}"><span>${c.k}</span><h2>${c.t}</h2><p>${c.s}</p>${i === N - 1 ? `<a class="cn-cta" href="${WA}" target="_blank" rel="noopener">Check my eligibility free →</a>` : ''}</div>`).join('')}</div>
       <div class="cn-cardwrap"><div class="cn-card" tabindex="0" aria-label="UAE Golden Visa card">
@@ -37,16 +39,26 @@
       </div></div>
       <div class="cn-dots">${CH.map(() => '<i></i>').join('')}</div></div></div>`;
     const cn = host.querySelector('.cn'), sky = host.querySelector('.cn-sky'), sun = host.querySelector('.cn-sun'), stars = host.querySelector('.cn-stars'), back = host.querySelector('.cn-city.back'), front = host.querySelector('.cn-city.front'), plane = host.querySelector('.cn-plane'), chs = [...host.querySelectorAll('.cn-ch')], dots = [...host.querySelectorAll('.cn-dots i')], card = host.querySelector('.cn-card'), cwrap = host.querySelector('.cn-cardwrap');
+    const moon = host.querySelector('.cn-moon'), clouds = host.querySelector('.cn-clouds'), haze = host.querySelector('.cn-haze'), lights = host.querySelector('.cn-lights'), stars2 = host.querySelector('.cn-stars2');
+    const lum = (c) => { const m = c.match(/\d+(\.\d+)?/g).map(Number); return (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) / 255; };
     let raf = 0, mx = 0, my = 0;
     function update() {
       raf = 0;
       const r = cn.getBoundingClientRect(), total = cn.offsetHeight - innerHeight, p = clamp(-r.top / Math.max(1, total), 0, 1);
       const f = p * (N - 1), i0 = Math.floor(f), i1 = Math.min(N - 1, i0 + 1), t = f - i0;
       sky.style.background = `radial-gradient(60% 50% at 70% ${lerp(70, 30, Math.sin(p * Math.PI))}%, ${mix(SKY[i0][2], SKY[i1][2], t, 0.35)}, transparent 70%), linear-gradient(180deg, ${mix(SKY[i0][0], SKY[i1][0], t)}, ${mix(SKY[i0][1], SKY[i1][1], t)})`;
-      const sa = p * Math.PI; sun.style.transform = `translate(${lerp(58, 86, p)}vw, ${(1 - Math.sin(sa)) * 40 + 8}vh)`; sun.style.background = mix(SKY[i0][2], SKY[i1][2], t); sun.style.opacity = p > 0.85 ? (1 - (p - 0.85) / 0.15) : 1;
-      stars.style.opacity = clamp((p - 0.6) / 0.3, 0, 1);
-      const dark = clamp((p - 0.5) / 0.4, 0, 1);
-      back.style.fill = mix('#c9a59a', '#2a1520', dark); front.style.fill = mix('#8d5a50', '#141012', dark);
+      const sa = p * Math.PI; sun.style.transform = `translate(${lerp(58, 80, p)}vw, ${lerp(12, 78, clamp(p / 0.8, 0, 1))}vh)`; sun.style.background = mix(SKY[i0][2], SKY[i1][2], t); sun.style.opacity = p > 0.85 ? (1 - (p - 0.85) / 0.15) : 1;
+      stars.style.opacity = clamp((p - 0.55) / 0.3, 0, 1); stars2.style.opacity = clamp((p - 0.7) / 0.25, 0, 1) * 0.8;
+      const dark = clamp((p - 0.45) / 0.45, 0, 1);
+      // buildings: blue haze by day, warm silhouettes at sunset, near-black at night
+      back.style.fill = p < 0.5 ? mix('#8696b4', '#b07a7a', p / 0.5) : mix('#b07a7a', '#16203d', clamp((p - 0.5) / 0.4, 0, 1));
+      front.style.fill = p < 0.5 ? mix('#3e4a66', '#5a3444', p / 0.5) : mix('#5a3444', '#060912', clamp((p - 0.5) / 0.4, 0, 1));
+      lights.style.opacity = clamp((p - 0.5) / 0.3, 0, 1).toFixed(3);
+      lights.style.transform = front.style.transform;
+      moon.style.opacity = clamp((p - 0.72) / 0.2, 0, 1).toFixed(3); moon.style.transform = `translate(${lerp(18, 26, p)}vw, ${lerp(30, 12, clamp((p - 0.7) / 0.3, 0, 1))}vh)`;
+      clouds.style.opacity = (lerp(0.85, 0.25, p)).toFixed(3); clouds.style.color = mix(SKY[i0][1], SKY[i1][1], t, 1); clouds.style.transform = `translateX(${(-p * 12).toFixed(2)}vw)`;
+      haze.style.background = `linear-gradient(0deg, ${mix(SKY[i0][2], SKY[i1][2], t, 0.55)}, transparent 70%)`;
+      host.querySelector('.cn').classList.toggle('cn-night', lum(mix(SKY[i0][0], SKY[i1][0], t)) < 0.42 || p > 0.4);
       back.style.transform = `translateY(${(1 - p) * 30}px) scale(${1 + p * 0.08})`; front.style.transform = `translateY(${(1 - p) * 10}px) scale(${1 + p * 0.18})`;
       plane.style.transform = `translate(${lerp(-15, 115, (p * 1.6) % 1)}vw, ${lerp(30, 8, (p * 1.6) % 1)}vh) rotate(${70}deg)`; plane.style.opacity = p < 0.78 ? 0.9 : 0;
       chs.forEach((c, i) => { const d = f - i, a = clamp(1 - Math.abs(d) * 1.8, 0, 1); c.style.opacity = a.toFixed(3); c.style.transform = `translateY(${(-d * 40).toFixed(1)}px)`; c.style.pointerEvents = a > 0.6 ? 'auto' : 'none'; });

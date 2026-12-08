@@ -317,11 +317,14 @@ function withMoreLangs(xml: string): string {
   const extra: string[] = [];
   const out = xml.replace(/<url>[\s\S]*?<\/url>/g, (u) => {
     const loc = (u.match(/<loc>([^<]*)<\/loc>/) || [])[1] || '';
-    const m = loc.match(/^(https?:\/\/[^/]+)\/en(\/.*)?$/);
-    if (!m) return u;
-    const links = more.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${m[1]}/${l}${m[2] || ''}" />`).join('\n');
+    // addresses with or without /en/ (the English pages live at the root)
+    const m = loc.match(/^(https?:\/\/[^/]+)(?:\/en)?(\/.*)?$/);
+    if (!m || /^\/(?:[a-z]{2})(?:\/|$)/.test(m[2] || '') && !/^\/en(\/|$)/.test(m[2] || '')) return u;
+    const path = m[2] || '/';
+    const links = ['<xhtml:link rel="alternate" hreflang="x-default" href="' + m[1] + path + '" />', '<xhtml:link rel="alternate" hreflang="en" href="' + m[1] + path + '" />']
+      .concat(more.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${m[1]}/${l}${path}" />`)).join('\n');
     const nu = u.replace('</url>', links + '\n</url>');
-    for (const l of more) extra.push(nu.replace(/<loc>[^<]*<\/loc>/, `<loc>${m[1]}/${l}${m[2] || ''}</loc>`));
+    for (const l of more) extra.push(nu.replace(/<loc>[^<]*<\/loc>/, `<loc>${m[1]}/${l}${path}</loc>`));
     return nu;
   });
   return out.replace('</urlset>', extra.join('\n') + '\n</urlset>');

@@ -6375,3 +6375,33 @@ html body .dbk-page.cover img.dbk-logo:not(#a):not(#b){width:max(46px,15cqw)!imp
 html body.blc .bl-page .ph-band>img:not(#a):not(#b){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-height:0!important;object-fit:cover!important;aspect-ratio:auto!important;margin:0!important;border-radius:0!important;transform:none}
 /* home reviews: the five stars stay on one line */
 #reviews span[style*="letter-spacing: 2px"][style*="f5b301"]{white-space:nowrap;flex:none}
+/* ===== v270: Golden Visa chapters — a real Dubai sky from afternoon to night ===== */
+.cn .cn-sun{background:radial-gradient(circle,#fffdf2 0 34%,rgba(255,240,200,.95) 46%,rgba(255,214,150,.45) 60%,rgba(255,200,140,0) 71%)!important;box-shadow:0 0 70px 24px rgba(255,214,150,.38),0 0 200px 90px rgba(255,170,100,.2)!important;filter:none!important}
+.cn .cn-haze{position:absolute;left:0;right:0;bottom:0;height:55vh;pointer-events:none;mix-blend-mode:screen}
+.cn .cn-stars{z-index:0}
+.cn .cn-stars2{inset:0 0 45% 0;background-image:radial-gradient(1px 1px at 8% 14%,#fff,transparent),radial-gradient(1.3px 1.3px at 22% 31%,#fff,transparent),radial-gradient(1px 1px at 37% 12%,#dfe8ff,transparent),radial-gradient(1.5px 1.5px at 46% 40%,#fff,transparent),radial-gradient(1px 1px at 61% 18%,#fff,transparent),radial-gradient(1.2px 1.2px at 73% 33%,#e8efff,transparent),radial-gradient(1px 1px at 84% 9%,#fff,transparent),radial-gradient(1.4px 1.4px at 93% 27%,#fff,transparent),radial-gradient(1px 1px at 15% 44%,#fff,transparent),radial-gradient(1px 1px at 55% 6%,#fff,transparent);animation:cnTw 3.6s ease-in-out infinite alternate}
+.cn .cn-stars:not(.cn-stars2){animation:cnTw 5s ease-in-out infinite alternate-reverse}
+@keyframes cnTw{from{filter:brightness(.7)}to{filter:brightness(1.35)}}
+.cn .cn-moon{position:absolute;left:0;top:0;width:clamp(46px,5vw,78px);aspect-ratio:1;border-radius:50%;opacity:0;background:radial-gradient(circle at 38% 36%,#fffdf3,#e9e6da 55%,#cfcabb);box-shadow:inset -10px -6px 0 rgba(160,155,140,.18),0 0 40px 12px rgba(220,228,255,.28),0 0 120px 40px rgba(170,190,255,.12)}
+.cn .cn-clouds{position:absolute;inset:6% -10% 45% 0;pointer-events:none}
+.cn .cn-clouds i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,currentColor,transparent);filter:blur(14px);opacity:.75;animation:cnDrift 38s linear infinite}
+.cn .cn-clouds i:nth-child(1){left:8%;top:18%;width:34vw;height:7vw}
+.cn .cn-clouds i:nth-child(2){left:44%;top:6%;width:26vw;height:5vw;animation-duration:52s;opacity:.55}
+.cn .cn-clouds i:nth-child(3){left:66%;top:30%;width:30vw;height:6vw;animation-duration:46s}
+.cn .cn-clouds i:nth-child(4){left:26%;top:40%;width:22vw;height:4vw;animation-duration:60s;opacity:.45}
+@keyframes cnDrift{from{transform:translateX(0)}to{transform:translateX(-14vw)}}
+.cn .cn-lights{opacity:0;pointer-events:none;height:40vh!important}
+.cn .cn-lights .cn-wa{animation:cnWin 4.5s steps(2) infinite}
+@keyframes cnWin{0%,100%{opacity:1}50%{opacity:.82}}
+.cn .cn-city.front{filter:drop-shadow(0 -1px 0 rgba(255,255,255,.06))}
+/* text reads well on any sky: dark ink by day, white with a soft shadow after sunset */
+.cn .cn-ch h2{color:#fff!important;text-shadow:0 2px 18px rgba(8,14,32,.45)}
+.cn .cn-ch p{color:rgba(255,255,255,.9)!important;text-shadow:0 1px 10px rgba(8,14,32,.45)}
+.cn .cn-ch span{color:#fff!important;opacity:.85;text-shadow:0 1px 8px rgba(8,14,32,.5)}
+.cn.cn-night .cn-ch h2{color:#fff!important;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.cn.cn-night .cn-ch p{color:rgba(255,255,255,.86)!important;text-shadow:0 1px 10px rgba(0,0,0,.4)}
+.cn.cn-night .cn-ch span{color:#ffb3b9!important}
+@media (prefers-reduced-motion:reduce){.cn .cn-clouds i,.cn .cn-stars,.cn .cn-lights .cn-wa{animation:none}}
+.cn .cn-sky{z-index:0}.cn .cn-stars,.cn .cn-moon,.cn .cn-clouds{z-index:1}.cn .cn-sun{z-index:2}.cn .cn-haze{z-index:3}
+.cn .cn-city{z-index:4}.cn .cn-lights{z-index:5}.cn .cn-plane{z-index:6}.cn .cn-text,.cn .cn-cardwrap,.cn .cn-dots{z-index:7}
+@media (max-width:860px){.cn .cn-sun{width:64px!important}.cn .cn-moon{width:40px}}

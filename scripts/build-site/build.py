@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '268'
+ASSETS_V = '270'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1807,11 +1807,47 @@ def write(path, html):
     open(os.path.join(d, 'index.html'), 'w').write(html)
 
 
+
+DEAD_TO = [
+    (r'info@brightlinkconsulting\.ae', 'mailto:info@brightlinkconsulting.ae', False),
+    (r'Brightlink Management Consultancy', '/about-us/', False),
+    (r'Brightlink Education &amp; Immigration', 'https://brightlinkeducation.com/', True),
+    (r'Brightlink Travel &amp; Tours', 'https://brightlinktours.com/', True),
+    (r'Brightlink Premium Properties', 'https://brightlinkproperties.ae/', True),
+    (r'professional business setup consultant', '/business-setup/', False),
+    (r'PRO team', '/services/pro-services-in-dubai/', False),
+    (r'call now|\+971 ?566 ?556 ?645', 'tel:+971566556645', False),
+    (r'^contact$', '/contact-us/', False),
+    (r'^https?://\S+$', None, True),
+    (r'Brightlink', '/about-us/', False),
+]
+
+
+def fix_dead_links(html):
+    """every link goes somewhere: empty or missing addresses get the address their text names"""
+    def rep(m):
+        attrs, inner = m.group(1), m.group(2)
+        hv = re.search(r'\bhref="([^"]*)"', attrs)
+        if hv and hv.group(1) not in ('', '#'):
+            return m.group(0)
+        if 'onClick' in attrs or 'onclick' in attrs:
+            return m.group(0)
+        txt = re.sub(r'<[^>]+>', '', inner).strip()
+        for pat, to, ext in DEAD_TO:
+            if re.search(pat, txt, re.I):
+                url = to or txt
+                a = re.sub(r'\s*\bhref="[^"]*"', '', attrs)
+                extra = ' target="_blank" rel="noopener"' if ext and 'target=' not in a else ''
+                return '<a href="%s"%s%s>%s</a>' % (url, a, extra, inner)
+        return m.group(0)
+    return re.sub(r'<a\b((?:(?!>)[^<])*)>((?:(?!</a>).){0,400}?)</a>', rep, html, flags=re.S)
+
 def referral_links():
     """the referral programme has its own page: footer links, the About button and the side gift point there"""
     import glob
     for f in glob.glob(os.path.join(EN, '**', 'index.html'), recursive=True):
-        html = open(f).read()
+        orig = open(f).read()
+        html = fix_dead_links(orig)
         new = re.sub(r'href="/contact-us/"((?:(?!>).)*>)(\s*Referral programme)', r'href="/referral-program/"\1\2', html)
         new = re.sub(r'href="https://wa\.me/971566556645"((?:(?!>).)*>)(\s*Become a referral partner)', r'href="/referral-program/"\1\2', new)
         new = new.replace('href="/referral-program/" target="_blank" rel="noopener"', 'href="/referral-program/"')
@@ -1820,7 +1856,7 @@ def referral_links():
         new = new.replace('/blc/img/f3ca67e06882.jpg"', '/blc/img/f3ca67e06882.jpg?v=red"').replace("/blc/img/f3ca67e06882.jpg'", "/blc/img/f3ca67e06882.jpg?v=red'").replace('/blc/img/f3ca67e06882.jpg)', '/blc/img/f3ca67e06882.jpg?v=red)')
         if f.replace(os.sep, '/').endswith('/referral-program/index.html'):
             new = re.sub(r'<a ([^>]*)href="/portal/apply[^"]*"([^>]*)>Apply online</a>', lambda m: '<a %shref="https://wa.me/971566556645?text=%s" target="_blank" rel="noopener"%s>Become a referral partner</a>' % (m.group(1), 'Hi%20Brightlink%2C%20I%20would%20like%20to%20join%20the%20referral%20programme.', m.group(2)), new)
-        if new != html:
+        if new != orig:
             open(f, 'w').write(new)
 
 
@@ -2029,9 +2065,25 @@ def split_hero(sections, title):
     h1 = m.group(1)
     rest = s[m.end():]
     img = re.search(r'<img [^>]*src="([^"]+)"', s)
-    lead = ''.join(re.findall(r'<p(?: class="[^"]*")?>.*?</p>', rest, re.S)[:2])
-    btns = ''.join(re.findall(r'<div class="blc-btns">.*?</div>', rest, re.S)[:1])
-    return {'h1': h1, 'lead': lead + btns, 'img': img.group(1) if img else None}, sections[1:]
+    ps = re.findall(r'<p(?: class="[^"]*")?>.*?</p>', rest, re.S)[:2]
+    lead = ''.join(ps)
+    bl = re.findall(r'<div class="blc-btns">.*?</div>', rest, re.S)[:1]
+    btns = ''.join(bl)
+    # whatever else the first row held (benefit lists, cards, more text) stays on the page under the hero
+    left = s[:m.start()] + s[m.end():]
+    for part in ps + bl:
+        left = left.replace(part, '', 1)
+    left = re.sub(r'<img [^>]*>', '', left, count=1) if img else left
+    # a run of short title-only items (key highlights) reads as one tick list, not separate headings
+    def _run(mm):
+        items = re.findall(r'<h3 class="blc-subhead">(.*?)</h3>', mm.group(0), re.S)
+        return '<ul class="blc-list blc-hl">' + ''.join('<li>%s</li>' % x for x in items) + '</ul>'
+    left = re.sub(r'(?:<h3 class="blc-subhead">(?:(?!</h3>).)*</h3>\s*){2,}', _run, left, flags=re.S)
+    CARD = r'<div class="blc-card"><div class="blc-card-ic">(?:(?!</div>).)*</div><h3>((?:(?!</h3>).)*)</h3></div>(?:<!--/card-->)?'
+    left = re.sub(r'(?:%s\s*){2,}' % CARD, lambda mm: '<ul class="blc-list blc-hl">' + ''.join('<li>%s</li>' % x for x in re.findall(CARD, mm.group(0), re.S)) + '</ul>', left, flags=re.S)
+    left = re.sub(r'<h5>\s*•?\s*<strong>(.*?)</strong>\s*</h5>', r'<h3>\1</h3>', left, flags=re.S)
+    keep = [left] if len(plain(left).strip()) > 20 else []
+    return {'h1': h1, 'lead': lead + btns, 'img': img.group(1) if img else None}, keep + sections[1:]
 
 
 def faq_schema(faq):
