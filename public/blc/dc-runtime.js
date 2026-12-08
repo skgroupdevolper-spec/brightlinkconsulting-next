@@ -241,7 +241,7 @@ class Component extends DCLogic {
         ['Dedicated VIP support', 'Personal assistance from enquiry to completion — simple and stress-free.', 'M12 2.8 14.8 8.6l6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9L12 2.8Z'],
         ['Fast & efficient', 'Streamlined processes, priority appointments and fast-track options.', 'M13 2 4 14h7l-1 8 9-12h-7l1-8Z'],
         ['Transparent & secure', 'Clear guidance, honest pricing and secure handling of your data.', 'M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6L12 3ZM8.5 12l2.5 2.5 4.5-5'],
-        ['Multilingual team', 'Support in 10+ languages across our UAE and Pakistan offices.', 'M4 5h8M8 3v2M5.5 5c.8 3 3 5.5 6 7M10.5 5c-.8 3-3 5.5-6 7M13 21l4-9 4 9M14.5 18h5'],
+        ['Multilingual team', 'Support in 10+ languages across our UAE, UK and Pakistan offices.', 'M4 5h8M8 3v2M5.5 5c.8 3 3 5.5 6 7M10.5 5c-.8 3-3 5.5-6 7M13 21l4-9 4 9M14.5 18h5'],
         ['Licensed by Dubai DET', 'Unified License No. 1053387, FTA VAT registered, Dubai Chamber member.', 'M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h5'],
         ['End-to-end service', 'Licence, visas, Emirates ID and bank account — one advisor throughout.', 'M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4']
       ]),
@@ -249,7 +249,7 @@ class Component extends DCLogic {
         { y: '2013', t: 'Founded in Dubai', d: 'Brightlink starts helping clients with UAE visas and PRO work.' },
         { y: '2017', t: 'Business setup', d: 'Mainland, free zone and offshore company formation added.' },
         { y: '2021', t: 'Golden Visa desk', d: 'A dedicated team for 10-year Golden Visa applications.' },
-        { y: '2026', t: 'Crystal Tower, Business Bay', d: 'VIP service centre, UAE and Pakistan offices, 15+ specialists.' }
+        { y: '2026', t: 'Crystal Tower, Business Bay', d: 'VIP service centre, UAE, UK and Pakistan offices, 15+ specialists.' }
       ],
       team: [{ role: 'Managing Director', bg: grads[0] }, { role: 'Senior PRO Officer', bg: grads[1] }, { role: 'Golden Visa Specialist', bg: grads[2] }, { role: 'Business Setup Consultant', bg: grads[0] }],
       svcTabs: svcTabDefs.map(([k, label]) => ({ label, on: s.svc === k ? 'true' : 'false', pick: () => this.setState({ svc: k }),

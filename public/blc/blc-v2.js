@@ -1111,10 +1111,11 @@ if (document.readyState === 'complete') setTimeout(wsRun, 1200); else addEventLi
     shop: { t: 'Your licence, ready to trade', d: 'From name check to licence in hand — we prepare and file it for you.',
       svg: '<svg viewBox="0 0 320 190"><ellipse cx="160" cy="168" rx="120" ry="8" class="sh"/><rect x="80" y="70" width="140" height="92" rx="6" class="wall"/><path d="M72 52h156l8 24H64z" class="awn"/><path d="M90 52l-6 24M116 52l-4 24M142 52l-2 24M168 52v24M194 52l2 24M220 52l4 24" class="stripe"/><rect x="96" y="96" width="44" height="66" rx="4" class="door"/><circle cx="132" cy="130" r="2.5" fill="#fff"/><rect x="152" y="96" width="54" height="40" rx="4" class="win"/><rect x="108" y="28" width="84" height="18" rx="9" class="sign"/><rect x="122" y="35" width="56" height="4" rx="2" fill="#fff"/><g class="sc-lic"><rect x="222" y="92" width="70" height="46" rx="7" class="lic"/><rect x="231" y="101" width="22" height="22" rx="4" class="ph"/><rect x="259" y="103" width="26" height="4" rx="2" class="ink"/><rect x="259" y="112" width="22" height="3" rx="1.5" class="ln"/><circle cx="277" cy="126" r="7" class="seal"/><path d="M273.5 126l2.5 2.5 4.5-5" class="tick"/></g></svg>' }
   };
-  var third = /golden-visa|visa|residen|family|spouse/.test(p) ? 'stamp' : /business|company|licen|setup|formation|free-zone|mainland/.test(p) ? 'shop' : (h % 2 ? 'stamp' : 'shop');
-  var order = [['ride', 'call', third], ['call', third, 'ride'], [third, 'ride', 'call']][h % 3];
+  var third = /golden-visa|visa|residen|family|spouse/.test(p) ? 'stamp' : /business|company|licen|setup|formation|free-zone|mainland/.test(p) ? 'shop' : '';
+  if (!third) return; /* only on visa and business service pages */
+  var order = ['call', 'ride', third]; /* step by step: talk to us, we move the file, you receive it */
   var sec = document.createElement('section'); sec.className = 'sc-strip sc-k' + (h % 3);
-  sec.innerHTML = '<div class="sc-in">' + order.map(function (k, i) { var x = S[k]; return '<article class="sc-card sc-' + k + '" style="--d:' + (i * 120) + 'ms"><div class="sc-pic" aria-hidden="true">' + x.svg + '</div><h3>' + x.t + '</h3><p>' + x.d + '</p></article>'; }).join('') + '</div>';
+  sec.innerHTML = '<div class="sc-in">' + order.map(function (k, i) { var x = S[k]; return '<article class="sc-card sc-' + k + '" style="--d:' + (i * 260) + 'ms"><span class="sc-step">Step ' + (i + 1) + '</span><div class="sc-pic" aria-hidden="true">' + x.svg + '</div><h3>' + x.t + '</h3><p>' + x.d + '</p></article>'; }).join('') + '</div>';
   stats.parentNode.insertBefore(sec, stats.nextSibling);
   if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('sc-play', e.isIntersecting); if (e.isIntersecting) e.target.classList.add('sc-seen'); }); }, { threshold: .25 }); io.observe(sec); } else sec.classList.add('sc-play', 'sc-seen');
 })();

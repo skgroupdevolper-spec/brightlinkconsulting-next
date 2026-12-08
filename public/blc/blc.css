@@ -6760,3 +6760,36 @@ html[dir=rtl] .wt-btn svg[viewBox="0 0 24 24"] path[d^="M5 12h14"]{transform:sca
 html body .wt-box a.wt-btn{opacity:1!important;transform:none!important;visibility:visible!important}
 html body .wt-box a.wt-apply{background:linear-gradient(135deg,#141012 0%,#3a1418 45%,#EB2433 100%)!important;color:#fff!important}
 html body .wt-box a.wt-wa{background:#25D366!important;color:#fff!important}
+/* v282 crisp text: no fake bold, no italics, no blur on text reveals */
+html{font-synthesis:none;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+@font-face{font-family:'Geist';src:url(/fonts/Actay-Regular.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Actay';src:url(/fonts/Actay-Regular.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Actay Wide';src:url(/fonts/ActayWide-Bold.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url(/fonts/ActayWide-Bold.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+html body :is(em,i,cite,.ink,[class*="ink-"],span,b,strong,a,p,mark)[style*="italic"],html body :is(em,cite,.ink,[class*="ink-"]),html body [style*="Instrument Serif"],html body h1 *,html body h2 *,html body h3 *{font-style:normal!important}
+html body [style*="Instrument Serif"]{font-family:'Actay Wide','Actay',sans-serif!important;font-weight:700!important;letter-spacing:-.01em!important}
+html body :is(h4,h5,.blc-card h3,.mm-card-t,.wt-box h4){font-family:'Actay Wide','Actay',sans-serif!important;font-weight:700!important;letter-spacing:-.005em}
+html body :is(h2.blc-anim,.blc-anim,.wr,.mw-h .mw,.v2-rv,.v2-rv.v2-fly,.v2-fly){filter:none!important}
+.pv-6 .blc-anim,.pv-11 .blc-anim{transform:translateY(16px)}
+@keyframes blLtIn{from{opacity:0;transform:translateY(.55em)}to{opacity:1;transform:none}}
+@keyframes pa-up{from{transform:translateY(30%);opacity:0}to{transform:none;opacity:1}}
+@keyframes hpxIn{from{opacity:0}to{opacity:1}}
+html body .ta-role,html body .bl-page p[style*="text-shadow"]{text-shadow:none!important}
+/* v282 step strip: numbered steps, revealed one after another */
+html body.blc .bl-page .sc-card{position:relative}
+html body.blc .bl-page .sc-step{position:absolute;top:14px;left:14px;z-index:2;padding:5px 11px;border-radius:999px;background:#141012;color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+html body.blc .bl-page .sc-card:nth-child(3) .sc-step{background:linear-gradient(135deg,#3a1418,#EB2433)}
+html body.blc .bl-page .sc-card h3,html body.blc .bl-page .sc-card p{text-align:left!important}
+/* v282 phones: no floating topic rail */
+@media (max-width:900px){html body .tc.tc-float,html body .tc.v2-rail,html body nav.v2-rail{display:none!important}}
+/* v282 one content width for every section: all headings start on the same line */
+html body .bl-page{--bw:min(1240px,calc(100vw - 2 * clamp(20px,6.75vw,92px)))}
+html body .bl-page>section>:is(.blc-wrap,.v2-in,.sh-in,.kt-band-in,.pr-wrap,.blc-narrow),html body .bl-page>section>div[style*="max-width: 1240px"],html body .bl-page>section>div[style*="max-width:1240px"],html body .bl-page>div>section>:is(.blc-wrap,.v2-in,.sh-in){width:var(--bw)!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+html body .bl-page>section>.blc-wrap.blc-narrow>*{max-width:900px}
+html body .bl-page>section>.blc-wrap.blc-narrow{padding-left:0!important;padding-right:0!important}
+/* v282 fonts win everywhere: form controls inherit, headings always Actay Wide */
+button,input,select,textarea,optgroup{font-family:inherit}
+html body :is(h1,h2,h3):not(#_),html body :is(h1,h2,h3):not(#_) *:not(svg):not(svg *){font-family:'Actay Wide','Actay','Space Grotesk',system-ui,sans-serif!important;font-weight:700!important;font-style:normal!important}
+html body :is(h1,h2,h3):not(#_){letter-spacing:-.01em!important}
+html body h1:not(#_){font-size:clamp(30px,3.7vw,54px)!important;line-height:1.1!important}
+html body :is(p,li,span,a,h1,h2,h3,h4,td,th,small,b,strong){hyphens:none!important;-webkit-hyphens:none!important}
