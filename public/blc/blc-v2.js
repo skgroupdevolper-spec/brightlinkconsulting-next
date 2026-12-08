@@ -660,6 +660,7 @@
     [].forEach.call(box.querySelectorAll('.blc-btns,a.blc-btn'), function (x) { x.remove(); });
     box.classList.add('ask-strip', 'ask-x');
     box.insertAdjacentHTML('beforeend', '<div class="ask-btns"><a class="ask-wa" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hi Brightlink, I have a question about ' + title + '.') + '"><i>' + waic(16) + '</i>Ask on WhatsApp</a><a class="ask-call" href="tel:+971566556645"><i>' + ic('M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z', 16) + '</i>Call +971 56 655 6645</a><a class="ask-mail ask-apply" href="/portal/apply?service=' + encodeURIComponent((location.pathname.match(/([^\/]+)\/?$/) || [])[1] || '') + '"><i>' + ic('M5 12h14M13 6l6 6-6 6', 16) + '</i>Apply now</a></div>');
+    if (!box.querySelector('.ask-ph')) (el.closest('.blc-col') || el.parentNode).insertAdjacentHTML('afterbegin', '<img class="ask-ph" src="/blc/img/' + (/golden/i.test(location.pathname) ? 'p-goldenvisa' : 'p-support') + '.webp" alt="" width="160" height="180" loading="lazy">');
   });
 
   })();

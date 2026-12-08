@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '286'
+ASSETS_V = '287'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -2410,7 +2410,11 @@ def hub():
         if not its:
             continue
         links = ''.join('<li><a href="%s">%s</a></li>' % (attr(q['path']), esc(plain(q['title']))) for q in its[:5])
-        tiles.append('<div class="blc-hub-t bl-rv"><span class="blc-hub-ic">%s</span><h3><a href="%s">%s</a></h3><span class="blc-hub-n">%d services</span><ul>%s</ul><a class="blc-more" href="%s">View all %s →</a></div>' % (
+        pic = {'golden': 'golden-passport', 'setup': 'company', 'visa': 'family', 'pro': 'id-card'}.get(k)
+        tiles.append(('<img class="blc-hub-3d" src="/blc/img/%s.webp" alt="" width="120" height="120" loading="lazy">' % pic if pic else '') + '')
+        tiles[-1] = tiles[-1].replace('<img', '<img', 1)
+        pre = tiles.pop()
+        tiles.append(('<div class="blc-hub-t bl-rv%s">' % (' has-3d' if pic else '')) + pre + '<span class="blc-hub-ic">%s</span><h3><a href="%s">%s</a></h3><span class="blc-hub-n">%d services</span><ul>%s</ul><a class="blc-more" href="%s">View all %s →</a></div>' % (
             svg(ic, 28), attr(land[k]), esc(n), len(its), links, attr(land[k] if k in ('golden', 'setup', 'visa') else '/services/#all-services'), esc(n)))
     return ('<section class="blc-dir blc-hub-s"><div class="blc-wrap"><div class="blc-dir-head"><div><span class="blc-kicker">Everything we do</span><h2>%d services, one trusted team</h2></div>'
             '<a class="blc-btn" href="/services/#all-services">Browse all services</a></div><div class="blc-hub">%s</div></div></section>') % (len(items), ''.join(tiles))

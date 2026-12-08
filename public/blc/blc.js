@@ -13,13 +13,29 @@
     [].forEach.call(d.querySelectorAll('.bs-count b'), function (b) { b.textContent = n; });
     [].forEach.call(d.querySelectorAll('.bs-none'), function (p) { p.hidden = n > 0; });
     [].forEach.call(d.querySelectorAll('.bs-x'), function (x) { x.hidden = !bsQ; });
+    lmApply();
   }
+  // blog list: 15 guides first, then "Load more"
+  var LM_STEP = 15, lmN = LM_STEP;
+  function lmApply() {
+    [].forEach.call(d.querySelectorAll('.blc-post-grid'), function (g) {
+      var vis = [].filter.call(g.querySelectorAll(':scope>.blc-post-card'), function (c) { return !c.hidden; });
+      vis.forEach(function (c, i) { c.classList.toggle('lm-hid', i >= lmN); });
+      [].forEach.call(g.querySelectorAll(':scope>.blc-post-card[hidden]'), function (c) { c.classList.remove('lm-hid'); });
+      var w = g.nextElementSibling && g.nextElementSibling.classList.contains('lm-wrap') ? g.nextElementSibling : null;
+      if (!w) { w = d.createElement('div'); w.className = 'lm-wrap'; w.setAttribute('data-keep', '1'); w.innerHTML = '<button type="button" class="lm-btn">Load more guides <small></small></button>'; g.parentNode.insertBefore(w, g.nextSibling); w.querySelector('button').addEventListener('click', function () { lmN += LM_STEP; lmApply(); }); }
+      var left = vis.length - lmN; w.hidden = left <= 0; w.querySelector('small').textContent = left > 0 ? '(' + left + ' more)' : '';
+    });
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', lmApply); else lmApply();
+  addEventListener('load', function () { lmApply(); setTimeout(lmApply, 800); setTimeout(lmApply, 2500); });
+  if ('MutationObserver' in window) { var lmT = 0; new MutationObserver(function (ms) { if (!ms.some(function (m) { return m.target.closest && m.target.closest('.blc-post-grid'); })) return; clearTimeout(lmT); lmT = setTimeout(lmApply, 60); }).observe(d.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); }
   d.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.blc-chips button');
-    if (b) { bsCat = b.getAttribute('data-cat') || ''; [].forEach.call(b.parentNode.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); }); bsRun(); }
+    if (b) { lmN = LM_STEP; bsCat = b.getAttribute('data-cat') || ''; [].forEach.call(b.parentNode.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); }); bsRun(); }
     if (e.target.closest && e.target.closest('.bs-x')) { bsQ = ''; [].forEach.call(d.querySelectorAll('.bs-in'), function (i) { i.value = ''; }); bsRun(); }
   });
-  d.addEventListener('input', function (e) { if (e.target.classList && e.target.classList.contains('bs-in')) { bsQ = e.target.value; bsRun(); } });
+  d.addEventListener('input', function (e) { if (e.target.classList && e.target.classList.contains('bs-in')) { lmN = LM_STEP; bsQ = e.target.value; bsRun(); } });
   // the page engine can redraw the blog list; keep what the reader typed or picked
   if (d.querySelector('.bs-in') && 'MutationObserver' in window) {
     var bsT = 0;

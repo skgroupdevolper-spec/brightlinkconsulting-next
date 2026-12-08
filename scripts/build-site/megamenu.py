@@ -101,7 +101,10 @@ def panel(active):
             '<div class="mm-stats"><div><b>%s</b><small>%s</small></div><div><b>%s</b><small>%s</small></div></div>'
             '<a class="mm-card-btn" href="%s">%s %s</a><small class="mm-card-f">Free consultation with a specialist</small></div></div>' % (
                 ' on' if k == active else '', k, cols, svg('shield', 13), E(kick), E(title), E(text), E(s1[0]), E(s1[1]), E(s2[0]), E(s2[1]), href, E(btn), svg('arrow', 16)))
-    tiles = ''.join('<a class="mm-ft" href="%s"><span class="mm-ft-ic">%s</span><span>%s</span></a>' % (h, svg(ic, 20), E(t)) for t, h, ic in FEAT)
+    PIC = {'Golden Visa': 'golden-passport', 'Family Visa': 'family', 'Mainland Company': 'company', 'Free Zone Company': 'company', 'Emirates ID & Medical': 'id-card'}
+    def _ic(t, ic):
+        return ('<img class="mm-ft-3d" src="/blc/img/%s.webp" alt="" width="40" height="40" loading="lazy">' % PIC[t]) if t in PIC else svg(ic, 20)
+    tiles = ''.join('<a class="mm-ft" href="%s"><span class="mm-ft-ic%s">%s</span><span>%s</span></a>' % (h, ' has-3d' if t in PIC else '', _ic(t, ic), E(t)) for t, h, ic in FEAT)
     return ('<div class="bl-ddm mm mm-dark" data-active="%s"><div class="mm-feat"><span class="mm-cap">Featured services</span><div class="mm-fts">' % active + tiles + '</div></div><div class="mm-in">' +
             ''
             '<aside class="mm-rail"><span class="mm-cap">Our services</span>%s<span class="mm-cap mm-cap2">Quick links</span><div class="mm-quick">%s</div></aside>'
