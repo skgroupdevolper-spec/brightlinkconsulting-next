@@ -115,6 +115,6 @@
 
   window.__mount3d = window.__mount3d || {};
   Object.assign(window.__mount3d, { cine: mountCine, cyl: mountCyl });
-  magnetic();
+  /* magnetic buttons off: they were cut by their boxes */
   if (window.__scan3d) window.__scan3d();
 })();

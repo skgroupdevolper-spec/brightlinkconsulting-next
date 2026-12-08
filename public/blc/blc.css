@@ -6216,3 +6216,48 @@ html body .rv-sec .rv-big{white-space:nowrap!important;overflow-wrap:normal!impo
 html body .sh-hero .sh-3d:not(#a){background:none!important;background-image:none!important}
 /* WhatsApp links in the brand red */
 html body.blc .bl-page .kt-faq a[href*="wa.me"]{color:#C4121F!important}
+/* ===== v252 ===== */
+/* grids use the full width: no editorial indent on the left */
+html body.blc .bl-page .blc-wrap:has(>.blc-post-tiles),html body.blc .bl-page .blc-wrap:has(>.blc-cards),html body.blc .bl-page .blc-wrap:has(>.blc-cols),html body.blc .bl-page .blc-wrap:has(>.blc-steps-grid){padding-left:0!important;padding-right:0!important}
+html body.blc .bl-page .blc-post-tiles{width:100%!important;margin-left:0!important;margin-right:0!important}
+/* no oversized first letter that gets cut */
+html body .blc-chap>h2:first-child+p:first-letter,html body .pv-11 .blc-chap>h2:first-child+p:first-letter{font:inherit!important;float:none!important;margin:0!important;color:inherit!important;line-height:inherit!important}
+/* buttons never move outside their box on hover: colour, shadow and the arrow animate instead */
+html body :is(a,button):is(.blc-btn,.bl-btn,.sh-b1,.sh-b2,.v2-btn,.sh-next,.kt-btn,.kt-wa,.kt-ap,.ask-wa,.ask-call,.ask-mail,.pt-go,.pr-go,.blc-more,.mm-card-btn,.sc-apply,.sc-wa,.sc-next,.hd-apply,.sv-btn,[class*=-btn]):hover{transform:none!important;translate:none!important}
+html body :is(a,button):is(.blc-btn,.bl-btn,.sh-b1,.sh-b2,.v2-btn,.kt-btn,.kt-wa,.ask-wa,.ask-call,.ask-mail,.sc-apply,.hd-apply,[class*=-btn]){transition:background-color .25s,box-shadow .3s,filter .25s,color .25s!important}
+html body :is(a,button):is(.blc-btn,.bl-btn,.sh-b1,.v2-btn,.kt-btn,.sc-apply,.hd-apply,[class*=-btn]):hover{filter:brightness(1.06) saturate(1.05);box-shadow:0 12px 26px -14px rgba(196,18,31,.7)!important}
+html body :is(a,button):is(.blc-btn,.bl-btn,.sh-b1,.sh-b2,.v2-btn,.sc-apply,.hd-apply,[class*=-btn]) :is(span,i,svg):last-child{transition:transform .3s cubic-bezier(.3,1.4,.5,1)!important}
+html body :is(a,button):is(.blc-btn,.bl-btn,.sh-b1,.sh-b2,.v2-btn,.sc-apply,.hd-apply,[class*=-btn]):hover :is(span,i,svg):last-child{transform:translateX(3px)!important}
+/* gradient highlight words: never clipped, gentle shimmer */
+html body.blc :is(h1,h2,h3) :is(em,mark){padding:0 .08em .12em 0!important;margin-right:-.04em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+html body.blc :is(h1,h2,h3) em[style*="background-clip"],html body.blc .v2-head h2 em,html body.blc .sh-h1 em{background-size:200% 100%!important;animation:hlShift 6s ease-in-out infinite}
+@keyframes hlShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@media (prefers-reduced-motion:reduce){html body.blc :is(h1,h2,h3) em{animation:none!important}}
+html body.blc .sc-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html body.blc .sc-tabs li{font-size:10.5px!important;letter-spacing:.02em!important;gap:5px!important;white-space:nowrap;overflow:hidden}
+html body.blc .sh-calc .sc-exs{display:grid;gap:7px;width:auto!important;max-width:100%!important}
+html body.blc .sh-calc .sc-ex{display:flex!important;align-items:center;gap:10px;padding:10px 12px;border:1px solid #efe4e6;border-radius:14px;background:#fff;cursor:pointer;transition:border-color .2s,background .2s;margin:0!important;width:auto!important;max-width:100%!important;box-sizing:border-box}
+html body.blc .sh-calc .sc-ex input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+html body.blc .sh-calc .sc-ex i{width:20px;height:20px;flex:none;border-radius:6px;border:2px solid #e6cfd3;display:grid;place-items:center;transition:all .2s}
+html body.blc .sh-calc .sc-ex input:checked+i{background:#EB2433;border-color:#EB2433}
+html body.blc .sh-calc .sc-ex input:checked+i::after{content:"";width:9px;height:5px;border:2.5px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+html body.blc .sh-calc .sc-ex span{flex:1;min-width:0;font-size:14px;font-weight:700;color:#141012}
+html body.blc .sh-calc .sc-ex em{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#159947;background:#EAF8EF;border-radius:999px;padding:3px 8px;white-space:nowrap}
+html body.blc .sh-calc .sc-ex em:empty{display:none}
+html body.blc .sh-calc .sc-ex:has(input:checked){border-color:#f2b3bb;background:#FFF8F9}
+.sc-modal .sc-lines li span{white-space:pre-wrap}
+/* fee table: route rows are one choice, family rows add on with a count */
+html body.blc .kt-costt tr.kt-off td{opacity:1!important;color:#3a2f33!important}
+html body.blc .kt-costt tr.kt-off td:last-child{color:#C4121F!important}
+html body.blc .kt-costt tr.kt-on td{background:#FFF4F5!important}
+html body.blc .kt-costt tr.kt-lock td{opacity:.55!important}
+html body.blc .kt-costt .kt-ck input[type=radio]+span{border-radius:50%!important}
+html body.blc .kt-costt .kt-q{display:inline-flex;align-items:center;gap:6px;margin-top:8px}
+html body.blc .kt-costt .kt-q button{width:26px;height:26px;min-height:0!important;padding:0!important;border-radius:50%!important;border:1px solid #f0d6da!important;background:#fff!important;color:#C4121F!important;font-weight:800;cursor:pointer}
+html body.blc .kt-costt .kt-q output{min-width:16px;text-align:center;font-weight:800;color:#141012}
+html body.blc .kt-costt tr:not(.kt-on) .kt-q{display:none}
+html body.blc .sh-calc .sc-ex.inc{cursor:default;background:#F7FBF8!important;border-color:#cfe9d8!important}
+html body.blc .sh-calc .sc-ex.inc input+i{background:#159947!important;border-color:#159947!important}
+html body.blc .sh-calc .sc-ex span small{display:block;font-size:11px;font-weight:600;color:#9a8f92}
+html body .sc-pic svg{max-width:240px!important;height:130px!important}html body.blc .bl-page .sc-pic{height:140px!important}
+html body.blc .bl-page .kt-total:not(#a){position:relative!important;bottom:auto!important;top:auto!important;margin-top:16px!important;z-index:1}

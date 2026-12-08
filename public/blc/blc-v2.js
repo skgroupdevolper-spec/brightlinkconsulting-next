@@ -659,7 +659,7 @@
     if (box.querySelector('.ask-btns')) return;
     [].forEach.call(box.querySelectorAll('.blc-btns,a.blc-btn'), function (x) { x.remove(); });
     box.classList.add('ask-strip', 'ask-x');
-    box.insertAdjacentHTML('beforeend', '<div class="ask-btns"><a class="ask-wa" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hi Brightlink, I have a question about ' + title + '.') + '"><i>' + ic(I.chat, 16) + '</i>Ask on WhatsApp</a><a class="ask-call" href="tel:+971566556645"><i>' + ic(I.clock, 16) + '</i>Call +971 56 655 6645</a><a class="ask-mail" href="mailto:info@brightlinkconsulting.ae"><i>' + ic(I.doc, 16) + '</i>Send an enquiry</a></div>');
+    box.insertAdjacentHTML('beforeend', '<div class="ask-btns"><a class="ask-wa" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hi Brightlink, I have a question about ' + title + '.') + '"><i>' + waic(16) + '</i>Ask on WhatsApp</a><a class="ask-call" href="tel:+971566556645"><i>' + ic('M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z', 16) + '</i>Call +971 56 655 6645</a><a class="ask-mail ask-apply" href="/portal/apply?service=' + encodeURIComponent((location.pathname.match(/([^\/]+)\/?$/) || [])[1] || '') + '"><i>' + ic('M5 12h14M13 6l6 6-6 6', 16) + '</i>Apply now</a></div>');
   });
 
   })();
@@ -824,7 +824,7 @@
       hero.addEventListener('mousemove', function (e) { var r = hero.getBoundingClientRect(); fl.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5).toFixed(3)); fl.style.setProperty('--my', ((e.clientY - r.top) / r.height - .5).toFixed(3)); });
     }
     /* buttons: magnetic pull and light that follows the pointer */
-    if (matchMedia('(pointer: fine)').matches) [].forEach.call(page.querySelectorAll('.sh-b1,.sh-b2,.v2-btn,.sh-next'), function (b) {
+    if (false) [].forEach.call(page.querySelectorAll('.sh-b1,.sh-b2,.v2-btn,.sh-next'), function (b) {
       b.addEventListener('mousemove', function (e) { var r = b.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; b.style.setProperty('--gx', x + 'px'); b.style.setProperty('--gy', y + 'px'); b.style.translate = ((x / r.width - .5) * 3).toFixed(1) + 'px ' + ((y / r.height - .5) * 2).toFixed(1) + 'px'; });
       b.addEventListener('mouseleave', function () { b.style.translate = ''; });
     });

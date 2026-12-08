@@ -427,9 +427,21 @@
     var data = rows.map(function (r) { return { r: r, v: nums(r), n: txt(r.querySelector('td')) }; }).filter(function (x) { return x.v; });
     if (data.length < 3) return;
     t.classList.add('kt-costt');
+    /* rules: family/dependant rows are add-ons with a count; route rows are one choice (radio) when the table compares routes */
+    var hdr0 = txt(rows[0].closest('table').querySelector('tr')).toLowerCase();
+    data.forEach(function (x) { x.add = /dependent|dependant|family member|spouse|child|each additional|per (?:person|member)|add-on|optional|extra/i.test(x.n); });
+    var EXCL = data.some(function (x) { return x.add; }) || /route|type|category|package|option|plan|licen[cs]e|zone|jurisdiction|visa/.test(hdr0);
+    var gname = 'ktg' + Math.random().toString(36).slice(2, 7);
     data.forEach(function (x, i) {
-      var td = x.r.querySelector('td'); var lab = d.createElement('label'); lab.className = 'kt-ck';
-      lab.innerHTML = '<input type="checkbox" data-i="' + i + '"><span></span>'; td.insertBefore(lab, td.firstChild);
+      var td = x.r.querySelector('td'); var lab = d.createElement('label'); lab.className = 'kt-ck' + (x.add ? ' kt-add' : '');
+      if (x.add) lab.innerHTML = '<input type="checkbox" data-i="' + i + '" disabled><span></span>';
+      else lab.innerHTML = '<input type="' + (EXCL ? 'radio' : 'checkbox') + '" name="' + gname + '" data-i="' + i + '"><span></span>';
+      td.insertBefore(lab, td.firstChild);
+      if (x.add) { var q = d.createElement('span'); q.className = 'kt-q'; q.innerHTML = '<button type="button" class="kt-qm" aria-label="Fewer">−</button><output>1</output><button type="button" class="kt-qp" aria-label="More">+</button>'; td.appendChild(q); x.r.classList.add('kt-addrow'); }
+    });
+    t.addEventListener('click', function (e) {
+      var b = e.target.closest('.kt-qm,.kt-qp'); if (!b) return; e.preventDefault();
+      var o = b.parentNode.querySelector('output'), v = Math.max(1, Math.min(9, +o.textContent + (b.classList.contains('kt-qp') ? 1 : -1))); o.textContent = v; upd();
     });
     var bar = d.createElement('div'); bar.className = 'kt-total';
     bar.innerHTML = '<div><small>Your estimate · tick what applies</small><b class="kt-sum"></b><em>From the figures on this page. Your advisor confirms the final quote.</em></div><div class="kt-tb"><a class="kt-wa" target="_blank" rel="noopener" href="#">' + ic('wa', 16) + ' Send me this estimate</a><a class="kt-go" href="/portal/apply?service=' + encodeURIComponent(slug) + '">Apply ' + ic('arrow', 16) + '</a></div>';
@@ -437,8 +449,15 @@
     var fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
     function upd() {
       var lo = 0, hi = 0, picked = [];
-      data.forEach(function (x, i) { var on = x.r.querySelector('input').checked; x.r.classList.toggle('kt-off', !on); if (on) { lo += x.v[0]; hi += x.v[1]; picked.push(x.n); } });
-      bar.querySelector('.kt-sum').textContent = picked.length ? 'AED ' + fmt(lo) + (hi > lo ? ' – ' + fmt(hi) : '') : 'Tick a row above';
+      var main = data.some(function (x) { return !x.add && x.r.querySelector('input').checked; });
+      data.forEach(function (x, i) {
+        var inp = x.r.querySelector('input');
+        if (x.add) { inp.disabled = EXCL && !main; if (inp.disabled) inp.checked = false; x.r.classList.toggle('kt-lock', inp.disabled); }
+        var on = inp.checked, n = x.add ? +(x.r.querySelector('.kt-q output') || { textContent: 1 }).textContent : 1;
+        x.r.classList.toggle('kt-off', !on); x.r.classList.toggle('kt-on', on);
+        if (on) { lo += x.v[0] * n; hi += x.v[1] * n; picked.push(x.n + (n > 1 ? ' × ' + n : '')); }
+      });
+      bar.querySelector('.kt-sum').textContent = picked.length ? 'AED ' + fmt(lo) + (hi > lo ? ' – ' + fmt(hi) : '') : (EXCL ? 'Choose your route above' : 'Tick a row above');
       bar.classList.toggle('kt-empty', !picked.length);
       bar.querySelector('.kt-wa').href = WA + encodeURIComponent('Hi Brightlink, please confirm my estimate for ' + title + ': ' + picked.join(', ') + ' — about AED ' + fmt(lo) + (hi > lo ? ' to ' + fmt(hi) : '') + '.');
       bar.classList.remove('kt-pop'); void bar.offsetWidth; bar.classList.add('kt-pop');

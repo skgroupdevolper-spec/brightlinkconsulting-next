@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '251'
+ASSETS_V = '253'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1816,6 +1816,9 @@ def referral_links():
         new = re.sub(r'href="/contact-us/"((?:(?!>).)*>)(\s*Referral programme)', r'href="/referral-program/"\1\2', html)
         new = re.sub(r'href="https://wa\.me/971566556645"((?:(?!>).)*>)(\s*Become a referral partner)', r'href="/referral-program/"\1\2', new)
         new = new.replace('href="/referral-program/" target="_blank" rel="noopener"', 'href="/referral-program/"')
+        # enquiry links become Apply now (into the application); the new advisor photo gets a fresh cache key
+        new = re.sub(r'href="/contact-us/"((?:(?!>).)*>)\s*(?:Enquire now|Send an enquiry|Send Enquiry|Make an enquiry)\s*(→?)\s*</a>', lambda m: 'href="/portal/apply"' + m.group(1) + 'Apply now ' + (m.group(2) or '') + '</a>', new)
+        new = new.replace('/blc/img/f3ca67e06882.jpg"', '/blc/img/f3ca67e06882.jpg?v=red"').replace("/blc/img/f3ca67e06882.jpg'", "/blc/img/f3ca67e06882.jpg?v=red'").replace('/blc/img/f3ca67e06882.jpg)', '/blc/img/f3ca67e06882.jpg?v=red)')
         if f.replace(os.sep, '/').endswith('/referral-program/index.html'):
             new = re.sub(r'<a ([^>]*)href="/portal/apply[^"]*"([^>]*)>Apply online</a>', lambda m: '<a %shref="https://wa.me/971566556645?text=%s" target="_blank" rel="noopener"%s>Become a referral partner</a>' % (m.group(1), 'Hi%20Brightlink%2C%20I%20would%20like%20to%20join%20the%20referral%20programme.', m.group(2)), new)
         if new != html:
@@ -1985,11 +1988,11 @@ def post_card(p, i=0):
             '<div class="pt-txt"><div class="pt-meta"><span class="pt-cat">%s</span><span>%s%s</span><span>%s%d min read</span></div>'
             '<h3 class="pt-t"><a href="%s">%s</a></h3>'
             '<p class="pt-ex">%s</p>'
-            '<div class="pt-foot"><span>%sBrightlink team</span><a class="pt-go" href="%s">Read article <i>%s</i></a></div></div></article>') % (
+            '<div class="pt-foot"><span><img class="bl-av" src="/wp-content/uploads/2026/09/cropped-brightlink-consulting-web-icon-192x192.png" alt="" width="18" height="18" loading="lazy" style="width:18px!important;height:18px!important;max-width:18px!important;border-radius:5px;flex:none">Brightlink team</span><a class="pt-go" href="%s">Read article <i>%s</i></a></div></div></article>') % (
         attr(slugs), attr(p['path']), attr(img), attr(img), esc(u(cat)),
         ic('calendar', 15), esc(date_str(p.get('date', ''))), ic('clock', 15), mins,
         attr(p['path']), esc(plain(p['title'])), esc(ex + ('…' if len(full) > 150 else '')),
-        ic('users', 15), attr(p['path']), ic('arrow', 15))
+        attr(p['path']), ic('arrow', 15))
 
 
 def cards_grid(items, extra_cls=''):
@@ -2079,7 +2082,7 @@ def build_post(p):
     crumb = [('Home', '/'), ('Insights', '/articles/')] + ([(u(c0['name']), c0['path'])] if c0 else []) + [(title, path)]
     img = featured(p)
     from icons import svg as _ic
-    meta_line = '<div class="blc-post-meta pm-icons"><span>%s%s</span><span>%s%d min read</span><span>%s%s</span></div>' % (_ic('calendar', 15), esc(date_str(p.get('date', ''))), _ic('clock', 15), reading_time(p['content']), _ic('users', 15), esc(authors.get(p.get('author'), 'Brightlink team')))
+    meta_line = '<div class="blc-post-meta pm-icons"><span>%s%s</span><span>%s%d min read</span><span>%s%s</span></div>' % (_ic('calendar', 15), esc(date_str(p.get('date', ''))), _ic('clock', 15), reading_time(p['content']), '<img class="bl-av" src="/wp-content/uploads/2026/09/cropped-brightlink-consulting-web-icon-192x192.png" alt="" width="18" height="18" loading="lazy" style="width:18px!important;height:18px!important;max-width:18px!important;border-radius:5px;flex:none">', esc(authors.get(p.get('author'), 'Brightlink team')))
     top = hero(esc(title), meta_line, crumb, img)
     toc = ''
     if len(ctx.headings) >= 3:
