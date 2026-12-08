@@ -6418,3 +6418,9 @@ html body.blc .bl-page img.stk-photo:not(#a):not(#b){position:absolute!important
 html body.blc .bl-page img.stk-cut:not(#a):not(#b){width:min(88%,460px)!important;height:auto!important;max-height:none!important;object-fit:contain!important}
 /* blog card summary: three whole lines ending with … (never a half-cut line) */
 html body .bl-page .blc-post-tile p.pt-ex:not(#a):not(#b){display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:3!important;line-clamp:3;overflow:hidden!important;max-height:none!important;height:auto!important}
+/* "Is this service right for you?" wheel: only the card in front and its two neighbours show; far cards wait off stage (never cut by the screen edge or the dock) */
+html body .bl-page .bx-wheel>.wh-far:not(#a){opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+/* full-width grid boxes have no indent, so nothing inside them is pulled left (no text off the screen edge) */
+html body.blc .bl-page .blc-wrap:is(:has(>.blc-post-tiles),:has(>.blc-cards),:has(>.blc-cols),:has(>.blc-steps-grid))>:is(.blc-cards,.blc-steps-grid,.blc-cols,.blc-table,.blc-vsteps,.blc-dgrid,.blc-accs,.blc-deck-wrap,.blc-post-tiles):not(#a){margin-left:0!important;width:auto!important;max-width:100%!important}
+/* long step rails (more than six steps): numbers only, the step's own title is shown in the card below */
+html body .bl-page .ph-track:has(>.ph-dot:nth-child(7))>.ph-dot>b:not(#a){display:none!important}
