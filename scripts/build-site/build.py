@@ -1635,7 +1635,7 @@ def footer_fix(html):
         icons = soc.group(1)
         html = html.replace(soc.group(0), '')
         row = '<div class="bl-fsoc"><span class="bl-fsoc-k">Follow us</span><div class="bl-fsoc-i">' + icons + '</div></div>'
-        html = re.sub(r'(<div class="bl-fvisit">.*?<small class="bl-fhours-tz">[^<]*</small></div></div>)', lambda m: m.group(1) + row, html, flags=re.S)
+        html = re.sub(r'(<p class="bl-fdir-note">.*?</p>)', lambda m: m.group(1) + row, html, flags=re.S)
     # official portals: each name opens the authority's own website
     PORTALS = {'GDRFA Dubai': 'https://www.gdrfad.gov.ae/', 'ICP': 'https://icp.gov.ae/', 'u.ae': 'https://u.ae/', 'Dubai Land Dept.': 'https://dubailand.gov.ae/',
                'MOFA': 'https://www.mofa.gov.ae/', 'MOHRE': 'https://www.mohre.gov.ae/', 'Dubai DET': 'https://www.dubaidet.gov.ae/', 'Dubai Courts': 'https://www.dc.gov.ae/', 'DIFC Courts': 'https://www.difccourts.ae/'}
@@ -1649,6 +1649,8 @@ def footer_fix(html):
     # the full company note and disclaimer under the copyright line
     when = datetime.now().strftime('%-d %B %Y')
     html = re.sub(r'<p style="font-size: 12px; color: rgba\(255,255,255,\.4\); margin: 0; padding-bottom: 30px; max-width: 900px">Brightlink is an independent private consultancy.*?</p>', lambda m: FOOT_NOTE % when, html, flags=re.S)
+    # disclaimer box above, copyright row last
+    html = re.sub(r'(<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 26px 0 34px; font-size: 13px">\s*<span>©.*?</span>\s*</div>)\s*(<div class="bl-flegal">.*?</div>)', r'\2\1', html, flags=re.S)
     return html
 
 

@@ -364,7 +364,7 @@
       var tall = [].some.call(links.querySelectorAll(':scope>a,:scope>.bl-dd>a'), function (a) { return a.getBoundingClientRect().height > 46; });
       var rtl = getComputedStyle(nav).direction === 'rtl';
       // nothing may run off the screen either (the Apply button in longer languages)
-      var out = [].some.call(nav.querySelectorAll(':scope>*,:scope>div:last-child>*'), function (c) { var r = c.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > innerWidth + 1); }) || nav.scrollWidth > nav.clientWidth + 1;
+      var out = [].some.call(nav.querySelectorAll(':scope>*,:scope>div:last-child>*'), function (c) { var r = c.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > innerWidth + 1); }) || nav.scrollWidth > nav.clientWidth + 6;
       return (rtl ? (first.right > L.left + 1 || last.left < R.right - 1) : (first.left < L.right - 1 || last.right > R.left + 1)) || tall || out;
     }
     var h = d.documentElement;
@@ -379,6 +379,8 @@
   }
   var fitT;
   function fitSoon() { clearTimeout(fitT); fitT = setTimeout(fitHeader, 120); }
+  if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { fitSoon(); setTimeout(fitHeader, 600); });
+  addEventListener('load', function () { setTimeout(fitHeader, 300); });
   addEventListener('resize', fitSoon); addEventListener('load', fitHeader);
   if (d.fonts && d.fonts.ready) d.fonts.ready.then(fitHeader);
   setTimeout(fitHeader, 900); setTimeout(fitHeader, 2500); setTimeout(fitHeader, 5000);
@@ -799,4 +801,17 @@ document.addEventListener('click', function (e) {
   }, true);
   var t; if (window.MutationObserver) new MutationObserver(function () { clearTimeout(t); t = setTimeout(fill, 50); }).observe(d.documentElement, { childList: true, subtree: true });
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', fill); else fill();
+})();
+/* cookie notice: shown once at the bottom; only essential cookies until accepted */
+(function () {
+  var d = document, K = 'bl-cookies';
+  try { if (localStorage.getItem(K)) return; } catch (e) { return; }
+  function show() {
+    if (d.querySelector('.bl-ck')) return;
+    var b = d.createElement('div'); b.className = 'bl-ck notranslate-no'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Cookies');
+    b.innerHTML = '<p>We use essential cookies to run this website. With your consent we also use analytics to improve it. <a href="/privacy-policy/">Privacy Policy</a></p><button type="button" class="ck-no">Essential only</button><button type="button" class="ck-ok">Accept all</button>';
+    d.body.appendChild(b);
+    b.addEventListener('click', function (e) { var t = e.target.closest('button'); if (!t) return; try { localStorage.setItem(K, t.classList.contains('ck-ok') ? 'all' : 'essential'); } catch (x) {} b.remove(); });
+  }
+  if (d.readyState === 'complete') setTimeout(show, 1500); else addEventListener('load', function () { setTimeout(show, 1500); });
 })();
