@@ -6647,3 +6647,5 @@ html body .lib-m-body ul,html body .lib-m-body ol{margin:0;padding-inline-start:
 html body .lib-m-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 html body .lib-m-apply{padding:12px 18px;border-radius:999px;background:linear-gradient(135deg,#141012 0%,#3a1418 45%,#EB2433 100%);color:#fff!important;font:800 14px Geist,sans-serif;text-decoration:none!important}
 html body .lib-m-wa{padding:12px 18px;border-radius:999px;background:linear-gradient(135deg,#2bd46b,#128c4b);color:#fff!important;font:800 14px Geist,sans-serif;text-decoration:none!important}
+/* service calculator options: the fee breakdown line wraps instead of being cut (v278) */
+html body .sh-opt small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;line-height:1.4}

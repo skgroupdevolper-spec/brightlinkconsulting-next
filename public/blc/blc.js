@@ -94,8 +94,9 @@
     var b = e.target.closest('button');
     if (!b) return;
     var l = b.getAttribute('aria-label') || '';
-    if (l === 'Open menu') { e.preventDefault(); set(true); }
-    else if (l === 'Close menu' && panel.contains(b)) { e.preventDefault(); set(false); }
+    // by place, not by label (labels are translated on other languages)
+    if (b.matches('header .bl-burger') || l === 'Open menu') { e.preventDefault(); set(panel.hidden); }
+    else if (panel.contains(b) && (l === 'Close menu' || b === panel.querySelector('button'))) { e.preventDefault(); set(false); }
   });
   d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) set(false); });
 })();
