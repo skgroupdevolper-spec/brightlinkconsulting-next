@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '285'
+ASSETS_V = '286'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -2691,6 +2691,76 @@ def sitemap():
     return len(urls)
 
 
+LEGAL_FILES = [('/privacy-policy/', 'privacy', 'Your data, handled with care', 'Privacy Policy | Brightlink Management Consultancy'),
+               ('/terms-and-conditions/', 'terms', 'Clear terms for every service', 'Terms and Conditions | Brightlink Management Consultancy'),
+               ('/refund-policy/', 'refund', 'Fair and clear refunds', 'Refund Policy | Brightlink Management Consultancy'),
+               ('/disclaimer/', 'disclaimer', 'Independent and transparent', 'Disclaimer | Brightlink Management Consultancy')]
+
+
+def build_legal_pages():
+    """legal pages in the familyvisauae layout: intro, key points, numbered sections and a contact card"""
+    from icons import svg as ic
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'legal')
+    for path, key, kicker, title in LEGAL_FILES:
+        rows = [l.split('|', 1) for l in open(os.path.join(here, key + '.txt'), encoding='utf-8').read().splitlines() if '|' in l]
+        h1 = next(t for k, t in rows if k == 'H1')
+        intro, meta, cards, secs = [], [], [], []
+        cur = None
+        for k, t in rows:
+            if k == 'H1':
+                continue
+            if k == 'META':
+                meta = t.split('|')
+            elif k == 'CARD':
+                cards.append(t.split('|', 1))
+            elif k == 'H2':
+                cur = {'t': t, 'b': []}
+                secs.append(cur)
+            elif cur is None and k == 'P':
+                intro.append(t)
+            elif cur is not None:
+                cur['b'].append((k, t))
+        def body(items):
+            out, ul, dl = [], [], []
+            def flush():
+                if ul:
+                    out.append('<ul class="lg-ul">%s</ul>' % ''.join('<li>%s</li>' % esc(x) for x in ul)); ul.clear()
+                if dl:
+                    out.append('<dl class="lg-dl">%s</dl>' % ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % (esc(a), esc(b)) for a, b in dl)); dl.clear()
+            pend = None
+            for k, t in items:
+                if k != 'LI' and ul: flush()
+                if k not in ('DT', 'DD') and dl: flush()
+                if k == 'P': out.append('<p>%s</p>' % esc(t))
+                elif k == 'H3': out.append('<h3>%s</h3>' % esc(t))
+                elif k == 'LI': ul.append(t)
+                elif k == 'DT': pend = t
+                elif k == 'DD': dl.append((pend or '', t)); pend = None
+                elif k == 'CONTACT':
+                    out.append('<div class="lg-contact">'
+                               '<div><small>Company</small><b>Brightlink Management Consultancy L.L.C.</b></div>'
+                               '<div><small>DET licence</small><b>Licence No. 1053387</b></div>'
+                               '<div><small>Email</small><a href="mailto:visa@brightlinkconsulting.ae">visa@brightlinkconsulting.ae</a></div>'
+                               '<div><small>Phone and WhatsApp</small><a href="https://wa.me/971566556645" target="_blank" rel="noopener">+971 56 655 6645</a></div>'
+                               '<div><small>Office hours</small><b>Monday to Saturday: 9 AM to 6 PM · Sunday: Closed</b></div>'
+                               '<div><small>Office</small><b>Office M08-27, M1 Floor, Crystal Tower, Business Bay, Dubai, UAE</b></div>'
+                               '<p class="lg-note">Brightlink Management Consultancy L.L.C. is a private consultancy licensed in Dubai. We are not a government authority.</p></div>')
+            flush()
+            return ''.join(out)
+        sl = lambda t: re.sub(r'[^a-z0-9]+', '-', t.lower()).strip('-')
+        chips = ''.join('<li>%s%s</li>' % (ic(n, 14), esc(m)) for n, m in zip(['calendar', 'clock', 'shield'], meta))
+        cardh = ''.join('<div class="lg-card"><b>%s</b><p>%s</p></div>' % (esc(a), esc(b)) for a, b in cards)
+        top = ('<section class="lg-hero"><div class="lg-in">'
+               '<nav class="lg-crumb" aria-label="Breadcrumb"><a href="/">Home</a><span>›</span><b>%s</b></nav>'
+               '<span class="lg-kick">%s</span><h1>%s</h1>%s<ul class="lg-meta">%s</ul><div class="lg-cards">%s</div></div></section>') % (
+            esc(h1), esc(kicker), esc(h1), ''.join('<p class="lg-lead">%s</p>' % esc(x) for x in intro), chips, cardh)
+        toc = '<details class="lg-toc" open><summary>On this page</summary><ol>%s</ol></details>' % ''.join('<li><a href="#%s">%s</a></li>' % (sl(x['t']), esc(x['t'])) for x in secs)
+        art = ''.join('<section class="lg-sec" id="%s"><h2><span>%02d</span>%s</h2>%s</section>' % (sl(x['t']), i + 1, esc(x['t']), body(x['b'])) for i, x in enumerate(secs))
+        main = '<section class="lg-main"><div class="lg-in lg-grid"><aside class="lg-side">%s</aside><article class="lg-doc">%s</article></div></section>' % (toc, art)
+        meta_d = {'title': title, 'description': (intro[0] if intro else h1)[:158]}
+        write(path, page_html(path, meta_d, top + main + CTA))
+
+
 def main():
     if os.path.isdir(EN):
         shutil.rmtree(EN)
@@ -2708,6 +2778,7 @@ def main():
     build_glossary()
     build_faq()
     build_legal()
+    build_legal_pages()
     build_sitemap_page()
     n += 2
     for p in posts:

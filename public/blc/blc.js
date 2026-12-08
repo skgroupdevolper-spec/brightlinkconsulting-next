@@ -815,3 +815,5 @@ document.addEventListener('click', function (e) {
   }
   if (d.readyState === 'complete') setTimeout(show, 1500); else addEventListener('load', function () { setTimeout(show, 1500); });
 })();
+/* legal pages: the contents list starts closed on phones */
+(function () { if (innerWidth < 901) [].forEach.call(document.querySelectorAll('.lg-toc[open]'), function (d) { d.removeAttribute('open'); }); })();

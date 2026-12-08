@@ -1,0 +1,140 @@
+H1|Privacy Policy
+P|This policy explains how Brightlink Management Consultancy L.L.C. collects, uses and passes on information about you when you use our website and services. It also sets out your privacy rights and how the law protects them.
+P|We use your information to deliver our services and to make them better. By using the website, you accept that your information is collected and used as this policy describes.
+META|Last updated 15 October 2026|9 min read|DET licence no. 1053387
+CARD|Used to serve you|We use your details to handle your request and to improve what we offer.
+CARD|Shared only when needed|Only with the authorities and providers involved in your application.
+CARD|Your cookie choices|You can block or manage cookies in your browser settings at any time.
+CARD|Sensible safeguards|We protect your data with practical, technical and organisational measures.
+H2|Meaning of words in this policy
+H3|How to read it
+P|Words that start with a capital letter have the meanings set out below. Each meaning applies whether the word is used in the singular or the plural.
+H3|Definitions
+P|In this Privacy Policy:
+DT|Company
+DD|Brightlink Management Consultancy L.L.C. Also called “the Company”, “we”, “us” or “our”.
+DT|Cookies
+DD|Small files that a website saves on your computer, phone or other device, holding details of your browsing and your preferences.
+DT|Country
+DD|The United Arab Emirates.
+DT|Device
+DD|Anything you can use to reach the Service, for example a computer, a mobile phone or a tablet.
+DT|Personal Data
+DD|Any information about a person who is identified or who can be identified.
+DT|Service
+DD|The Website.
+DT|Service Provider
+DD|Any person or business that handles data for the Company, including outside firms or individuals we use to run or support the Service, carry out work linked to it, or help us understand how it is used.
+DT|Usage Data
+DD|Information gathered automatically while the Service is used or by the systems behind it, such as how long a page was open.
+DT|Website
+DD|Brightlink Consulting, available at brightlinkconsulting.ae.
+DT|You
+DD|The person using the Service, or the company or other organisation that person is acting for, as the case may be.
+H2|Information we collect
+H3|Personal Data
+P|When you use the Service, we may ask for details that identify you or let us get in touch. These can include:
+LI|your email address
+LI|your first and last name
+LI|your phone number
+LI|your address, city, emirate or province and postal code
+LI|information about how you use the website (Usage Data)
+P|For some services you may also choose to send us documents or details we need to look at, arrange or handle your enquiry or application.
+H3|Information about your visits
+P|We gather Usage Data automatically while you use the Service.
+P|It can include your device's IP address, the type and version of your browser, which of our pages you open, the date and time of each visit, how long you spend on a page, device identifiers and other technical diagnostics.
+P|If you visit from a mobile device, we may also record the kind of device, its unique ID, its IP address, its operating system, the mobile browser you use, device identifiers and other diagnostic details.
+P|We may also receive any information your browser sends each time you visit the Service, whether from a computer or a mobile device.
+H2|Cookies and tracking tools
+P|We use Cookies and similar technology to follow activity on the Service and to store certain information. These tools can include beacons, tags, pixels and scripts that collect information and help us study and improve the Service.
+P|The tools we may use are:
+DT|Cookies (browser cookies)
+DD|A Cookie is a small file saved on your Device. You can set your browser to refuse every Cookie, or to warn you when one is being sent. If you refuse Cookies, some parts of the Service may not work properly.
+DT|Web beacons
+DD|Some pages and some of our emails may hold tiny electronic files called web beacons (also known as clear GIFs, pixel tags or single-pixel GIFs). They let us, for example, count how many people visited a page or opened an email, and produce related statistics about the website.
+P|Cookies are either persistent or session Cookies. Persistent Cookies stay on your Device after you go offline. Session Cookies are removed once you close your browser.
+P|We may use both kinds for the purposes below:
+H3|Necessary or essential Cookies
+DT|Type
+DD|Session Cookies, set by us.
+DT|Purpose
+DD|Needed to run the services on the Website and to let you use some of its features. They can help confirm who a user is, keep the Website secure and stop the Service being misused.
+H3|Cookie notice acceptance Cookies
+DT|Type
+DD|Persistent Cookies, set by us.
+DT|Purpose
+DD|Record whether you have accepted Cookies on the Website or changed your Cookie settings.
+H3|Functionality Cookies
+DT|Type
+DD|Persistent Cookies, set by us.
+DT|Purpose
+DD|Remember choices you make on the Website, such as your language or other preferences, so the site feels more personal and you do not have to set the same preferences on every visit.
+P|To learn more about Cookies and your choices, see the Cookie settings or any Cookie notice shown on the Website.
+H2|How we use your information
+P|The Company may use Personal Data to:
+DT|Run the Service
+DD|Provide and maintain the Service, including watching how it is used and how well it performs.
+DT|Manage your account
+DD|Handle your registration as a user, where the Service offers accounts.
+DT|Carry out a contract
+DD|Prepare, deliver and comply with agreements for services you have bought or asked us for.
+DT|Contact you
+DD|Reach you by email, phone, WhatsApp, SMS or other means about your enquiries, applications, services, appointments, payments or updates.
+DT|Keep you informed
+DD|Send you news, offers, updates or information about services similar to those you have bought or asked about, unless you have told us you do not want them.
+DT|Handle your requests
+DD|Respond to and manage your enquiries, applications, requests and messages.
+DT|Business transfers
+DD|Use your information when assessing or carrying out a merger, restructuring, purchase, sale, transfer or similar deal involving all or part of our business or assets.
+DT|Other purposes
+DD|Analyse data, spot how the Website is used, check how well our marketing works, improve the Website and our services, strengthen security and make your experience better.
+H2|Who we share it with
+P|We may share your personal information in these cases:
+DT|Service Providers
+DD|When needed to run, maintain, analyse, support or deliver the Service.
+DT|Authorities and authorised third parties
+DD|When a service you asked for requires it, we may share information with the government authorities, authorised service centres, banks and other financial institutions, insurers, free zones, licensing bodies, professional firms or other parties that process or help with your request.
+DT|Business transfers
+DD|During, or in talks about, a merger, financing, purchase, restructuring or sale of the Company's assets.
+DT|Affiliates
+DD|With our affiliates, subsidiaries, joint venture partners or businesses under the same control, where relevant, provided they protect your information properly.
+DT|Business partners
+DD|With partners where this is needed to give you a product or service you asked for or, where allowed, to tell you about relevant services or offers.
+DT|With your consent
+DD|For any other purpose that you have agreed to.
+H2|How long we keep it
+P|We keep Personal Data only for as long as we reasonably need it for the purposes in this policy. We may keep and use it for longer where we must do so to meet legal or regulatory duties, keep proper business records, settle disputes, or enforce our agreements and policies.
+P|We may also keep Usage Data for our own analysis. Usage Data is normally kept for a shorter time, unless we need it to improve security or the way the Service works, or the law requires us to keep it longer.
+H2|Transfers of your data
+P|Your information, Personal Data included, may be handled at our offices and anywhere else the parties involved in processing it are based. This means it can be moved to, and stored on, computers outside your own country or jurisdiction, where data protection rules may not be the same.
+P|By using the Service and sending us information after reading this policy, you accept that such handling or transfer may take place where it is needed.
+P|We take reasonable steps to make sure your Personal Data is kept secure and handled in line with this policy and the rules that apply.
+H2|When we must disclose data
+H3|Business deals
+P|If the Company takes part in a merger, purchase, restructuring or sale of assets, your Personal Data may be transferred with it. Where needed, we will tell you before your Personal Data falls under a privacy policy that is materially different.
+H3|Law enforcement
+P|In some situations the law may require us to hand over your Personal Data, or we may receive a valid request to do so from a public authority, court, regulator or government agency.
+H3|Other legal duties
+P|Acting in good faith, we may share your Personal Data where we reasonably believe this is needed to:
+LI|comply with the law or a regulator's requirements
+LI|protect and defend the Company's rights or property
+LI|prevent or look into possible wrongdoing linked to the Service
+LI|protect the personal safety of people using the Service or the public
+LI|protect the Company against legal liability
+H2|Keeping your data secure
+P|We take the security of your Personal Data seriously and use reasonable administrative, technical and organisational measures to protect it. Even so, no way of sending data over the internet or storing it electronically is completely safe, so we cannot promise total security.
+H2|Children's privacy
+P|The Website is not aimed at children. Where the law needs a parent or guardian to agree, we do not knowingly take Personal Data straight from a child.
+P|Some of our services, such as family and dependant visas, involve applications for children. In those cases the child's Personal Data should be given to us by a parent, legal guardian or authorised representative, or with their proper permission.
+P|If you think a child has given us Personal Data without the right permission, please tell us and we will deal with it.
+H2|Links to other websites
+P|The Service may link to websites we do not run, including government authorities, service providers and other outside platforms. Clicking one of these links takes you to that other website.
+P|We recommend that you read the privacy policy of each website you visit.
+P|Those websites and services are outside our control, so we cannot accept responsibility for what they publish, their privacy policies, their security or the way they operate.
+H2|Changes to this policy
+P|We may update this Privacy Policy from time to time and will publish any new version on this page.
+P|Where it makes sense, we may also tell you about important changes through the Website or another channel, and we will change the “Last updated” date at the top.
+P|Please check this page now and then for changes. A change takes effect once it is published here, unless we say otherwise.
+H2|Contact us
+P|If you have a question about this Privacy Policy or the way we handle your Personal Data, please contact us:
+CONTACT|
