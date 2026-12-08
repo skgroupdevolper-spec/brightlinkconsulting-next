@@ -1134,3 +1134,15 @@ if (document.readyState === 'complete') setTimeout(wsRun, 1200); else addEventLi
   }
   if (d.readyState === 'complete') setTimeout(sweep, 1200); else addEventListener('load', function () { setTimeout(sweep, 1200); });
 })();
+
+/* content pictures: very wide ones (banners, text graphics) and tall ones keep their own shape, so nothing in them is cut */
+(function () {
+  var d = document;
+  function shape(i) {
+    var f = i.closest('.blc-fig'); if (!f || !i.naturalWidth) return;
+    var r = i.naturalWidth / i.naturalHeight;
+    f.classList.toggle('fig-nat', r > 1.95); f.classList.toggle('fig-tall', r < 0.85);
+  }
+  function scan() { [].forEach.call(d.querySelectorAll('.blc-fig img'), function (i) { if (i.complete) shape(i); else if (!i.__sh) { i.__sh = 1; i.addEventListener('load', function () { shape(i); }); } }); }
+  scan(); addEventListener('load', scan); setTimeout(scan, 2500);
+})();

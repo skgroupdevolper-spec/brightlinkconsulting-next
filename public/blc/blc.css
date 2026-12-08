@@ -6407,8 +6407,14 @@ html body.blc .bl-page .ph-band>img:not(#a):not(#b){position:absolute!important;
 @media (max-width:860px){.cn .cn-sun{width:64px!important}.cn .cn-moon{width:40px}}
 /* ===== v271: pictures fill their frame (no empty white strip beside or under them) ===== */
 html body.blc .bl-page .blc-fig:not(#a){width:100%;height:auto!important;min-height:0!important;max-height:none!important}
-html body.blc .bl-page .blc-fig img.blc-img:not(#a):not(#b),html body.blc .bl-page .blc-fig>img:not(#a):not(#b){width:100%!important;height:min(480px,62vw)!important;max-width:100%!important;max-height:none!important;object-fit:cover!important;object-position:center 30%!important;display:block!important;margin:0!important;aspect-ratio:auto!important}
+html body.blc .bl-page .blc-fig img.blc-img:not(#a):not(#b),html body.blc .bl-page .blc-fig>img:not(#a):not(#b){width:100%!important;height:auto!important;aspect-ratio:16/10!important;max-width:100%!important;max-height:480px!important;object-fit:cover!important;object-position:center 30%!important;display:block!important;margin:0!important}
+/* very wide or tall pictures (banners, infographics with text): shown whole at their own shape */
+html body.blc .bl-page .blc-fig.fig-nat img:not(#a):not(#b){aspect-ratio:auto!important;height:auto!important;max-height:none!important;object-fit:contain!important}
+html body.blc .bl-page .blc-fig.fig-tall:not(#a){width:fit-content!important;max-width:100%;margin-inline:auto!important}
+html body.blc .bl-page .blc-fig.fig-tall img:not(#a):not(#b){width:auto!important;max-width:100%!important;height:min(560px,110vw)!important;aspect-ratio:auto!important;object-fit:contain!important}
 html body.blc .bl-page .hx-img:not(#a)>img:not(#a):not(#b){width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important}
 html body.blc .bl-page .ix-photo img:not(#a):not(#b),html body.blc .bl-page .stk-in>img:not(#a):not(#b){width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important}
 html body.blc .bl-page img.stk-photo:not(#a):not(#b){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important}
 html body.blc .bl-page img.stk-cut:not(#a):not(#b){width:min(88%,460px)!important;height:auto!important;max-height:none!important;object-fit:contain!important}
+/* blog card summary: three whole lines ending with … (never a half-cut line) */
+html body .bl-page .blc-post-tile p.pt-ex:not(#a):not(#b){display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:3!important;line-clamp:3;overflow:hidden!important;max-height:none!important;height:auto!important}
