@@ -58,6 +58,8 @@ export type GuideOverride = {
 export type Styling = { css: string; pages: Record<string, string>; data?: string }; // css for every page, extra css per clean path, website data script
 
 const mapCache: Record<string, { mtime: number; map: Record<string, string> }> = {};
+const KEEP_NAMES = ['ICP', 'DET', 'GDRFA', 'GDRFA Dubai', 'MOHRE', 'MOFA', 'DIFC', 'DMCC', 'RAKEZ', 'IFZA', 'ADGM', 'RERA', 'DLD', 'FTA', 'AECB', 'MOHESR', 'Ejari', 'Amer', 'Tasheel', 'Brightlink', 'WhatsApp', 'Telegram', 'u.ae', 'DET 1053387'];
+
 export function loadLangMap(lang: string): Record<string, string> {
   const fp = path.join(I18N_DIR, lang + '.json');
   try {
@@ -65,6 +67,8 @@ export function loadLangMap(lang: string): Record<string, string> {
     const c = mapCache[lang];
     if (c && c.mtime === st.mtimeMs) return c.map;
     const map = JSON.parse(fs.readFileSync(fp, 'utf8'));
+    // official names and short codes stay as they are in every language (the machine translation guessed some wrongly)
+    for (const k of KEEP_NAMES) delete map[k];
     mapCache[lang] = { mtime: st.mtimeMs, map };
     return map;
   } catch {

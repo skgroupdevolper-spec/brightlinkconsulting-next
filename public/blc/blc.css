@@ -6465,3 +6465,16 @@ html body .om3-band{padding:64px 0!important;background:#FAF7F5!important}
  html body .bl-page div:has(>.cw-grid):has(>.ck-card){align-self:stretch;grid-template-rows:auto 1fr}
  html body .bl-page div:has(>.cw-grid)>.ck-card{height:100%;align-items:center}
 }
+
+/* footer: social links in their own row, company note and disclaimer box (v276) */
+html body footer .bl-fsoc{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:22px 0 8px;padding:18px 22px;border-radius:22px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
+html body footer .bl-fsoc-k{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+html body footer .bl-fsoc-i{display:flex;flex-wrap:wrap;gap:8px}
+html body footer .bl-flegal{margin:0 0 34px;padding:24px 34px;border-radius:20px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.1);font-size:12.5px;line-height:1.9;color:rgba(255,255,255,.62);text-align:justify}
+html body footer .bl-flegal p{margin:0;color:rgba(255,255,255,.62)!important;font-size:12.5px!important;line-height:1.9!important;max-width:none!important}
+html body footer .bl-flegal b{color:rgba(255,255,255,.92)!important;font-weight:700}
+html body footer .bl-flegal-lic{color:#ff4d5a;font-weight:700}
+html body footer .bl-flegal a{color:#ff4d5a!important;text-decoration:underline!important;text-underline-offset:2px}
+html body footer .bl-flegal .bl-flegal-rev{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);font-size:14px!important;color:rgba(255,255,255,.5)!important;text-align:start}
+html body footer .bl-flegal .bl-flegal-rev b{color:rgba(255,255,255,.66)!important}
+@media (max-width:640px){html body footer .bl-flegal{padding:18px;text-align:start}html body footer .bl-flegal p{font-size:12px!important;line-height:1.75!important}}

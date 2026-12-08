@@ -1568,6 +1568,22 @@ def contact_cards(html, path):
     return re.sub(r'<sc-for list="\{\{ channels \}\}".*?</sc-for>', lambda m: contact_ways(), html, flags=re.S)
 
 
+FOOT_NOTE = (
+    '<div class="bl-flegal">'
+    '<p><b>Brightlink Management Consultancy L.L.C</b> is an independent private consultancy and third-party professional services provider, '
+    'licensed by Dubai\u2019s Department of Economy and Tourism (DET) under <span class="bl-flegal-lic">Licence No. 1053387</span>. '
+    'With the customer\u2019s authorisation, we assist with business setup, visa typing, document preparation, application completion, '
+    'and submission through the relevant official channels, including GDRFA Dubai, ICP, DET, MOFA, and MOHRE. Government fees are determined '
+    'by the relevant authorities and paid directly to them, while Brightlink\u2019s professional service fees are charged separately and clearly '
+    'disclosed before the customer confirms the service. Applicants may also submit applications directly through the official government portals, including '
+    '<a href="https://icp.gov.ae/" target="_blank" rel="noopener">ICP</a>, <a href="https://www.gdrfad.gov.ae/" target="_blank" rel="noopener">GDRFA Dubai</a>, '
+    '<a href="https://www.mohre.gov.ae/" target="_blank" rel="noopener">MOHRE</a>, and the <a href="https://u.ae/" target="_blank" rel="noopener">UAE Government Portal</a>.</p>'
+    '<p><b>Disclaimer:</b> Any prices, timelines, or eligibility information provided on this website are estimates for general guidance only and do not '
+    'constitute legal advice or guarantee approval by any government authority.</p>'
+    '<p class="bl-flegal-rev"><b>Content last reviewed:</b> %s.</p></div>'
+)
+
+
 def footer_fix(html):
     """office landline taken off the footer; the address opens our exact Google Maps pin"""
     # company links: our team instead of careers, and real FAQ and policy pages
@@ -1576,7 +1592,18 @@ def footer_fix(html):
     for label, url in (('Terms &amp; Conditions', '/terms-and-conditions/'), ('Refund Policy', '/refund-policy/'), ('Disclaimer', '/disclaimer/')):
         html = re.sub(r'href="/privacy-policy/"([^>]*>)%s</a>' % re.escape(label), r'href="%s"\1%s</a>' % (url, label), html)
     html = re.sub(r'<a href="tel:\+97146121810"(?:(?!<a ).)*?OFFICE</span><b>\+971 4 612 1810</b></span></a>\s*', '', html, flags=re.S)
-    return html.replace('https://maps.google.com/?q=Crystal+Tower+Business+Bay+Dubai', 'https://maps.app.goo.gl/QFGXjvV6yqnNJ6vW7')
+    html = html.replace('https://maps.google.com/?q=Crystal+Tower+Business+Bay+Dubai', 'https://maps.app.goo.gl/QFGXjvV6yqnNJ6vW7')
+    # social links move from the brand column to their own row after Visit us / Business Hours
+    soc = re.search(r'<div style="display: flex; gap: 8px; margin-top: 22px; flex-wrap: wrap">(<a class="bl-soc".*?</a>)</div>', html, flags=re.S)
+    if soc and 'class="bl-fsoc"' not in html:
+        icons = soc.group(1)
+        html = html.replace(soc.group(0), '')
+        row = '<div class="bl-fsoc"><span class="bl-fsoc-k">Follow us</span><div class="bl-fsoc-i">' + icons + '</div></div>'
+        html = re.sub(r'(<div class="bl-fvisit">.*?<small class="bl-fhours-tz">[^<]*</small></div></div>)', lambda m: m.group(1) + row, html, flags=re.S)
+    # the full company note and disclaimer under the copyright line
+    when = datetime.now().strftime('%-d %B %Y')
+    html = re.sub(r'<p style="font-size: 12px; color: rgba\(255,255,255,\.4\); margin: 0; padding-bottom: 30px; max-width: 900px">Brightlink is an independent private consultancy.*?</p>', lambda m: FOOT_NOTE % when, html, flags=re.S)
+    return html
 
 
 def card_lists(html, path):
