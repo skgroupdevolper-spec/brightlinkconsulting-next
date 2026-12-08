@@ -1115,7 +1115,7 @@ if (document.readyState === 'complete') setTimeout(wsRun, 1200); else addEventLi
   if (!third) return; /* only on visa and business service pages */
   var order = ['call', 'ride', third]; /* step by step: talk to us, we move the file, you receive it */
   var sec = document.createElement('section'); sec.className = 'sc-strip sc-k' + (h % 3);
-  sec.innerHTML = '<div class="sc-in">' + order.map(function (k, i) { var x = S[k]; return '<article class="sc-card sc-' + k + '" style="--d:' + (i * 260) + 'ms"><span class="sc-step">Step ' + (i + 1) + '</span><div class="sc-pic" aria-hidden="true">' + x.svg + '</div><h3>' + x.t + '</h3><p>' + x.d + '</p></article>'; }).join('') + '</div>';
+  sec.innerHTML = '<div class="sc-in">' + order.map(function (k, i) { var x = S[k]; return '<article class="sc-card sc-' + k + '" style="--d:' + (i * 260) + 'ms"><span class="sc-stepn">Step ' + (i + 1) + '</span><div class="sc-pic" aria-hidden="true">' + x.svg + '</div><h3>' + x.t + '</h3><p>' + x.d + '</p></article>'; }).join('') + '</div>';
   stats.parentNode.insertBefore(sec, stats.nextSibling);
   if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('sc-play', e.isIntersecting); if (e.isIntersecting) e.target.classList.add('sc-seen'); }); }, { threshold: .25 }); io.observe(sec); } else sec.classList.add('sc-play', 'sc-seen');
 })();

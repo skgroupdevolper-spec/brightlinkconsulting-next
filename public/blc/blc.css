@@ -6777,8 +6777,8 @@ html body :is(h2.blc-anim,.blc-anim,.wr,.mw-h .mw,.v2-rv,.v2-rv.v2-fly,.v2-fly){
 html body .ta-role,html body .bl-page p[style*="text-shadow"]{text-shadow:none!important}
 /* v282 step strip: numbered steps, revealed one after another */
 html body.blc .bl-page .sc-card{position:relative}
-html body.blc .bl-page .sc-step{position:absolute;top:14px;left:14px;z-index:2;padding:5px 11px;border-radius:999px;background:#141012;color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-html body.blc .bl-page .sc-card:nth-child(3) .sc-step{background:linear-gradient(135deg,#3a1418,#EB2433)}
+html body.blc .bl-page .sc-card .sc-stepn{position:absolute;top:14px;left:14px;z-index:2;padding:5px 11px;border-radius:999px;background:#141012;color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+html body.blc .bl-page .sc-card:nth-child(3) .sc-stepn{background:linear-gradient(135deg,#3a1418,#EB2433)}
 html body.blc .bl-page .sc-card h3,html body.blc .bl-page .sc-card p{text-align:left!important}
 /* v282 phones: no floating topic rail */
 @media (max-width:900px){html body .tc.tc-float,html body .tc.v2-rail,html body nav.v2-rail{display:none!important}}
@@ -6907,3 +6907,8 @@ html body .bl-page section.sh-hero:not(#_) img.sh-bg,html body .bl-page section.
 html body #home.hx-hero:not(#_){background:#fff!important}
 html body #home.hx-hero>[aria-hidden="true"],html body #home .hx-aurora,html body #home [data-3d="herofx"],html body #home canvas,html body #home .hx-dots,html body #home .hx-spark,html body .hx-docs .hd-glow,html body .hx-docs .hd-ring{display:none!important}
 .hx-docs .hd-pic img{-webkit-mask-image:radial-gradient(ellipse 64% 62% at 50% 52%,#000 50%,transparent 100%)!important;mask-image:radial-gradient(ellipse 64% 62% at 50% 52%,#000 50%,transparent 100%)!important}
+/* v284 topic rail (01–11) removed everywhere */
+html body .tc.tc-float,html body .tc.v2-rail,html body nav.v2-rail{display:none!important}
+/* calculator headings keep their own size, not the big page heading style */
+html body :is(.sh-calc,.kt-calc,.w-calc,.wt-box) :is(h3,h4):not(#_){font-size:clamp(17px,1.6vw,20px)!important;line-height:1.25!important;text-transform:none!important}
+@media (min-width:1001px){html body .sh-hero .sh-in:not(#_){grid-template-columns:minmax(0,1.15fr) minmax(360px,.85fr)!important}html body .sh-hero .sh-in>.sh-l{order:0!important}html body .sh-hero .sh-in>.sh-r{order:1!important}}
