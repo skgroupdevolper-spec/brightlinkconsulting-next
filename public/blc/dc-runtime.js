@@ -52,7 +52,7 @@
     handlers={}; hid=0;
     var vals=comp.renderVals();
     var html=window.__blimgFix('<div id="dc-root">'+renderNodes(tplEl.content.childNodes, vals)+'</div>');
-    morphdom(rootEl, html, { onBeforeElUpdated:function(from,to){ if(from.getAttribute&&from.getAttribute('data-mounted')==='1'&&from.id&&from.id===to.id) return false; if(from.__ink&&from.__inkT===to.textContent) return false; if(from.__wm) return false; if(from.tagName==='INPUT'&&from===document.activeElement&&from.type!=='range'){ to.value=from.value; } return true; } });
+    morphdom(rootEl, html, { onBeforeNodeDiscarded:function(n){ return !(n.getAttribute&&n.getAttribute('data-keep')==='1'); }, onBeforeElUpdated:function(from,to){ if(from.getAttribute&&from.getAttribute('data-mounted')==='1'&&from.id&&from.id===to.id) return false; if(from.__ink&&from.__inkT===to.textContent) return false; if(from.__wm) return false; if(from.tagName==='INPUT'&&from===document.activeElement&&from.type!=='range'){ to.value=from.value; } return true; } });
     if(window.__scan3d) window.__scan3d();
   }
   function fire(type,e){ var el=e.target.closest&&e.target.closest('[data-on-'+type+']'); if(!el||!rootEl.contains(el))return; var fn=handlers[el.getAttribute('data-on-'+type)]; if(fn) fn(e); }

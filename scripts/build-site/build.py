@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '258'
+ASSETS_V = '260'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -2484,6 +2484,13 @@ def main():
     open(os.path.join(OUT, 'robots.txt'), 'w').write('User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /portal\nAllow: /\n\nSitemap: %s/sitemap.xml\n' % SITE_URL)
     unique_titles()
     referral_links()
+    import prices
+    prices.write(os.path.join(ROOT, 'public'))
+    hp = os.path.join(EN, 'index.html')
+    h = open(hp).read()
+    if 'blc-prices.js' not in h:
+        h = h.replace('</body>', '<script src="/blc/blc-prices.js?v=%s" defer></script></body>' % ASSETS_V, 1)
+        open(hp, 'w').write(h)
     print('pages written', n, 'sitemap urls', sitemap())
 
 

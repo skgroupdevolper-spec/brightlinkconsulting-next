@@ -6301,3 +6301,56 @@ html body .bl-rv>span[style*="box-shadow: 0 0 0 6px rgba(235,36,51,.2)"][style*=
 html body .bl-rv:hover>span[style*="box-shadow: 0 0 0 6px rgba(235,36,51,.2)"][style*="border-radius: 50%"]{transform:rotate(90deg) translateY(-8px)}
 @media (prefers-reduced-motion:no-preference){html body .bl-rv>span[style*="box-shadow: 0 0 0 6px rgba(235,36,51,.2)"][style*="border-radius: 50%"]{animation:tlFly 3.2s ease-in-out infinite}}
 @keyframes tlFly{0%,100%{transform:rotate(90deg) translateX(0)}50%{transform:rotate(90deg) translateX(-4px)}}
+/* ===== v259: home prices ===== */
+.pr-home{padding:100px 4vw;background:linear-gradient(180deg,#fff,#FFF6F6 60%,#fff);position:relative}
+.pr-home .pr-wrap{max-width:1240px;margin:0 auto;text-align:start}
+.pr-home .pr-head{max-width:760px;margin:0 0 28px}
+.pr-home .pr-kick{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#C81E2B;background:#FFE9EB;border-radius:999px;padding:6px 12px}
+.pr-home h2{font-family:'Geist',sans-serif;font-size:clamp(30px,4vw,48px);line-height:1.08;letter-spacing:-.03em;margin:14px 0 12px;color:#17191c}
+.pr-home h2 .pr-hl{display:inline-block;color:#E0303D}
+.pr-home .pr-head p{color:#5b5f66;font-size:16.5px;line-height:1.6;margin:0}
+.pr-home .pr-bar{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;margin:0 0 22px}
+.pr-home .pr-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.pr-home .pr-tabs button{font:600 14px/1 inherit;font-family:inherit;padding:11px 15px;border-radius:999px;border:1px solid #eadfe0;background:#fff;color:#33363b;cursor:pointer;transition:background .25s,color .25s,border-color .25s,box-shadow .25s;white-space:nowrap}
+.pr-home .pr-tabs button small{font-size:11.5px;font-weight:700;color:#9a9ea5;margin-inline-start:4px}
+.pr-home .pr-tabs button:hover{border-color:#f0b7bc;box-shadow:0 6px 16px -10px rgba(200,30,43,.45)}
+.pr-home .pr-tabs button.on{background:#E0303D;border-color:#E0303D;color:#fff}
+.pr-home .pr-tabs button.on small{color:rgba(255,255,255,.8)}
+.pr-home .pr-search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #eadfe0;border-radius:999px;padding:0 14px;min-width:min(280px,100%);color:#9a9ea5}
+.pr-home .pr-search:focus-within{border-color:#E0303D;box-shadow:0 0 0 3px rgba(224,48,61,.12)}
+.pr-home .pr-search input{border:0;outline:0;background:none;font:500 15px inherit;font-family:inherit;padding:12px 0;width:100%;color:#17191c}
+.pr-home .pr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:1024px){.pr-home .pr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.pr-home{padding:70px 16px}.pr-home .pr-grid{grid-template-columns:1fr}.pr-home .pr-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;width:100%}.pr-home .pr-search{width:100%}}
+.pr-home .pr-card{display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid #f0e6e7;border-radius:20px;padding:22px;transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s,border-color .35s;animation:prIn .45s ease both}
+.pr-home .pr-card[hidden]{display:none}
+.pr-home .pr-card:hover{transform:translateY(-4px);box-shadow:0 22px 44px -26px rgba(120,20,30,.35);border-color:#f3c9cd}
+@keyframes prIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.pr-home .pr-top{display:flex;gap:12px;align-items:flex-start}
+.pr-home .pr-ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#FFE9EB,#FFD3D7);color:#C81E2B;box-shadow:inset 0 1px 0 #fff,0 6px 14px -8px rgba(200,30,43,.45);transition:transform .35s}
+.pr-home .pr-card:hover .pr-ic{transform:rotate(-6deg) scale(1.06)}
+.pr-home .pr-card h3{font-size:17.5px;line-height:1.3;margin:0;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
+.pr-home .pr-card h3 a{color:#17191c;text-decoration:none}
+.pr-home .pr-card h3 a:hover{color:#C81E2B}
+.pr-home .pr-card p{margin:0;color:#646870;font-size:14.5px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pr-home .pr-price{margin-top:auto;display:grid;gap:2px;padding:14px 16px;border-radius:14px;background:#FAF6F6}
+.pr-home .pr-price small{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8a8e95}
+.pr-home .pr-price b{font-family:'Geist',sans-serif;font-size:26px;letter-spacing:-.02em;color:#C81E2B;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pr-home .pr-price.pr-quote b{font-size:19px;color:#33363b;white-space:normal}
+.pr-home .pr-price i{font-style:normal;font-size:12.5px;color:#8a8e95}
+.pr-home .pr-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pr-home .pr-apply{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;background:#E0303D;color:#fff!important;font-weight:700;font-size:14.5px;text-decoration:none;white-space:nowrap;box-shadow:0 10px 20px -12px rgba(224,48,61,.8);transition:background .25s,box-shadow .25s}
+.pr-home .pr-apply span{transition:transform .25s}
+.pr-home .pr-apply:hover{background:#C81E2B;box-shadow:0 14px 26px -12px rgba(200,30,43,.85)}
+.pr-home .pr-apply:hover span{transform:translateX(3px)}
+.pr-home .pr-more{font-size:14px;font-weight:600;color:#33363b;text-decoration:underline;text-decoration-color:#e6c3c6;text-underline-offset:4px;white-space:nowrap}
+.pr-home .pr-more:hover{color:#C81E2B}
+.pr-home .pr-empty{margin:18px 0 0;color:#5b5f66}
+.pr-home .pr-empty a{color:#C81E2B;font-weight:700}
+.pr-home .pr-foot{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:24px}
+.pr-home .pr-foot span{font-size:13px;color:#8a8e95}
+.pr-home .pr-all{font:700 14.5px inherit;font-family:inherit;padding:12px 20px;border-radius:999px;border:1.5px solid #E0303D;background:#fff;color:#C81E2B;cursor:pointer;transition:background .25s,color .25s}
+.pr-home .pr-all:hover{background:#E0303D;color:#fff}
+.pr-home .pr-all[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.pr-home .pr-card{animation:none}.pr-home .pr-card:hover{transform:none}}
+@media (min-width:1100px){.pr-home{padding-right:max(110px,4vw)}}

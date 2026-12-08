@@ -32,10 +32,10 @@
   }
   function cover() {
     return `<div class="dbk-page cover"><div style="position:relative;display:grid;gap:4%;justify-items:center">
-      <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#f4d29a" stroke-width="1.4" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6L12 3ZM8.5 12l2.5 2.5 4.5-5"/></svg>
-      <span style="font-size:max(7px,2.4cqw);font-weight:800;letter-spacing:.24em;line-height:1.7">BRIGHTLINK<br>MANAGEMENT CONSULTANCY</span>
+      <span style="display:grid;place-items:center;width:max(44px,17cqw);aspect-ratio:1;border-radius:22%;background:#fff;box-shadow:0 0 0 2px rgba(244,210,154,.85),0 10px 26px -10px rgba(0,0,0,.55)"><img src="/wp-content/uploads/2026/09/cropped-brightlink-consulting-web-icon-192x192.png" alt="" width="64" height="64" style="width:72%;height:72%;object-fit:contain;display:block;border-radius:0;max-width:none;max-height:none"></span>
+      <span style="font-size:max(7px,2.4cqw);font-weight:800;letter-spacing:.24em;line-height:1.7;color:#f4d29a">BRIGHTLINK<br>MANAGEMENT CONSULTANCY</span>
       <span style="font-family:'Instrument Serif',serif;font-size:max(18.2px,10.8cqw);line-height:.95;color:#fff">Licences &amp;<br>Registrations</span>
-      <span style="font-size:max(7px,2.25cqw);letter-spacing:.2em;opacity:.8">SCROLL TO OPEN ↓</span></div></div>`;
+      <span style="font-size:max(7px,2.25cqw);letter-spacing:.2em;color:#fff;opacity:.85">SCROLL TO OPEN ↓</span></div></div>`;
   }
   function office(n) {
     return `<div class="dbk-page">${head(n, 'VISIT US')}
