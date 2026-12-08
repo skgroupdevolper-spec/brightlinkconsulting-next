@@ -6649,3 +6649,5 @@ html body .lib-m-apply{padding:12px 18px;border-radius:999px;background:linear-g
 html body .lib-m-wa{padding:12px 18px;border-radius:999px;background:linear-gradient(135deg,#2bd46b,#128c4b);color:#fff!important;font:800 14px Geist,sans-serif;text-decoration:none!important}
 /* service calculator options: the fee breakdown line wraps instead of being cut (v278) */
 html body .sh-opt small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;line-height:1.4}
+/* v279 phones: the topic wheel is a desktop piece; hide it and keep the plain list */
+@media (max-width:899px){html body .v2-guide .gw-wheel,html body .v2-guide .gw-count{display:none!important}}
