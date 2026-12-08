@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '254'
+ASSETS_V = '255'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1397,7 +1397,7 @@ BOOT_HEAD = ('<style id="bl-boot-css">.bl-boot{position:fixed;inset:0;z-index:21
              'B.innerHTML=\'<i><img src="/wp-content/uploads/2026/09/cropped-brightlink-consulting-web-icon-192x192.png" alt="" width="50" height="50"></i>\';'
              'document.body.appendChild(B);requestAnimationFrame(function(){B&&B.classList.add("on")});setTimeout(hide,12000)},700)});})();</script>')
 BOOT_BODY = ''
-V2_WAIT = '<style id="v2-wait-css">html.v2-wait body .bl-page{opacity:0!important;animation:none!important;visibility:hidden!important}</style><script>(function(){var p=location.pathname.toLowerCase().replace(/^\\/[a-z]{2}(?=\\/)/,\'\');if(/^\\/(services|business-setup|golden-visa)\\/[^/]+\\/$|^\\/(golden-visa-(for|uae-for|through|with|uae-through)-[^/]+|uae-golden-visa-(for|through|off-plan)[^/]*|uae-cultural-creative-visa|uae-family-visa-sponsorship|outstanding-student-golden-visa|renewal-of-golden-visa-uae|resale-property-golden-visa-dubai|hotel-apartments-golden-visa-uae)\\/$/.test(p)){var h=document.documentElement;h.classList.add(\'v2-wait\');setTimeout(function(){h.classList.remove(\'v2-wait\')},8000)}})();</script>'
+V2_WAIT = '<style id="v2-wait-css">html.v2-wait body .bl-page{opacity:0!important;animation:none!important;visibility:hidden!important}</style><script>(function(){var p=location.pathname.toLowerCase().replace(/^\\/[a-z]{2}(?=\\/)/,\'\');if(/^\\/(services|business-setup|golden-visa)\\/[^/]+\\/$|^\\/(golden-visa-(for|uae-for|through|with|uae-through)-[^/]+|uae-golden-visa-(for|through|off-plan)[^/]*|uae-cultural-creative-visa|uae-family-visa-sponsorship|outstanding-student-golden-visa|renewal-of-golden-visa-uae|resale-property-golden-visa-dubai|hotel-apartments-golden-visa-uae)\\/$/.test(p)){var h=document.documentElement;h.classList.add(\'v2-wait\');setTimeout(function(){h.classList.remove(\'v2-wait\')},2500)}})();</script>'
 
 
 def boot_icon(html):
