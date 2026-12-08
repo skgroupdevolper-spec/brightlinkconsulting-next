@@ -135,7 +135,7 @@
     function upd() {
       t2 = 0; var k = -1;
       heads.forEach(function (h, i) { if (h.getBoundingClientRect().top < innerHeight * 0.4) k = i; });
-      if (k !== on) { on = k; links.forEach(function (a, i) { a.classList.toggle('on', i === k); a.classList.toggle('done', i < k); }); }
+      if (k !== on) { on = k; links.forEach(function (a, i) { a.classList.toggle('on', i === k); a.classList.toggle('done', i < k); }); var ca = links[k]; if (ca && box.scrollHeight > box.clientHeight + 4) { var li = ca.closest('li') || ca; var top = li.offsetTop - box.clientHeight / 2 + li.offsetHeight / 2; box.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); } }
       if (box.classList.contains('tc-float')) { var max = d.documentElement.scrollHeight - innerHeight; box.classList.toggle('show', scrollY > innerHeight * 0.5 && scrollY < max - innerHeight * 0.4); }
     }
     addEventListener('scroll', function () { if (!t2) t2 = requestAnimationFrame(upd); }, { passive: true });
