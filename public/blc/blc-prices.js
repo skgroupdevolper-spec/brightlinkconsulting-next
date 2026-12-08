@@ -33,7 +33,7 @@
     var groups = data.groups.filter(function (g) { return items.some(function (i) { return i.group === g[0]; }); });
     var s = d.createElement('section'); s.className = 'pr-home'; s.id = 'prices'; s.setAttribute('data-keep', '1');
     s.innerHTML = '<div class="pr-wrap">' +
-      '<div class="pr-head"><span class="pr-kick">Prices</span><h2>Real starting prices. <span class="pr-hl">Apply in minutes.</span></h2>' +
+      '<div class="pr-head"><span class="pr-kick">Prices</span><h2>Real starting prices. <span class="pr-hl">Apply online in minutes.</span></h2>' +
       '<p>Every figure comes from the fee table or price written on that service’s own page. You get the full quote in writing before you pay anything.</p></div>' +
       '<div class="pr-bar"><div class="pr-tabs" role="tablist">' +
       '<button type="button" role="tab" class="on" data-g="all" aria-selected="true">All <small>' + items.length + '</small></button>' +
