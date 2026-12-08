@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '275'
+ASSETS_V = '276'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1598,10 +1598,7 @@ def office_map(html, path):
     """contact page: a 3D map of Dubai with our office pinned in Business Bay"""
     if path.strip('/') != 'contact-us':
         return html
-    # the map is its own full-width section at the bottom of the page, just before the footer
-    html = re.sub(r'<a href="https://maps\.google\.com/\?q=Crystal\+Tower\+Business\+Bay\+Dubai" class="bl-card"[^>]*>.*?</a>', '', html, flags=re.S)
-    band = '<section class="om3-band" aria-label="Our office on the map">' + OFFICE_MAP.replace('<div class="om3" data-om3>', '<div class="om3 om3-wide" data-om3>', 1) + '</section>'
-    return html.replace('<footer ', band + '<footer ')
+    return re.sub(r'<a href="https://maps\.google\.com/\?q=Crystal\+Tower\+Business\+Bay\+Dubai" class="bl-card"[^>]*>.*?</a>', lambda m: OFFICE_MAP, html, flags=re.S)
 
 
 def _reviews_data():
