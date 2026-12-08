@@ -1111,3 +1111,12 @@ if (document.readyState === 'complete') setTimeout(wsRun, 1200); else addEventLi
   stats.parentNode.insertBefore(sec, stats.nextSibling);
   if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('sc-play', e.isIntersecting); if (e.isIntersecting) e.target.classList.add('sc-seen'); }); }, { threshold: .25 }); io.observe(sec); } else sec.classList.add('sc-play', 'sc-seen');
 })();
+/* no doubles: only the first "start now" box stays, and the old quote form hides when the hero calculator is on the page */
+(function () {
+  function run() {
+    var ctas = [].slice.call(document.querySelectorAll('.bl-page section.blc-ctasec'));
+    ctas.slice(1).forEach(function (s) { s.hidden = true; s.classList.add('dup-hidden'); });
+    if (document.querySelector('.sh-calc')) [].forEach.call(document.querySelectorAll('.bl-page section.sv-quote'), function (s) { s.hidden = true; s.classList.add('dup-hidden'); });
+  }
+  if (document.readyState === 'complete') setTimeout(run, 300); else addEventListener('load', function () { setTimeout(run, 300); });
+})();

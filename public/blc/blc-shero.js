@@ -77,24 +77,41 @@
     });
     if (best) OPT = best;
   })();
-  var priced = OPT.some(function (o) { return o[2]; });
+  /* when there is no fee table, use a starting price written on this page ("from AED 5,750"), never an invented one */
+  var PAGE_FROM = 0;
+  if (!OPT.some(function (o) { return o[2]; })) {
+    var txt = (d.querySelector('.bl-page') || d.body).textContent.replace(/\s+/g, ' ');
+    var re = /(?:from|starting(?: at| from)?|only)\s*(?:AED|Dhs?\.?)\s*([\d,]{3,9})/gi, mm, lows = [];
+    while ((mm = re.exec(txt))) { var v = parseFloat(mm[1].replace(/,/g, '')); if (v >= 100 && v < 2e6) lows.push(v); }
+    if (lows.length) PAGE_FROM = Math.min.apply(null, lows);
+  }
+  var priced = OPT.some(function (o) { return o[2]; }) || PAGE_FROM > 0;
   var short = { golden: 'Golden Visa', family: 'Family visa', eid: 'Emirates ID & medical', work: 'Work visa', visa: 'Visa', bank: 'Bank account', tm: 'Trademark', liq: 'Company closure', vat: 'VAT', ctax: 'Tax', acc: 'Accounting', att: 'Attestation', legal: 'Legal documents', pro: 'PRO services', setup: 'Company setup' }[CK];
-  var calc = '<div class="sh-calc"><div class="sh-ch"><span class="sh-ci">' + ic('M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2') + '</span><b>' + esc(short) + ' calculator</b><span class="sh-cb"><i></i>' + (priced ? 'Fees from this page' : 'Fixed written quote') + '</span></div>' +
-    '<div class="sh-cbody"><p class="sh-ck">Step 1 of 2</p><h3>Which option fits you?</h3><p class="sh-cs">' + (priced ? 'Pick your route to see the starting fee, then send it to an advisor.' : 'Pick what you need and an advisor sends one fixed, written price.') + '</p>' +
-    '<div class="sh-opts">' + OPT.map(function (o, i) { return '<button type="button" class="sh-opt" data-i="' + i + '"><i>' + ic(OIC[i % OIC.length]) + '</i><span><b>' + esc(o[0]) + '</b>' + (o[1] ? '<small>' + esc(o[1]) + '</small>' : '') + '</span><em>' + (o[2] ? '<small>From</small>AED ' + Math.round(o[2]).toLocaleString('en-US') : '<small>Price</small>Fixed quote') + '</em><u>' + ic('m9 6 6 6-6 6') + '</u></button>'; }).join('') + '</div></div>' +
-    '<a class="sh-cfoot" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hi Brightlink, I am not sure which option fits for ' + title + '.') + '"><span>Not sure which fits?</span><b>Get a free consultation →</b></a></div>';
-  var form = '<div class="sh-form sh-hascalc">' + calc + '<div class="sh-fwrap" hidden><div class="sh-fh"><small>Step 2 of 2</small><b>Send it to an <em>advisor</em></b><button type="button" class="sh-chg">Change option</button></div>' +
-    '<ol class="sh-steps"><li class="on"><i>1</i>Option</li><li><i>2</i>Contact</li><li><i>3</i>Send</li></ol>' +
-    '<div class="sh-pane" data-s="0" hidden><label><span>Service</span><input class="sh-svc" value="' + esc(title) + '"></label></div>' +
-    '<div class="sh-pane" data-s="1"><div class="sh-picked"></div><label><span>Your name *</span><input class="sh-name" autocomplete="name" placeholder="Full name"></label>' +
-    '<label><span>WhatsApp / phone *</span><input class="sh-ph" type="tel" autocomplete="tel" placeholder="+971 5x xxx xxxx"></label>' +
-    '<label><span>Emirate</span><select class="sh-em">' + EM.map(function (x) { return '<option' + (p.indexOf(x.toLowerCase().replace(/ /g, '-')) > -1 ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>' +
-    '<label><span>When do you need it?</span><select class="sh-when">' + TIME.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></label>' +
-    '<label><span>Anything we should know?</span><textarea class="sh-note" rows="2" placeholder="Optional"></textarea></label></div>' +
-    '<div class="sh-pane" data-s="2" hidden><div class="sh-sum"></div><p class="sh-small">This opens WhatsApp with your details. Nothing is saved on this website.</p></div>' +
-    '<p class="sh-err" hidden>Please add your name and number.</p>' +
-    '<div class="sh-nav"><button type="button" class="sh-back">Back</button><button type="button" class="sh-next">Next <span>→</span></button><a class="sh-send" hidden target="_blank" rel="noopener" href="#">Send on WhatsApp <span>→</span></a></div>' +
-    '<p class="sh-trust"><span>★ 4.8 Google rating</span><span>Reply within the hour on working days</span></p></div></div>';
+  /* step 2 differs by service */
+  var PEOPLE = /golden|family|visa|eid|work/.test(CK), ITEMS = /att|legal|tm/.test(CK);
+  var perUnit = (function () { var t = (d.querySelector('.bl-page table tr') || {}).textContent || ''; return /applicant|per person|each|per document|per class/i.test(t); })();
+  var S2 = PEOPLE ? { t: 'Who is applying?', s: 'Add everyone who needs a visa in this application.', c: [['adults', 'Adults', 'Main applicant and adult family', 1, 1, 8], ['kids', 'Children', 'Under 18', 0, 0, 8]] }
+    : ITEMS ? { t: CK === 'tm' ? 'How many classes?' : 'How many documents?', s: CK === 'tm' ? 'Each class covers a group of goods or services.' : 'Count every certificate or page that needs the service.', c: [['qty', CK === 'tm' ? 'Classes' : 'Documents', CK === 'tm' ? 'Goods or services groups' : 'Certificates or papers', 1, 1, 12]] }
+    : CK === 'setup' ? { t: 'Tell us about your company', s: 'This shapes your licence, office and visa quota.', c: [['visas', 'Visas needed', 'For you and your staff', 1, 0, 12], ['partners', 'Shareholders', 'Owners of the company', 1, 1, 10]] }
+    : { t: 'Tell us about your company', s: 'So your advisor can fix the price in writing.', c: [['size', 'Employees', 'People on your payroll', 1, 0, 200]] };
+  var S3 = { em: ['Dubai', 'Abu Dhabi', 'Sharjah', 'Ajman', 'RAK', 'Fujairah', 'UAQ'], sp: [['Standard', 'Normal processing'], ['Urgent', 'We prioritise your file']] };
+  var defEm = S3.em.filter(function (x) { return p.indexOf(x.toLowerCase().replace(/ /g, '-')) > -1 || (x === 'RAK' && /ras-al-khaimah|rak/.test(p)); })[0] || 'Dubai';
+  var calc = '<div class="sh-calc"><div class="sh-ch"><span class="sh-ci">' + ic('M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2ZM8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2') + '</span><b>' + esc(short) + ' cost calculator</b><span class="sh-cb"><i></i>' + (priced ? 'Fees from this page' : 'Fixed written quote') + '</span></div>' +
+    '<ol class="sc-tabs"><li class="on"><i>1</i>Option</li><li><i>2</i>' + (PEOPLE ? 'People' : ITEMS ? 'Quantity' : 'Company') + '</li><li><i>3</i>Details</li></ol>' +
+    '<div class="sh-cbody">' +
+    /* step 1 */
+    '<div class="sc-step" data-k="0"><h3>Which option fits you?</h3><p class="sh-cs">' + (priced ? 'Pick your route to see the starting fee.' : 'Pick what you need — your advisor fixes one written price.') + '</p>' +
+    '<div class="sh-opts">' + OPT.map(function (o, i) { var pr = o[2] || PAGE_FROM; return '<button type="button" class="sh-opt" data-i="' + i + '"><i>' + ic(OIC[i % OIC.length]) + '</i><span><b>' + esc(o[0]) + '</b>' + (o[1] ? '<small>' + esc(o[1]) + '</small>' : '') + '</span><em>' + (pr ? '<small>From</small>AED ' + Math.round(pr).toLocaleString('en-US') : '<small>Price</small>Fixed quote') + '</em><u>' + ic('m9 6 6 6-6 6') + '</u></button>'; }).join('') + '</div></div>' +
+    /* step 2 */
+    '<div class="sc-step" data-k="1" hidden><h3>' + esc(S2.t) + '</h3><p class="sh-cs">' + esc(S2.s) + '</p><div class="sc-qtys">' +
+    S2.c.map(function (c) { return '<div class="sc-qty" data-c="' + c[0] + '" data-min="' + c[4] + '" data-max="' + c[5] + '"><span><b>' + esc(c[1]) + '</b><small>' + esc(c[2]) + '</small></span><div class="sc-pm"><button type="button" class="sc-m" aria-label="Fewer">−</button><output>' + c[3] + '</output><button type="button" class="sc-p" aria-label="More">+</button></div></div>'; }).join('') + '</div></div>' +
+    /* step 3 */
+    '<div class="sc-step" data-k="2" hidden><h3>Where and how fast?</h3><p class="sh-cs">Choose the emirate and how quickly you need it.</p>' +
+    '<p class="sc-lab">Emirate</p><div class="sc-chips sc-em">' + S3.em.map(function (x) { return '<button type="button"' + (x === defEm ? ' class="on"' : '') + '>' + x + '</button>'; }).join('') + '</div>' +
+    '<p class="sc-lab">Timing</p><div class="sc-sp">' + S3.sp.map(function (x, i) { return '<button type="button"' + (i ? '' : ' class="on"') + '><b>' + x[0] + '</b><small>' + x[1] + '</small></button>'; }).join('') + '</div></div>' +
+    '<div class="sc-nav" hidden><button type="button" class="sc-back">← Back</button><button type="button" class="sc-next">Next →</button></div>' +
+    '</div><a class="sh-cfoot" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hi Brightlink, I am not sure which option fits for ' + title + '.') + '"><span>Not sure which fits?</span><b>Get a free consultation →</b></a></div>';
+  var form = '<div class="sh-form sh-hascalc">' + calc + '</div>';
 
   var html = '<div class="sh-in"><div class="sh-l">' + (crumbs ? crumbs.outerHTML : '') +
     '<div class="sh-pills"><span class="sh-pill sh-live"><b></b>Open Mon–Sat · 9am–6pm</span><span class="sh-pill"><i>★★★★★</i>4.8 · 45 Google reviews</span><span class="sh-pill">DET licensed · 13+ years</span></div>' +
@@ -107,32 +124,61 @@
   hero.removeAttribute('style'); hero.className = 'sh-hero blc-hero';
   hero.innerHTML = html;
 
-  var step = 0, panes = hero.querySelectorAll('.sh-pane'), dots = hero.querySelectorAll('.sh-steps li');
-  function val(c) { var e = hero.querySelector(c); return e ? e.value.trim() : ''; }
-  function go(n) {
-    if (n === 2 && (!val('.sh-name') || val('.sh-ph').replace(/\D/g, '').length < 7)) { hero.querySelector('.sh-err').hidden = false; return; }
-    hero.querySelector('.sh-err').hidden = true; step = n;
-    [].forEach.call(panes, function (x, i) { x.hidden = i !== n; });
-    [].forEach.call(dots, function (x, i) { x.classList.toggle('on', i <= n); });
-    hero.querySelector('.sh-back').hidden = false; hero.querySelector('.sh-next').hidden = n === 2; hero.querySelector('.sh-send').hidden = n !== 2;
-    if (n === 2) {
-      var rows = [['Service', val('.sh-svc')]].concat(PICK ? [['Option', PICK[0] + (PICK[2] ? ' (from AED ' + Math.round(PICK[2]).toLocaleString('en-US') + ')' : '')]] : []).concat([ ['Emirate', val('.sh-em')], ['Timing', val('.sh-when')], ['Name', val('.sh-name')], ['Phone', val('.sh-ph')]]).concat(val('.sh-note') ? [['Note', val('.sh-note')]] : []);
-      hero.querySelector('.sh-sum').innerHTML = rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('');
-      hero.querySelector('.sh-send').href = WA + encodeURIComponent('Hi Brightlink, I would like a quote.\n' + rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n'));
-    }
+  /* calculator steps and the result window */
+  var K = 0, PICK = null, steps = hero.querySelectorAll('.sc-step'), tabs = hero.querySelectorAll('.sc-tabs li'), nav = hero.querySelector('.sc-nav');
+  function show(n) {
+    K = n; [].forEach.call(steps, function (x, i) { x.hidden = i !== n; if (i === n) { x.classList.remove('sc-in'); void x.offsetWidth; x.classList.add('sc-in'); } });
+    [].forEach.call(tabs, function (x, i) { x.classList.toggle('on', i <= n); x.classList.toggle('cur', i === n); });
+    nav.hidden = n === 0; hero.querySelector('.sc-next').textContent = n === 2 ? 'See my price →' : 'Next →';
   }
-  var PICK = null, cbox = hero.querySelector('.sh-calc'), fw = hero.querySelector('.sh-fwrap');
-  function pick(i) {
-    PICK = OPT[i]; cbox.hidden = true; fw.hidden = false;
-    hero.querySelector('.sh-picked').innerHTML = '<span>Your option</span><b>' + esc(PICK[0]) + '</b><em>' + (PICK[2] ? 'From AED ' + Math.round(PICK[2]).toLocaleString('en-US') : 'Fixed quote') + '</em>';
-    go(1); var f = hero.querySelector('.sh-name'); if (f && innerWidth > 900) f.focus({ preventScroll: true });
+  function cnt(k) { var e = hero.querySelector('.sc-qty[data-c="' + k + '"] output'); return e ? +e.textContent : 0; }
+  function chosen(sel) { var e = hero.querySelector(sel + ' .on'); return e ? e.textContent.replace(/(Normal processing|We prioritise your file)/, '').trim() : ''; }
+  function fmt(v) { return 'AED ' + Math.round(v).toLocaleString('en-US'); }
+  function result() {
+    var base = PICK[2] || PAGE_FROM, lines = [], total = 0, people = PEOPLE ? cnt('adults') + cnt('kids') : 1, qty = ITEMS ? cnt('qty') : 1;
+    var dep = 0; OPT.forEach(function (o) { if (o !== PICK && o[2] && /dependent|family|spouse|child/i.test(o[0])) dep = dep || o[2]; });
+    if (base && PEOPLE && perUnit) {
+      total = base; lines.push([PICK[0] + ' (main applicant)', fmt(base)]);
+      if (people > 1) { var each = dep || base; total += each * (people - 1); lines.push(['Family members × ' + (people - 1), fmt(each * (people - 1))]); }
+    } else if (base) {
+      var mult = (ITEMS && perUnit) ? qty : 1; total = base * mult; lines.push([PICK[0] + (mult > 1 ? ' × ' + mult : ''), fmt(total)]);
+    } else lines.push(['Your option', PICK[0]]);
+    if (PEOPLE) lines.push(['People in this application', cnt('adults') + ' adult' + (cnt('adults') > 1 ? 's' : '') + (cnt('kids') ? ', ' + cnt('kids') + ' child' + (cnt('kids') > 1 ? 'ren' : '') : '')]);
+    if (ITEMS) lines.push([CK === 'tm' ? 'Classes' : 'Documents', String(qty)]);
+    if (!PEOPLE && !ITEMS) S2.c.forEach(function (c) { lines.push([c[1], String(cnt(c[0]))]); });
+    lines.push(['Emirate', chosen('.sc-em')], ['Timing', chosen('.sc-sp')]);
+    lines.push(['Brightlink service fee', 'Fixed in writing']);
+    var note = base ? (PICK[2] ? 'Government fees from the table on this page' + (mult > 1 && !perUnit ? '' : '') + '. Your advisor confirms the final figure before you pay.' : 'Starting price shown on this page. Your advisor confirms the final figure before you pay.') : 'Your advisor sends one fixed, written price before you pay anything.';
+    var q = '?service=' + encodeURIComponent((p.match(/([^\/]+)\/?$/) || [])[1] || title) + '&option=' + encodeURIComponent(PICK[0]) + '&emirate=' + encodeURIComponent(chosen('.sc-em')) + '&timing=' + encodeURIComponent(chosen('.sc-sp')) + (PEOPLE ? '&adults=' + cnt('adults') + '&children=' + cnt('kids') : '') + (ITEMS ? '&qty=' + qty : '') + (total ? '&estimate=' + Math.round(total) : '');
+    var msg = 'Hi Brightlink, my estimate for ' + title + ':\n' + lines.map(function (l) { return l[0] + ': ' + l[1]; }).join('\n') + (total ? '\nEstimated total: ' + fmt(total) : '');
+    var m = d.createElement('div'); m.className = 'sc-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Your estimate');
+    m.innerHTML = '<div class="sc-back-d"></div><div class="sc-card"><button type="button" class="sc-x" aria-label="Close">✕</button>' +
+      '<div class="sc-top"><span class="sc-ok">' + ic('M20 6 9 17l-5-5') + '</span><small>Your estimate · ' + esc(short) + '</small><div class="sc-total">' + (total ? '<span>AED</span><b data-to="' + Math.round(total) + '">0</b>' : '<b class="sc-fq">Fixed written quote</b>') + '</div>' + (total && !PICK[2] ? '<em>Starting from</em>' : total ? '<em>Estimated total</em>' : '') + '</div>' +
+      '<ul class="sc-lines">' + lines.map(function (l, i) { return '<li style="--i:' + i + '"><span>' + esc(l[0]) + '</span><b>' + esc(l[1]) + '</b></li>'; }).join('') + '</ul>' +
+      '<p class="sc-note">' + esc(note) + '</p>' +
+      '<div class="sc-acts"><a class="sc-apply" href="/portal/apply' + q + '">Apply now <span>→</span></a><a class="sc-wa" target="_blank" rel="noopener" href="' + WA + encodeURIComponent(msg) + '">Send on WhatsApp</a></div>' +
+      '<button type="button" class="sc-again">Start again</button></div>';
+    d.body.appendChild(m); d.documentElement.classList.add('sc-lock');
+    requestAnimationFrame(function () { m.classList.add('on'); });
+    var tb = m.querySelector('[data-to]');
+    if (tb) { var to = +tb.getAttribute('data-to'), t0 = performance.now(); (function tick(t) { var k = Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - k, 3); tb.textContent = Math.round(to * e).toLocaleString('en-US'); if (k < 1) requestAnimationFrame(tick); })(t0); }
+    function close() { m.classList.remove('on'); d.documentElement.classList.remove('sc-lock'); setTimeout(function () { m.remove(); }, 320); d.removeEventListener('keydown', esc1); }
+    function esc1(e) { if (e.key === 'Escape') close(); }
+    d.addEventListener('keydown', esc1);
+    m.addEventListener('click', function (e) {
+      if (e.target.closest('.sc-x') || e.target.classList.contains('sc-back-d')) close();
+      if (e.target.closest('.sc-again')) { close(); show(0); }
+    });
+    m.querySelector('.sc-apply').focus({ preventScroll: true });
   }
-  function back() { fw.hidden = true; cbox.hidden = false; }
   hero.addEventListener('click', function (e) {
-    var o = e.target.closest('.sh-opt'); if (o) { pick(+o.getAttribute('data-i')); return; }
-    if (e.target.closest('.sh-chg')) { back(); return; }
-    if (e.target.closest('.sh-next')) go(step + 1);
-    if (e.target.closest('.sh-back')) { if (step <= 1) back(); else go(step - 1); }
+    var o = e.target.closest('.sh-opt'); if (o) { PICK = OPT[+o.getAttribute('data-i')]; show(1); return; }
+    var pm = e.target.closest('.sc-m,.sc-p');
+    if (pm) { var c = pm.closest('.sc-qty'), out = c.querySelector('output'), v = +out.textContent + (pm.classList.contains('sc-p') ? 1 : -1); v = Math.max(+c.getAttribute('data-min'), Math.min(+c.getAttribute('data-max'), v)); out.textContent = v; out.classList.remove('bump'); void out.offsetWidth; out.classList.add('bump'); return; }
+    var ch = e.target.closest('.sc-chips button,.sc-sp button'); if (ch) { [].forEach.call(ch.parentElement.children, function (x) { x.classList.toggle('on', x === ch); }); return; }
+    if (e.target.closest('.sc-back')) { show(Math.max(0, K - 1)); return; }
+    if (e.target.closest('.sc-next')) { if (K < 2) show(K + 1); else result(); return; }
+    var tb = e.target.closest('.sc-tabs li'); if (tb) { var n = [].indexOf.call(tabs, tb); if (n < K || (n > 0 && PICK && n <= K)) show(n); }
   });
   b.classList.add('has-sh');
 })();
