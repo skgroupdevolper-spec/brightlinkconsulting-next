@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '277'
+ASSETS_V = '278'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1636,6 +1636,13 @@ def footer_fix(html):
         html = html.replace(soc.group(0), '')
         row = '<div class="bl-fsoc"><span class="bl-fsoc-k">Follow us</span><div class="bl-fsoc-i">' + icons + '</div></div>'
         html = re.sub(r'(<div class="bl-fvisit">.*?<small class="bl-fhours-tz">[^<]*</small></div></div>)', lambda m: m.group(1) + row, html, flags=re.S)
+    # official portals: each name opens the authority's own website
+    PORTALS = {'GDRFA Dubai': 'https://www.gdrfad.gov.ae/', 'ICP': 'https://icp.gov.ae/', 'u.ae': 'https://u.ae/', 'Dubai Land Dept.': 'https://dubailand.gov.ae/',
+               'MOFA': 'https://www.mofa.gov.ae/', 'MOHRE': 'https://www.mohre.gov.ae/', 'Dubai DET': 'https://www.dubaidet.gov.ae/', 'Dubai Courts': 'https://www.dc.gov.ae/', 'DIFC Courts': 'https://www.difccourts.ae/'}
+    def portal(m):
+        u = PORTALS.get(H.unescape(m.group(2)))
+        return '<a class="bl-portal" href="%s" target="_blank" rel="noopener"%s>%s</a>' % (u, m.group(1), m.group(2)) if u else m.group(0)
+    html = re.sub(r'<span( style="padding: 6px 12px; border-radius: 999px; border: 1px solid rgba\(255,255,255,\.12\); font-size: 12px; font-weight: 700")>([^<]+)</span>', portal, html)
     # the B2B referral programme opens the footer
     if 'class="bl-fref"' not in html:
         html = re.sub(r'(<footer [^>]*>)', lambda m: m.group(1) + FOOT_REF, html)
@@ -1695,6 +1702,18 @@ def mobile_submenus(html):
 
 
 MOBSUB = {}
+
+
+def write_library_m():
+    """public/blc/w-library-m.js: the phone library, with the volumes of w-library.mjs"""
+    base = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public', 'blc')
+    src = open(os.path.join(base, 'w-library.mjs')).read()
+    i = src.index('const SERVICES = ['); j = src.index('\n];', i) + 3
+    fn = src[src.index('function mountShelfMobile(host) {'):src.index('window.__mount3d = window.__mount3d || {};')]
+    open(os.path.join(base, 'w-library-m.js'), 'w').write(
+        '/* Service library on phones: readable volumes that open in place (no 3D download). Generated from w-library.mjs by the build. */\n'
+        '(function () {\n  if (window.innerWidth > 760) return;\n  ' + src[i:j] + '\n  ' + fn +
+        '\n  window.__mount3d = window.__mount3d || {};\n  window.__mount3d.shelf = mountShelfMobile;\n  if (window.__scan3d) window.__scan3d();\n})();\n')
 
 
 def write_mobsub():
@@ -1847,6 +1866,10 @@ def only_needed_scripts(html):
     for name, kinds in need.items():
         if not used & kinds:
             html = re.sub(r'<script[^>]*src="/blc/%s\?v=[^"]*"[^>]*></script>\n?' % re.escape(name), '', html)
+    if 'shelf' in used:
+        # phones get the light library (no 3D download); wider screens load the 3D shelf
+        html = re.sub(r'<script type="module" src="/blc/w-library\.mjs\?v=([^"]*)"></script>',
+                      lambda m: '<script src="/blc/w-library-m.js?v=%s"></script><script>if(innerWidth>760){var s=document.createElement("script");s.type="module";s.src="/blc/w-library.mjs?v=%s";document.head.appendChild(s)}</script>' % (m.group(1), m.group(1)), html)
     if not used & {'globe', 'heroglobe', 'shelf'}:
         html = re.sub(r'<script type="importmap">.*?</script>\n?', '', html, flags=re.S)
         html = re.sub(r'<link rel="preconnect" href="https://cdn.jsdelivr.net"[^>]*>\n?', '', html)
@@ -1935,6 +1958,8 @@ def write(path, html):
     html = hide_uncategorized(html)
     html = office_map(html, path)
     html = mobile_submenus(html)
+    if '<template id="dc-template">' not in html and 'class="mob-lang"' not in html:
+        html = html.replace('<div style="display: grid; gap: 4px; margin-top: 34px">', '<div style="display: grid; gap: 4px; margin-top: 34px"><div class="mob-lang"></div>', 1)
     html = tabbar_fix(html)
     html = contact_info_icons(html, path)
     html = card_lists(html, path)
@@ -2692,6 +2717,7 @@ def main():
     import prices
     prices.write(os.path.join(ROOT, 'public'))
     write_mobsub()
+    write_library_m()
     hp = os.path.join(EN, 'index.html')
     h = open(hp).read()
     if 'blc-prices.js' not in h:

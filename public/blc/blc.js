@@ -742,3 +742,60 @@ document.addEventListener('click', function (e) {
   var lp = (location.pathname.match(/^\/[a-z]{2}(?=\/)/) || [''])[0];
   if (/golden|visa|residen|famil|depend|invest|retire/i.test(location.pathname)) { e.preventDefault(); location.href = lp + '/golden-visa-cost-calculator/'; }
 });
+
+/* sideways chip rows: the chosen chip slides into view */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('button.bl-tab, .blc-dtabs > button, button[data-g]'); if (!b) return;
+  var row = b.parentElement; if (!row || row.scrollWidth <= row.clientWidth + 2) return;
+  setTimeout(function () { var r = b.getBoundingClientRect(), rr = row.getBoundingClientRect(); row.scrollBy({ left: (r.left + r.width / 2) - (rr.left + rr.width / 2), behavior: 'smooth' }); }, 30);
+});
+
+/* fast reveal: sections start their entrance a little before they reach the screen, so nothing waits blank while scrolling */
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  var MAP = [['.blc-anim', 'blc-in'], ['.m3', 'm3-in'], ['.v2-rv', 'v2-in-v'], ['.bl-rv', 'bl-in']];
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var el = e.target;
+      MAP.forEach(function (m) { if (el.matches(m[0])) el.classList.add(m[1]); });
+      if (el.classList.contains('bl-rv')) el.classList.add('is-in');
+      io.unobserve(el);
+    });
+  }, { rootMargin: '0px 0px 30% 0px', threshold: 0 });
+  var seen = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
+  function scan() {
+    [].forEach.call(document.querySelectorAll('.blc-anim:not(.blc-in),.m3:not(.m3-in),.v2-rv:not(.v2-in-v),.bl-rv:not(.bl-in)'), function (el) {
+      if (seen) { if (seen.has(el)) return; seen.add(el); }
+      io.observe(el);
+    });
+  }
+  var t; function soon() { clearTimeout(t); t = setTimeout(scan, 150); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();
+  addEventListener('load', scan); setTimeout(scan, 1500);
+  if (window.MutationObserver) new MutationObserver(soon).observe(document.documentElement, { childList: true, subtree: true });
+})();
+
+/* phone menu: language choice first */
+(function () {
+  var d = document;
+  var LANGS = [['en', 'English'], ['ar', 'العربية'], ['ur', 'اردو'], ['hi', 'हिन्दी'], ['fr', 'Français'], ['ru', 'Русский'], ['zh', '中文'], ['de', 'Deutsch'], ['es', 'Español'], ['fa', 'فارسی'], ['tr', 'Türkçe'], ['it', 'Italiano'], ['pt', 'Português'], ['bn', 'বাংলা'], ['nl', 'Nederlands'], ['pl', 'Polski'], ['id', 'Bahasa Indonesia'], ['ja', '日本語'], ['ko', '한국어'], ['uk', 'Українська'], ['kk', 'Қазақша']];
+  var GLOBE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/></svg>';
+  function fill() {
+    [].forEach.call(d.querySelectorAll('.mob-lang'), function (box) {
+      box.__wm = 1; // the page script leaves this block alone
+      if (box.firstChild) return;
+      var m = location.pathname.match(/^\/([a-z]{2})(?=\/)/), cur = m ? m[1] : 'en', rest = m ? location.pathname.slice(3) : location.pathname;
+      var name = (LANGS.filter(function (l) { return l[0] === cur; })[0] || LANGS[0])[1];
+      box.innerHTML = '<button type="button" class="mob-lang-tg" aria-expanded="false">' + GLOBE + '<span>Language</span><b>' + name + '</b><i aria-hidden="true">▾</i></button><div class="mob-lang-list">' +
+        LANGS.map(function (l) { return '<a href="' + (l[0] === 'en' ? '' : '/' + l[0]) + rest + location.search + '"' + (l[0] === cur ? ' class="on" aria-current="true"' : '') + ' lang="' + l[0] + '">' + l[1] + '</a>'; }).join('') + '</div>';
+    });
+  }
+  d.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.mob-lang-tg'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    var box = b.parentElement, open = !box.classList.contains('open'); box.classList.toggle('open', open); b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }, true);
+  var t; if (window.MutationObserver) new MutationObserver(function () { clearTimeout(t); t = setTimeout(fill, 50); }).observe(d.documentElement, { childList: true, subtree: true });
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', fill); else fill();
+})();

@@ -62,6 +62,7 @@
       <div class="wc-foot">
         <div class="wc-lines"></div>
         <div class="wc-tot"><span>Estimated total</span><b>AED <span class="wc-num">0</span></b></div>
+        <a class="wc-apply" href="/portal/apply">Apply now for this setup <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <a class="wc-go" target="_blank" rel="noopener" href="${WA}">Get my exact quote <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         <p class="wc-fine">Starting prices. Your final quote depends on activity and approvals — free consultation.</p>
       </div>`;
@@ -83,6 +84,9 @@
       num.parentElement.classList.remove('bump'); void num.offsetWidth; num.parentElement.classList.add('bump');
       const msg = `Hi Brightlink, I used your cost calculator:\n• ${rows.map(([n, v]) => `${n}: AED ${fmt(v)}`).join('\n• ')}\nEstimated total: AED ${fmt(total)}\nPlease send me an exact quote.`;
       go.href = WA + '?text=' + encodeURIComponent(msg);
+      // Apply now opens the application for the chosen setup, with this estimate
+      const SVC = { 'Mainland': 'dubai-mainland-company-formation', 'Free zone': 'free-zone-company-formation', 'Offshore': 'offshore-company-formation-in-uae' };
+      panel.querySelector('.wc-apply').href = '/portal/apply?service=' + encodeURIComponent(SVC[j.g] || 'dubai-mainland-company-formation') + '&estimate=' + Math.round(total) + '&note=' + encodeURIComponent(rows.map(([n]) => n).join(', '));
     }
     panel.querySelectorAll('.wc-j').forEach((b) => b.addEventListener('click', () => { panel.querySelectorAll('.wc-j').forEach((x) => x.classList.toggle('on', x === b)); st.j = +b.dataset.i; if (!JUR[st.j].noVisa && !st.visas) st.visas = 1; render(); }));
     panel.querySelector('.wc-m').addEventListener('click', () => { if (JUR[st.j].noVisa) return; st.visas = Math.max(0, st.visas - 1); render(); });

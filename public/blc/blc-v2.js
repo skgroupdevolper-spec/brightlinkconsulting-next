@@ -958,13 +958,20 @@
   grid.parentNode.insertBefore(foot, grid.nextSibling);
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('svt-on'); io.unobserve(e.target); } }); }, { threshold: .15 }) : null;
   function lay() {
-    var cards = [].filter.call(grid.querySelectorAll(':scope > .blc-dcard'), function (c) { return c.offsetParent !== null && getComputedStyle(c).display !== 'none'; });
+    var cards = [].filter.call(grid.querySelectorAll(':scope > .blc-dcard'), function (c) { return c.classList.contains('svt-hid') || (c.offsetParent !== null && getComputedStyle(c).display !== 'none'); });
+    // phones: the first 12 services, then "Show all" (no endless page)
+    var phone = innerWidth <= 760, cap = phone && !grid.dataset.all && !(d.querySelector('.blc-v-services input') || {}).value ? 12 : 1e9;
+    cards.forEach(function (c, i) { c.classList.toggle('svt-hid', i >= cap); });
+    var more = grid.parentNode.querySelector('.svt-more');
+    if (!more) { more = d.createElement('button'); more.type = 'button'; more.className = 'svt-more'; grid.parentNode.insertBefore(more, grid.nextSibling); more.addEventListener('click', function () { grid.dataset.all = '1'; lay(); }); }
+    more.hidden = cards.length <= cap; more.textContent = 'Show all ' + cards.length + ' services';
+    cards = cards.filter(function (c) { return !c.classList.contains('svt-hid'); });
     cards.forEach(function (c, i) {
       c.classList.toggle('svt-l', i % 2 === 0); c.classList.toggle('svt-r', i % 2 === 1);
       if (!c.querySelector(':scope > .svt-br')) c.insertAdjacentHTML('afterbegin', '<span class="svt-br" aria-hidden="true"></span><span class="svt-lf" aria-hidden="true"></span>');
       if (io && !c.classList.contains('svt-on')) io.observe(c); else if (!io) c.classList.add('svt-on');
     });
-    head.querySelector('.svt-n').textContent = cards.length + ' services';
+    head.querySelector('.svt-n').textContent = (more.hidden ? cards.length : more.textContent.replace(/\D+/g, '')) + ' services';
     grow();
   }
   var q = 0;
@@ -972,7 +979,7 @@
   addEventListener('scroll', function () { if (!q) q = requestAnimationFrame(grow); }, { passive: true });
   addEventListener('resize', lay);
   new MutationObserver(function (ms) { if (!ms.some(function (m) { return m.target !== trunk && !trunk.contains(m.target); })) return; clearTimeout(lay.t); lay.t = setTimeout(lay, 60); }).observe(grid, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'hidden'] });
-  d.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.blc-dtabs button')) setTimeout(lay, 80); });
+  d.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.blc-dtabs button')) { delete grid.dataset.all; setTimeout(lay, 80); } });
   d.addEventListener('input', function () { setTimeout(lay, 80); });
   if (tabs) tabs.classList.add('svt-tabs');
   lay(); setTimeout(lay, 600);

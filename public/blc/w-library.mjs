@@ -91,6 +91,8 @@ function wrapText(ctx, text, x, y, maxW, lh, maxLines = 8) {
 }
 
 export function mountShelf(host) {
+  // phones: a light, readable list of volumes (no 3D) that opens each one in place
+  if (window.innerWidth <= 760) return mountShelfMobile(host);
   const isNarrow = () => host.clientWidth < 820;
   host.innerHTML = `
   <div class="lib" style="--lib-bg1:${SERVICES[0].bg1};--lib-bg2:${SERVICES[0].bg2}">
@@ -555,6 +557,34 @@ export function mountShelf(host) {
     disposed = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', onVis);
     geos.forEach((g) => g.dispose()); mats.forEach((m) => m.dispose()); texs.forEach((x) => x.dispose()); envRT.dispose(); renderer.dispose();
   };
+}
+
+function mountShelfMobile(host) {
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  host.classList.add('lib-m-host');
+  host.innerHTML = '<div class="lib-m">' + SERVICES.map((s, i) => `
+    <article class="lib-m-book" style="--c:${s.color};--f:${s.foil}">
+      <button type="button" class="lib-m-spine" aria-expanded="false">
+        <span class="lib-m-roman">${s.roman}</span>
+        <span class="lib-m-t"><small>${esc(s.kicker)}</small><b>${esc(s.title)}</b><em>${esc(s.note)}</em></span>
+        <i aria-hidden="true">▾</i>
+      </button>
+      <div class="lib-m-body">
+        <p>${esc(s.deck)}</p>
+        <h4>What is included</h4><ul>${s.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+        <h4>How it works</h4><ol>${s.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
+        ${s.docs ? `<h4>Documents you need</h4><ul>${s.docs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+        <div class="lib-m-cta"><a class="lib-m-apply" href="/portal/apply?service=${encodeURIComponent(s.title)}">Apply now →</a><a class="lib-m-wa" target="_blank" rel="noopener" href="https://wa.me/971566556645?text=${encodeURIComponent('Hi Brightlink, I have a question about ' + s.title + '.')}">WhatsApp</a></div>
+      </div>
+    </article>`).join('') + '</div>';
+  host.addEventListener('click', (e) => {
+    const b = e.target.closest('.lib-m-spine'); if (!b) return;
+    const book = b.parentElement, open = !book.classList.contains('open');
+    host.querySelectorAll('.lib-m-book.open').forEach((x) => { if (x !== book) { x.classList.remove('open'); x.querySelector('.lib-m-spine').setAttribute('aria-expanded', 'false'); } });
+    book.classList.toggle('open', open); b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) setTimeout(() => book.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
+  });
+  return () => {};
 }
 
 window.__mount3d = window.__mount3d || {};
