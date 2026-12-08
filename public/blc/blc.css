@@ -6885,3 +6885,25 @@ html body footer .bl-flegal p{text-align:left!important}
 @media (prefers-reduced-motion:reduce){.hx-docs *{animation:none!important;opacity:1!important}}
 .hx-docs .hd-pic img{-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 52%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 52%,#000 58%,transparent 100%)}
 @media (max-width:760px){.bl-ck{padding:10px 12px;gap:8px;font-size:12.5px;border-radius:16px}.bl-ck p{min-width:100%}.bl-ck button{padding:8px 14px;font-size:13px;flex:1}}
+/* v284 heroes: plain white and clean */
+html body #home.hx-hero:not(#_){background:#fff!important;background-image:none!important}
+html body #home.hx-hero #x3d-sand-home,html body .hx-hero .sand-cv,html body canvas.blc-smoke{display:none!important}
+html body .bl-page section.sh-hero:not(#_){background:#fff!important;background-image:none!important;color:#141012!important;border-bottom:1px solid #f1e6e8}
+html body .bl-page section.sh-hero:not(#_)::before,html body .bl-page section.sh-hero:not(#_)::after{display:none!important}
+html body .bl-page section.sh-hero:not(#_) :is(h1,h1 span,h1 .mw){color:#141012!important;-webkit-text-fill-color:#141012!important}
+html body .bl-page section.sh-hero:not(#_) h1 em,html body .bl-page section.sh-hero:not(#_) h1 em *{color:#C4121F!important;-webkit-text-fill-color:#C4121F!important}
+html body .bl-page section.sh-hero:not(#_) :is(p,li,.sh-sub,.sh-l>div>span){color:#4d4347!important;-webkit-text-fill-color:#4d4347!important}
+html body .bl-page section.sh-hero:not(#_) .sh-pill{background:#FAF7F5!important;border:1px solid #efe3e5!important;color:#3d3437!important;-webkit-text-fill-color:#3d3437!important}
+html body .bl-page section.sh-hero:not(#_) .sh-pill *{color:#3d3437!important;-webkit-text-fill-color:#3d3437!important}
+html body .bl-page section.sh-hero:not(#_) .sh-l>div>div[style*="rgba(255"] *{color:#3d3437!important;-webkit-text-fill-color:#3d3437!important}
+html body .bl-page section.sh-hero:not(#_) .sh-l>div>div[style*="rgba(255"]{background:#fff!important;border:1px solid #efe3e5!important;box-shadow:0 14px 30px -24px rgba(60,10,18,.35)!important}
+html body .bl-page section.sh-hero:not(#_) a.sh-b2{background:#fff!important;border:1px solid #e6d8db!important;color:#141012!important;-webkit-text-fill-color:#141012!important}
+html body .bl-page section.sh-hero:not(#_) a.sh-b2 *{color:#141012!important;-webkit-text-fill-color:#141012!important}
+html body .bl-page section.sh-hero:not(#_) a.sh-b1,html body .bl-page section.sh-hero:not(#_) a.sh-b1 *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .bl-page section.sh-hero:not(#_) .blc-crumbs a{color:#6b6064!important;-webkit-text-fill-color:#6b6064!important}
+html body .bl-page section.sh-hero:not(#_) .blc-crumbs span:last-child{color:#C4121F!important;-webkit-text-fill-color:#C4121F!important}
+html body .bl-page section.sh-hero:not(#_) img.sh-bg,html body .bl-page section.sh-hero:not(#_) .sh-photo{display:none!important}
+/* v284 home hero: plain white, nothing floating behind the text */
+html body #home.hx-hero:not(#_){background:#fff!important}
+html body #home.hx-hero>[aria-hidden="true"],html body #home .hx-aurora,html body #home [data-3d="herofx"],html body #home canvas,html body #home .hx-dots,html body #home .hx-spark,html body .hx-docs .hd-glow,html body .hx-docs .hd-ring{display:none!important}
+.hx-docs .hd-pic img{-webkit-mask-image:radial-gradient(ellipse 64% 62% at 50% 52%,#000 50%,transparent 100%)!important;mask-image:radial-gradient(ellipse 64% 62% at 50% 52%,#000 50%,transparent 100%)!important}
