@@ -78,6 +78,7 @@ class Component extends DCLogic {
   }
   componentDidMount() {
     this.onHash = () => {};
+    try { fetch('/blc/prices.json').then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.items) return; const m = {}; j.items.forEach(i => { if (i.from) m[i.slug] = i.from; }); this.setState({ prices: m }); }).catch(() => {}); } catch (e) {}
     this.jPlay();
     this.timer = setInterval(() => this.setState(s => ({ r: (s.r + 1) % 6 })), 6000);
   }
@@ -100,14 +101,14 @@ class Component extends DCLogic {
     const fmt = n => 'AED ' + Number(n).toLocaleString('en-US');
     const red = 'linear-gradient(145deg, #ff5c68, #C4121F)', dark = 'linear-gradient(145deg, #4a3f43, #141012)', rose = 'linear-gradient(145deg, #ff8a93, #d0263a)';
     const visas = [
-      { c: 'tourist', n: '30', u: 'Days', t: 'Tourist — Single Entry', e: 'Single', s: '30 days', tag: 'POPULAR', bg: red },
-      { c: 'tourist', n: '30', u: 'Days', t: 'Tourist — Multiple Entry', e: 'Multiple', s: '30 days', tag: '', bg: red },
-      { c: 'tourist', n: '60', u: 'Days', t: 'Tourist — Single Entry', e: 'Single', s: '60 days', tag: '', bg: red },
-      { c: 'tourist', n: '60', u: 'Days', t: 'Tourist — Multiple Entry', e: 'Multiple', s: '60 days', tag: '', bg: red },
-      { c: 'transit', n: '48', u: 'Hours', t: 'Transit Visa', e: 'Single', s: '48 hours', tag: '', bg: dark },
-      { c: 'transit', n: '96', u: 'Hours', t: 'Transit Visa', e: 'Single', s: '96 hours', tag: 'EXPRESS', bg: dark },
-      { c: 'business', n: '14', u: 'Days', t: 'Business Visit Visa', e: 'Single', s: '14 days', tag: '', bg: rose },
-      { c: 'resident', n: '10', u: 'Years', t: 'Golden Visa', e: 'Residence', s: '10 years', tag: 'VIP', bg: red }
+      { c: 'tourist', n: '30', u: 'Days', t: 'Tourist — Single Entry', e: 'Single', s: '30 days', tag: 'POPULAR', bg: red, sv: 'tourist-visa-uae', o: '30-day-single' },
+      { c: 'tourist', n: '30', u: 'Days', t: 'Tourist — Multiple Entry', e: 'Multiple', s: '30 days', tag: '', bg: red, sv: 'tourist-visa-uae', o: '30-day-multiple' },
+      { c: 'tourist', n: '60', u: 'Days', t: 'Tourist — Single Entry', e: 'Single', s: '60 days', tag: '', bg: red, sv: 'tourist-visa-uae', o: '60-day-single' },
+      { c: 'tourist', n: '60', u: 'Days', t: 'Tourist — Multiple Entry', e: 'Multiple', s: '60 days', tag: '', bg: red, sv: 'tourist-visa-uae', o: '60-day-multiple' },
+      { c: 'transit', n: '48', u: 'Hours', t: 'Transit Visa', e: 'Single', s: '48 hours', tag: '', bg: dark, sv: 'tourist-visa-uae', o: 'transit-48h' },
+      { c: 'transit', n: '96', u: 'Hours', t: 'Transit Visa', e: 'Single', s: '96 hours', tag: 'EXPRESS', bg: dark, sv: 'tourist-visa-uae', o: 'transit-96h' },
+      { c: 'business', n: '14', u: 'Days', t: 'Business Visit Visa', e: 'Single', s: '14 days', tag: '', bg: rose, sv: 'visa-services', o: 'business-visit-14d' },
+      { c: 'resident', n: '10', u: 'Years', t: 'Golden Visa', e: 'Residence', s: '10 years', tag: 'VIP', bg: red, sv: 'dubai-golden-visa', o: '' }
     ];
     const tabDefs = [['all', 'All visas'], ['tourist', 'Tourist'], ['transit', 'Transit'], ['business', 'Business'], ['resident', 'Residence']];
     const vtTabs = tabDefs.map(([k, label]) => {
@@ -164,7 +165,11 @@ class Component extends DCLogic {
       ['A freelancer', 'needing a licence and residence visa', 'M4 6h16v10H4zM2 20h20M9 10h6', 'a freelance permit with residence visa'],
       ['A traveller', 'needing a tourist or transit visa', 'M21.4 13.6 14 9.2V3.8a2 2 0 0 0-4 0v5.4l-7.4 4.4v1.8L10 13.6v4.6L8 20v1l4-1 4 1v-1l-2-1.8v-4.6l7.4 2.3v-1.9Z', 'a 30 or 60-day UAE tourist visa']
     ];
-    const jxSel = jxData[s.jx];
+    const JX_SVC = { 'Mainland': 'dubai-mainland-company-formation', 'Free Zone': 'free-zone-company-formation', 'Offshore': 'offshore-company-formation-in-uae' };
+    const jxSel = Object.assign({}, jxData[s.jx], { ap: '/portal/apply?service=' + (JX_SVC[jxData[s.jx].t] || 'dubai-mainland-company-formation') });
+    const AUD_SVC = ['dubai-mainland-company-formation', 'dubai-golden-visa', 'dependent-and-family-visas', 'dubai-mainland-company-formation', 'freelancer-visa-uae', 'tourist-visa-uae'];
+    const SVC_URL = { 'Business Setup': '/business-setup/', 'Employment Visa': '/services/employment-visas/', 'Bank Accounts': '/services/bank-account-opening-in-uae/', 'Document Attestation': '/services/legalization-and-attestation-services/', 'Legal Translation': '/services/legal-translation-dubai/', 'Notary': '/services/notary-public-court-attestation-services-uae/' };
+    const svcUrl = t => { const k = Object.keys(SVC_URL).find(k => t.indexOf(k) === 0); return k ? SVC_URL[k] : '/services/'; };
 
     const PAGES = [['home', 'Home'], ['about', 'About us'], ['golden', 'Golden Visa'], ['setup', 'Business Setup'], ['services', 'Services'], ['visas', 'UAE & Global Visas'], ['blog', 'Insights'], ['contact', 'Contact']];
     const go = {}, navStyle = {};
@@ -291,7 +296,7 @@ class Component extends DCLogic {
         { c: 'United States', type: 'B1 / B2', code: 'JFK', city: 'New York' }, { c: 'Canada', type: 'VISITOR', code: 'YYZ', city: 'Toronto' },
         { c: 'Australia', type: 'VISITOR', code: 'SYD', city: 'Sydney' }, { c: 'Türkiye', type: 'E-VISA', code: 'IST', city: 'Istanbul' },
         { c: 'Japan', type: 'TOURIST', code: 'HND', city: 'Tokyo' }, { c: 'Singapore', type: 'TOURIST', code: 'SIN', city: 'Singapore' }
-      ],
+      ].map(bp => Object.assign({}, bp, { ap: '/portal/apply?service=visa-services&option=' + encodeURIComponent(bp.c + ' ' + bp.type.toLowerCase() + ' visa'), wa: 'https://wa.me/971566556645?text=' + encodeURIComponent('Hello Brightlink, I would like the price for a ' + bp.c + ' ' + bp.type.toLowerCase() + ' visa.') })),
       posts: [
         { img: '__BLIMG_img_skyline__', fit: 'cover', cat: 'Visas', date: 'October 11, 2026', t: 'Business Visa in Dubai: 8 Types, Real Costs, and How to Choose (2026)', d: 'Compare visa options for investors, entrepreneurs, employees and freelancers.', bg: grads[0] },
         { img: '__BLIMG_img_podium__', fit: 'contain', cat: 'Golden Visa', date: 'July 10, 2026', t: 'Dubai Golden Visa for Property Owners: Requirements, Costs, and the New Simplified Process', d: 'The most sought-after long-term residency route in the UAE — what has changed and how to apply.', bg: grads[1] },
@@ -355,11 +360,12 @@ class Component extends DCLogic {
         ib: on ? 'rgba(255,255,255,.15)' : '#FFF0F1', ic: on ? '#fff' : '#EB2433',
         style: 'display: flex; gap: 16px; align-items: center; width: 100%; padding: 22px; border-radius: 24px; cursor: pointer; font: inherit; text-align: left; ' + (on ? 'background: linear-gradient(140deg, #EB2433, #8D0C16); color: #fff; border: 1.5px solid #EB2433; box-shadow: 0 30px 50px -28px rgba(235,36,51,.8)' : 'background: #FAF7F5; color: #141012; border: 1.5px solid rgba(20,16,18,.06)') }; }),
       audRec: audDefs[s.aud][3],
+      audAp: '/portal/apply?service=' + (AUD_SVC[s.aud] || 'dubai-mainland-company-formation'),
       docs: [
         { t: 'For individual / sole owner', bg: 'linear-gradient(145deg, #ff5c68, #C4121F)', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0', cta: 'Get individual checklist', items: ['Passport copy (6+ months validity)', 'Passport-size photo (white background)', 'Proof of residence', 'Entry stamp or UAE visa copy (if in UAE)'] },
         { t: 'For corporate shareholder', bg: 'linear-gradient(145deg, #4a3f43, #141012)', icon: 'M4 21V8l7-4v17M11 21V10l9 3v8M2 21h20', cta: 'Get corporate checklist', items: ['Certificate of incorporation (attested)', 'Memorandum & Articles of Association', 'Board resolution appointing signatory', 'Passport copies of directors / shareholders'] },
         { t: 'For Golden Visa', bg: 'linear-gradient(145deg, #ff8a93, #d0263a)', icon: 'M3 7.5 7.5 11 12 4l4.5 7L21 7.5 19 18H5L3 7.5Z', cta: 'Check my eligibility', items: ['Passport & Emirates ID (if resident)', 'Title deed or investment proof', 'Salary certificate (skilled route)', 'Medical fitness & health insurance'] }
-      ],
+      ].map(dc => Object.assign({}, dc, { wa: 'https://wa.me/971566556645?text=' + encodeURIComponent('Hello Brightlink, please send me the document checklist ' + dc.t.toLowerCase() + '.') })),
 
       authorities: ['Government of Dubai', 'ICP', 'Dubai Economy & Tourism', 'Amer Dubai', 'Dubai Land Department', 'Dubai Chamber', 'Dubai Courts', 'Dubai Health Authority', 'Ministry of Economy', 'Government of Sharjah', 'Government of Dubai', 'ICP', 'Dubai Economy & Tourism', 'Amer Dubai', 'Dubai Land Department', 'Dubai Chamber', 'Dubai Courts', 'Dubai Health Authority', 'Ministry of Economy', 'Government of Sharjah'],
       services: [
@@ -369,9 +375,16 @@ class Component extends DCLogic {
         { t: 'Document Attestation', d: 'Attestation and legalisation of personal and corporate documents, incl. MOFA.', bg: dark, icon: 'M9 3h6l-1 7h-4L9 3ZM5 14h14v4H5zM4 21h16' },
         { t: 'Legal Translation', d: 'Certified translation for UAE courts, government departments and authorities.', bg: red, icon: 'M4 5h8M8 3v2M5.5 5c.8 3 3 5.5 6 7M10.5 5c-.8 3-3 5.5-6 7M13 21l4-9 4 9M14.5 18h5' },
         { t: 'Notary, POA & Wills', d: 'Power of attorney, notarisation, and will preparation and registration.', bg: rose, icon: 'M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6L12 3ZM8.5 12l2.5 2.5 4.5-5' }
-      ],
+      ].map(sv => Object.assign({}, sv, { href: svcUrl(sv.t) })),
       vtTabs,
-      visaList: visas.filter(x => s.vt === 'all' || x.c === s.vt),
+      visaList: visas.filter(x => s.vt === 'all' || x.c === s.vt).map(x => {
+        const pr = (s.prices || {})[x.sv] || 0, opt = x.o ? x.o : '';
+        return Object.assign({}, x, {
+          p: pr ? 'From ' + fmt(pr) : 'Price on request',
+          ap: '/portal/apply?service=' + encodeURIComponent(x.sv) + (opt ? '&option=' + encodeURIComponent(opt) : '') + (pr ? '&estimate=' + pr : ''),
+          wa: 'https://wa.me/971566556645?text=' + encodeURIComponent('Hello Brightlink, I would like the price for: ' + x.t + ' (' + x.s + ', ' + x.e.toLowerCase() + ' entry).')
+        });
+      }),
       benefits: ['Eligibility assessment before you apply', 'Advice on the best Golden Visa category', 'Full document verification', 'Dedicated consultant throughout', 'Priority appointments (VIP)', 'Medical test & Emirates ID support', 'Family sponsorship guidance', 'Transparent pricing, no hidden charges'],
       dots: [0, 1, 2].map(i => ({ style: 'height: 5px; flex: 1; border-radius: 5px; transition: background .4s; background: ' + (i <= s.step ? '#EB2433' : 'rgba(20,16,18,.1)') })),
       isStep0: s.step === 0, isStep1: s.step === 1, isStep2: s.step === 2,

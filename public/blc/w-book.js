@@ -32,7 +32,7 @@
   }
   function cover() {
     return `<div class="dbk-page cover"><div style="position:relative;display:grid;gap:4%;justify-items:center">
-      <span style="display:grid;place-items:center;width:max(44px,17cqw);aspect-ratio:1;border-radius:22%;background:#fff;box-shadow:0 0 0 2px rgba(244,210,154,.85),0 10px 26px -10px rgba(0,0,0,.55)"><img src="/wp-content/uploads/2026/09/cropped-brightlink-consulting-web-icon-192x192.png" alt="" width="64" height="64" style="width:72%;height:72%;object-fit:contain;display:block;border-radius:0;max-width:none;max-height:none"></span>
+      <img class="dbk-logo" src="/wp-content/uploads/2026/09/cropped-brightlink-consulting-web-icon-192x192.png" alt="" width="64" height="64">
       <span style="font-size:max(7px,2.4cqw);font-weight:800;letter-spacing:.24em;line-height:1.7;color:#f4d29a">BRIGHTLINK<br>MANAGEMENT CONSULTANCY</span>
       <span style="font-family:'Instrument Serif',serif;font-size:max(18.2px,10.8cqw);line-height:.95;color:#fff">Licences &amp;<br>Registrations</span>
       <span style="font-size:max(7px,2.25cqw);letter-spacing:.2em;color:#fff;opacity:.85">SCROLL TO OPEN ↓</span></div></div>`;

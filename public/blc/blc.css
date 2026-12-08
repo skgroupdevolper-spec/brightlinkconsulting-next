@@ -6354,3 +6354,5 @@ html body .bl-rv:hover>span[style*="box-shadow: 0 0 0 6px rgba(235,36,51,.2)"][s
 .pr-home .pr-all[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.pr-home .pr-card{animation:none}.pr-home .pr-card:hover{transform:none}}
 @media (min-width:1100px){.pr-home{padding-right:max(110px,4vw)}}
+/* licence book cover: site icon on its own, clean rounded corners */
+html body .dbk-page.cover img.dbk-logo:not(#a):not(#b){width:max(46px,15cqw)!important;height:max(46px,15cqw)!important;max-width:none!important;max-height:none!important;aspect-ratio:1!important;object-fit:cover!important;border-radius:24%!important;display:block!important;margin:0 auto!important;box-shadow:0 0 0 1.5px rgba(244,210,154,.7),0 12px 26px -12px rgba(0,0,0,.6)!important;background:none!important;padding:0!important}
