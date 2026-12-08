@@ -1560,6 +1560,28 @@ def contact_ways():
     return '<div class="cw-grid">' + cards + '</div>'
 
 
+CI_ICONS = {
+    'OPERATING HOURS': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    'ADDRESS': '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    'PHONE &amp; WHATSAPP': '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+}
+
+
+def contact_info_icons(html, path):
+    """contact page: the hours, address and phone cards each carry an icon"""
+    if path.strip('/').lower() != 'contact-us':
+        return html
+    def card(m):
+        label = m.group(2)
+        ic = CI_ICONS.get(label.replace('&amp;', '&').replace('&', '&amp;'))
+        if not ic:
+            return m.group(0)
+        return ('<div class="ci-card" style="padding: 16px 18px; border-radius: 18px; background: #fff"><span class="ci-ic" aria-hidden="true">'
+                '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">%s</svg></span>'
+                '<div class="ci-tx">%s</div></div>') % (ic, m.group(1) + m.group(3))
+    return re.sub(r'<div style="padding: 16px 18px; border-radius: 18px; background: #fff">(<b style="display: block; font-size: 12px; letter-spacing: \.14em; color: #C4121F">([^<]+)</b>)(.*?)</div>', card, html, flags=re.S)
+
+
 def contact_cards(html, path):
     """contact page: the four ways to reach us as clean cards (no office landline)"""
     if path.strip('/').lower() != 'contact-us':
@@ -1845,6 +1867,7 @@ def write(path, html):
     html = stat_cards(html)
     html = hide_uncategorized(html)
     html = office_map(html, path)
+    html = contact_info_icons(html, path)
     html = card_lists(html, path)
     html = footer_fix(html)
     html = contact_cards(html, path)

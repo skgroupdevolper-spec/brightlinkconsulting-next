@@ -6478,3 +6478,8 @@ html body footer .bl-flegal a{color:#ff4d5a!important;text-decoration:underline!
 html body footer .bl-flegal .bl-flegal-rev{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);font-size:14px!important;color:rgba(255,255,255,.5)!important;text-align:start}
 html body footer .bl-flegal .bl-flegal-rev b{color:rgba(255,255,255,.66)!important}
 @media (max-width:640px){html body footer .bl-flegal{padding:18px;text-align:start}html body footer .bl-flegal p{font-size:12px!important;line-height:1.75!important}}
+/* contact: icons on the hours, address and phone cards (v276) */
+html body .bl-page .ci-card{display:flex!important;align-items:flex-start;gap:14px;box-shadow:0 14px 30px -24px rgba(20,16,18,.35);border:1px solid rgba(20,16,18,.05)}
+html body .bl-page .ci-ic{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#ff5a67,#EB2433 55%,#b80f1c);color:#fff;box-shadow:0 10px 20px -10px rgba(235,36,51,.7)}
+html body .bl-page .ci-tx{min-width:0;overflow-wrap:anywhere;line-height:1.55}
+html body .bl-page .ci-tx b{margin-bottom:3px}

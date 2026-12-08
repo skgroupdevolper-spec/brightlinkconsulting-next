@@ -7,56 +7,6 @@ from icons import svg
 E = H.escape
 
 TABS = [
-    ('company', 'Company Formation', 'building', [
-        ('Setup services', 'home', [
-            ('Mainland Licence', '/business-setup/mainland-company-formation-in-uae/', ''),
-            ('Free Zone Licence', '/business-setup/free-zone-company-formation/', ''),
-            ('Offshore Company Setup', '/business-setup/offshore-company-formation-in-uae/', ''),
-        ]),
-        ('Licence management', 'pen', [
-            ('Trade Licence Renewal', '/services/trade-license-renewal/', ''),
-            ('Trade Licence Amendment', '/services/trade-license-amendment-uae/', 'New'),
-            ('Company Liquidation', '/services/company-liquidation-in-uae/', ''),
-        ]),
-        ('Business support', 'briefcase', [
-            ('Business Bank Account', '/services/corporate-bank-account-opening-uae/', ''),
-            ('Office Setup', '/services/office-space-solutions/', ''),
-            ('Trademark, Copyright & Patents', '/services/intellectual-property-uae/', 'New'),
-            ('AML & Compliance', '/services/aml-compliance-uae/', 'New'),
-        ]),
-    ], ('Setup cost', 'What will your company cost?', 'Pick the emirate, licence and visas — see the full price in one minute, before you speak to anyone.', ('Free', 'Estimate'), ('2 min', 'To answer'), 'Open the calculator', '/business-setup-cost-calculator-dubai/')),
-    ('visa', 'Visa & Immigration', 'passport', [
-        ('Residency & work', 'calendar', [
-            ('UAE Residence Visa', '/services/uae-residence-visa/', ''),
-            ('UAE Golden Visa', '/golden-visa/', 'Popular'),
-            ('Work Permit', '/services/employment-visas/', ''),
-            ('Visa Cancellation', '/services/visa-renewal-and-cancellation/', ''),
-        ]),
-        ('Legalisation', 'document', [
-            ('MOFA & Embassy Attestation', '/services/embassy-and-mofa-attestation-uae/', ''),
-            ('Notary & Power of Attorney', '/services/poa-services-uae/', ''),
-            ('Document Clearing', '/services/document-clearance-and-government-liaison/', ''),
-            ('Legal Translation', '/services/legal-translation-dubai/', ''),
-        ]),
-        ('ID & medical', 'users', [
-            ('Emirates ID Application', '/services/emirates-id-and-medical-typing/', ''),
-            ('Medical Fitness Test', '/services/medical-fitness-test-uae/', ''),
-        ]),
-    ], ('Visa check', 'Not sure which visa fits you?', 'Tell us your nationality and plans — an advisor replies with the right visa, the papers and the real cost.', ('Same day', 'Reply'), ('21', 'Languages'), 'Ask an advisor', '/contact-us/')),
-    ('tax', 'Corporate Taxation', 'receipt', [
-        ('Taxation services', 'coins', [
-            ('Tax Registration & Returns', '/services/corporate-tax-registration-in-uae/', ''),
-            ('Tax Advisory & Refund', '/services/vat-refund-tax-advisory-uae/', ''),
-            ('FTA Tax Audit Support', '/services/fta-tax-audit-support/', 'New'),
-            ('VAT Services', '/services/vat-registration-de-registration-uae/', 'New'),
-            ('VAT Return Filing', '/services/vat-return-filing-uae/', ''),
-            ('Tax Residency Certificate', '/services/tax-residency-certificate-trc-uae/', ''),
-        ]),
-        ('Accounting & audit', 'chart', [
-            ('Accounting & Bookkeeping', '/services/accounting-bookkeeping-uae/', 'New'),
-            ('Audit Services', '/services/audit-services-uae/', 'New'),
-        ]),
-    ], ('VAT expert', 'VAT registration & filing', 'Registration, quarterly returns and de-registration on EmaraTax, prepared and filed for you.', ('5%', 'VAT rate'), ('9%', 'Corporate tax'), 'Get VAT help', '/services/vat-registration-de-registration-uae/')),
     ('golden', 'Golden Visa', 'crown', [
         ('10-year residency', 'crown', [
             ('Dubai Golden Visa', '/golden-visa/dubai-golden-visa/', 'Popular'),
@@ -76,6 +26,56 @@ TABS = [
             ('Golden Visa Cost Calculator', '/golden-visa-cost-calculator/', ''),
         ]),
     ], ('Free check', 'Am I eligible for a Golden Visa?', 'Answer a few questions about property, salary or talent — we tell you which route fits and what it costs.', ('10', 'Years'), ('0', 'Sponsor needed'), 'Check my eligibility', '/contact-us/')),
+    ('company', 'Company Formation', 'building', [
+        ('Setup services', 'home', [
+            ('Mainland Licence', '/business-setup/mainland-company-formation-in-uae/', ''),
+            ('Free Zone Licence', '/business-setup/free-zone-company-formation/', ''),
+            ('Offshore Company Setup', '/business-setup/offshore-company-formation-in-uae/', ''),
+        ]),
+        ('Licence management', 'pen', [
+            ('Trade Licence Renewal', '/services/trade-license-renewal/', ''),
+            ('Trade Licence Amendment', '/services/trade-license-amendment-uae/', 'New'),
+            ('Company Liquidation', '/services/company-liquidation-in-uae/', ''),
+        ]),
+        ('Business support', 'briefcase', [
+            ('Business Bank Account', '/services/corporate-bank-account-opening-uae/', ''),
+            ('Office Setup', '/services/office-space-solutions/', ''),
+            ('Trademark, Copyright & Patents', '/services/intellectual-property-uae/', 'New'),
+            ('AML & Compliance', '/services/aml-compliance-uae/', 'New'),
+        ]),
+    ], ('Setup cost', 'What will your company cost?', 'Pick the emirate, licence and visas — see the full price in one minute, before you speak to anyone.', ('Free', 'Estimate'), ('2 min', 'To answer'), 'Open the calculator', '/business-setup-cost-calculator-dubai/')),
+    ('tax', 'Corporate Taxation', 'receipt', [
+        ('Taxation services', 'coins', [
+            ('Tax Registration & Returns', '/services/corporate-tax-registration-in-uae/', ''),
+            ('Tax Advisory & Refund', '/services/vat-refund-tax-advisory-uae/', ''),
+            ('FTA Tax Audit Support', '/services/fta-tax-audit-support/', 'New'),
+            ('VAT Services', '/services/vat-registration-de-registration-uae/', 'New'),
+            ('VAT Return Filing', '/services/vat-return-filing-uae/', ''),
+            ('Tax Residency Certificate', '/services/tax-residency-certificate-trc-uae/', ''),
+        ]),
+        ('Accounting & audit', 'chart', [
+            ('Accounting & Bookkeeping', '/services/accounting-bookkeeping-uae/', 'New'),
+            ('Audit Services', '/services/audit-services-uae/', 'New'),
+        ]),
+    ], ('VAT expert', 'VAT registration & filing', 'Registration, quarterly returns and de-registration on EmaraTax, prepared and filed for you.', ('5%', 'VAT rate'), ('9%', 'Corporate tax'), 'Get VAT help', '/services/vat-registration-de-registration-uae/')),
+    ('visa', 'Visa & Immigration', 'passport', [
+        ('Residency & work', 'calendar', [
+            ('UAE Residence Visa', '/services/uae-residence-visa/', ''),
+            ('UAE Golden Visa', '/golden-visa/', 'Popular'),
+            ('Work Permit', '/services/employment-visas/', ''),
+            ('Visa Cancellation', '/services/visa-renewal-and-cancellation/', ''),
+        ]),
+        ('Legalisation', 'document', [
+            ('MOFA & Embassy Attestation', '/services/embassy-and-mofa-attestation-uae/', ''),
+            ('Notary & Power of Attorney', '/services/poa-services-uae/', ''),
+            ('Document Clearing', '/services/document-clearance-and-government-liaison/', ''),
+            ('Legal Translation', '/services/legal-translation-dubai/', ''),
+        ]),
+        ('ID & medical', 'users', [
+            ('Emirates ID Application', '/services/emirates-id-and-medical-typing/', ''),
+            ('Medical Fitness Test', '/services/medical-fitness-test-uae/', ''),
+        ]),
+    ], ('Visa check', 'Not sure which visa fits you?', 'Tell us your nationality and plans — an advisor replies with the right visa, the papers and the real cost.', ('Same day', 'Reply'), ('21', 'Languages'), 'Ask an advisor', '/contact-us/')),
 ]
 FEAT = [('Golden Visa', '/golden-visa/', 'crown'), ('Family Visa', '/services/dependent-and-family-visas/', 'family'), ('Mainland Company', '/business-setup/mainland-company-formation-in-uae/', 'building'),
         ('Free Zone Company', '/business-setup/free-zone-company-formation/', 'globe'), ('Work Visa', '/services/employment-visas/', 'briefcase'), ('Emirates ID & Medical', '/services/emirates-id-and-medical-typing/', 'idcard'),

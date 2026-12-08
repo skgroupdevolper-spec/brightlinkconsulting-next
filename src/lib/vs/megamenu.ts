@@ -18,7 +18,10 @@ const svg = (name: string, size = 24) =>
   `<svg class="blc-ic" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.star || ''}</svg>`;
 
 export function megaPanel(m: MegaMenu, active: string): string {
-  const tabs = (m.tabs || []).filter((t) => t && t.key);
+  // families in the order of the header menu: Golden Visa, Business Setup, Services (tax), UAE Visas
+  const ORDER = ['golden', 'company', 'tax', 'visa'];
+  const rank = (k: string) => (ORDER.includes(k) ? ORDER.indexOf(k) : ORDER.length);
+  const tabs = (m.tabs || []).filter((t) => t && t.key).sort((a, b) => rank(a.key) - rank(b.key));
   if (!tabs.some((t) => t.key === active)) active = tabs[0]?.key || '';
   const rail = tabs.map((t) => `<button type="button" class="mm-tab${t.key === active ? ' on' : ''}" data-tab="${e(t.key)}"><span class="mm-tab-ic">${svg(t.icon, 18)}</span><span>${e(t.label)}</span></button>`).join('');
   const quick = (m.quick || []).map((q) => `<a href="${e(q.href)}">${e(q.label)}</a>`).join('');
