@@ -6405,3 +6405,10 @@ html body.blc .bl-page .ph-band>img:not(#a):not(#b){position:absolute!important;
 .cn .cn-sky{z-index:0}.cn .cn-stars,.cn .cn-moon,.cn .cn-clouds{z-index:1}.cn .cn-sun{z-index:2}.cn .cn-haze{z-index:3}
 .cn .cn-city{z-index:4}.cn .cn-lights{z-index:5}.cn .cn-plane{z-index:6}.cn .cn-text,.cn .cn-cardwrap,.cn .cn-dots{z-index:7}
 @media (max-width:860px){.cn .cn-sun{width:64px!important}.cn .cn-moon{width:40px}}
+/* ===== v271: pictures fill their frame (no empty white strip beside or under them) ===== */
+html body.blc .bl-page .blc-fig:not(#a){width:100%;height:auto!important;min-height:0!important;max-height:none!important}
+html body.blc .bl-page .blc-fig img.blc-img:not(#a):not(#b),html body.blc .bl-page .blc-fig>img:not(#a):not(#b){width:100%!important;height:min(480px,62vw)!important;max-width:100%!important;max-height:none!important;object-fit:cover!important;object-position:center 30%!important;display:block!important;margin:0!important;aspect-ratio:auto!important}
+html body.blc .bl-page .hx-img:not(#a)>img:not(#a):not(#b){width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important}
+html body.blc .bl-page .ix-photo img:not(#a):not(#b),html body.blc .bl-page .stk-in>img:not(#a):not(#b){width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important}
+html body.blc .bl-page img.stk-photo:not(#a):not(#b){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important}
+html body.blc .bl-page img.stk-cut:not(#a):not(#b){width:min(88%,460px)!important;height:auto!important;max-height:none!important;object-fit:contain!important}

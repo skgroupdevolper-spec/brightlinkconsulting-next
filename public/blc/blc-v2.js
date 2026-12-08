@@ -1120,3 +1120,17 @@ if (document.readyState === 'complete') setTimeout(wsRun, 1200); else addEventLi
   }
   if (document.readyState === 'complete') setTimeout(run, 300); else addEventListener('load', function () { setTimeout(run, 300); });
 })();
+
+/* a section that holds only a heading (no text, list, picture or tool under it) is not shown: no empty titles */
+(function () {
+  var d = document;
+  function sweep() {
+    [].forEach.call(d.querySelectorAll('.bl-page section'), function (s) {
+      if (s.__ec || s.closest('.hx-hero,#home,.blc-hero,.hx') || s.matches('.hx,.blc-hero,.hx-hero,.rv-sec,.pr-home,[data-keep]')) return;
+      if (s.querySelector('img,svg image,canvas,video,iframe,form,input,select,table,[data-3d],.kt-calc,.sh-calc,.gtree,.v2-wheel,.rv-sec')) return;
+      var all = (s.innerText || '').replace(/\s+/g, ' ').trim(), hs = [].map.call(s.querySelectorAll('h1,h2,h3,h4,.blc-kicker,.blc-feel'), function (h) { return (h.innerText || '').trim(); }).join(' ');
+      if (all.length - hs.length < 15 && all.length < 160 && s.offsetHeight) { s.__ec = 1; s.classList.add('dup-hidden'); }
+    });
+  }
+  if (d.readyState === 'complete') setTimeout(sweep, 1200); else addEventListener('load', function () { setTimeout(sweep, 1200); });
+})();
