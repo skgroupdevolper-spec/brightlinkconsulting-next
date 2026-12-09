@@ -265,7 +265,7 @@ FLOAT = {  # small parts that float in front (label, icon kind)
 }
 
 RULES = [  # first match wins
-    (r'referral', 'gift'), (r'golden-visa-cost', 'gold'), (r'calculator|cost|fee|price', 'calc'), (r'glossary|faq|dictionary', 'book'),
+    (r'referral', 'gift'), (r'visa-guide', 'passport'), (r'places-to-stay', 'house'), (r'useful-uae-apps', 'id'), (r'practical-information', 'passport'), (r'public-transport', 'globe'), (r'golden-visa-cost', 'gold'), (r'calculator|cost|fee|price', 'calc'), (r'glossary|faq|dictionary', 'book'),
     (r'success|review|team|testimonial', 'team'), (r'regulation|legislation|law|legal-compliance|court|notary|poa|will', 'scales'),
     (r'golden', 'gold'), (r'bank|deposit|nominee', 'bank'), (r'dld|property|ejari|real-estate|mortgage|valuation|freehold|hiba|rera', 'house'),
     (r'attest|mofa|mea|certificate|translation|degree|document|moa|typing', 'doc'),

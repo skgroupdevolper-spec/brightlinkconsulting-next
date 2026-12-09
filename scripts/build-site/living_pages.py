@@ -229,3 +229,147 @@ APPS_PAGE = {'path': '/useful-uae-apps/', 'crumb': ('Live & Work', '/live-and-wo
              'desc': 'Essential UAE apps for government services, transport, housing, healthcare and everyday life, with a first-week setup checklist.',
              'lead': 'Discover the digital services that make settling in, travelling and managing everyday tasks easier across the Emirates.',
              'chips': ['25 official services', 'Setup checklist', 'Safety tips'], 'blocks': [('raw', 'ap')]}
+
+
+# ---------------------------------------------------------------- Practical information
+PI_TOPICS = [['Arrival', 'Entry & visas', 'Check entry eligibility before you book. Passport validity, visa needs and permitted stay depend on your nationality and status.', 'UAE Government', 'https://u.ae/'],
+             ['Everyday', 'Currency & payments', 'The UAE dirham (AED) has 100 fils. Cards are widely accepted; carry some cash for small purchases and check exchange fees.', 'Central Bank', 'https://www.centralbank.ae/'],
+             ['Everyday', 'Language & time', 'Arabic is the official language and English is widely used. Dubai is on Gulf Standard Time (UTC+4) all year.', 'UAE Government', 'https://u.ae/'],
+             ['Everyday', 'Weather & clothing', 'Summers can be extremely hot. Plan outdoor time for cooler hours, carry water and use sun protection. Dress to suit the setting.', 'National Center of Meteorology', 'https://www.ncm.gov.ae/'],
+             ['Arrival', 'Mobile & internet', 'Compare visitor SIM or eSIM plans from authorised providers. Residents may need ID for longer contracts.', 'TDRA', 'https://tdra.gov.ae/'],
+             ['Everyday', 'Electricity & plugs', 'Dubai mainly uses Type G three-pin sockets, 230 V and 50 Hz. Check your appliances before using an adapter.', 'DEWA', 'https://www.dewa.gov.ae/'],
+             ['Arrival', 'Getting around', 'Metro, buses, trams and taxis. Check routes and nol payment before you travel.', 'RTA', 'https://www.rta.ae/'],
+             ['Safety', 'Culture & etiquette', 'Respect religious sites, local customs and privacy. Ask before photographing people, and check the rules on public behaviour and alcohol.', 'UAE Government', 'https://u.ae/'],
+             ['Safety', 'Medication & healthcare', 'Arrange suitable medical cover. Check UAE rules for controlled medicines before you travel and carry your prescriptions.', 'MOHAP', 'https://mohap.gov.ae/'],
+             ['Safety', 'Accessibility', 'Check step-free access, accessible transport and accommodation directly with providers before you travel.', 'RTA', 'https://www.rta.ae/'],
+             ['Residents', 'Housing & utilities', 'Review tenancy terms, Ejari registration and utility deposits before you sign. Budget for moving and furnishing.', 'Dubai Land Department', 'https://dubailand.gov.ae/'],
+             ['Residents', 'Banking & identity', 'Account opening depends on bank checks and documents. UAE PASS and Emirates ID unlock many digital services.', 'UAE PASS', 'https://uaepass.ae/'],
+             ['Residents', 'Tax & employment', 'Understand your work permit, tax residence and business duties. UAE residence alone does not settle overseas tax.', 'Federal Tax Authority', 'https://tax.gov.ae/'],
+             ['Safety', 'Ramadan & public holidays', 'Opening hours and services can change during Ramadan and holidays. Check venues and government offices in advance.', 'UAE Government', 'https://u.ae/']]
+PI_COMMON = ['Check passport validity and entry eligibility', 'Arrange accommodation', 'Review medical insurance and medication rules', 'Prepare payment methods and a mobile plan', 'Save the emergency numbers']
+PI_EXTRA = {'visitor': ['Check return or onward travel'], 'resident': ['Prepare residence visa and Emirates ID documents', 'Arrange tenancy and utilities'],
+            'business': ['Confirm business licence and work permit', 'Prepare banking and tax documents']}
+PI_FAQ = [('Can I work in Dubai on a tourist visa?', 'No. A visit visa does not allow work. Get the right work permit or residence visa before you start.'),
+          ('Do I need cash?', 'Cards are widely used, but a little cash helps for small purchases. Check your bank’s fees.'),
+          ('Can I bring prescription medicine?', 'Check the official rules for your medicine, including any approval needed, before you travel.'),
+          ('Can I drive with my overseas licence?', 'It depends on your licence and whether you are a visitor or resident. Confirm with RTA and your rental company.'),
+          ('What are the emergency numbers?', 'Police 999, ambulance 998 and fire / civil defence 997.'),
+          ('How do I arrange long-term residency?', 'The route depends on work, investment, family or other circumstances. Brightlink can review your profile and file the application.')]
+
+def practical():
+    stats = '<div><b>AED</b><p>UAE dirham, 100 fils</p></div><div><b>UTC+4</b><p>Gulf Standard Time, all year</p></div><div><b>Arabic</b><p>Official language, English widely used</p></div>'
+    inp = lambda i, l, v, c='': '<label class="wd-f"><span>%s</span><input id="%s"%s type="number" min="0" value="%s" inputmode="numeric"></label>' % (e(l), i, (' class="%s"' % c) if c else '', v)
+    return (
+        '<section class="wd-stats-s" data-mounted="1" id="pi-stats"><div class="blc-wrap"><div class="wd-stats lv-s3">%s</div></div></section>'
+        '<section class="blc-sec wd-sec wd-soft" id="pi-explore"><div class="blc-wrap">%s<div class="nb-bar"><input id="pi-q" type="search" aria-label="Search practical information" placeholder="Try currency, visas or healthcare">'
+        '<div class="wd-tabs nb-f" id="pi-f" role="group" aria-label="Filter topics">%s</div></div><p class="nb-count" id="pi-n" role="status"></p><div class="wd-grid3 lv-g4" id="pi-grid"></div></div></section>'
+        '<section class="blc-sec wd-sec" id="pi-check"><div class="blc-wrap wd-split"><div>%s<label class="wd-f"><span>I am travelling as</span><select id="pi-prof"><option value="visitor">Visitor</option><option value="resident">New resident</option><option value="business">Business owner</option></select></label>'
+        '<div class="wd-card lv-checks" id="pi-tasks"></div></div><div class="wd-budget"><span class="blc-kicker">Preparation progress</span><output id="pi-pct">0%%</output><div class="lv-prog lv-prog-d"><i><u id="pi-bar"></u></i></div><p class="lv-adv" id="pi-note"></p>'
+        '<button type="button" class="wd-btn wd-ghost" id="pi-reset">Reset checklist</button></div></div></section>'
+        '<section class="blc-sec wd-sec wd-soft" id="pi-budget"><div class="blc-wrap">%s<div class="wd-plan"><div class="wd-card wd-in">%s%s%s%s%s</div>'
+        '<div class="wd-budget"><span class="blc-kicker">Estimated trip budget</span><output id="pi-total"></output><p class="lv-adv" id="pi-daily"></p><div class="wd-bar" id="pi-barb" aria-hidden="true"></div><div id="pi-lines"></div>'
+        '<small>Example figures you can change. Not market quotations.</small></div></div></div></section>'
+        '<section class="wd-dark" id="pi-sos"><div class="blc-wrap"><span class="blc-kicker">Save these numbers</span><h2>Emergency assistance</h2><p>For urgent emergencies anywhere in the UAE, call the right service.</p>'
+        '<div class="lv-sos"><a href="tel:999"><b>999</b>Police</a><a href="tel:998"><b>998</b>Ambulance</a><a href="tel:997"><b>997</b>Fire / Civil Defence</a></div></div></section>'
+        '<section class="blc-sec wd-sec" id="faq"><div class="blc-wrap">%s<div class="blc-accs">%s</div></div></section>%s'
+    ) % (stats,
+         head('Know before you go', 'Everyday essentials, <em>in one place.</em>', 'Search or filter the topics. Each card links to the official source.'),
+         ''.join('<button type="button" data-c="%s" aria-pressed="%s">%s</button>' % (c, 'true' if c == 'All' else 'false', c) for c in ['All', 'Arrival', 'Everyday', 'Safety', 'Residents']),
+         head('Your arrival plan', 'Ready <em>for Dubai?</em>', 'Organise your essentials. Requirements vary by traveller and residence category.'),
+         head('Budget planner', 'Plan your <em>daily expenses.</em>', 'Enter your own estimated costs in AED.'),
+         inp('pi-days', 'Number of days', '7'), inp('pi-c1', 'Accommodation per day (AED)', '350', 'pi-cost'), inp('pi-c2', 'Food per day (AED)', '100', 'pi-cost'),
+         inp('pi-c3', 'Transport per day (AED)', '50', 'pi-cost'), inp('pi-c4', 'Other expenses per day (AED)', '100', 'pi-cost'),
+         head('Questions', 'Frequently asked <em>questions</em>'), faq(PI_FAQ),
+         cta('Brightlink Management Consultancy', 'Planning more than a visit?', 'We help with UAE residency, company formation, document attestation and relocation.', 'Hello%20Brightlink%2C%20I%20would%20like%20help%20with%20relocation.')
+    ), ('<script>(function(){var T=' + json.dumps(PI_TOPICS) + ',C=' + json.dumps(PI_COMMON) + ',X=' + json.dumps(PI_EXTRA) + r''',q=function(s){return document.querySelector(s)};if(!q('#pi-grid'))return;var c='All';
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(x){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]})};
+function r(){var t=q('#pi-q').value.trim().toLowerCase(),m=T.filter(function(a){return (c==='All'||a[0]===c)&&a.slice(0,3).join(' ').toLowerCase().indexOf(t)>-1});
+[].forEach.call(q('#pi-f').querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.c===c))});q('#pi-n').textContent=m.length+' topics found';
+q('#pi-grid').innerHTML=m.map(function(a){return '<article class="wd-card lv-app"><span class="nb-tag">'+esc(a[0])+'</span><h3>'+esc(a[1])+'</h3><p>'+esc(a[2])+'</p><a href="'+a[4]+'" target="_blank" rel="noopener noreferrer">'+esc(a[3])+' ↗</a></article>'}).join('')||'<p>No topic matches your search.</p>'}
+q('#pi-f').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;c=b.dataset.c;r()});q('#pi-q').addEventListener('input',r);r();
+function pr(){var a=[].slice.call(document.querySelectorAll('#pi-tasks input')),n=a.filter(function(x){return x.checked}).length,p=Math.round(n/a.length*100);q('#pi-pct').textContent=p+'%';q('#pi-bar').style.width=p+'%';q('#pi-note').textContent=n+' of '+a.length+' tasks completed'}
+function tasks(){q('#pi-tasks').innerHTML=C.concat(X[q('#pi-prof').value]).map(function(t){return '<label class="wd-ok lv-chk"><input type="checkbox"><span>'+esc(t)+'</span></label>'}).join('');[].forEach.call(document.querySelectorAll('#pi-tasks input'),function(i){i.addEventListener('change',pr)});pr()}
+q('#pi-prof').addEventListener('change',tasks);q('#pi-reset').addEventListener('click',tasks);tasks();
+var cl=['#EB2433','#141012','#ff8c95','#e7b84c'],nm=['Accommodation','Food','Transport','Other'],fm=function(n){return 'AED '+Math.round(n).toLocaleString('en-AE')};
+function bud(){var d=Math.min(365,Math.max(1,+q('#pi-days').value||1)),a=[].map.call(document.querySelectorAll('.pi-cost'),function(i){return Math.max(0,+i.value||0)}),s=a.reduce(function(x,y){return x+y},0);
+q('#pi-total').textContent=fm(s*d);q('#pi-daily').textContent=fm(s)+' per day';q('#pi-barb').innerHTML=a.map(function(v,i){return '<span style="width:'+(s?v/s*100:0)+'%;background:'+cl[i]+'"></span>'}).join('');
+q('#pi-lines').innerHTML=a.map(function(v,i){return '<div class="wd-line"><span><i style="background:'+cl[i]+'"></i>'+nm[i]+'</span><b>'+fm(v*d)+'</b></div>'}).join('')}
+[].forEach.call(document.querySelectorAll('.pi-cost,#pi-days'),function(i){i.addEventListener('input',bud)});bud()})();</script>''')
+
+# ---------------------------------------------------------------- Places to stay
+ST_TYPES = [['Luxury resorts', 'Leisure', 'Beach access, resort dining and leisure facilities. Check what is included and any resort charges.'],
+            ['City hotels', 'Business', 'Convenient for meetings and sightseeing. Check how close you are to where you actually need to be.'],
+            ['Budget hotels', 'Value', 'Simple rooms for shorter visits. Compare the total cost and transport access.'],
+            ['Serviced apartments', 'Extended', 'Kitchen and living space for longer visits. Check housekeeping and utilities.'],
+            ['Holiday homes', 'Family', 'Furnished homes for families and groups. Check the holiday home permit and occupancy rules.'],
+            ['Long-term rentals', 'Extended', 'Apartments and villas for relocation. Allow for deposits, Ejari and utilities.'],
+            ['Airport hotels', 'Business', 'Useful for early flights and stopovers. Confirm terminal access and shuttles.'],
+            ['Desert retreats', 'Leisure', 'A quieter escape outside the city. Confirm transfers and meals.'],
+            ['Hostels & shared stays', 'Value', 'Shared or private rooms on a budget. Check privacy and house rules.']]
+ST_AREAS = [('Downtown & Business Bay', 'Central sightseeing and business appointments.'), ('Marina & JBR', 'Waterfront walks and beach-focused stays.'), ('Palm Jumeirah', 'Resort-style stays and island living.'),
+            ('Deira & Bur Dubai', 'Heritage districts and a wide range of options.'), ('Al Barsha', 'Residential and hotel options close to shopping.'), ('Dubai Hills & suburbs', 'Longer-term family living with good road links.')]
+ST_CHECK = ['Confirm the location and your commute', 'Check the provider and its permits', 'Review the total price and deposits', 'Check cancellation and refund terms', 'Confirm facilities and accessibility', 'Save the booking confirmation and contact details']
+ST_FAQ = [('Can I rent before I have an Emirates ID?', 'Hotels and licensed short stays usually accept your passport. Long-term tenancy and related services may need more documents; check with the provider.'),
+          ('Are all charges included in the nightly rate?', 'Not always. Check taxes, the tourism dirham, cleaning, deposits and cancellation terms in the final quote.'),
+          ('Is a serviced apartment good for remote work?', 'It can suit longer stays. Check the internet, a workspace, the kitchen and that you hold the right visa for your work.'),
+          ('How do I check a holiday home?', 'Check the operator and its Dubai holiday home permit before you pay.'),
+          ('Where can I learn about tenancy registration?', 'The Dubai Land Department publishes the official tenancy and Ejari information. We can help with Ejari as part of your move.')]
+
+def stay():
+    areas = ''.join('<article class="wd-card"><h3>%s</h3><p>%s</p></article>' % (e(a), e(b)) for a, b in ST_AREAS)
+    chk = ''.join('<label class="wd-ok lv-chk"><input type="checkbox"><span>%s</span></label>' % e(c) for c in ST_CHECK)
+    inp = lambda i, l, v: '<label class="wd-f"><span>%s</span><input id="%s" type="number" min="0" value="%s" inputmode="numeric"></label>' % (e(l), i, v)
+    return (
+        '<section class="blc-sec wd-sec wd-soft" id="st-explore"><div class="blc-wrap">%s<div class="nb-bar"><input id="st-q" type="search" aria-label="Search accommodation" placeholder="Search hotels, apartments, family stays…">'
+        '<div class="wd-tabs nb-f" id="st-f" role="group" aria-label="Filter stays">%s</div></div><p class="nb-count" id="st-n" role="status"></p><div class="wd-grid3" id="st-grid"></div></div></section>'
+        '<section class="blc-sec wd-sec" id="st-areas"><div class="blc-wrap">%s<div class="wd-grid3">%s</div><p class="wd-fine"><a href="/dubai-neighbourhoods/">Explore our Dubai neighbourhood guide →</a></p></div></section>'
+        '<section class="blc-sec wd-sec wd-soft" id="st-compare"><div class="blc-wrap">%s<div class="wd-tw"><table class="wd-table"><thead><tr><th scope="col">Stay type</th><th scope="col">Typical purpose</th><th scope="col">Facilities to check</th><th scope="col">Costs to consider</th></tr></thead><tbody>'
+        '<tr><th scope="row">Hotel</th><td>Short visit</td><td>Housekeeping, breakfast</td><td>Nightly rate, taxes</td></tr><tr><th scope="row">Resort</th><td>Leisure</td><td>Beach, pool, dining</td><td>Meals, activities</td></tr>'
+        '<tr><th scope="row">Serviced apartment</th><td>Extended stay</td><td>Kitchen, laundry</td><td>Utilities, cleaning</td></tr><tr><th scope="row">Holiday home</th><td>Flexible group stay</td><td>Kitchen, occupancy</td><td>Deposit, cleaning</td></tr>'
+        '<tr><th scope="row">Residential rental</th><td>Relocation</td><td>Parking, furnishing</td><td>Rent, deposit, utilities, Ejari</td></tr></tbody></table></div></div></section>'
+        '<section class="blc-sec wd-sec" id="st-budget"><div class="blc-wrap">%s<div class="wd-plan"><div class="wd-card wd-in">%s%s%s%s%s</div>'
+        '<div class="wd-budget"><span class="blc-kicker">Estimated total stay cost</span><output id="st-total"></output><div class="wd-bar" id="st-barb" aria-hidden="true"></div><div id="st-lines"></div>'
+        '<small>Example figures you can change. Add every tax, tourism charge and cleaning fee from your quote. Refundable deposits are separate.</small></div></div></div></section>'
+        '<section class="blc-sec wd-sec wd-soft" id="st-check"><div class="blc-wrap wd-split"><div>%s<div class="wd-card lv-checks" id="st-checks">%s</div></div>'
+        '<div class="wd-budget"><span class="blc-kicker">Preparation progress</span><output id="st-pct">0%%</output><div class="lv-prog lv-prog-d"><i><u id="st-bar"></u></i></div>'
+        '<p class="lv-adv">Check the cancellation terms, the total amount and that the provider is genuine before you pay.</p><button type="button" class="wd-btn wd-ghost" id="st-reset">Reset checklist</button></div></div></section>'
+        '<section class="blc-sec wd-sec" id="st-move"><div class="blc-wrap">%s<div class="wd-grid3">%s</div></div></section>'
+        '<section class="blc-sec wd-sec wd-soft" id="faq"><div class="blc-wrap">%s<div class="blc-accs">%s</div><p class="wd-fine">General information, not a booking service. Official resources: <a href="https://www.dubaidet.gov.ae/" target="_blank" rel="noopener noreferrer">Dubai DET</a> · <a href="https://dubailand.gov.ae/" target="_blank" rel="noopener noreferrer">Dubai Land Department</a> · <a href="https://www.rta.ae/" target="_blank" rel="noopener noreferrer">RTA</a></p></div></section>%s'
+    ) % (head('01 / Choose your experience', 'A stay for every <em>kind of journey</em>'),
+         ''.join('<button type="button" data-c="%s" aria-pressed="%s">%s</button>' % (c, 'true' if c == 'All' else 'false', c) for c in ['All', 'Leisure', 'Business', 'Value', 'Extended', 'Family']),
+         head('02 / Location matters', 'Explore Dubai <em>by lifestyle</em>'), areas,
+         head('03 / Compare your options', 'Which accommodation <em>suits you?</em>'),
+         head('04 / Budget planner', 'Know your <em>accommodation costs</em>'),
+         inp('st-nights', 'Number of nights', '14'), inp('st-rate', 'Nightly room rate (AED)', '350'), inp('st-rooms', 'Number of rooms', '1'),
+         inp('st-fees', 'Other nightly charges per room (AED)', '20'), inp('st-once', 'One-time charges (AED)', '150'),
+         head('05 / Before you book', 'Your accommodation <em>checklist</em>'), chk,
+         head('06 / Moving to Dubai', 'From a temporary stay <em>to a permanent base</em>'),
+         cards([('Arrive', 'Book temporary accommodation close to your appointments or workplace.'), ('Explore', 'Visit communities, compare commutes and view homes before signing.'), ('Settle', 'Register your tenancy, connect utilities and complete your residency.')]),
+         head('Questions', 'Frequently asked <em>questions</em>'), faq(ST_FAQ),
+         cta('Brightlink relocation support', 'Make Dubai your next home.', 'We help with visas, Ejari and relocation. Bookings and availability are confirmed directly with providers.', 'Hello%20Brightlink%2C%20I%20would%20like%20relocation%20guidance.', 'Discuss your plans on WhatsApp')
+    ), ('<script>(function(){var D=' + json.dumps(ST_TYPES) + r''',q=function(s){return document.querySelector(s)};if(!q('#st-grid'))return;var c='All';
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(x){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]})};
+var IC={Leisure:'M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z',Business:'M4 21V5h10v16M14 9h6v12M7 8h2M7 12h2M7 16h2M17 13h1M17 17h1',Value:'M20 12 12 20 4 12V4h8zM8 8h.01',Extended:'M3 11l9-7 9 7M5 10v10h14V10',Family:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9'};
+function r(){var t=q('#st-q').value.trim().toLowerCase(),m=D.filter(function(a){return (c==='All'||a[1]===c)&&a.join(' ').toLowerCase().indexOf(t)>-1});
+[].forEach.call(q('#st-f').querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String(b.dataset.c===c))});q('#st-n').textContent=m.length+' accommodation types';
+q('#st-grid').innerHTML=m.map(function(a){return '<article class="wd-card"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+IC[a[1]]+'"/></svg></i><span class="nb-tag">'+esc(a[1])+'</span><h3>'+esc(a[0])+'</h3><p>'+esc(a[2])+'</p></article>'}).join('')||'<p>No stay type matches your search.</p>'}
+q('#st-f').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;c=b.dataset.c;r()});q('#st-q').addEventListener('input',r);r();
+var cl=['#EB2433','#141012','#e7b84c'],nm=['Room charges','Nightly extras','One-time charges'],fm=function(n){return 'AED '+Math.round(n).toLocaleString('en-AE')};
+function calc(){var v=function(i){return Math.max(0,+q('#st-'+i).value||0)},n=Math.max(1,Math.floor(v('nights'))),ro=Math.max(1,Math.floor(v('rooms'))),a=[n*ro*v('rate'),n*ro*v('fees'),v('once')],t=a.reduce(function(x,y){return x+y},0);
+q('#st-total').textContent=fm(t);q('#st-barb').innerHTML=a.map(function(x,i){return '<span style="width:'+(t?x/t*100:0)+'%;background:'+cl[i]+'"></span>'}).join('');
+q('#st-lines').innerHTML=a.map(function(x,i){return '<div class="wd-line"><span><i style="background:'+cl[i]+'"></i>'+nm[i]+'</span><b>'+fm(x)+'</b></div>'}).join('')}
+['nights','rooms','rate','fees','once'].forEach(function(x){q('#st-'+x).addEventListener('input',calc)});calc();
+var ch=[].slice.call(document.querySelectorAll('#st-checks input'));function pr(){var p=Math.round(ch.filter(function(x){return x.checked}).length/ch.length*100);q('#st-pct').textContent=p+'%';q('#st-bar').style.width=p+'%'}
+ch.forEach(function(x){x.addEventListener('change',pr)});q('#st-reset').addEventListener('click',function(){ch.forEach(function(x){x.checked=false});pr()});pr()})();</script>''')
+
+
+PRACTICAL_PAGE = {'path': '/practical-information-dubai/', 'crumb': ('Live & Work', '/live-and-work-in-dubai/'), 'title': 'Practical Information for Dubai',
+                  'seo_title': 'Practical Information for Dubai | Visas, Money, Culture & Health | Brightlink',
+                  'desc': 'Prepare for life and travel in Dubai: visas, currency, culture, transport, healthcare, emergency numbers and relocation, with an arrival checklist and budget planner.',
+                  'lead': 'Practical information for your first visit, your next business trip or your new life in Dubai. Know what to prepare, how to get connected and where to find reliable help.',
+                  'chips': ['14 essential topics', 'Arrival checklist', 'Emergency numbers'], 'blocks': [('raw', 'pi')]}
+STAY_PAGE = {'path': '/places-to-stay-dubai/', 'crumb': ('Live & Work', '/live-and-work-in-dubai/'), 'title': 'Places to Stay in Dubai',
+             'seo_title': 'Where to Stay in Dubai | Accommodation Guide | Brightlink',
+             'desc': 'Explore Dubai accommodation, compare stay types and areas, and plan your travel or relocation budget with Brightlink.',
+             'lead': 'A weekend by the sea, a month of remote work or a new family home. Explore accommodation that fits your plans, priorities and budget.',
+             'chips': ['9 stay types', 'Area guide', 'Stay budget planner'], 'blocks': [('raw', 'st')]}
