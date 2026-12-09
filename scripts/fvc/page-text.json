@@ -1,0 +1,3200 @@
+{
+ "abu-dhabi-golden-visa.json": {
+  "calculator": {
+   "title": "Abu Dhabi Golden Visa Fees",
+   "badge": "Live Government Fees",
+   "footer": "Free · No sign-up · Estimated government fees for an Abu Dhabi Golden Visa",
+   "consultText": "Not sure your property qualifies?",
+   "consultLink": "Get a free check",
+   "consultMessage": "Hello FamilyVisaUAE, I would like a free eligibility check for an Abu Dhabi property Golden Visa.",
+   "routeTitle": "Who is applying?",
+   "routeHelp": "The property investor, or a family member joining a Golden Visa holder.",
+   "routes": [
+    {
+     "id": "principal",
+     "label": "Property investor",
+     "note": "Main applicant, property in Abu Dhabi"
+    },
+    {
+     "id": "family",
+     "label": "Family member",
+     "note": "Joining a Golden Visa holder"
+    }
+   ]
+  }
+ },
+ "article-ui.json": {
+  "calculators": {
+   "fallback": "/#calculator",
+   "links": [
+    [
+     "spouse-visa",
+     "/services/family-visa#fv-calculator"
+    ],
+    [
+     "children-visa",
+     "/services/family-visa#fv-calculator"
+    ],
+    [
+     "parent-visa",
+     "/services/family-visa#fv-calculator"
+    ],
+    [
+     "family-visa-renewal",
+     "/services/family-visa#fv-calculator"
+    ],
+    [
+     "family-visa",
+     "/services/family-visa#fv-calculator"
+    ],
+    [
+     "newborn-visa",
+     "/services/newborn-visa#nb-calculator"
+    ],
+    [
+     "family-golden-visa",
+     "/services/golden-visa#gv-calculator"
+    ],
+    [
+     "golden-visa",
+     "/services/golden-visa#gv-calculator"
+    ],
+    [
+     "iloe-insurance",
+     "/services/iloe-insurance#il-calculator"
+    ]
+   ]
+  }
+ },
+ "children-visa.json": {
+  "eligibility": {
+   "eyebrow": "Who can apply",
+   "heading": "Eligibility at a glance",
+   "items": [
+    "You hold a valid UAE residence visa and Emirates ID",
+    "Sons are under 25; unmarried daughters can be sponsored at any age",
+    "Children of determination can be sponsored with no age limit",
+    "The child’s birth certificate is attested for use in the UAE"
+   ],
+   "note": "Rules can change. We confirm your eligibility before you pay anything."
+  }
+ },
+ "difc-wills.json": {
+  "eligibility": {
+   "index": "Who and what it covers",
+   "headingBefore": "Who can register, ",
+   "headingHighlight": "and which assets count",
+   "whoTitle": "Who can make a DIFC will",
+   "whoText": "Any non-Muslim aged 18 or over who owns assets in the UAE.",
+   "whoPoints": [
+    "You do not need to live in the UAE",
+    "A valid Emirates ID is not needed to prepare or register it",
+    "Owning property, bank accounts or other UAE assets is enough"
+   ],
+   "assetsTitle": "Assets it can cover",
+   "assetsText": "Everything you own in any of the seven emirates:",
+   "emirates": [
+    "Abu Dhabi",
+    "Dubai",
+    "Sharjah",
+    "Ajman",
+    "Umm Al Quwain",
+    "Ras Al Khaimah",
+    "Fujairah"
+   ],
+   "overseasNote": "Assets outside the UAE can be included as well. Whether a DIFC will is treated as valid in another country depends on that country's law, so that point should be checked with a lawyer qualified there before you rely on it.",
+   "button": "Ask for a quote"
+  }
+ },
+ "dld-trustee-services.json": {
+  "calculator": {
+   "title": "DLD Transfer Fee Calculator",
+   "badge": "Live Government Fees",
+   "footer": "Dubai Land Department and trustee office fees only. Developer NOC charges and our service fee are not included.",
+   "consultText": "Unusual case, company owner or POA?",
+   "consultLink": "Ask us for free",
+   "resultLabel": "Your estimate",
+   "totalLabel": "Total DLD and trustee fees",
+   "whatsappButton": "Get service fee on WhatsApp",
+   "notIncludedTitle": "Not included in this estimate",
+   "peopleTitle": "",
+   "peopleHelp": "",
+   "notIncluded": [
+    "Developer NOC fee, set by the developer",
+    "Knowledge and innovation charges (small amounts added by DLD)",
+    "Bank charges, valuation and broker commission",
+    "Our service fee and VAT"
+   ],
+   "questions": {
+    "type": {
+     "title": "What kind of transaction is it?",
+     "help": "Each type is charged differently at the trustee office.",
+     "options": [
+      {
+       "id": "sale",
+       "label": "Sale transfer",
+       "note": "Resale between buyer and seller"
+      },
+      {
+       "id": "gift",
+       "label": "Gift to close family",
+       "note": "Spouse, parents or children"
+      },
+      {
+       "id": "mortgage",
+       "label": "Mortgage registration",
+       "note": "Registering a new home loan"
+      },
+      {
+       "id": "release",
+       "label": "Mortgage release",
+       "note": "Loan paid off, bank clearance issued"
+      }
+     ]
+    },
+    "price": {
+     "title": "Roughly what is the property worth?",
+     "help": "Pick the nearest value. The percentage fees are worked out from it.",
+     "options": [
+      {
+       "id": "400000",
+       "label": "AED 400,000",
+       "note": "Below AED 500,000"
+      },
+      {
+       "id": "750000",
+       "label": "AED 750,000",
+       "note": ""
+      },
+      {
+       "id": "1000000",
+       "label": "AED 1,000,000",
+       "note": ""
+      },
+      {
+       "id": "1500000",
+       "label": "AED 1,500,000",
+       "note": ""
+      },
+      {
+       "id": "2000000",
+       "label": "AED 2,000,000",
+       "note": ""
+      },
+      {
+       "id": "3000000",
+       "label": "AED 3,000,000",
+       "note": ""
+      },
+      {
+       "id": "5000000",
+       "label": "AED 5,000,000",
+       "note": ""
+      }
+     ]
+    },
+    "finance": {
+     "title": "Is the buyer using a mortgage?",
+     "help": "A new loan is registered at the same appointment and has its own fee.",
+     "options": [
+      {
+       "id": "cash",
+       "label": "No, cash purchase",
+       "note": ""
+      },
+      {
+       "id": "loan",
+       "label": "Yes, with a mortgage",
+       "note": "Loan registration added"
+      }
+     ]
+    },
+    "loan": {
+     "title": "Roughly how much is the loan?",
+     "help": "Pick the nearest amount. Registration is a percentage of the loan.",
+     "options": [
+      {
+       "id": "300000",
+       "label": "AED 300,000",
+       "note": ""
+      },
+      {
+       "id": "500000",
+       "label": "AED 500,000",
+       "note": ""
+      },
+      {
+       "id": "750000",
+       "label": "AED 750,000",
+       "note": ""
+      },
+      {
+       "id": "1000000",
+       "label": "AED 1,000,000",
+       "note": ""
+      },
+      {
+       "id": "1500000",
+       "label": "AED 1,500,000",
+       "note": ""
+      },
+      {
+       "id": "2000000",
+       "label": "AED 2,000,000",
+       "note": ""
+      },
+      {
+       "id": "3000000",
+       "label": "AED 3,000,000",
+       "note": ""
+      }
+     ]
+    }
+   },
+   "resultTitles": {
+    "sale": "Sale transfer",
+    "gift": "Gift transfer to close family",
+    "mortgage": "Mortgage registration",
+    "release": "Mortgage release"
+   },
+   "groups": {
+    "transfer": "Dubai Land Department and trustee",
+    "mortgage": "Mortgage registration"
+   },
+   "lines": {
+    "transfer": "DLD transfer fee ({percent}%)",
+    "trustee": "Trustee office fee",
+    "vat": "VAT on trustee fee ({percent}%)",
+    "titleDeed": "Title deed issuance",
+    "gift": "Gift transfer fee ({percent}%, minimum applies)",
+    "mortgage": "Mortgage registration ({percent}% of loan)",
+    "mortgageAdmin": "Mortgage admin fees (about)",
+    "release": "Mortgage release (about)"
+   },
+   "summary": {
+    "price": "Property value: {value}",
+    "loan": "Loan: {value}",
+    "cash": "Cash purchase"
+   },
+   "notes": {
+    "sale": "The 4% transfer fee is usually split or negotiated between buyer and seller. Below AED 500,000 the trustee fee drops to the lower rate.",
+    "gift": "The reduced rate is for a spouse, parents and children, and applies once per property. Brothers, sisters and other relatives pay the full transfer fee. Trustee office and title deed charges may be added on the day.",
+    "mortgage": "The admin amount is approximate and can vary slightly by bank and trustee office.",
+    "release": "The release fee is approximate. Trustee office charges are added on top once the bank has issued its clearance.",
+    "general": "Amounts follow the DLD and trustee fees on our current fee sheet. We confirm the final figures from your actual price and loan."
+   }
+  }
+ },
+ "document-clearing-pro.json": {
+  "calculator": {
+   "footer": "Visa, permit and cancellation fees for staff. Attestation and translation are quoted per document."
+  }
+ },
+ "driving-licence.json": {
+  "calculator": {
+   "title": "Driving Licence Fee Calculator",
+   "badge": "Live Government Fees",
+   "footer": "Free · No sign-up · RTA fees from our fee sheet",
+   "consultText": "Not sure which route applies to you?",
+   "consultLink": "Ask us for free",
+   "resultLabel": "Your estimate",
+   "totalLabel": "Total government fees",
+   "whatsappButton": "Send this to us on WhatsApp",
+   "notIncludedTitle": "Not included in this estimate",
+   "notIncluded": [
+    "Our service charge, quoted in writing first",
+    "The eye test, paid to the optician",
+    "Legal translation of a licence not in English or Arabic",
+    "Driving school lessons and test fees, set by the school",
+    "Any unpaid traffic fines on your file"
+   ],
+   "peopleTitle": "",
+   "peopleHelp": "",
+   "groupTitle": "RTA licence fees",
+   "lines": {
+    "file": "Opening a traffic file",
+    "handbook": "Driver handbook",
+    "licence": "Licence issue",
+    "innovation": "Knowledge and innovation fee"
+   },
+   "resultTitle": {
+    "convert": "Swapping a foreign licence",
+    "new": "First UAE licence"
+   },
+   "summary": {
+    "route": "Route: {label}",
+    "language": "Licence language: {label}",
+    "vehicle": "Vehicle: {label}",
+    "age": "Age: {label}"
+   },
+   "questions": {
+    "route": {
+     "title": "What do you need?",
+     "help": "Swapping is for licences from the countries on the RTA exchange list. Everyone else goes through lessons and tests.",
+     "options": [
+      {
+       "id": "convert",
+       "label": "Swap my foreign licence",
+       "note": "Country on the RTA exchange list"
+      },
+      {
+       "id": "new",
+       "label": "Get my first UAE licence",
+       "note": "Lessons and tests at a school"
+      }
+     ]
+    },
+    "language": {
+     "title": "What language is your licence in?",
+     "help": "The RTA reads licences in English or Arabic. Any other language needs a legal translation first.",
+     "options": [
+      {
+       "id": "en",
+       "label": "English or Arabic",
+       "note": "No translation needed"
+      },
+      {
+       "id": "other",
+       "label": "Another language",
+       "note": "Legal translation needed"
+      }
+     ]
+    },
+    "vehicle": {
+     "title": "What will you drive?",
+     "help": "Each class has its own minimum age.",
+     "options": [
+      {
+       "id": "car",
+       "label": "Light car",
+       "note": "From 18"
+      },
+      {
+       "id": "bike",
+       "label": "Motorcycle",
+       "note": "From 17"
+      },
+      {
+       "id": "heavy",
+       "label": "Truck or tractor",
+       "note": "From 20"
+      },
+      {
+       "id": "bus",
+       "label": "Bus",
+       "note": "From 21"
+      }
+     ]
+    },
+    "age": {
+     "title": "How old are you?",
+     "help": "Age decides how long a swapped licence lasts and which classes you can learn.",
+     "options": [
+      {
+       "id": "under21",
+       "label": "Under 21"
+      },
+      {
+       "id": "over21",
+       "label": "21 or older"
+      }
+     ]
+    }
+   },
+   "notes": {
+    "general": "These are the RTA amounts on our fee sheet. We confirm the current figure before you pay anything.",
+    "translation": "Your licence needs a legal translation into English or Arabic before the RTA will accept it. We can arrange this.",
+    "under21": "Drivers under 21 get a licence for one year at first.",
+    "over21": "Drivers aged 21 and over get a licence for two years at first.",
+    "school": "Lessons, the theory test and the road test are paid to the driving school on top of these amounts. Your first licence lasts two years.",
+    "age": "Check the minimum age for this class before you open the file."
+   }
+  }
+ },
+ "emirates-id.json": {
+  "calculator": {
+   "footer": "Government fees for the card itself, plus any late renewal fine. Our own fee is quoted on WhatsApp.",
+   "title": "Emirates ID Fee Calculator",
+   "badge": "Live Government Fees",
+   "consultText": "Lost or damaged card, or not sure what applies?",
+   "consultLink": "Ask us for free",
+   "resultLabel": "Your estimate",
+   "totalLabel": "Total government fees",
+   "whatsappButton": "Get service fee on WhatsApp",
+   "notIncludedTitle": "Not included in this estimate",
+   "peopleTitle": "How many cards?",
+   "peopleHelp": "The card fee is the same at any age. Add everyone in the family who needs a card.",
+   "peopleAdults": "Aged 15 or over",
+   "peopleChildren": "Under 15",
+   "notIncluded": [
+    "Our service fee and VAT",
+    "Replacement of a lost or damaged card",
+    "Urgent (Fawri) processing",
+    "Typing centre charges, delivery and translation",
+    "The residence visa, medical test and insurance"
+   ],
+   "questions": {
+    "holder": {
+     "title": "Which residence is the card for?",
+     "help": "The card fee follows the length of the visa it is linked to.",
+     "options": [
+      {
+       "id": "residence",
+       "label": "Employee, family or domestic worker",
+       "note": "2-year residence visa"
+      },
+      {
+       "id": "investor",
+       "label": "Investor or partner",
+       "note": "2-year residence visa"
+      },
+      {
+       "id": "retirement",
+       "label": "Retirement visa",
+       "note": "5-year residence"
+      },
+      {
+       "id": "golden",
+       "label": "Golden Visa",
+       "note": "10-year residence"
+      }
+     ]
+    },
+    "service": {
+     "title": "New card or renewal?",
+     "help": "A renewal costs the same as a first card for the same visa length.",
+     "options": [
+      {
+       "id": "new",
+       "label": "First card",
+       "note": "After the visa is stamped"
+      },
+      {
+       "id": "renew",
+       "label": "Renewal",
+       "note": "Renewed with the residence"
+      }
+     ]
+    },
+    "late": {
+     "title": "Has the card already expired?",
+     "help": "There is a 30-day grace period. After it, ICP charges AED 20 a day, capped at AED 1,000 per card.",
+     "options": [
+      {
+       "id": "ok",
+       "label": "Not expired, or within 30 days",
+       "note": "No fine"
+      },
+      {
+       "id": "d45",
+       "label": "31 to 45 days late",
+       "note": "Fine of up to AED 300"
+      },
+      {
+       "id": "d60",
+       "label": "46 to 60 days late",
+       "note": "Fine of up to AED 600"
+      },
+      {
+       "id": "d80",
+       "label": "More than 60 days late",
+       "note": "Fine of up to AED 1,000 (the cap)"
+      }
+     ]
+    }
+   },
+   "resultTitles": {
+    "residence": "Emirates ID, 2-year residence",
+    "investor": "Emirates ID, investor or partner",
+    "retirement": "Emirates ID, retirement visa",
+    "golden": "Emirates ID, Golden Visa"
+   },
+   "groupTitle": "ICP (per card)",
+   "lines": {
+    "card2": "Emirates ID, 2 years",
+    "card5": "Emirates ID, 5 years",
+    "card10": "Emirates ID, 10 years",
+    "fine": "Late renewal fine, up to"
+   },
+   "summary": {
+    "new": "First card",
+    "renew": "Renewal",
+    "cards": "{n} card(s)",
+    "late": "Expired: {label}"
+   },
+   "notes": {
+    "general": "Amounts are the ICP card fees from our current fee sheet. The fine is the most you would pay for the band you chose; we confirm the exact figure from your card's expiry date.",
+    "amer": "The Amer centre comparison only applies to 2-year residence cards."
+   }
+  }
+ },
+ "employment-visa.json": {
+  "calculator": {
+   "title": "Employee Visa Calculator",
+   "badge": "Live Government Fees",
+   "footer": "Free · No sign-up · Every government fee itemised",
+   "consultText": "Not sure which file you need?",
+   "consultLink": "Get a free consultation",
+   "resultLabel": "Your estimate",
+   "totalLabel": "Total government fees",
+   "whatsappButton": "Get service fee on WhatsApp",
+   "notIncludedTitle": "Not included in this estimate",
+   "peopleTitle": "",
+   "peopleHelp": "",
+   "notIncluded": [
+    "Our service fee and VAT",
+    "Refundable deposits or a bank guarantee",
+    "Health insurance for the employee",
+    "Degree attestation for skilled job titles"
+   ],
+   "questions": {
+    "service": {
+     "title": "What does your company need?",
+     "help": "Pick a service. A few quick questions follow, then each government fee line by line.",
+     "options": [
+      {
+       "id": "newVisa",
+       "label": "New employee visa",
+       "note": "Offer letter through to stamping"
+      },
+      {
+       "id": "renewal",
+       "label": "Visa renewal",
+       "note": "No entry permit or status change"
+      },
+      {
+       "id": "permit",
+       "label": "Work permit, visa holder",
+       "note": "Family or Golden Visa resident"
+      },
+      {
+       "id": "parttime",
+       "label": "Part-time or intern permit",
+       "note": "One permit per person"
+      },
+      {
+       "id": "cancel",
+       "label": "Visa cancellation",
+       "note": "Inside or outside the UAE"
+      }
+     ]
+    },
+    "education": {
+     "title": "What is the employee’s education?",
+     "help": "The offer letter fee follows the qualification on the file.",
+     "options": [
+      {
+       "id": "unskilled",
+       "label": "No degree",
+       "note": "Unskilled job title"
+      },
+      {
+       "id": "ug",
+       "label": "Bachelor’s or diploma",
+       "note": "Skilled"
+      },
+      {
+       "id": "pg",
+       "label": "Master’s degree",
+       "note": "Skilled"
+      },
+      {
+       "id": "phd",
+       "label": "Doctorate (PhD)",
+       "note": "Skilled"
+      }
+     ]
+    },
+    "category": {
+     "title": "Which MOHRE category is your company?",
+     "help": "It sets the labour fee. You will find it on your MOHRE establishment file.",
+     "options": [
+      {
+       "id": "cat1",
+       "label": "Category 1",
+       "note": "Lowest labour fee"
+      },
+      {
+       "id": "cat2",
+       "label": "Category 2",
+       "note": "Most small companies"
+      },
+      {
+       "id": "cat3",
+       "label": "Category 3",
+       "note": "Highest labour fee"
+      }
+     ]
+    },
+    "loc": {
+     "title": "Where is the employee now?",
+     "help": "Inside the UAE uses the inside entry permit and adds a change of status.",
+     "options": [
+      {
+       "id": "inside",
+       "label": "Inside the UAE",
+       "note": "Entry permit plus status change"
+      },
+      {
+       "id": "outside",
+       "label": "Outside the UAE",
+       "note": "Entry permit only"
+      }
+     ]
+    },
+    "renewCat": {
+     "title": "Which renewal tier applies?",
+     "help": "The renewal price list covers Category 2 and Category 3. For a Category 1 company, ask us for the figure.",
+     "options": [
+      {
+       "id": "cat2",
+       "label": "Category 2",
+       "note": "Standard tier"
+      },
+      {
+       "id": "cat3",
+       "label": "Category 3",
+       "note": "Highest tier"
+      }
+     ]
+    },
+    "skill": {
+     "title": "Is the employee skilled or unskilled?",
+     "help": "Skilled means a degree-level job title on the labour contract.",
+     "options": [
+      {
+       "id": "skilled",
+       "label": "Skilled",
+       "note": "Degree-level job title"
+      },
+      {
+       "id": "unskilled",
+       "label": "Unskilled",
+       "note": "No degree needed"
+      }
+     ]
+    },
+    "medical": {
+     "title": "Which medical test?",
+     "help": "VIP gives you the result sooner.",
+     "options": [
+      {
+       "id": "standard",
+       "label": "Standard",
+       "note": "Normal processing"
+      },
+      {
+       "id": "vip",
+       "label": "VIP",
+       "note": "Faster result"
+      }
+     ]
+    },
+    "salary": {
+     "title": "What is the monthly salary?",
+     "help": "It decides the ILOE insurance premium.",
+     "options": [
+      {
+       "id": "low",
+       "label": "AED 15,000 or less",
+       "note": "Lower ILOE premium"
+      },
+      {
+       "id": "high",
+       "label": "Over AED 15,000",
+       "note": "Higher ILOE premium"
+      }
+     ]
+    },
+    "holder": {
+     "title": "Which visa does the person hold?",
+     "help": "The permit and its fees are the same for both.",
+     "options": [
+      {
+       "id": "family",
+       "label": "Family visa",
+       "note": "Sponsored by a spouse or parent"
+      },
+      {
+       "id": "golden",
+       "label": "Golden Visa",
+       "note": "10-year residence"
+      }
+     ]
+    },
+    "where": {
+     "title": "Where is the person now?",
+     "help": "Immigration cancels the visa differently once someone has left.",
+     "options": [
+      {
+       "id": "inside",
+       "label": "Still in the UAE",
+       "note": "Inside cancellation"
+      },
+      {
+       "id": "outside",
+       "label": "Already left",
+       "note": "Outside cancellation"
+      }
+     ]
+    }
+   },
+   "resultTitles": {
+    "newVisa": "New employee visa",
+    "renewal": "Employee visa renewal",
+    "permit": "Work permit for a visa holder",
+    "parttime": "Part-time or intern permit",
+    "cancel": "Visa cancellation"
+   },
+   "groups": {
+    "labour": "Labour (MOHRE)",
+    "immigration": "Immigration and residence",
+    "health": "Medical, ID and insurance"
+   },
+   "lines": {
+    "offer": "Offer letter",
+    "labourInsurance": "Labour insurance",
+    "labourFee": "MOHRE labour fee",
+    "entryInside": "Entry permit, inside the UAE",
+    "entryOutside": "Entry permit, from abroad",
+    "changeStatus": "Change of status",
+    "medicalStandard": "Medical test, standard",
+    "medicalVip": "Medical test, VIP",
+    "emiratesId": "Emirates ID",
+    "tawjeeh": "Tawjeeh and submission",
+    "iloe": "ILOE insurance",
+    "stamping": "Residence visa stamping",
+    "renewalTyping": "Renewal typing",
+    "renewalPayment": "MOHRE renewal submission",
+    "workPermit": "MOHRE work permit",
+    "partTimePermit": "Part-time work permit",
+    "submission": "Submission",
+    "labourCancel": "Labour cancellation",
+    "cancelSubmission": "Labour submission",
+    "cancelInside": "Immigration cancellation, inside the UAE",
+    "cancelOutside": "Immigration cancellation, from abroad"
+   },
+   "summary": {
+    "education": "Education",
+    "category": "Company",
+    "medical": "Medical",
+    "salary": "Salary",
+    "skill": "Employee",
+    "holder": "Holds",
+    "inside": "Employee inside the UAE",
+    "outside": "Employee outside the UAE",
+    "whereInside": "Person still in the UAE",
+    "whereOutside": "Person has left the UAE"
+   },
+   "notes": {
+    "newVisa": "The entry permit gives the employee 60 days to arrive, or to change status if already here. The medical, Emirates ID and stamping then need finishing within 60 days.",
+    "renewal": "Begin the renewal ahead of the contract date; working on a lapsed permit is not allowed.",
+    "permit": "The person keeps their own residence visa. No entry permit, medical test or stamping is needed.",
+    "parttime": "Interns and staff who also study or work elsewhere each need their own part-time permit.",
+    "cancel": "Labour is cancelled first, then immigration. Agree the final settlement and passport handover before we file.",
+    "general": "Amounts are the Tasheel and Amer counter prices from the government fee sheet, with official receipts."
+   }
+  }
+ },
+ "family-golden-visa.json": {
+  "eligibility": {
+   "eyebrow": "Who can apply",
+   "heading": "Eligibility at a glance",
+   "items": [
+    "You hold, or are applying for, a UAE Golden Visa",
+    "Spouse and children of any age can be included",
+    "Domestic workers can also be sponsored"
+   ],
+   "note": "Rules can change. We confirm your eligibility before you pay anything."
+  }
+ },
+ "family-visa-renewal.json": {
+  "eligibility": {
+   "eyebrow": "Who can apply",
+   "heading": "Eligibility at a glance",
+   "items": [
+    "Your own residence visa is valid or being renewed at the same time",
+    "You still meet the salary and housing requirements",
+    "Each dependant has a passport valid for at least six months"
+   ],
+   "note": "Rules can change. We confirm your eligibility before you pay anything."
+  }
+ },
+ "family-visa.json": {
+  "calculator": {
+   "title": "Family Visa Calculator",
+   "badge": "Live Government Fees",
+   "footer": "Free · No sign-up · Estimated government fees, line by line",
+   "consultText": "Not sure which option fits?",
+   "consultLink": "Get a free consultation",
+   "consultMessage": "Hello FamilyVisaUAE, I would like a free consultation about a family visa.",
+   "routeTitle": "Your own visa (the sponsor)",
+   "routeHelp": "Your family’s fees depend on who sponsors your own visa.",
+   "routes": [
+    {
+     "id": "employment",
+     "label": "Employment visa",
+     "note": "Sponsored by your employer, 2 years"
+    },
+    {
+     "id": "freezone",
+     "label": "Partner or investor visa",
+     "note": "Business owner or investor, 2 years"
+    }
+   ]
+  },
+  "dubaiCalculator": {
+   "title": "Family Visa Calculator",
+   "badge": "Live Government Fees",
+   "questions": {
+    "relative": {
+     "title": "Who are you sponsoring?",
+     "help": "Choose the family member you are applying for.",
+     "options": [
+      {
+       "id": "spouse",
+       "label": "My spouse",
+       "note": "Husband or wife"
+      },
+      {
+       "id": "child",
+       "label": "My child",
+       "note": "Son or daughter"
+      },
+      {
+       "id": "parents",
+       "label": "My parents",
+       "note": "Mother and father"
+      },
+      {
+       "id": "newborn",
+       "label": "My newborn",
+       "note": "Born in the UAE"
+      }
+     ]
+    },
+    "sponsor": {
+     "title": "Your own visa (the sponsor)",
+     "help": "Your family’s fees depend on the visa you hold.",
+     "options": [
+      {
+       "id": "employee",
+       "label": "2-year employment visa",
+       "note": "Sponsored by your employer"
+      },
+      {
+       "id": "investor",
+       "label": "2-year investor or partner visa",
+       "note": "Business owner or property investor"
+      },
+      {
+       "id": "golden",
+       "label": "10-year Golden Visa",
+       "note": "You hold a Golden Visa"
+      },
+      {
+       "id": "retirement",
+       "label": "5-year retirement visa",
+       "note": "Property-based retirement visa"
+      }
+     ]
+    },
+    "newbornSponsor": {
+     "title": "The sponsoring parent’s visa",
+     "help": "Emirates ID and stamping fees depend on it.",
+     "options": [
+      {
+       "id": "employee",
+       "label": "2-year employment visa",
+       "note": "Standard employment visa"
+      },
+      {
+       "id": "investor",
+       "label": "2-year partner or investor visa",
+       "note": "Partner, investor or property owner"
+      },
+      {
+       "id": "golden",
+       "label": "10-year Golden Visa",
+       "note": "Golden Visa holder"
+      }
+     ]
+    },
+    "app": {
+     "title": "New visa or renewal?",
+     "help": "A renewal skips the entry permit, because the family member already has a residence file.",
+     "options": [
+      {
+       "id": "new",
+       "label": "New visa",
+       "note": "Their first residence visa"
+      },
+      {
+       "id": "renew",
+       "label": "Renewal",
+       "note": "Renewing an existing residence visa"
+      }
+     ]
+    },
+    "loc": {
+     "title": "Where is your family member now?",
+     "help": "Being inside the UAE adds a change-of-status step. Being outside uses the entry permit for arrivals.",
+     "options": [
+      {
+       "id": "inside",
+       "label": "Inside the UAE",
+       "note": "Currently in the country"
+      },
+      {
+       "id": "outside",
+       "label": "Outside the UAE",
+       "note": "Currently abroad"
+      }
+     ]
+    },
+    "hasFile": {
+     "title": "Do you already have a family file?",
+     "help": "A family file is opened only once. If you have sponsored family before, you already have one.",
+     "options": [
+      {
+       "id": "no",
+       "label": "No, open one",
+       "note": "A one-time opening fee applies"
+      },
+      {
+       "id": "yes",
+       "label": "Yes, I have one",
+       "note": "No opening fee"
+      }
+     ]
+    },
+    "medical": {
+     "title": "Medical fitness test",
+     "help": "Required for every applicant aged 18 and over.",
+     "options": [
+      {
+       "id": "normal",
+       "label": "Standard",
+       "note": "Report within 24 hours"
+      },
+      {
+       "id": "vip",
+       "label": "VIP",
+       "note": "Report within 30 minutes"
+      }
+     ]
+    },
+    "nbEnglish": {
+     "title": "Birth certificate language",
+     "help": "The Arabic certificate is required; the English one is optional.",
+     "options": [
+      {
+       "id": "no",
+       "label": "Arabic only",
+       "note": "The required Arabic certificate"
+      },
+      {
+       "id": "yes",
+       "label": "Arabic and English",
+       "note": "Adds the English certificate fee"
+      }
+     ]
+    }
+   },
+   "peopleTitle": "How many family members?",
+   "peopleHelp": "Adults are aged 18 or over and take the medical test. Children under 18 do not.",
+   "resultLabel": "Your estimate",
+   "totalLabel": "Total government fees",
+   "whatsappButton": "Get service fee on WhatsApp",
+   "notes": {
+    "general": "Government fees only. Our service fee, VAT, health insurance and any deposit are quoted separately.",
+    "investor": "Investor and partner sponsors also pay a refundable immigration deposit of AED {deposit} per family member.",
+    "parents": "Some emirates ask for a refundable deposit for each parent.",
+    "newborn": "The baby’s passport is not included. Fees and requirements depend on your nationality and consulate.",
+    "inside": "Inside the UAE, the change of status fee is added, so your family member does not need to leave the country.",
+    "familyFile": "The family file is opened only once. Family members you add later skip this fee.",
+    "medical": "Only applicants aged 18 and over take the medical test. Children do not.",
+    "renewal": "A renewal needs no entry permit, because your family member already has a residence file."
+   },
+   "footer": "Free · No sign-up · Every government fee itemised",
+   "consultText": "Not sure which option fits?",
+   "consultLink": "Get a free consultation",
+   "notIncludedTitle": "Not included in this estimate",
+   "notIncluded": [
+    "Health insurance",
+    "Our service fee and VAT",
+    "Attestation of certificates issued abroad",
+    "Refundable deposits, where they apply"
+   ],
+   "newbornNotIncluded": [
+    "The baby’s passport, which depends on nationality",
+    "Our service fee and VAT"
+   ]
+  }
+ },
+ "golden-visa.json": {
+  "calculator": {
+   "title": "Golden Visa Calculator",
+   "badge": "Live Government Fees",
+   "footer": "Free · No sign-up · Estimated government fees, line by line",
+   "consultText": "Not sure which route fits?",
+   "consultLink": "Get a free consultation",
+   "consultMessage": "Hello FamilyVisaUAE, I would like a free consultation about the Golden Visa.",
+   "routeTitle": "Which Golden Visa is this for?",
+   "routeHelp": "Choose the route your Golden Visa is based on. Talent and other routes are priced on WhatsApp.",
+   "routes": [
+    {
+     "id": "family",
+     "label": "Family of a Golden Visa holder",
+     "note": "Spouse, children or parents"
+    },
+    {
+     "id": "property",
+     "label": "Dubai property owner",
+     "note": "Property in Dubai worth AED 2M or more"
+    },
+    {
+     "id": "rak",
+     "label": "RAK property investor",
+     "note": "Property in Ras Al Khaimah"
+    },
+    {
+     "id": "abudhabi",
+     "label": "Abu Dhabi property investor",
+     "note": "Property in Abu Dhabi"
+    },
+    {
+     "id": "company",
+     "label": "Company owner",
+     "note": "AED 2M capital or share, Dubai fees"
+    },
+    {
+     "id": "salary",
+     "label": "Manager or specialist",
+     "note": "AED 30,000+ basic salary, Dubai fees"
+    },
+    {
+     "id": "deposit",
+     "label": "Fixed deposit",
+     "note": "AED 2M in a UAE bank, Dubai fees"
+    }
+   ]
+  },
+  "dubaiCalculator": {
+   "title": "Golden Visa Calculator",
+   "badge": "Live Government Fees",
+   "footer": "Free · No sign-up · Every government fee itemised",
+   "consultText": "Not sure which route fits?",
+   "consultLink": "Get a free consultation",
+   "resultLabel": "Your estimate",
+   "totalLabel": "Total government fees",
+   "whatsappButton": "Get service fee on WhatsApp",
+   "notIncludedTitle": "Not included in this estimate",
+   "notIncluded": [
+    "Health insurance",
+    "Our service fee and VAT",
+    "Attestation and translation of certificates or degrees",
+    "Property valuation or auditor letters, where needed"
+   ],
+   "peopleTitle": "Who is joining you?",
+   "peopleHelp": "Count your spouse, children and parents. Children have no age limit if they are unmarried.",
+   "familyPeopleTitle": "Who are you adding?",
+   "familyPeopleHelp": "Count the family members joining the Golden Visa holder.",
+   "questions": {
+    "route": {
+     "title": "What do you qualify with?",
+     "help": "Choose the route your Golden Visa is based on.",
+     "options": [
+      {
+       "id": "property",
+       "label": "Property owner",
+       "note": "Property worth AED 2M or more"
+      },
+      {
+       "id": "company",
+       "label": "Company owner",
+       "note": "AED 2M capital or share"
+      },
+      {
+       "id": "salary",
+       "label": "Manager or specialist",
+       "note": "AED 30,000+ basic salary"
+      },
+      {
+       "id": "deposit",
+       "label": "Fixed deposit",
+       "note": "AED 2M in a UAE bank"
+      },
+      {
+       "id": "family",
+       "label": "Family of a holder",
+       "note": "Join an existing Golden Visa"
+      }
+     ]
+    },
+    "family": {
+     "title": "Is your family joining you?",
+     "help": "Your spouse, children and parents can get the same 10-year visa on your file.",
+     "options": [
+      {
+       "id": "no",
+       "label": "Just me",
+       "note": "Main applicant only"
+      },
+      {
+       "id": "yes",
+       "label": "Add my family",
+       "note": "Spouse, children or parents"
+      }
+     ]
+    },
+    "hasFile": {
+     "title": "Does the holder already have a family file?",
+     "help": "A family file is opened only once. If family was added before, it already exists.",
+     "options": [
+      {
+       "id": "no",
+       "label": "No, open one",
+       "note": "A one-time opening fee applies"
+      },
+      {
+       "id": "yes",
+       "label": "Yes, there is one",
+       "note": "No opening fee"
+      }
+     ]
+    },
+    "medical": {
+     "title": "Medical fitness test",
+     "help": "Required for every applicant aged 18 and over. Children are exempt.",
+     "options": [
+      {
+       "id": "normal",
+       "label": "Standard",
+       "note": "Report within 24 hours"
+      },
+      {
+       "id": "vip",
+       "label": "VIP",
+       "note": "Same-day report"
+      }
+     ]
+    }
+   },
+   "notes": {
+    "general": "Government fees only. Our service fee, VAT, health insurance and any valuation or attestation are quoted separately.",
+    "property": "DLD places a hold on the property for the length of the visa. The hold is lifted if you sell.",
+    "familyFile": "The family file is opened only once. Family members added later skip this fee.",
+    "children": "Unmarried children can be sponsored at any age, and they do not need a medical test.",
+    "medical": "Only applicants aged 18 and over take the medical test."
+   }
+  }
+ },
+ "home.json": {
+  "calculator": {
+   "eyebrow": "Family visa cost calculator",
+   "headingBefore": "See Your Family Visa Cost ",
+   "headingHighlight": "Update Live",
+   "text": "Pick the sponsor’s visa and the emirate, then add each family member. The estimated government fees add up line by line, so there is nothing to guess.",
+   "points": [
+    "Spouse, children, parents or a newborn",
+    "Each government fee shown, from entry permit to Emirates ID",
+    "Send the breakdown to us on WhatsApp for a fixed quote"
+   ],
+   "note": "Amounts are estimated government fees from our current rate sheet. Insurance and our service fee are quoted separately on WhatsApp.",
+   "guideLink": "Read the full family visa guide",
+   "guideHref": "/services/family-visa"
+  }
+ },
+ "iloe-insurance.json": {
+  "calculator": {
+   "title": "ILOE Premium Calculator",
+   "badge": "Live Government Fees",
+   "footer": "Free · No sign-up · Premium, VAT and fines itemised",
+   "consultText": "Not sure which category you are in?",
+   "consultLink": "Ask us for free",
+   "resultLabel": "Your estimate",
+   "totalLabel": "Total government amount",
+   "whatsappButton": "Get help on WhatsApp",
+   "notIncludedTitle": "Not included in this estimate",
+   "notIncluded": [
+    "Our service fee and its VAT",
+    "Any charge made by the payment channel you use",
+    "Amounts already taken from your salary or end-of-service pay"
+   ],
+   "peopleTitle": "",
+   "peopleHelp": "",
+   "questions": {
+    "cat": {
+     "title": "What is your basic salary?",
+     "help": "Use the basic salary on your MOHRE contract, not your total package with allowances.",
+     "options": [
+      {
+       "id": "a",
+       "label": "Category A",
+       "note": "Basic pay up to AED 16,000"
+      },
+      {
+       "id": "b",
+       "label": "Category B",
+       "note": "Basic pay over AED 16,000"
+      }
+     ]
+    },
+    "period": {
+     "title": "How do you want to pay?",
+     "help": "The premium per month is the same on every plan. The plan only changes how often you pay.",
+     "options": [
+      {
+       "id": "1",
+       "label": "Monthly",
+       "note": "One payment each month"
+      },
+      {
+       "id": "3",
+       "label": "Quarterly",
+       "note": "One payment every three months"
+      },
+      {
+       "id": "6",
+       "label": "Half-yearly",
+       "note": "One payment every six months"
+      },
+      {
+       "id": "12",
+       "label": "Yearly",
+       "note": "One payment a year, the easiest to keep up"
+      }
+     ]
+    },
+    "years": {
+     "title": "How many years of cover?",
+     "help": "Pick the period you want to work out the premium for.",
+     "options": [
+      {
+       "id": "1",
+       "label": "1 year",
+       "note": "12 months of premiums"
+      },
+      {
+       "id": "2",
+       "label": "2 years",
+       "note": "24 months of premiums"
+      },
+      {
+       "id": "3",
+       "label": "3 years",
+       "note": "36 months of premiums"
+      }
+     ]
+    },
+    "fine": {
+     "title": "Do you owe a fine?",
+     "help": "Add any fine you already know about. If you are not sure, we can check it for you by Emirates ID.",
+     "options": [
+      {
+       "id": "none",
+       "label": "No fine",
+       "note": "Subscribed on time and paid up"
+      },
+      {
+       "id": "late",
+       "label": "Did not subscribe in time",
+       "note": "Non-subscription fine"
+      },
+      {
+       "id": "arrears",
+       "label": "Premiums unpaid over 3 months",
+       "note": "Arrears fine"
+      },
+      {
+       "id": "both",
+       "label": "Both fines",
+       "note": "Late subscription and unpaid premiums"
+      }
+     ]
+    }
+   },
+   "lines": {
+    "premium": "ILOE premium, Category {cat} ({months} months × {monthly})",
+    "vat": "VAT on the premium ({rate}%)",
+    "late": "Fine for not subscribing in time",
+    "arrears": "Fine for premiums unpaid over three months"
+   },
+   "groups": {
+    "premium": "Premium",
+    "fines": "Fines"
+   },
+   "summary": {
+    "cat": "Category {cat}",
+    "period": "Paying {period}",
+    "years": "Cover: {years}",
+    "instalment": "Each payment: {amount} including VAT"
+   },
+   "notes": {
+    "a": "Category A pays out up to AED 10,000 a month if you claim.",
+    "b": "Category B pays out up to AED 20,000 a month if you claim.",
+    "fines": "An unpaid fine may be recovered from your wages or final settlement, and it can hold up a new work permit or a residency renewal.",
+    "general": "Premiums and fines are set by the ILOE scheme. Amounts can change, so we confirm the figure before anything is paid."
+   }
+  }
+ },
+ "investor-partner-visa.json": {
+  "calculator": {
+   "footer": "Government fees for a Dubai mainland company. Free zone fees are quoted on request."
+  }
+ },
+ "investor-visa.json": {
+  "eligibility": {
+   "index": "Who can apply",
+   "heading": "Six things you need before you apply.",
+   "text": "You qualify through your company, so most of the checks are about the company file.",
+   "items": [
+    [
+     "A share in a UAE company",
+     "You are a shareholder or director of a company registered in the UAE."
+    ],
+    [
+     "An active trade licence",
+     "Issued by a free zone or a mainland licensing authority, and not expired."
+    ],
+    [
+     "Your name on the MOA",
+     "The memorandum of association lists you as a shareholder."
+    ],
+    [
+     "Share capital that meets the rules",
+     "Typically somewhere between AED 50K and AED 300K, depending on the emirate and the licensing authority. Many free zones accept declared capital."
+    ],
+    [
+     "A medical fitness test",
+     "A blood test and chest X-ray at an approved centre."
+    ],
+    [
+     "A clean visa record",
+     "No earlier UAE visa violations, fines or absconding cases."
+    ]
+   ],
+   "note": "Not sure your company file is in order? Send us your trade licence and MOA and we will check it for free.",
+   "button": "Check my company file",
+   "message": "Hello FamilyVisaUAE, could you check my company file for an investor visa?"
+  },
+  "calculator": {
+   "title": "Investor Visa Calculator",
+   "badge": "Live Government Fees",
+   "footer": "Free · No sign-up · Every government fee itemised",
+   "consultText": "Free zone company?",
+   "consultLink": "Get a free consultation",
+   "resultLabel": "Your estimate",
+   "totalLabel": "Total government fees",
+   "whatsappButton": "Get service fee on WhatsApp",
+   "notIncludedTitle": "Not included in this estimate",
+   "notIncluded": [
+    "Health insurance",
+    "Our service fee and VAT",
+    "Refundable immigration deposit for family members",
+    "Attestation of marriage or birth certificates"
+   ],
+   "peopleTitle": "Who is joining you?",
+   "peopleHelp": "Count your spouse, children and parents.",
+   "dependentPeopleTitle": "Who are you adding?",
+   "dependentPeopleHelp": "Count the family members joining the partner or investor.",
+   "questions": {
+    "visa": {
+     "title": "Who is the visa for?",
+     "help": "Fees are for a Dubai mainland company. Free zones set their own visa fees.",
+     "options": [
+      {
+       "id": "partner",
+       "label": "Me, as a partner",
+       "note": "Shareholder in a mainland company, 2 years"
+      },
+      {
+       "id": "family",
+       "label": "Family of a partner",
+       "note": "Spouse, children or parents of a holder"
+      }
+     ]
+    },
+    "card": {
+     "title": "Does your company have an establishment card?",
+     "help": "It is the company’s immigration file. A new company needs one before its first visa.",
+     "options": [
+      {
+       "id": "no",
+       "label": "No, new company",
+       "note": "The card is issued first"
+      },
+      {
+       "id": "yes",
+       "label": "Yes, it has one",
+       "note": "No card fee"
+      }
+     ]
+    },
+    "loc": {
+     "title": "Where is the applicant now?",
+     "help": "Inside the UAE adds a change of status, so nobody has to leave. From abroad, the entry permit is used to fly in.",
+     "options": [
+      {
+       "id": "inside",
+       "label": "Inside the UAE",
+       "note": "On a visit or another visa"
+      },
+      {
+       "id": "outside",
+       "label": "Outside the UAE",
+       "note": "Will enter on the entry permit"
+      }
+     ]
+    },
+    "family": {
+     "title": "Is your family joining you?",
+     "help": "Your spouse, children and parents can be added on your file.",
+     "options": [
+      {
+       "id": "no",
+       "label": "Just me",
+       "note": "Partner visa only"
+      },
+      {
+       "id": "yes",
+       "label": "Add my family",
+       "note": "Spouse, children or parents"
+      }
+     ]
+    },
+    "hasFile": {
+     "title": "Does the holder already have a family file?",
+     "help": "A family file is opened only once. If family was added before, it already exists.",
+     "options": [
+      {
+       "id": "no",
+       "label": "No, open one",
+       "note": "A one-time opening fee applies"
+      },
+      {
+       "id": "yes",
+       "label": "Yes, there is one",
+       "note": "No opening fee"
+      }
+     ]
+    },
+    "medical": {
+     "title": "Medical fitness test",
+     "help": "Required for every applicant aged 18 and over. Children are exempt.",
+     "options": [
+      {
+       "id": "normal",
+       "label": "Standard",
+       "note": "Report within 24 hours"
+      },
+      {
+       "id": "vip",
+       "label": "VIP",
+       "note": "Report within 30 minutes"
+      }
+     ]
+    }
+   },
+   "lines": {
+    "establishmentCard": "Establishment card",
+    "entryPermit": "Entry permit",
+    "entryInside": "Entry permit (inside the UAE)",
+    "entryOutside": "Entry permit (outside the UAE)",
+    "changeStatus": "Change of status",
+    "medicalStandard": "Medical test, standard",
+    "medicalVip": "Medical test, VIP",
+    "stamping": "Visa stamping",
+    "familyStamping": "Visa stamping (family)",
+    "emiratesId": "Emirates ID, 2 years",
+    "familyFile": "Family file opening"
+   },
+   "groups": {
+    "partner": "You (partner)",
+    "familyFile": "Family file",
+    "adult": "Adult family member (per person)",
+    "child": "Child (per person)"
+   },
+   "resultTitles": {
+    "partner": "Partner visa, Dubai mainland",
+    "family": "Family of a partner or investor"
+   },
+   "notes": {
+    "partner": "The visa runs for 2 years and is renewed while you keep your share in the company.",
+    "card": "The establishment card is issued once per company. Later visas on the same company skip this fee.",
+    "inside": "Inside the UAE, the change of status fee is added, so nobody needs to leave the country.",
+    "familyFile": "The family file is opened only once. Family members added later skip this fee.",
+    "deposit": "Partner and investor sponsors also pay a refundable immigration deposit of {deposit} per family member, not included above.",
+    "general": "Government fees only. Our service fee, VAT, health insurance and any attestation are quoted separately."
+   }
+  }
+ },
+ "maid-visa.json": {
+  "calculator": {
+   "title": "Maid Visa Calculator",
+   "badge": "Typical costs",
+   "footer": "Free · No sign-up · Every cost listed line by line",
+   "consultText": "Not sure which route suits you?",
+   "consultLink": "Get a free consultation",
+   "resultLabel": "Your estimate",
+   "totalLabel": "Estimated total",
+   "whatsappButton": "Get our service fee on WhatsApp",
+   "notIncludedTitle": "Not included in this estimate",
+   "notIncluded": [
+    "Our service fee and VAT",
+    "Recruitment agency fees, if you hire through one",
+    "The worker’s flight to the UAE",
+    "Salary, annual leave and the ticket home at the end of service"
+   ],
+   "peopleTitle": "How many workers?",
+   "peopleHelp": "Not used on this calculator.",
+   "directSuffix": "with deposit",
+   "questions": {
+    "route": {
+     "title": "How will you sponsor?",
+     "help": "There are two ways to bring a domestic worker on a two-year visa.",
+     "options": [
+      {
+       "id": "tadbeer",
+       "label": "Tadbeer centre",
+       "note": "One package price"
+      },
+      {
+       "id": "direct",
+       "label": "Sponsor directly",
+       "note": "On your own file"
+      }
+     ]
+    },
+    "loc": {
+     "title": "Where is the worker now?",
+     "help": "Inside the UAE, the visit visa is changed to a residence visa without leaving the country.",
+     "options": [
+      {
+       "id": "inside",
+       "label": "Inside the UAE",
+       "note": "On a visit or tourist visa"
+      },
+      {
+       "id": "outside",
+       "label": "Outside the UAE",
+       "note": "Arriving on an entry permit"
+      }
+     ]
+    },
+    "medical": {
+     "title": "Medical fitness test",
+     "help": "Every domestic worker takes a blood test and chest X-ray at a DHA centre.",
+     "options": [
+      {
+       "id": "normal",
+       "label": "Standard",
+       "note": "Report within 24 hours"
+      },
+      {
+       "id": "vip",
+       "label": "VIP",
+       "note": "Report within 30 minutes"
+      }
+     ]
+    }
+   },
+   "groups": {
+    "tadbeer": "Tadbeer centre package",
+    "direct": "Domestic worker, 2-year visa",
+    "deposit": "Refundable deposit"
+   },
+   "lines": {
+    "tadbeerPackage": "Package price, 2 years (typical from)",
+    "directSponsorship": "Permit, visa, Emirates ID and MOHRE contract (typical from)",
+    "medicalStandard": "Medical test, standard",
+    "medicalVip": "Medical test, VIP",
+    "insurance": "Health insurance, basic plan, 2 years",
+    "deposit": "Security deposit (refundable)"
+   },
+   "resultTitles": {
+    "tadbeer": "Maid visa through a Tadbeer centre",
+    "direct": "Maid visa, direct sponsorship"
+   },
+   "summary": {
+    "route": "Route",
+    "inside": "Worker inside the UAE",
+    "outside": "Worker outside the UAE",
+    "medical": "Medical"
+   },
+   "notes": {
+    "general": "Typical figures for budgeting. The final amounts are confirmed when your application is filed.",
+    "tadbeer": "This is the centre’s own package price, not a government fee. For two years, centres usually quote {maidTadbeerPackage} to {maidTadbeerPackageTop}, and that covers the permit, medical test, Emirates ID and basic insurance.",
+    "direct": "Direct sponsorship usually comes to {maidDirectSponsorship} to {maidDirectSponsorshipTop} before the deposit. The starting figure is used here.",
+    "deposit": "The deposit is refundable. It is not a fee.",
+    "insurance": "Health insurance has been compulsory for domestic workers since January 2025. A basic plan starts at about {maidInsuranceYear} a year.",
+    "inside": "Inside the UAE, the worker’s visit visa is changed to a residence visa, so there is no need to leave the country.",
+    "outside": "From abroad, the worker enters on the entry permit and completes the medical test and Emirates ID after arrival."
+   }
+  }
+ },
+ "medical-fitness-test.json": {
+  "calculator": {
+   "title": "Medical Test Fee Calculator",
+   "badge": "Live Government Fees",
+   "footer": "Free · No sign-up · Centre fees per person",
+   "consultText": "Not sure which test applies?",
+   "consultLink": "Get a free consultation",
+   "resultLabel": "Your estimate",
+   "resultTitle": "Visa medical fitness test",
+   "totalLabel": "Total test fees",
+   "whatsappButton": "Book these tests on WhatsApp",
+   "notIncludedTitle": "Not included in this estimate",
+   "notIncluded": [
+    "Extra tests or specialist referrals a doctor may order",
+    "Treatment and retest fees if a result needs follow-up",
+    "Residence visa, Emirates ID and insurance fees",
+    "Our service fee and VAT"
+   ],
+   "peopleTitle": "Who is being tested?",
+   "peopleHelp": "Count everyone aged 18 or over. Children under 18 usually do not need the test.",
+   "peopleAdults": "18 or over, test needed",
+   "peopleChildren": "Under 18, usually exempt",
+   "adultGroup": "Adult (per person)",
+   "childGroup": "Child under 18 (per person)",
+   "childLine": "Usually no test needed",
+   "lineStandard": "Medical fitness test, standard",
+   "lineVip": "Medical fitness test, VIP",
+   "summarySpeed": "Service: {speed}",
+   "summaryChannel": "Booked: {channel}",
+   "summaryPeople": "People: {people}",
+   "questions": {
+    "speed": {
+     "title": "How fast do you need the result?",
+     "help": "Both levels cover the same blood test and chest X-ray. VIP buys a quicker slot and result.",
+     "options": [
+      {
+       "id": "standard",
+       "label": "Standard",
+       "note": "Result normally within 24 to 48 hours"
+      },
+      {
+       "id": "vip",
+       "label": "VIP",
+       "note": "Same day, sometimes in 30 minutes"
+      }
+     ]
+    },
+    "channel": {
+     "title": "Where will the test be booked?",
+     "help": "Amer and typing centres add their own charge to the centre fee.",
+     "options": [
+      {
+       "id": "online",
+       "label": "Online or at the centre",
+       "note": "The lower rate"
+      },
+      {
+       "id": "amer",
+       "label": "Through an Amer centre",
+       "note": "Includes the Amer charge"
+      }
+     ]
+    }
+   },
+   "notes": {
+    "children": "Children under 18 are usually exempt. Some emirates and visa types differ, so we check before booking.",
+    "dubai": "Amounts are the Dubai (DHA) rates on our fee sheet. Abu Dhabi and the Northern Emirates can differ slightly.",
+    "validity": "A result stays usable for about 2 months. Finish the visa within that time or the test may need to be repeated.",
+    "general": "Government and centre fees only. We confirm the exact amount before you pay anything."
+   }
+  }
+ },
+ "muslim-wills.json": {
+  "eligibility": {
+   "index": "Who can register",
+   "heading": "Who is eligible to register",
+   "text": "The rules on who can register are short and open to expats wherever they live.",
+   "checks": [
+    {
+     "title": "A Muslim expat",
+     "text": "The person making the will is a Muslim expat."
+    },
+    {
+     "title": "Aged 18 or over",
+     "text": "You must be at least 18 years old."
+    },
+    {
+     "title": "Owns assets in the UAE",
+     "text": "You hold assets somewhere in the UAE."
+    }
+   ],
+   "notNeededTitle": "Not required",
+   "notNeeded": [
+    "UAE residence",
+    "A valid Emirates ID"
+   ],
+   "button": "Check if I can register",
+   "message": "Hello FamilyVisaUAE, can you confirm whether I am able to register a Muslim will in the UAE?"
+  }
+ },
+ "newborn-visa.json": {
+  "calculator": {
+   "title": "Newborn Visa Calculator",
+   "badge": "Live Government Fees",
+   "footer": "Free · No sign-up · Estimated government fees, line by line",
+   "consultText": "Not sure which option fits?",
+   "consultLink": "Get a free consultation",
+   "consultMessage": "Hello FamilyVisaUAE, I would like a free consultation about my newborn’s visa.",
+   "routeTitle": "The sponsoring parent’s visa",
+   "routeHelp": "It sets the Emirates ID and residence fees for your baby.",
+   "routes": [
+    {
+     "id": "employee",
+     "label": "Employment visa",
+     "note": "2 years, from an employer"
+    },
+    {
+     "id": "investor",
+     "label": "Partner or investor visa",
+     "note": "2 years, a deposit may apply"
+    },
+    {
+     "id": "golden",
+     "label": "Golden Visa",
+     "note": "10 years"
+    }
+   ]
+  },
+  "dubaiCalculator": {
+   "title": "Newborn Visa Calculator",
+   "badge": "Live Government Fees",
+   "footer": "Free · No sign-up · Every government fee itemised",
+   "consultText": "Not sure which option fits?",
+   "consultLink": "Get a free consultation",
+   "resultLabel": "Your estimate",
+   "resultTitle": "Newborn visa",
+   "totalLabel": "Total government fees",
+   "whatsappButton": "Get service fee on WhatsApp",
+   "notIncludedTitle": "Not included in this estimate",
+   "notIncluded": [
+    "The baby’s passport, set by your embassy",
+    "Health insurance for the baby",
+    "Marriage certificate attestation",
+    "Our service fee and VAT"
+   ],
+   "peopleTitle": "Your baby",
+   "peopleHelp": "One newborn per estimate.",
+   "summaryArabic": "Birth certificate: Arabic only",
+   "summaryEnglish": "Birth certificate: Arabic and English",
+   "questions": {
+    "sponsor": {
+     "title": "The sponsoring parent’s visa",
+     "help": "Its type sets what you pay for the Emirates ID and stamping.",
+     "options": [
+      {
+       "id": "employee",
+       "label": "Employment visa",
+       "note": "2 years, from an employer"
+      },
+      {
+       "id": "investor",
+       "label": "Partner or investor visa",
+       "note": "2 years, business or property"
+      },
+      {
+       "id": "golden",
+       "label": "Golden Visa",
+       "note": "10 years, any route"
+      }
+     ]
+    },
+    "nbEnglish": {
+     "title": "Birth certificate: Arabic only, or English too?",
+     "help": "The Arabic certificate is required. The English one is optional and has its own fee.",
+     "options": [
+      {
+       "id": "no",
+       "label": "Arabic only",
+       "note": "The required certificate"
+      },
+      {
+       "id": "yes",
+       "label": "Arabic and English",
+       "note": "Adds the English certificate fee"
+      }
+     ]
+    }
+   },
+   "notes": {
+    "general": "Government fees only. Our service fee and VAT are quoted separately.",
+    "passport": "The baby’s passport is not included. Its fee and timing depend on your embassy.",
+    "deadline": "Apply within 120 days of the birth to avoid daily fines.",
+    "golden": "With a Golden Visa sponsor, the baby’s residence and Emirates ID follow the 10-year visa."
+   }
+  }
+ },
+ "parent-visa.json": {
+  "eligibility": {
+   "eyebrow": "Who can apply",
+   "heading": "Eligibility at a glance",
+   "items": [
+    "Your salary is at least AED 10,000 a month",
+    "You rent or own a home with at least two bedrooms",
+    "You can show the parent is your mother or father, with your attested birth certificate",
+    "Each parent has UAE health insurance"
+   ],
+   "note": "Rules can change. We confirm your eligibility before you pay anything."
+  }
+ },
+ "property-revaluation.json": {
+  "calculator": {
+   "footer": "Dubai Land Department fees only. Our own service charge is quoted separately, in writing.",
+   "title": "DLD Valuation Fee Calculator",
+   "badge": "Live Government Fees",
+   "consultText": "Not sure which valuation your property needs?",
+   "consultLink": "Ask us for free",
+   "resultLabel": "Your estimate",
+   "totalLabel": "Total DLD fees",
+   "whatsappButton": "Get service fee on WhatsApp",
+   "notIncludedTitle": "Not included in this estimate",
+   "peopleTitle": "",
+   "peopleHelp": "",
+   "notIncluded": [
+    "Our service charge, quoted in writing first",
+    "Extra DLD charges for very large or unusual properties",
+    "Transfer fees for a sale (other than the Hiba gift fee shown)",
+    "The visa, Emirates ID or medical fees that follow"
+   ],
+   "questions": {
+    "type": {
+     "title": "What kind of property is it?",
+     "help": "The DLD valuation fee depends on the type of property. Commercial units and land start at the amount shown.",
+     "options": [
+      {
+       "id": "residential",
+       "label": "Apartment or villa",
+       "note": "Residential unit"
+      },
+      {
+       "id": "commercial",
+       "label": "Commercial unit",
+       "note": "Office, shop or warehouse"
+      },
+      {
+       "id": "land",
+       "label": "Land or plot",
+       "note": "A land parcel in Dubai"
+      }
+     ]
+    },
+    "purpose": {
+     "title": "What is the valuation for?",
+     "help": "The fee is the same, but the purpose changes how we prepare the case.",
+     "options": [
+      {
+       "id": "visa",
+       "label": "Golden or Retirement Visa",
+       "note": "Proving the value threshold"
+      },
+      {
+       "id": "gift",
+       "label": "Gift to family (Hiba)",
+       "note": "Adds the 0.125% gift fee"
+      },
+      {
+       "id": "mortgage",
+       "label": "Mortgage or refinance",
+       "note": "Equity release or new terms"
+      },
+      {
+       "id": "estate",
+       "label": "Inheritance or court",
+       "note": "Estate planning or a dispute"
+      },
+      {
+       "id": "tax",
+       "label": "Corporate tax or audit",
+       "note": "Asset reporting"
+      },
+      {
+       "id": "transfer",
+       "label": "Sale or transfer",
+       "note": "Minimum value for the transfer fee"
+      }
+     ]
+    },
+    "count": {
+     "title": "How many properties?",
+     "help": "Several properties can be valued together, for example to reach a Golden Visa threshold. Each one carries its own DLD fee.",
+     "options": [
+      {
+       "id": "1",
+       "label": "One property",
+       "note": "A single certificate"
+      },
+      {
+       "id": "2",
+       "label": "Two properties",
+       "note": "Combined portfolio"
+      },
+      {
+       "id": "3",
+       "label": "Three properties",
+       "note": "Combined portfolio"
+      },
+      {
+       "id": "4",
+       "label": "Four properties",
+       "note": "Combined portfolio"
+      }
+     ]
+    },
+    "value": {
+     "title": "Roughly what is it worth today?",
+     "help": "The Hiba gift fee is 0.125% of the value the DLD certifies. Pick the nearest figure for a rough idea.",
+     "options": [
+      {
+       "id": "1000000",
+       "label": "About AED 1 million",
+       "note": ""
+      },
+      {
+       "id": "2000000",
+       "label": "About AED 2 million",
+       "note": ""
+      },
+      {
+       "id": "3000000",
+       "label": "About AED 3 million",
+       "note": ""
+      },
+      {
+       "id": "5000000",
+       "label": "About AED 5 million",
+       "note": ""
+      },
+      {
+       "id": "10000000",
+       "label": "About AED 10 million",
+       "note": ""
+      }
+     ]
+    }
+   },
+   "resultTitles": {
+    "residential": "DLD valuation, residential",
+    "commercial": "DLD valuation, commercial",
+    "land": "DLD valuation, land"
+   },
+   "groupTitle": "Dubai Land Department (per property)",
+   "giftGroupTitle": "Hiba gift transfer",
+   "lines": {
+    "residential": "Valuation fee, residential",
+    "commercial": "Valuation fee, commercial (from)",
+    "land": "Valuation fee, land (from)",
+    "knowledge": "Knowledge and innovation fees",
+    "gift": "Gift fee, 0.125% of {value}"
+   },
+   "summary": {
+    "properties": "Properties valued: {n}",
+    "purpose": "For: {label}"
+   },
+   "notes": {
+    "general": "DLD fees as published for 2026. The final amount depends on the property's type and size and is confirmed on the DLD system before you pay.",
+    "from": "Commercial and land valuations start at this amount; larger units cost more.",
+    "gift": "The gift fee is worked out on the certified value, so the real figure follows the certificate."
+   }
+  }
+ },
+ "property-visa.json": {
+  "calculator": {
+   "title": "Property Visa Calculator",
+   "badge": "Live Government Fees",
+   "footer": "Free · No sign-up · Every government fee itemised",
+   "consultText": "Not sure which visa fits?",
+   "consultLink": "Get a free consultation",
+   "resultLabel": "Your estimate",
+   "totalLabel": "Total government fees",
+   "whatsappButton": "Get service fee on WhatsApp",
+   "notIncludedTitle": "Not included in this estimate",
+   "notIncluded": [
+    "Health insurance",
+    "Our service fee and VAT",
+    "Attestation of marriage or birth certificates",
+    "A new DLD valuation, if your title deed price is out of date"
+   ],
+   "peopleTitle": "Who is joining you?",
+   "peopleHelp": "Count your spouse, children and parents.",
+   "dependentPeopleTitle": "Who are you adding?",
+   "dependentPeopleHelp": "Count the family members joining the property visa holder.",
+   "questions": {
+    "visa": {
+     "title": "Which property visa?",
+     "help": "It depends on your property’s value and your age.",
+     "options": [
+      {
+       "id": "golden",
+       "label": "10-year Golden Visa",
+       "note": "Property worth AED 2M or more"
+      },
+      {
+       "id": "retirement",
+       "label": "5-year Retirement Visa",
+       "note": "AED 1M+ property, age 55+"
+      },
+      {
+       "id": "investor",
+       "label": "2-year Investor Visa",
+       "note": "Under AED 2M, no minimum"
+      },
+      {
+       "id": "dependent",
+       "label": "Family of a holder",
+       "note": "Join an existing property visa"
+      }
+     ]
+    },
+    "holder": {
+     "title": "Which visa does the holder have?",
+     "help": "Family members get the same visa type as the property owner.",
+     "options": [
+      {
+       "id": "golden",
+       "label": "10-year Golden Visa",
+       "note": "Property Golden Visa holder"
+      },
+      {
+       "id": "retirement",
+       "label": "5-year Retirement Visa",
+       "note": "Retirement Visa holder"
+      },
+      {
+       "id": "investor",
+       "label": "2-year Investor Visa",
+       "note": "Property investor visa holder"
+      }
+     ]
+    },
+    "loc": {
+     "title": "Where are you now?",
+     "help": "Inside the UAE adds a change of status. From abroad, the entry permit is used instead.",
+     "options": [
+      {
+       "id": "inside",
+       "label": "Inside the UAE",
+       "note": "Currently in the country"
+      },
+      {
+       "id": "outside",
+       "label": "Outside the UAE",
+       "note": "Currently abroad"
+      }
+     ]
+    },
+    "family": {
+     "title": "Is your family joining you?",
+     "help": "Your spouse and children can get the same visa on your file.",
+     "options": [
+      {
+       "id": "no",
+       "label": "Just me",
+       "note": "Property owner only"
+      },
+      {
+       "id": "yes",
+       "label": "Add my family",
+       "note": "Spouse, children or parents"
+      }
+     ]
+    },
+    "hasFile": {
+     "title": "Does the holder already have a family file?",
+     "help": "A family file is opened only once. If family was added before, it already exists.",
+     "options": [
+      {
+       "id": "no",
+       "label": "No, open one",
+       "note": "A one-time opening fee applies"
+      },
+      {
+       "id": "yes",
+       "label": "Yes, there is one",
+       "note": "No opening fee"
+      }
+     ]
+    },
+    "medical": {
+     "title": "Medical fitness test",
+     "help": "Required for every applicant aged 18 and over. Children are exempt.",
+     "options": [
+      {
+       "id": "normal",
+       "label": "Standard",
+       "note": "Report within 24 hours"
+      },
+      {
+       "id": "vip",
+       "label": "VIP",
+       "note": "Report within 30 minutes"
+      }
+     ]
+    }
+   },
+   "notes": {
+    "general": "Government fees only. Our service fee, VAT, health insurance and any attestation are quoted separately.",
+    "golden": "DLD blocks the property for the length of the visa. You can renew for as long as you keep it.",
+    "retirement": "You must be 55 or over. The visa renews every 5 years while you keep the property.",
+    "investor": "A police clearance certificate is needed on this route. The visa renews every 2 years while you own the property.",
+    "inside": "Inside the UAE, the change of status fee is added, so nobody needs to leave the country.",
+    "familyFile": "The family file is opened only once. Family members added later skip this fee."
+   }
+  }
+ },
+ "rak-golden-visa.json": {
+  "calculator": {
+   "title": "RAK Golden Visa Calculator",
+   "badge": "Live Government Fees",
+   "footer": "Estimated government fees. Insurance and our service fees are quoted on WhatsApp.",
+   "consultText": "Not sure your property qualifies?",
+   "consultLink": "Get a free check",
+   "consultMessage": "Hello FamilyVisaUAE, I would like a free check of my Ras Al Khaimah property for the Golden Visa.",
+   "routeTitle": "Who is applying?",
+   "routeHelp": "The property investor, or a family member joining a Golden Visa holder.",
+   "routes": [
+    {
+     "id": "principal",
+     "label": "Property investor",
+     "note": "Main applicant, property in Ras Al Khaimah"
+    },
+    {
+     "id": "family",
+     "label": "Family member",
+     "note": "Joining a Golden Visa holder"
+    }
+   ]
+  }
+ },
+ "residency-calculator.json": {
+  "categories": {
+   "family_golden": "Family Golden Visa",
+   "newborn_golden": "Newborn Golden Visa",
+   "family_employment": "Family Visa, Employment Sponsor",
+   "newborn_employment": "Newborn Visa, Employment Sponsor",
+   "family_freezone_investor": "Family Visa, Partner / Investor Sponsor",
+   "newborn_freezone_investor": "Newborn Visa, Partner / Investor Sponsor",
+   "rak_property_golden": "RAK Golden Visa, Property Investor",
+   "ad_property_golden": "Abu Dhabi Golden Visa, Property Investor"
+  },
+  "emirates": {
+   "abu_dhabi": "Abu Dhabi",
+   "dubai": "Dubai",
+   "sharjah": "Sharjah",
+   "ajman": "Ajman",
+   "umm_al_quwain": "Umm Al Quwain",
+   "ras_al_khaimah": "Ras Al Khaimah",
+   "fujairah": "Fujairah"
+  },
+  "steps": {
+   "stepOf": "Step {n} of {total}",
+   "back": "Back",
+   "live": "Live",
+   "changeAnswer": "Change this answer",
+   "from": "from",
+   "quoteTag": "WhatsApp quote",
+   "newbornTag": "Newborn",
+   "peopleCount": "{n} applying",
+   "oneApplicant": "1 applying"
+  },
+  "questions": {
+   "emirate": {
+    "title": "Which emirate is the visa for?",
+    "help": "Pick the emirate where the residence visa will be issued.",
+    "dubaiNote": "Quoted on WhatsApp",
+    "dubaiFromNote": "From {amount}"
+   },
+   "app": {
+    "title": "New visa or renewal?",
+    "help": "A renewal has no entry permit or change of status.",
+    "newLabel": "New visa",
+    "newNote": "First residence visa on this route",
+    "renewLabel": "Renewal",
+    "renewNote": "Renewing a dependant’s existing visa",
+    "principalRenewNote": "Main applicant renewals are quoted on WhatsApp"
+   },
+   "file": {
+    "title": "Does the sponsor’s file need to be opened?",
+    "help": "The sponsor file is opened once per sponsor, not for each family member.",
+    "existsLabel": "Already open",
+    "existsNote": "No opening fee",
+    "requiredLabel": "Needs opening",
+    "requiredNote": "{amount}, charged once"
+   },
+   "fileNewborn": {
+    "title": "Does the parent already have a family file?",
+    "help": "No file opening fee was set for newborn applications. If there is no file yet, we check it with you first.",
+    "existsLabel": "Yes, there is one",
+    "existsNote": "Nothing to add",
+    "requiredLabel": "No, or not sure",
+    "requiredNote": "We review it with you"
+   },
+   "deposit": {
+    "title": "Does a new deposit have to be paid?",
+    "help": "Partner and investor sponsors can be asked for a deposit for each dependant. It is shown on its own line, apart from the fees.",
+    "yesLabel": "Yes, a new deposit",
+    "yesNote": "{amount} per dependant",
+    "noLabel": "No",
+    "noNote": "Already paid, or not asked for"
+   },
+   "depositRenewal": {
+    "title": "Has a fresh deposit been asked for?",
+    "help": "A deposit already paid is not collected again on renewal. Only choose yes if a new one has been requested.",
+    "yesLabel": "Yes, a new one was requested",
+    "yesNote": "{amount} per dependant",
+    "noLabel": "No",
+    "noNote": "The existing deposit stays in place"
+   }
+  },
+  "people": {
+   "title": "Who is applying?",
+   "help": "Add a card for each family member. Ages are worked out on the application date.",
+   "principalTitle": "About you",
+   "principalHelp": "Your age on the application date sets the medical test.",
+   "newbornTitle": "Your baby",
+   "newbornHelp": "Add a card for each baby, for example twins.",
+   "applicant": "Family member {n}",
+   "principal": "Main applicant",
+   "baby": "Baby {n}",
+   "dob": "Date of birth",
+   "orAge": "or age",
+   "agePlaceholder": "Age",
+   "ageIs": "Age on the application date: {age}",
+   "where": "Where are they now?",
+   "whereSelf": "Where are you now?",
+   "inside": "Inside the UAE",
+   "outside": "Outside the UAE",
+   "born": "Where was the baby born?",
+   "bornInside": "In the UAE",
+   "bornOutside": "Outside the UAE",
+   "attestation": "Birth certificate MOFA attestation ({amount})",
+   "attestationNeeded": "Include it",
+   "attestationDone": "Already done or not required",
+   "medical": "Medical test",
+   "medicalNormal": "Normal",
+   "medicalVip": "VIP",
+   "medicalUnder18": "Under 18: no medical fee",
+   "medicalNeedsAge": "Enter the age first",
+   "add": "Add another family member",
+   "addBaby": "Add another baby",
+   "remove": "Remove",
+   "appDate": "Application date",
+   "appDateHelp": "Ages are counted on this date, in UAE time.",
+   "continue": "See the estimate",
+   "missing": {
+    "age": "Add a date of birth or an age for {who}.",
+    "location": "Choose where {who} is now.",
+    "medical": "Choose the medical test for {who}.",
+    "application_date": "Add the application date.",
+    "no_applicants": "Add at least one person.",
+    "principal_count": "This route is for the main applicant only."
+   }
+  },
+  "lines": {
+   "entry_permit": "Entry permit",
+   "change_status": "Change of status",
+   "medical_normal": "Medical test, normal",
+   "medical_vip": "Medical test, VIP",
+   "emirates_id": "Emirates ID",
+   "issue_residence": "Residence visa issue",
+   "birth_attestation": "Birth certificate MOFA attestation",
+   "property_valuation": "Property valuation, online through UAE PASS",
+   "sponsor_file": "Sponsor file opening",
+   "dependent_deposit": "Dependant deposit"
+  },
+  "bands": {
+   "newborn": "newborn",
+   "under_18": "under 18",
+   "18_plus": "18 or over"
+  },
+  "result": {
+   "label": "Your estimate",
+   "years": "{years}-year visa",
+   "newApp": "New visa",
+   "renewal": "Renewal",
+   "age": "age {age}",
+   "inside": "inside the UAE",
+   "outside": "outside the UAE",
+   "subtotal": "Subtotal",
+   "sponsorTitle": "Sponsor, once",
+   "government": "Government fee estimate",
+   "depositTitle": "Paid separately",
+   "depositLine": "Dependant deposit, {n} × {amount}",
+   "known": "Known amount before quotes",
+   "pendingTitle": "Still to be quoted",
+   "insurance": "Mandatory insurance",
+   "insuranceValue": "Quote required",
+   "service": "Our service fees",
+   "serviceValue": "Ask on WhatsApp",
+   "wording": [
+    "Estimated government fees only.",
+    "Insurance is mandatory and must be provided or arranged before the residence visa is issued.",
+    "Insurance premiums and our service fees are quoted separately. Message us on WhatsApp for your own quotation.",
+    "A separate dependant deposit may apply where shown."
+   ],
+   "source": "Rates as of {date}. No VAT, typing, courier or other charges have been added.",
+   "whatsappButton": "Get Full Quote on WhatsApp",
+   "copy": "Copy",
+   "copied": "Copied",
+   "edit": "Edit",
+   "restart": "Start over"
+  },
+  "notes": {
+   "renewal": "A renewal has no entry permit or change of status. The ID, residence visa and any medical test are counted again.",
+   "newborn_renewal_routed": "A newborn’s renewal is priced as the matching family visa, using the child’s current age. The birth certificate is not attested again.",
+   "newborn_file_review": "No family file fee was set for newborn applications, so none is added. We check the file with you before you pay anything.",
+   "newborn_biometrics": "Babies and children under 15 do not give Emirates ID fingerprints.",
+   "renewal_deposit": "You said a fresh deposit was requested. A deposit already paid is never added again automatically.",
+   "deposit_refund": "The deposit is held separately from the fees. Ask us about its release conditions before paying.",
+   "principal_eligibility": "This shows the costs only. We check that the property qualifies before you apply.",
+   "valuation": "The Abu Dhabi property valuation is included for a new application."
+  },
+  "quotes": {
+   "dubai": {
+    "title": "Dubai pricing is quoted on WhatsApp",
+    "text": "Our calculator covers the other emirates. Send us your details and we will price the Dubai application for you."
+   },
+   "emirate_scope": {
+    "title": "This route is for another emirate",
+    "text": "This Golden Visa route is limited to its own emirate. Message us and we will tell you which route fits your property."
+   },
+   "principal_renewal": {
+    "title": "Main applicant renewals are quoted on WhatsApp",
+    "text": "Renewal fees for the main property investor were not set in our calculator. We will price your renewal by hand."
+   },
+   "newborn_outside": {
+    "title": "Babies born outside the UAE need a quote",
+    "text": "The newborn rates apply to births in the UAE. A baby born abroad usually follows the family visa route, so we price it for you."
+   },
+   "unknown_category": {
+    "title": "This route is quoted on WhatsApp",
+    "text": "We do not show a calculated price for this route. Send us your details and we will come back with the full cost."
+   },
+   "missing_rate": {
+    "title": "This price needs checking",
+    "text": "One of the fees for this route is not on our rate sheet yet. Message us and we will confirm it."
+   },
+   "button": "Ask on WhatsApp"
+  },
+  "whatsapp": {
+   "intro": "Hello FamilyVisaUAE, I would like a full quote. My details from the calculator:",
+   "emirate": "Emirate",
+   "category": "Category",
+   "application": "New or renewal",
+   "people": "Family size",
+   "applicant": "Applicant {n}",
+   "medical": "medical {choice}",
+   "noMedical": "no medical",
+   "attestation": "MOFA attestation {choice}",
+   "attestationYes": "included",
+   "attestationNo": "already done or not required",
+   "sponsorFile": "Sponsor file",
+   "fileRequired": "needs opening",
+   "fileExists": "already open",
+   "fileReview": "no family file yet, please review",
+   "deposit": "Deposit",
+   "depositYes": "new deposit required, {amount}",
+   "depositNo": "not required now",
+   "notAsked": "not applicable",
+   "estimate": "Government estimate",
+   "quote": "Price shown",
+   "quoteValue": "quote needed",
+   "date": "Application date",
+   "ending": "Please send me the insurance and service fee quote."
+  },
+  "familyGolden": {
+   "title": "Family Golden Visa Calculator",
+   "badge": "Live Government Fees",
+   "consultText": "Not sure what applies?",
+   "consultLink": "Ask us",
+   "routeTitle": "Who are you adding?",
+   "routeHelp": "Family of a Golden Visa holder, outside Dubai.",
+   "routes": [
+    {
+     "id": "family",
+     "label": "Family of a Golden Visa holder",
+     "note": "Spouse, children or parents"
+    }
+   ],
+   "consultMessage": "Hello FamilyVisaUAE, I have a question about adding my family to my Golden Visa."
+  },
+  "section": {
+   "eyebrow": "Cost calculator",
+   "headingBefore": "Work out the ",
+   "headingHighlight": "government fees",
+   "text": "Pick the emirate, add each family member and see the estimated government fees line by line. Insurance and our service fees are quoted on WhatsApp."
+  }
+ },
+ "spouse-visa.json": {
+  "eligibility": {
+   "eyebrow": "Who can apply",
+   "heading": "Eligibility at a glance",
+   "items": [
+    "You hold a valid UAE residence visa and Emirates ID",
+    "Your salary is AED 4,000 a month, or AED 3,000 with employer housing",
+    "You have a registered tenancy contract (Ejari) in your name",
+    "Your marriage certificate is attested for use in the UAE"
+   ],
+   "note": "Rules can change. We confirm your eligibility before you pay anything."
+  }
+ },
+ "tasheel-services.json": {
+  "calculator": {
+   "title": "MOHRE Fee Calculator",
+   "badge": "Live Government Fees",
+   "footer": "MOHRE and Tasheel counter fees for one employee. Immigration, medical and our service fee are not included.",
+   "consultText": "Several employees or an unusual case?",
+   "consultLink": "Ask us for free",
+   "resultLabel": "Your estimate",
+   "totalLabel": "Total MOHRE fees",
+   "whatsappButton": "Get service fee on WhatsApp",
+   "notIncludedTitle": "Not included in this estimate",
+   "peopleTitle": "",
+   "peopleHelp": "",
+   "notIncluded": [
+    "Entry permit, status change and visa stamping (immigration fees)",
+    "Medical test, Emirates ID and ILOE insurance",
+    "Fines for late renewals or open violations",
+    "Our service fee and VAT"
+   ],
+   "questions": {
+    "transaction": {
+     "title": "Which MOHRE transaction do you need?",
+     "help": "Prices are per employee. Pick the closest match; we confirm the rest on WhatsApp.",
+     "options": [
+      {
+       "id": "hire",
+       "label": "New hire (offer and labour fee)",
+       "note": "MOHRE stage of a new employee visa"
+      },
+      {
+       "id": "renew",
+       "label": "Labour contract renewal",
+       "note": "Existing employee, same company"
+      },
+      {
+       "id": "permit",
+       "label": "Work permit, own visa",
+       "note": "Staff on a family or Golden Visa"
+      },
+      {
+       "id": "parttime",
+       "label": "Part-time or intern permit",
+       "note": "Second job, students, trainees"
+      },
+      {
+       "id": "cancel",
+       "label": "Labour cancellation",
+       "note": "Employee leaving the company"
+      }
+     ]
+    },
+    "education": {
+     "title": "What is the employee's highest qualification?",
+     "help": "The offer letter fee depends on the job's skill level.",
+     "options": [
+      {
+       "id": "unskilled",
+       "label": "No degree",
+       "note": "Unskilled or semi-skilled role"
+      },
+      {
+       "id": "ug",
+       "label": "Bachelor's degree",
+       "note": "Attested certificate needed"
+      },
+      {
+       "id": "pg",
+       "label": "Master's degree",
+       "note": "Attested certificate needed"
+      },
+      {
+       "id": "phd",
+       "label": "Doctorate",
+       "note": "Attested certificate needed"
+      }
+     ]
+    },
+    "category": {
+     "title": "Which MOHRE category is your company in?",
+     "help": "Your Taqeem classification sets the labour fee. It shows on your MOHRE establishment file.",
+     "options": [
+      {
+       "id": "cat1",
+       "label": "Category 1",
+       "note": "Lowest labour fee"
+      },
+      {
+       "id": "cat2",
+       "label": "Category 2",
+       "note": "Most small companies"
+      },
+      {
+       "id": "cat3",
+       "label": "Category 3",
+       "note": "Highest labour fee"
+      }
+     ]
+    },
+    "renewCat": {
+     "title": "Which renewal tier is your company in?",
+     "help": "Our price list covers Category 2 and Category 3. For Category 1, message us for the figure.",
+     "options": [
+      {
+       "id": "cat2",
+       "label": "Category 2",
+       "note": "Standard tier"
+      },
+      {
+       "id": "cat3",
+       "label": "Category 3",
+       "note": "Highest tier"
+      }
+     ]
+    },
+    "skill": {
+     "title": "Is the job skilled or unskilled?",
+     "help": "MOHRE prices renewals slightly differently for each.",
+     "options": [
+      {
+       "id": "skilled",
+       "label": "Skilled",
+       "note": "Degree-level or specialist role"
+      },
+      {
+       "id": "unskilled",
+       "label": "Unskilled",
+       "note": "General or labour role"
+      }
+     ]
+    }
+   },
+   "resultTitles": {
+    "hire": "New hire, MOHRE stage",
+    "renew": "Labour contract renewal",
+    "permit": "Work permit for an employee on their own visa",
+    "parttime": "Part-time or intern work permit",
+    "cancel": "Labour cancellation"
+   },
+   "group": "MOHRE and Tasheel counter",
+   "lines": {
+    "offer": "Offer letter",
+    "labourInsurance": "Labour insurance",
+    "labourFee": "MOHRE labour fee",
+    "renewalTyping": "Renewal typing",
+    "renewalPayment": "MOHRE renewal submission",
+    "workPermit": "MOHRE work permit",
+    "partTimePermit": "Part-time work permit",
+    "submission": "Submission",
+    "labourCancel": "Labour cancellation",
+    "cancelSubmission": "Labour submission"
+   },
+   "summary": {
+    "education": "Qualification",
+    "category": "Company category",
+    "skill": "Job type"
+   },
+   "notes": {
+    "hire": "These are only the MOHRE steps. The entry permit, medical test, Emirates ID and stamping follow through immigration.",
+    "renew": "Start before the contract end date. Late renewal can bring fines from AED {fine} upwards.",
+    "permit": "The employee keeps their own residence visa, so no entry permit, medical or stamping is needed.",
+    "parttime": "Each intern or part-time employee needs their own permit, even for a short placement.",
+    "cancel": "Immigration cancellation is a separate step after labour cancellation. Agree the final settlement first.",
+    "general": "Amounts come from the MOHRE fees on our current fee sheet and are paid against official receipts."
+   }
+  }
+ },
+ "tawjeeh-services.json": {
+  "calculator": {
+   "title": "Tawjeeh Fee Calculator",
+   "badge": "Live Government Fees",
+   "footer": "Free · No sign-up · Government fee per worker",
+   "consultText": "Not sure who needs the session?",
+   "consultLink": "Ask us for free",
+   "resultLabel": "Your estimate",
+   "totalLabel": "Total government fees",
+   "whatsappButton": "Book these sessions on WhatsApp",
+   "notIncludedTitle": "Not included in this estimate",
+   "notIncluded": [
+    "Our service charge, quoted in writing first",
+    "Work permit, labour card and visa fees",
+    "Any MOHRE fine for a late or missed session",
+    "Transport to the centre for in-person sessions"
+   ],
+   "peopleTitle": "",
+   "peopleHelp": "",
+   "groupTitle": "Tawjeeh session (per worker)",
+   "line": "Tawjeeh session fee",
+   "resultTitle": "MOHRE Tawjeeh orientation",
+   "summary": {
+    "reason": "Reason: {label}",
+    "format": "Format: {label}",
+    "workers": "Workers: {n}"
+   },
+   "questions": {
+    "reason": {
+     "title": "Why is the session needed?",
+     "help": "The government fee per worker is the same in each case. The reason tells us which MOHRE step the certificate is for.",
+     "options": [
+      {
+       "id": "new",
+       "label": "New employee",
+       "note": "First contract with this company"
+      },
+      {
+       "id": "transfer",
+       "label": "Changing employer",
+       "note": "Moving to a new company"
+      },
+      {
+       "id": "company",
+       "label": "New or updated company",
+       "note": "MOHRE establishment file"
+      }
+     ]
+    },
+    "format": {
+     "title": "How should the session be held?",
+     "help": "All three formats lead to the same certificate.",
+     "options": [
+      {
+       "id": "centre",
+       "label": "At a Tawjeeh centre",
+       "note": "In person, booked slot"
+      },
+      {
+       "id": "online",
+       "label": "Online class",
+       "note": "For workers who cannot travel"
+      },
+      {
+       "id": "group",
+       "label": "Group booking",
+       "note": "Several workers on one day"
+      }
+     ]
+    },
+    "workers": {
+     "title": "How many workers?",
+     "help": "Each worker pays the session fee. For a larger group, pick the nearest number and tell us the exact count on WhatsApp.",
+     "options": [
+      {
+       "id": "1",
+       "label": "1 worker"
+      },
+      {
+       "id": "2",
+       "label": "2 workers"
+      },
+      {
+       "id": "3",
+       "label": "3 workers"
+      },
+      {
+       "id": "5",
+       "label": "5 workers"
+      },
+      {
+       "id": "10",
+       "label": "10 workers"
+      },
+      {
+       "id": "20",
+       "label": "20 workers"
+      }
+     ]
+    }
+   },
+   "notes": {
+    "general": "This is the MOHRE Tawjeeh fee on our fee sheet. We confirm the amount before you pay anything.",
+    "group": "Group days are arranged with the centre, so tell us your preferred dates early.",
+    "company": "For a new company file we check which staff still need the session before booking."
+   }
+  }
+ },
+ "ui.json": {
+  "checklist": {
+   "tabsAria": "Choose a service",
+   "title": "{label} checklist",
+   "progress": "{have} of {total} ready",
+   "send": "Send My Checklist",
+   "msgIntro": "Hello FamilyVisaUAE, here is my document checklist for: {label}.",
+   "msgHave": "I have:",
+   "msgNone": "I have not gathered any documents yet.",
+   "msgMissing": "Still missing:",
+   "msgAll": "I have everything on the list.",
+   "msgOutro": "Please advise on the next steps."
+  },
+  "calc": {
+   "close": "Close",
+   "live": "Live",
+   "answersAria": "Your answers",
+   "changeAnswer": "Change this answer",
+   "stepOf": "Step {n} of {total}",
+   "from": "from",
+   "adults": "Adults",
+   "children": "Children",
+   "adultOne": "{n} adult",
+   "adultMany": "{n} adults",
+   "childOne": "{n} child",
+   "childMany": "{n} children",
+   "fewer": "Fewer {label}",
+   "more": "More {label}",
+   "continue": "Continue",
+   "messageEnding": "Please send me your service fee and the next steps.",
+   "amerHide": "Hide Amer centre comparison",
+   "amerShow": "Compare with Amer centre prices",
+   "amerOnline": "Online, through UAE Pass",
+   "amerCentre": "At an Amer centre",
+   "amerSaving": "Filing online saves about {amount} in government fees, and we handle the online filing for you.",
+   "copy": "Copy",
+   "copied": "Copied",
+   "edit": "Edit",
+   "restart": "Start over",
+   "back": "Back"
+  },
+  "serviceCalc": {
+   "statusEligible": "Eligible",
+   "statusRoute": "Recommended route",
+   "statusReview": "Further review required",
+   "serviceStep": "What do you need a price for?",
+   "quoteMessage": "Hello FamilyVisaUAE, I would like a quote.",
+   "msgIntro": "Hello FamilyVisaUAE, I used the {calc} calculator on your website.",
+   "msgEstimate": "Estimate: {v}",
+   "msgQuoteNeeded": "quote needed",
+   "msgResult": "Result: {v}",
+   "msgEnding": "Please send me an exact quote.",
+   "eyebrow": "INSTANT COST CALCULATOR",
+   "headingBefore": "See Your Visa Cost ",
+   "headingHighlight": "Update Live",
+   "text": "Choose your service, answer a few questions, and the estimate refreshes as you tap. No hidden charges.",
+   "progress": "{done} of {total} done",
+   "complete": "{pct}% complete",
+   "continue": "Continue",
+   "live": "Live estimate",
+   "currency": "AED",
+   "startingCost": "Estimated starting cost",
+   "quoted": "Quoted after review",
+   "hintChoose": "Choose a service to begin",
+   "hintNext": "Answer the next question",
+   "hintReady": "Your estimate is ready",
+   "hintKeepGoing": "Keep going for your total",
+   "placeholderRows": [
+    "Visa type",
+    "Your details",
+    "Typical time"
+   ],
+   "sendQuote": "Send Me This Quote",
+   "getQuote": "Get My Exact Quote",
+   "advisor": "Talk to an Advisor",
+   "footnote": "Indicative starting price. Your quote itemises every government fee."
+  }
+ },
+ "virtual-work-visa.json": {
+  "eligibility": {
+   "index": "Eligibility",
+   "heading": "Who qualifies for the virtual work visa?",
+   "text": "The GDRFA gives this visa to non-UAE nationals whose employer or business is based outside the country and who do their job remotely. You must be able to work entirely online while you live in Dubai.",
+   "items": [
+    [
+     "Valid passport",
+     "At least six months of validity on the day you apply."
+    ],
+    [
+     "Remote employment or a business abroad",
+     "An employment contract, company letter or business licence showing that the work is done for a company outside the UAE."
+    ],
+    [
+     "Minimum income",
+     "At least USD 3,500 a month, or the equivalent in another currency."
+    ],
+    [
+     "Health insurance",
+     "A valid policy that covers you inside the UAE."
+    ],
+    [
+     "UAE entry and residence rules",
+     "You meet the immigration requirements and provide any documents the GDRFA asks for."
+    ]
+   ],
+   "renewal": "The visa lasts one year and can be renewed as long as you still meet these conditions.",
+   "check": {
+    "title": "Quick eligibility check",
+    "subtitle": "Five questions, about a minute.",
+    "questions": [
+     {
+      "q": "Is your employer, or your own business, based outside the UAE?",
+      "hint": "Employees, freelancers with overseas clients and business owners can all qualify.",
+      "label": "An employer or business based outside the UAE"
+     },
+     {
+      "q": "Do you earn at least USD 3,500 a month, or the equivalent?",
+      "hint": "Recent payslips or bank statements need to show it.",
+      "label": "Earnings of USD 3,500 a month or more"
+     },
+     {
+      "q": "Is your passport valid for at least six more months?",
+      "hint": "",
+      "label": "Six months of passport validity"
+     },
+     {
+      "q": "Do you have, or can you get, health insurance that covers you in the UAE?",
+      "hint": "It must cover the full year of your residence.",
+      "label": "Health insurance valid in the UAE"
+     },
+     {
+      "q": "Can you do your job fully online from Dubai?",
+      "hint": "The visa does not allow work for UAE employers.",
+      "label": "Work that can be done fully online"
+     }
+    ],
+    "yes": "Yes",
+    "no": "Not yet",
+    "back": "Back",
+    "passTitle": "You look eligible.",
+    "passText": "You meet the five main conditions. Send us your documents and we will check them before anything is filed.",
+    "failTitle": "Nearly there.",
+    "failText": "These conditions are not met yet:",
+    "failHint": "Some are quick to fix, such as health insurance. Others may point to a different visa, for example the freelance or employment visa. Message us and we will tell you which route fits.",
+    "button": "Send my answers",
+    "restart": "Start again",
+    "passMessage": "Hello FamilyVisaUAE, I took the virtual work visa check and meet all five conditions. Can you check my documents?",
+    "failMessage": "Hello FamilyVisaUAE, I took the virtual work visa check. I do not yet have: {missing}. Which route could work for me?"
+   }
+  },
+  "calculator": {
+   "title": "Virtual Work Visa Calculator",
+   "badge": "Live Government Fees",
+   "footer": "Free · No sign-up · Every government fee itemised",
+   "consultText": "Not sure you qualify?",
+   "consultLink": "Get a free consultation",
+   "resultLabel": "Your estimate",
+   "resultTitle": "Virtual work visa, 1 year",
+   "totalLabel": "Total estimated government fees",
+   "whatsappButton": "Get service fee on WhatsApp",
+   "notIncludedTitle": "Not included in this estimate",
+   "notIncluded": [
+    "Health insurance",
+    "Fees for family members you sponsor",
+    "Our service fee, quoted separately"
+   ],
+   "notIncludedIcp": [
+    "Health insurance, which is mandatory and must be in place before the residence is issued (premium quoted on request)",
+    "Fees for family members you sponsor",
+    "Our service fee, quoted separately"
+   ],
+   "peopleTitle": "Who is applying?",
+   "peopleHelp": "The calculator covers the remote worker. Family members are quoted separately.",
+   "questions": {
+    "route": {
+     "title": "Which emirate will you live in?",
+     "help": "Dubai visas are issued by the GDRFA. The other six emirates are handled by the ICP, with a different fee schedule.",
+     "options": [
+      {
+       "id": "gdrfa",
+       "label": "Dubai",
+       "note": "GDRFA"
+      },
+      {
+       "id": "icp",
+       "label": "Another emirate",
+       "note": "ICP"
+      }
+     ]
+    },
+    "emirate": {
+     "title": "Which emirate?",
+     "help": "The ICP fees are the same in all six emirates.",
+     "options": [
+      {
+       "id": "abudhabi",
+       "label": "Abu Dhabi",
+       "note": "ICP"
+      },
+      {
+       "id": "sharjah",
+       "label": "Sharjah",
+       "note": "ICP"
+      },
+      {
+       "id": "ajman",
+       "label": "Ajman",
+       "note": "ICP"
+      },
+      {
+       "id": "uaq",
+       "label": "Umm Al Quwain",
+       "note": "ICP"
+      },
+      {
+       "id": "rak",
+       "label": "Ras Al Khaimah",
+       "note": "ICP"
+      },
+      {
+       "id": "fujairah",
+       "label": "Fujairah",
+       "note": "ICP"
+      }
+     ]
+    },
+    "loc": {
+     "title": "Where are you now?",
+     "help": "Applying from inside the UAE adds the change of status fee.",
+     "options": [
+      {
+       "id": "outside",
+       "label": "Outside the UAE",
+       "note": "Entry permit, then travel"
+      },
+      {
+       "id": "inside",
+       "label": "Inside the UAE",
+       "note": "Status changed here"
+      }
+     ]
+    },
+    "medical": {
+     "title": "Medical fitness test",
+     "help": "Taken in the UAE before the residence is issued. VIP replaces the normal test.",
+     "options": [
+      {
+       "id": "normal",
+       "label": "Normal",
+       "note": "Standard processing"
+      },
+      {
+       "id": "vip",
+       "label": "VIP",
+       "note": "Faster report"
+      }
+     ]
+    }
+   },
+   "lines": {
+    "entry": "Virtual work entry permit",
+    "changeStatus": "Change of status",
+    "medicalStandard": "Medical fitness test, standard",
+    "medicalNormal": "Medical fitness test, normal",
+    "medicalVip": "Medical fitness test, VIP",
+    "emiratesId": "Emirates ID, 1 year",
+    "residenceGdrfa": "Visa stamping / residence issuance",
+    "residenceIcp": "Residence issuance"
+   },
+   "groups": {
+    "gdrfa": "GDRFA fees (Dubai)",
+    "icp": "ICP fees (other emirates)"
+   },
+   "summary": {
+    "gdrfa": "Dubai (GDRFA)",
+    "icp": "{emirate} (ICP)",
+    "outside": "Applying from outside the UAE",
+    "inside": "Applying inside the UAE",
+    "medical": "Medical: {type}"
+   },
+   "notes": {
+    "outside": "From abroad, an entry permit is issued first. You take the medical test and give Emirates ID biometrics after you arrive.",
+    "inside": "Inside the UAE, the change of status fee is added and your status is changed without leaving the country.",
+    "gdrfaMedical": "Dubai uses one standard medical test fee in this estimate.",
+    "icpMedical": "The medical test applies to applicants over 18. This estimate assumes it applies to you; we confirm it for your case before anything is paid.",
+    "general": "Estimated government fees only, for a 1-year visa. Our service fee is quoted separately."
+   }
+  }
+ },
+ "visa-cancellation.json": {
+  "calculator": {
+   "footer": "Government fees for an employment visa cancellation. Our own fee is quoted on WhatsApp."
+  }
+ },
+ "work-permit.json": {
+  "eligibility": {
+   "title": "Can you get a UAE work permit?",
+   "text": "Three quick questions, then we suggest the permit that fits.",
+   "counter": "Question {n} of 3",
+   "questions": [
+    {
+     "key": "status",
+     "title": "Where are you now?",
+     "options": [
+      [
+       "outside",
+       "Outside the UAE",
+       "Not in the country yet"
+      ],
+      [
+       "inside",
+       "Inside the UAE",
+       "In the country now"
+      ],
+      [
+       "family",
+       "On a family visa",
+       "Sponsored by a relative"
+      ],
+      [
+       "student",
+       "On a student visa",
+       "Studying in the UAE"
+      ],
+      [
+       "golden",
+       "Golden Visa holder",
+       "10-year residence"
+      ],
+      [
+       "notsure",
+       "Not sure",
+       "We will help"
+      ]
+     ]
+    },
+    {
+     "key": "job",
+     "title": "Do you have a job lined up?",
+     "options": [
+      [
+       "offer",
+       "Yes, I have an offer",
+       "Signed or ready to sign"
+      ],
+      [
+       "waiting",
+       "Waiting to hear back",
+       "No answer yet"
+      ],
+      [
+       "working",
+       "Already working",
+       "In a job now"
+      ],
+      [
+       "changing",
+       "Changing employer",
+       "Moving soon"
+      ],
+      [
+       "freelancer",
+       "Freelancer",
+       "Working for myself"
+      ],
+      [
+       "notsure",
+       "Not sure",
+       "Need advice"
+      ]
+     ]
+    },
+    {
+     "key": "level",
+     "title": "What is your skill level?",
+     "options": [
+      [
+       "pro",
+       "Professional",
+       "Bachelor's degree or higher"
+      ],
+      [
+       "skilled",
+       "Skilled",
+       "Diploma or technical"
+      ],
+      [
+       "semi",
+       "Semi-skilled",
+       "Secondary school"
+      ],
+      [
+       "unskilled",
+       "Unskilled",
+       "No certificate"
+      ],
+      [
+       "regulated",
+       "Regulated job",
+       "Doctor, nurse or teacher"
+      ],
+      [
+       "notsure",
+       "Not sure",
+       "Check it for me"
+      ]
+     ]
+    }
+   ],
+   "back": "Back",
+   "next": "Next question",
+   "finish": "Show my result",
+   "resultLabel": "Suggested permit",
+   "regulatedNote": "Regulated jobs also need a licence from the health or education authority, and attested certificates.",
+   "attestNote": "Skilled job titles usually need an attested degree or diploma.",
+   "results": {
+    "newPermit": {
+     "title": "New work permit with an employee visa",
+     "text": "Your employer applies to MOHRE for the permit and then sponsors your residence visa. This is the usual route for someone hired from abroad or starting afresh.",
+     "calc": {
+      "service": "newVisa"
+     }
+    },
+    "transfer": {
+     "title": "New permit through a job change",
+     "text": "Your new employer files a fresh permit and your visa moves across without you leaving the country. Do not resign before the new approval is in place.",
+     "calc": {
+      "service": "newVisa",
+      "loc": "inside"
+     }
+    },
+    "family": {
+     "title": "Family Sponsorship Permit",
+     "text": "You keep your family visa and the employer only takes out a MOHRE work permit for you.",
+     "calc": {
+      "service": "permit",
+      "holder": "family"
+     }
+    },
+    "golden": {
+     "title": "Golden Visa Holder Permit",
+     "text": "Your Golden Visa stays as it is. The employer adds a work permit through a shorter process.",
+     "calc": {
+      "service": "permit",
+      "holder": "golden"
+     }
+    },
+    "student": {
+     "title": "Student Training or Part-Time Permit",
+     "text": "Students can work limited hours on a training or part-time permit taken out by the company.",
+     "calc": {
+      "service": "parttime"
+     }
+    },
+    "freelance": {
+     "title": "Freelance permit or Freelance Visa",
+     "text": "Working for yourself needs a freelance licence or permit rather than an employer's permit.",
+     "link": [
+      "Freelance Visa",
+      "/services/freelance-visa"
+     ]
+    },
+    "waiting": {
+     "title": "Wait for the offer, then apply",
+     "text": "No permit can be filed until there is an offer. Meanwhile we can check the employer and get your papers ready.",
+     "calc": null
+    },
+    "unsure": {
+     "title": "Let us look at your case",
+     "text": "Your answers leave more than one option open. Send them to us and an adviser will tell you which permit fits.",
+     "calc": null
+    }
+   },
+   "calcButton": "See the government fees",
+   "whatsappButton": "Ask on WhatsApp",
+   "message": "Hello FamilyVisaUAE, I used the work permit eligibility check. Status: {status}. Job: {job}. Level: {level}. Suggested: {result}.",
+   "restart": "Start again",
+   "close": "Close"
+  }
+ }
+}

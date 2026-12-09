@@ -7001,3 +7001,10 @@ html body .blc-side .blc-btn:not(#_){overflow:hidden!important}
 html body .blc-article section.blc-chap:not(#_){padding-left:26px!important}
 html body .blc-article>:is(p,ul,ol,h2,h3,table,.blc-table):not(#_){margin-left:0}
 @media (max-width:760px){html body .blc-article section.blc-chap:not(#_){padding-left:16px!important;padding-right:4px!important}}
+/* v290 phones: reviewer chips wrap instead of being cut, no help bubble over text */
+@media (max-width:760px){
+html body .rv-sec .rv-tabs:not(#_){display:none!important}
+html body .rv-sec .rv-tw:not(#_),html body .rv-sec .rv-tl:not(#_),html body .rv-sec .rv-tr:not(#_){display:none!important}
+html body .blc-ava-hi{display:none!important}
+}
+html.wc-open .bl-ck:not(#_){display:none!important}
