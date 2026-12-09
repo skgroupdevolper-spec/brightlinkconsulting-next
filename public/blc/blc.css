@@ -8243,3 +8243,23 @@ html body .tsw-nodes button.on:not(#a),html body .tsw-nodes button.on:not(#a) *{
 .dl-bud{grid-template-columns:1fr}
 #dl-prep h2{margin:8px 0 14px}#dl-prep h2 em{font-style:normal;color:#EB2433}
 .wd-tw tr[hidden]{display:none}
+/* live and work in Dubai guide */
+.lw-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;align-items:start;margin-top:28px}
+.lw-nav{position:sticky;top:96px;background:#fff;border:1px solid #e1e5eb;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:2px}
+.lw-nav span{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#596579;margin-bottom:8px}
+.lw-nav a{display:flex;gap:10px;align-items:baseline;padding:7px 10px;border-radius:10px;color:#13203a!important;text-decoration:none!important;background:none!important;font-size:14.5px;line-height:1.35;transition:background .2s,color .2s}
+.lw-nav a b{font-size:11px;color:#b8141b;min-width:18px}
+.lw-nav a:hover,.lw-nav a.on{background:#fff1f1!important;color:#b8141b!important}
+.lw-arts{display:flex;flex-direction:column;gap:18px}
+.lw-art{background:#fff;border:1px solid #e1e5eb;border-radius:20px;padding:clamp(22px,3.4vw,38px);scroll-margin-top:110px}
+.lw-art h3{font-size:clamp(22px,2.3vw,30px);letter-spacing:-.02em;margin:8px 0 14px;color:#13203a}
+.lw-art p{color:#3c475a;line-height:1.7;margin:0 0 12px}
+.lw-art .lw-tip{background:#fff3f3;border-left:3px solid #b8141b;border-radius:0 10px 10px 0;padding:12px 16px;margin:16px 0;color:#13203a}
+.lw-links{display:flex;flex-wrap:wrap;gap:10px}
+.lw-links a{display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none!important;background:#f3f5f8!important;color:#13203a!important;border:1px solid #e1e5eb}
+.lw-links a:last-child{background:#b8141b!important;color:#fff!important;border-color:#b8141b}
+.lw-links a:hover{filter:brightness(.95)}
+.lw-costs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#lw-total{display:block;font-size:clamp(30px,4vw,44px);font-weight:800;letter-spacing:-.03em;margin:6px 0}
+@media(max-width:900px){.lw-layout{grid-template-columns:1fr}.lw-nav{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}.lw-nav span{width:100%}.lw-nav a{border:1px solid #e1e5eb;font-size:13px;padding:6px 10px}}
+@media(max-width:560px){.lw-costs{grid-template-columns:1fr}}

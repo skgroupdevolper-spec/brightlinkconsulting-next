@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '335'
+ASSETS_V = '336'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -42,6 +42,7 @@ import invest_page
 import why_dubai
 import invest_options
 import invest_uae
+import live_work
 CUSTOM_PAGES = CUSTOM_PAGES + HANDOFF_PAGES + [referral_page.PAGE, neighbourhoods.PAGE, living_pages.TRANSPORT_PAGE, living_pages.APPS_PAGE, living_pages.PRACTICAL_PAGE, living_pages.STAY_PAGE, visa_guide.PAGE, driving.PAGE]
 from glossary_data import TERMS as GLOSSARY, CATS as GLOSSARY_CATS
 from custom_posts import POSTS as CUSTOM_POSTS
@@ -2310,12 +2311,19 @@ def write(path, html):
             html = html[:_a] + invest_uae.body() + html[_b:]
         html = re.sub(r'<script type="application/ld\+json">\{"@context":"https://schema.org","@type":"FAQPage".*?</script>',
                       lambda m: '<script type="application/ld+json">' + invest_page.faq_ld() + '</script>', html, count=1, flags=re.S)
+    # live and work in Dubai: relocation guide
+    if path.strip('/') == 'live-and-work-in-dubai' and 'lw-arts' not in html:
+        _a = html.find('<section class="blc-sec" data-n="01"')
+        _b = html.find('<section class="blc-dir blc-rel">')
+        if _a > 0 and _b > _a:
+            html = html[:_a] + live_work.body() + html[_b:]
     # living guides: public transport, useful apps, and the virtual work visa additions
     _lv = {'public-transport-dubai': (living_pages.transport, 'tr-cards', '#tr-modes', 'Explore transport options ↓', None),
            'useful-uae-apps': (living_pages.apps, 'ap-grid', '#ap-dir', 'Explore useful apps ↓', 'Your UAE life. <em>One tap away.</em>'),
            'practical-information-dubai': (living_pages.practical, 'pi-grid', '#pi-explore', 'Explore essentials ↓', 'Arrive prepared. <em>Live confidently.</em>'),
            'uae-visa-guide': (lambda: ('', visa_guide.SCRIPT), 'vg-c', '#vg-check', 'Find your visa pathway ↓', 'Your journey <em>starts here.</em>'),
            'uae-driving-licence': (lambda: ('', driving.SCRIPT), 'dl-go', '#eligibility', 'Check my pathway ↓', 'UAE Driving Licence: <em>roads &amp; driving</em>'),
+           'live-and-work-in-dubai': (lambda: ('', live_work.SCRIPT), 'lw-arts', '#lw-topics', 'Explore life in Dubai ↓', 'Live. Work. <em>Belong.</em>'),
            'places-to-stay-dubai': (living_pages.stay, 'st-grid', '#st-explore', 'Explore accommodation ↓', 'Find your perfect <em>Dubai stay.</em>')}
     if path.strip('/') in _lv and 'lv-done' not in html:
         _fn, _id, _anc, _btn, _h1 = _lv[path.strip('/')]
