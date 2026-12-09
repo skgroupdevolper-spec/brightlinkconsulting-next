@@ -110,6 +110,35 @@ def _a(label, href, cls=''):
     return '<a%s href="%s"%s>%s%s</a>' % (' class="%s"' % cls if cls else '', E(href), ' target="_blank" rel="noopener"' if ext else '', E(label), EXT if ext else '')
 
 
+CHEV_OLD = ' <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -1px"><path d="m6 9 6 6 6-6"/></svg>'
+
+
+def nav_html_old_style():
+    """the header's own links (same look as before), now the seven menus of the handoff; one shared drop-down panel"""
+    from megamenu import panel2
+    out = []
+    for i, (label, href, _g, _c) in enumerate(MENUS):
+        out.append('<div class="bl-dd nv-dd" data-m="%d" style="position: relative"><a href="%s" style="">%s%s</a>%s</div>' % (
+            i, E(href), E(label), CHEV_OLD, panel2(0) if i == 0 else ''))
+    return '<div class="bl-nav nv2" style="display: flex; gap: 2px; align-items: center">%s</div>' % ''.join(out)
+
+
+MOB_A = 'display: flex; justify-content: space-between; align-items: center; padding: 16px 4px; border-bottom: 1px solid rgba(255,255,255,.1); text-decoration: none; font-family: Geist, sans-serif; font-weight: 800; font-size: 26px; color: #fff'
+MOB_CHEV = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
+
+
+def mobile_list_html():
+    """the phone menu (same look): Home, the seven menus as expandable sections, Contact"""
+    def sub(groups):
+        return ''.join('<p class="mob-sub-h">%s</p>' % E(g) + ''.join('<a href="%s"%s>%s</a>' % (E(h), ' target="_blank" rel="noopener"' if h.startswith('http') else '', E(t)) for t, h in items) for g, items in groups)
+    out = ['<a href="/" style="%s">Home<span style="color: #EB2433">→</span></a>' % MOB_A]
+    for label, href, groups, _c in MENUS:
+        out.append('<div class="mob-dd"><a href="%s" style="%s">%s</a><button type="button" class="mob-tg" aria-expanded="false" aria-label="Show pages">%s</button><div class="mob-sub">%s</div></div>' % (
+            E(href), MOB_A, E(label), MOB_CHEV, sub(groups)))
+    out.append('<a href="/contact-us/" style="%s">Contact<span style="color: #EB2433">→</span></a>' % MOB_A)
+    return ''.join(out)
+
+
 def nav_html():
     out = []
     for i, (label, href, groups, card) in enumerate(MENUS):

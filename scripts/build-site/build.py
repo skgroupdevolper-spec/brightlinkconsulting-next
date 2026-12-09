@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '295'
+ASSETS_V = '296'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1889,17 +1889,25 @@ def only_needed_scripts(html):
 
 
 def new_header(html):
-    """the menus of the client's menu handoff: seven drop-downs, utility links and Book a Consultation (every header, the page's and the template's)"""
+    """the header keeps its design; only its menu changes to the client's menu handoff (desktop links, drop-down and phone menu)"""
     import nav2
     out, i = [], 0
     for m in re.finditer(r'<div class="bl-nav"', html):
         if m.start() < i:
             continue
-        out.append(html[i:m.start()]); out.append(nav2.nav_html()); i = div_end(html, m.start())
+        out.append(html[i:m.start()]); out.append(nav2.nav_html_old_style()); i = div_end(html, m.start())
     out.append(html[i:])
     html = ''.join(out)
-    html = re.sub(r'(<a href=")[^"]*("(?: onClick="\{\{[^}]*\}\}")? class="bl-btn hd-apply[^"]*">)\s*Apply now', r'\1/contact-us/\2Book a Consultation', html)
-    html = re.sub(r'(<header\b[^>]*>)(?!<div class="nv-util")', lambda m: m.group(1) + nav2.util_html(), html)
+    # phone menu: same panel, new sections
+    out, i = [], 0
+    for m in re.finditer(r'<div style="display: grid; gap: 4px; margin-top: 34px">', html):
+        if m.start() < i:
+            continue
+        end = div_end(html, m.start())
+        lang = '<div class="mob-lang"></div>' if 'class="mob-lang"' in html[m.start():end] else ''
+        out.append(html[i:m.start()]); out.append(m.group(0) + lang + nav2.mobile_list_html() + '</div>'); i = end
+    out.append(html[i:])
+    html = ''.join(out)
     # footer: the handoff's columns (Company, Popular Services, Quick Links, Travel & Relocation, Contact) next to the brand
     out, i = [], 0
     for m in re.finditer(r'<div class="bl-fgrid" style="[^"]*">', html):

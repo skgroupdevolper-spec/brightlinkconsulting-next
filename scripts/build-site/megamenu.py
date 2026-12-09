@@ -112,3 +112,41 @@ def panel(active):
             '<div><small>Phone</small><a href="tel:+971566556645">+971 56 655 6645</a></div>'
             '<div class="mm-trust"><span class="mm-g">G</span><span><b>4.9 on Google</b><small>Trusted by founders &amp; families</small></span></div></div></div>'
             '</div></div>') % (rail, quick, ''.join(panes))
+
+
+# ---- the menus of the client's menu handoff, drawn in the same panel design ----
+TAB_ICON = ['building', 'passport', 'document', 'receipt', 'chart', 'plane', 'star']
+GROUP_ICON = {'Company Formation': 'building', 'Setup by Emirate': 'globe', 'Licence Management': 'pen', 'Business Support': 'briefcase',
+              'Golden Visa': 'crown', 'Golden Visa by Emirate': 'star', 'Family & Domestic Workers': 'users', 'Residency & Work': 'calendar',
+              'Visa Management': 'clock', 'ID, Medical & Insurance': 'shield', 'Shortcuts': 'arrow', 'Attestation & Legalisation': 'document',
+              'Translation': 'document', 'Notary & Legal Documents': 'pen', 'Government Transactions': 'briefcase', 'Corporate Tax & VAT': 'coins',
+              'Accounting': 'chart', 'Audit & Compliance': 'shield', 'Intellectual Property': 'star', 'Invest in the UAE': 'chart',
+              'Property Support': 'home', 'Live & Work': 'users', 'UAE': 'plane', 'Saudi Arabia': 'plane', 'Learn': 'document', 'Tools': 'clock', 'Company': 'users'}
+
+
+def panel2(active):
+    """the one drop-down panel for the seven handoff menus: rail of menus, their groups, an offer card"""
+    import nav2
+    ext = lambda h: ' target="_blank" rel="noopener"' if h.startswith('http') else ''
+    rail = ''.join('<button type="button" class="mm-tab%s" data-tab="m%d"><span class="mm-tab-ic">%s</span><span>%s</span></button>' % (
+        ' on' if i == active else '', i, svg(TAB_ICON[i], 18), E(m[0])) for i, m in enumerate(nav2.MENUS))
+    quick = ''.join('<a href="%s">%s</a>' % (h, E(t)) for t, h in QUICK)
+    panes = []
+    for i, (label, href, groups, card) in enumerate(nav2.MENUS):
+        cols = ''.join('<div class="mm-col"><div class="mm-gh"><span class="mm-gi">%s</span>%s</div>%s</div>' % (
+            svg(GROUP_ICON.get(g, 'star'), 15), E(g), ''.join('<a href="%s" class="mm-link"%s><span>%s</span></a>' % (E(h), ext(h), E(t)) for t, h in items)) for g, items in groups)
+        k, t, x, b, bh = card
+        panes.append('<div class="mm-pane%s" data-pane="m%d"><div class="mm-cols">%s</div>'
+                     '<div class="mm-card"><span class="mm-card-k">%s %s</span><b class="mm-card-t">%s</b><p>%s</p>'
+                     '<a class="mm-card-btn" href="%s"%s>%s %s</a><a class="mm-card-all" href="%s">View all %s</a></div></div>' % (
+                         ' on' if i == active else '', i, cols, svg('shield', 13), E(k), E(t), E(x), E(bh), ext(bh), E(b), svg('arrow', 16), E(href), E(label)))
+    PIC = {'Golden Visa': 'golden-passport', 'Family Visa': 'family', 'Mainland Company': 'company', 'Free Zone Company': 'company', 'Emirates ID & Medical': 'id-card'}
+    def _ic(t, ic):
+        return ('<img class="mm-ft-3d" src="/blc/img/%s.webp" alt="" width="40" height="40" loading="lazy">' % PIC[t]) if t in PIC else svg(ic, 20)
+    tiles = ''.join('<a class="mm-ft" href="%s"><span class="mm-ft-ic%s">%s</span><span>%s</span></a>' % (h, ' has-3d' if t in PIC else '', _ic(t, ic), E(t)) for t, h, ic in FEAT)
+    return ('<div class="bl-ddm mm mm-dark mm2" data-active="m%d"><div class="mm-feat"><span class="mm-cap">Featured services</span><div class="mm-fts">' % active + tiles + '</div></div><div class="mm-in">'
+            '<aside class="mm-rail"><span class="mm-cap">Our menus</span>%s<span class="mm-cap mm-cap2">Quick links</span><div class="mm-quick">%s</div></aside>'
+            '<div class="mm-main">%s<div class="mm-foot"><div><small>Email</small><a href="mailto:visa@brightlinkconsulting.ae">visa@brightlinkconsulting.ae</a></div>'
+            '<div><small>Phone</small><a href="tel:+971566556645">+971 56 655 6645</a></div>'
+            '<div class="mm-trust"><span class="mm-g">G</span><span><b>4.9 on Google</b><small>Trusted by founders &amp; families</small></span></div></div></div>'
+            '</div></div>') % (rail, quick, ''.join(panes))

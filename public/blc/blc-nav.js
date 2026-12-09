@@ -9,16 +9,19 @@ window.BL_NAV={"menus": [{"t": "Business Setup", "h": "/business-setup/", "g": [
   var ICON = function (p, s) { return '<svg aria-hidden="true" width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + p + '"/></svg>'; };
   var P = { x: 'M18 6 6 18M6 6l12 12', chev: 'm6 9 6 6 6-6', s: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-3.5-3.5', arr: 'M5 12h14M13 6l6 6-6 6', globe: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20' };
 
-  /* desktop: keep aria-expanded in step; Escape closes; a tap on a touch screen opens the panel first */
-  [].forEach.call(d.querySelectorAll('.nv-dd'), function (dd) {
-    var a = dd.querySelector('.nv-top');
-    var set = function (v) { a.setAttribute('aria-expanded', v ? 'true' : 'false'); dd.classList.toggle('nv-open', v); };
-    dd.addEventListener('mouseenter', function () { set(true); });
-    dd.addEventListener('mouseleave', function () { set(false); });
-    dd.addEventListener('focusin', function () { set(true); });
-    dd.addEventListener('focusout', function (e) { if (!dd.contains(e.relatedTarget)) set(false); });
-    dd.addEventListener('keydown', function (e) { if (e.key === 'Escape') { set(false); a.focus(); dd.classList.add('nv-shut'); setTimeout(function () { dd.classList.remove('nv-shut'); }, 400); } });
-    a.addEventListener('click', function (e) { if (matchMedia('(hover: none)').matches && !dd.classList.contains('nv-open')) { e.preventDefault(); set(true); } });
+  /* desktop: one shared drop-down panel; the hovered menu shows its own pane */
+  var panel = d.querySelector('header .bl-nav.nv2 .mm2');
+  function show(dd) {
+    if (!panel) return;
+    if (panel.parentNode !== dd) dd.appendChild(panel);
+    var k = 'm' + dd.getAttribute('data-m');
+    [].forEach.call(panel.querySelectorAll('.mm-tab'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === k); });
+    [].forEach.call(panel.querySelectorAll('.mm-pane'), function (p) { p.classList.toggle('on', p.getAttribute('data-pane') === k); });
+    panel.setAttribute('data-active', k);
+  }
+  [].forEach.call(d.querySelectorAll('header .bl-nav.nv2 .nv-dd'), function (dd) {
+    dd.addEventListener('mouseenter', function () { show(dd); });
+    dd.addEventListener('focusin', function (e) { if (!panel || !panel.contains(e.target)) show(dd); });
   });
 
   /* the utility row folds away once the page scrolls */
@@ -33,42 +36,6 @@ window.BL_NAV={"menus": [{"t": "Business Setup", "h": "/business-setup/", "g": [
     var done = function () { var t = a.textContent; a.textContent = 'Link copied'; setTimeout(function () { a.textContent = t; }, 1500); };
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, done); else done();
   });
-
-  /* phone menu */
-  var mob;
-  function buildMob() {
-    mob = d.createElement('div'); mob.className = 'nv-mob'; mob.hidden = true; mob.setAttribute('role', 'dialog'); mob.setAttribute('aria-modal', 'true'); mob.setAttribute('aria-label', 'Menu');
-    var logo = d.querySelector('header .blc-logo img');
-    var secs = N.menus.map(function (m, i) {
-      return '<div class="nv-ms"><button type="button" class="nv-mt" aria-expanded="false" aria-controls="nv-mp' + i + '"><span>' + esc(m.t) + '</span>' + ICON(P.chev, 18) + '</button>' +
-        '<div class="nv-mp" id="nv-mp' + i + '" hidden><a class="nv-mo" href="' + L(m.h) + '">' + esc(m.t) + ' overview ' + ICON(P.arr, 14) + '</a>' +
-        m.g.map(function (g) { return '<p class="nv-mgh">' + esc(g.t) + '</p>' + g.l.map(function (x) { return '<a href="' + L(x[1]) + '"' + ext(x[1]) + '>' + esc(x[0]) + '</a>'; }).join(''); }).join('') + '</div></div>';
-    }).join('');
-    mob.innerHTML = '<div class="nv-mh">' + (logo ? '<a href="' + L('/') + '" class="nv-mlogo"><img src="' + logo.getAttribute('src') + '" alt="Brightlink Consulting"></a>' : '') + '<button type="button" class="nv-mx" aria-label="Close menu">' + ICON(P.x, 20) + '</button></div>' +
-      '<button type="button" class="nv-msearch">' + ICON(P.s, 17) + '<span>Search services, visas and guides</span></button>' +
-      '<div class="nv-mcta"><a class="nv-mbook" href="' + L(N.book[1]) + '">' + esc(N.book[0]) + '</a><a class="nv-mtrack" href="' + L('/portal/') + '">Track Application</a></div>' +
-      '<nav class="nv-msecs" aria-label="Main">' + secs + '</nav>' +
-      '<div class="nv-mutil"><button type="button" class="nv-mlang">' + ICON(P.globe, 16) + '<span>Language</span></button>' + N.util.map(function (u) { return '<a href="' + L(u[1]) + '">' + esc(u[0]) + '</a>'; }).join('') + '</div>';
-    d.body.appendChild(mob);
-    mob.addEventListener('click', function (e) {
-      var t = e.target.closest('button'); if (!t) return;
-      if (t.classList.contains('nv-mx')) openMob(false);
-      else if (t.classList.contains('nv-mt')) { var p = d.getElementById(t.getAttribute('aria-controls')), o = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', o); p.hidden = !o; }
-      else if (t.classList.contains('nv-msearch')) { openMob(false); openSearch(); }
-      else if (t.classList.contains('nv-mlang')) { openMob(false); var lb = d.querySelector('header .lg-btn'); if (lb) lb.click(); }
-    });
-  }
-  function openMob(v) {
-    if (!mob) buildMob();
-    mob.hidden = !v; d.documentElement.classList.toggle('nv-mob-open', v);
-    [].forEach.call(d.querySelectorAll('header .bl-burger'), function (b) { b.setAttribute('aria-expanded', v ? 'true' : 'false'); });
-    if (v) mob.querySelector('.nv-mx').focus();
-  }
-  addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('header .bl-burger');
-    if (!b) return;
-    e.preventDefault(); e.stopImmediatePropagation(); openMob(true);
-  }, true);
 
   /* search */
   var so, idx = null;
@@ -98,7 +65,7 @@ window.BL_NAV={"menus": [{"t": "Business Setup", "h": "/business-setup/", "g": [
   function closeSearch() { if (so) { so.hidden = true; d.documentElement.classList.remove('nv-so-open'); } }
   d.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.nv-search-btn')) { e.preventDefault(); openSearch(); } });
   d.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { closeSearch(); if (mob && !mob.hidden) openMob(false); }
+    if (e.key === 'Escape') closeSearch();
     if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((d.activeElement || {}).tagName || '') && !e.metaKey && !e.ctrlKey) { e.preventDefault(); openSearch(); }
   });
 })();
