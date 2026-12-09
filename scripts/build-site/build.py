@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '306'
+ASSETS_V = '307'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1893,6 +1893,8 @@ def only_needed_scripts(html):
 
 GICON = '<svg class="g-ico" viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2.1 5-4.4 6.6v5.5h7.1c4.2-3.9 6.6-9.6 6.6-16.1z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7A22 22 0 0 0 24 46z"/><path fill="#FBBC05" d="M11.8 28.2a13 13 0 0 1 0-8.4v-5.7H4.5a22 22 0 0 0 0 19.8z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3A22 22 0 0 0 4.5 14.1l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>'
 def google_badges(html):
+    html = html.replace('animation: bl-float 6s ease-in-out infinite">★ 4.8 on Google<', 'animation: bl-float 6s ease-in-out infinite; display: inline-flex; align-items: center; gap: 6px">' + GICON + '4.8 on Google<')
+    html = re.sub(r'<span class="fb fb1"><i>★</i>', '<span class="fb fb1"><i class="fb-g">' + GICON + '</i>', html)
     html = html.replace('<span style="font-weight: 800; color: #4285F4; background: #fff; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 13px">G</span>',
                         '<span style="background: #fff; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center">' + GICON + '</span>')
     # the hero rating pill shows the real Google mark instead of a red star
@@ -2002,6 +2004,29 @@ CONTACT_EXTRA = """<section class="ctx-sec ctx-home" aria-label="Complete your v
 </div></section>"""
 
 
+ABOUT_EXTRA = """<section class="ctx-sec abx-adv" aria-label="The Brightlink advantage"><div class="ctx-wrap">
+<p class="ctx-k">The Brightlink advantage</p><h2 class="ctx-h">Four things you <em>feel</em> from day one</h2>
+<div class="abx-tiles">
+<div class="abx-t"><span class="abx-cube"><i></i><i></i><i></i></span><b>Dedicated office</b><p>A real office in Crystal Tower, Business Bay, with one advisor who knows your file.</p></div>
+<div class="abx-t"><span class="abx-cube c2"><i></i><i></i><i></i></span><b>Lightning fast</b><p>Applications filed online, fast-track and VIP options when time matters.</p></div>
+<div class="abx-t"><span class="abx-cube c3"><i></i><i></i><i></i></span><b>Expert review</b><p>Every document is checked before filing, so small mistakes never cause a rejection.</p></div>
+<div class="abx-t"><span class="abx-cube c4"><i></i><i></i><i></i></span><b>Data privacy</b><p>Your passports and certificates are handled securely and shared only with the authority.</p></div>
+</div></div></section>
+<section class="ctx-sec abx-lic" aria-label="Officially licensed"><div class="ctx-wrap ctx-grid">
+<div class="abx-card3d" aria-hidden="true"><div class="abx-lcard"><span class="abx-holo"></span><small>Government of Dubai · DET</small><b>Commercial Licence</b><em>No. 1053387</em><span class="abx-row"><i>Name</i>Brightlink Management Consultancy L.L.C</span><span class="abx-row"><i>Registered</i>10 April 2022</span><span class="abx-row"><i>Legal form</i>Limited Liability Company (single owner)</span><span class="abx-seal">VERIFIED</span></div></div>
+<div><p class="ctx-k">Officially licensed</p><h2 class="ctx-h">Licensed for <em>government applications</em></h2>
+<p class="ctx-lead">Brightlink Management Consultancy L.L.C holds Dubai DET licence No. 1053387 for these activities:</p>
+<ul class="abx-acts"><li>Management consultancies</li><li>Document clearing services</li><li>Project development consultant</li><li>Marketing research consultancies</li></ul>
+<div class="abx-days"><span class="abx-live"><i></i>Active</span><b class="abx-dn" data-since="2022-04-10">__ABX_DAYS__</b><span>days of making an impact since the licence was issued</span></div>
+</div></div></section>
+<section class="ctx-sec abx-fz" aria-label="Free zones we work with"><div class="ctx-wrap">
+<p class="ctx-k">Across the UAE</p><h2 class="ctx-h">Free zones we <em>work with</em></h2>
+<p class="ctx-lead">We set up and renew companies in the main free zones of every emirate.</p></div>
+<div class="abx-marq"><div class="abx-track">
+<span><b>KIZAD</b><small>Abu Dhabi</small></span><span><b>Dubai CommerCity</b><small>Dubai</small></span><span><b>DMCC</b><small>Dubai</small></span><span><b>Dubai South</b><small>Dubai</small></span><span><b>DWTC</b><small>Dubai</small></span><span><b>DUQE</b><small>Dubai</small></span><span><b>DWC</b><small>Dubai</small></span><span><b>IFZA</b><small>Dubai</small></span><span><b>Meydan</b><small>Dubai</small></span><span><b>RAKEZ</b><small>Ras Al Khaimah</small></span><span><b>Hamriyah</b><small>Sharjah</small></span><span><b>UAQ Free Trade Zone</b><small>Umm Al Quwain</small></span><span aria-hidden="true"><b>KIZAD</b><small>Abu Dhabi</small></span><span aria-hidden="true"><b>Dubai CommerCity</b><small>Dubai</small></span><span aria-hidden="true"><b>DMCC</b><small>Dubai</small></span><span aria-hidden="true"><b>Dubai South</b><small>Dubai</small></span><span aria-hidden="true"><b>DWTC</b><small>Dubai</small></span><span aria-hidden="true"><b>DUQE</b><small>Dubai</small></span><span aria-hidden="true"><b>DWC</b><small>Dubai</small></span><span aria-hidden="true"><b>IFZA</b><small>Dubai</small></span><span aria-hidden="true"><b>Meydan</b><small>Dubai</small></span><span aria-hidden="true"><b>RAKEZ</b><small>Ras Al Khaimah</small></span><span aria-hidden="true"><b>Hamriyah</b><small>Sharjah</small></span><span aria-hidden="true"><b>UAQ Free Trade Zone</b><small>Umm Al Quwain</small></span>
+</div></div></section>"""
+
+
 def write(path, html):
     # content pages: start the footer's moving brand name (the main HTML pages start it with their own engine)
     if '/blc/dc-runtime.js' not in html and 'data-3d=' in html and '/blc/dc-static.js' not in html:
@@ -2094,6 +2119,10 @@ def write(path, html):
     html = only_needed_scripts(html)
     for _ in range(6):
         html = re.sub(r'<mark>(\s*)<mark>((?:(?!<mark>).)*?)</mark>(\s*)</mark>', r'<mark>\1\2\3</mark>', html, flags=re.S)
+    if path.strip('/') == 'about-us' and 'abx-adv' not in html:
+        import datetime
+        _days = (datetime.date.today() - datetime.date(2022, 4, 10)).days
+        html = html.replace('<section class="rv-sec rv-static"', ABOUT_EXTRA.replace('__ABX_DAYS__', '{:,}+'.format(_days)) + '<section class="rv-sec rv-static"')
     if path.strip('/') == 'contact-us' and 'ctx-home' not in html:
         html = html.replace('<section class="rv-sec rv-static"', CONTACT_EXTRA + '<section class="rv-sec rv-static"')
     html = new_header(html)

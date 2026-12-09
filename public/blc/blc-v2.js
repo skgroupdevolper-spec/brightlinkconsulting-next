@@ -861,7 +861,7 @@
     function litUpd() {
       var vh = innerHeight, de = d.documentElement;
       de.style.setProperty('--sp', Math.min(1, scrollY / Math.max(1, de.scrollHeight - vh)).toFixed(3));
-      var rr = risk.getBoundingClientRect(); risk.style.setProperty('--k', Math.max(0, Math.min(1, (vh - rr.top) / (vh * .9))).toFixed(3)); var kk = Math.max(0, Math.min(1, (vh - rr.top) / (vh * .9))); var gb = risk.querySelector('.gg-n b'); if (gb) gb.textContent = Math.round(kk * 92) + '%'; var rb = risk.querySelector('.rg-c b'); if (rb) rb.textContent = Math.max(1, Math.round(30 * (1 - kk)));
+      var rr = risk.getBoundingClientRect(); risk.style.setProperty('--k', Math.max(0, Math.min(1, (vh - rr.top) / (vh * .9))).toFixed(3)); var kk = Math.max(0, Math.min(1, (vh - rr.top) / (vh * .9))); var gb = risk.querySelector('.gg-n b'); if (gb) gb.textContent = Math.round(kk * 92) + '%'; var rb = risk.querySelector('.rg-c b'); if (rb) { var dl = Math.max(1, Math.round(30 * (1 - kk))); rb.textContent = dl; var rs = rb.nextElementSibling; if (rs && /^days? left$/i.test(rs.textContent.trim())) rs.textContent = dl === 1 ? 'day left' : 'days left'; }
       secs.forEach(function (c) { var r = c.getBoundingClientRect(), on = r.top < vh * .6 && r.bottom > vh * .4; if (on !== c.classList.contains('v2-lit')) c.classList.toggle('v2-lit', on); });
       if (flyLeft.length) flyLeft = flyLeft.filter(function (e) { if (e.classList.contains('v2-in-v')) return false; var r = e.getBoundingClientRect(); if (r.height && r.top < vh * .95 && r.bottom > 0) { e.classList.add('v2-in-v'); return false; } return true; });
     }

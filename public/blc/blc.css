@@ -7349,3 +7349,50 @@ html body .cn-dots i.done{background:#EB2433!important}
 html body .cn-dots i.on{background:#fff!important;transform:scale(1.5);box-shadow:0 0 0 4px rgba(235,36,51,.65),0 0 18px rgba(235,36,51,.9)!important;animation:cnPulse 1.4s ease-in-out infinite}
 @keyframes cnPulse{50%{box-shadow:0 0 0 7px rgba(235,36,51,.25),0 0 22px rgba(235,36,51,.9)}}
 @media (max-width:760px){html body .cn-dots{left:10px!important}}
+.fb .fb-g{background:#fff!important;display:grid!important;place-items:center!important}
+.fb .fb-g svg{width:16px;height:16px}
+/* the seal letter title never splits inside a word */
+.seal-paper b{overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;font-size:clamp(18px,5.2vw,28px)!important}
+/* ===== about: advantage, licence, free zones ===== */
+.abx-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:10px}
+.abx-t{padding:26px 22px;border-radius:22px;background:#fff;border:1px solid #f0e4e6;box-shadow:0 24px 46px -36px rgba(60,20,25,.45);transition:transform .35s cubic-bezier(.2,.9,.3,1),box-shadow .3s}
+.abx-t:hover{transform:translateY(-6px);box-shadow:0 30px 60px -34px rgba(235,36,51,.45)}
+.abx-t b{display:block;font-size:19px;color:#141012;margin:18px 0 6px}.abx-t p{margin:0;font-size:15px;line-height:1.6;color:#5f5557}
+.abx-cube{position:relative;display:block;width:46px;height:46px;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(38deg);animation:abxSpin 9s linear infinite}
+.abx-cube i{position:absolute;inset:0;border-radius:8px;background:linear-gradient(135deg,#ff5a67,#EB2433);opacity:.95}
+.abx-cube i:nth-child(1){transform:translateZ(23px)}.abx-cube i:nth-child(2){transform:rotateY(90deg) translateZ(23px);background:#b80f1c}.abx-cube i:nth-child(3){transform:rotateX(90deg) translateZ(23px);background:#ff8a94}
+.abx-cube.c2 i:nth-child(1){background:linear-gradient(135deg,#ffcf5a,#f0a400)}.abx-cube.c2 i:nth-child(2){background:#c98600}.abx-cube.c2 i:nth-child(3){background:#ffe08a}
+.abx-cube.c3 i:nth-child(1){background:linear-gradient(135deg,#4f8cff,#2f5fd0)}.abx-cube.c3 i:nth-child(2){background:#1f43a0}.abx-cube.c3 i:nth-child(3){background:#8fb3ff}
+.abx-cube.c4 i:nth-child(1){background:linear-gradient(135deg,#2bc275,#13894a)}.abx-cube.c4 i:nth-child(2){background:#0c6a37}.abx-cube.c4 i:nth-child(3){background:#7fe0aa}
+@keyframes abxSpin{to{transform:rotateX(-24deg) rotateY(398deg)}}
+.abx-lic{background:#FAF7F5}
+.abx-card3d{perspective:1200px}
+.abx-lcard{position:relative;display:grid;gap:8px;padding:28px;border-radius:24px;background:linear-gradient(150deg,#fff,#fdf1f2 60%,#f6e6e8);border:1px solid #efdadd;box-shadow:0 50px 80px -50px rgba(60,20,25,.6);transform:rotateY(-14deg) rotateX(8deg);transition:transform .6s cubic-bezier(.2,.9,.3,1);overflow:hidden}
+.abx-card3d:hover .abx-lcard{transform:rotateY(0) rotateX(0)}
+.abx-lcard small{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#C4121F;font-weight:700}
+.abx-lcard>b{font-size:26px;color:#141012}.abx-lcard>em{font-style:normal;font-size:20px;font-weight:800;color:#EB2433;margin-bottom:6px}
+.abx-row{display:grid;grid-template-columns:110px 1fr;gap:10px;padding:9px 0;border-top:1px dashed #e8d3d7;font-size:14.5px;color:#2b2427}
+.abx-row i{font-style:normal;color:#8a7f82;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+.abx-seal{position:absolute;right:20px;top:22px;padding:6px 12px;border:2px solid #1f9d55;color:#1f9d55;border-radius:10px;font:800 12px/1 sans-serif;letter-spacing:.14em;transform:rotate(-10deg)}
+.abx-holo{position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(235,36,51,.08),transparent 30%);animation:abxHolo 8s linear infinite;pointer-events:none}
+@keyframes abxHolo{to{transform:rotate(360deg)}}
+.abx-acts{list-style:none;margin:0 0 22px!important;padding:0!important;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.abx-acts li{margin:0!important;padding:12px 14px 12px 40px!important;border-radius:14px;background:#fff;border:1px solid #eee3e5;position:relative;font-size:15px;color:#2b2427}
+.abx-acts li::before{content:"✓"!important;position:absolute;left:14px;top:12px;color:#EB2433;font-weight:900}
+.abx-days{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:18px 20px;border-radius:18px;background:#141012;color:#fff}
+.abx-days b{font-size:38px;line-height:1;font-weight:800;color:#fff}.abx-days>span:last-child{color:rgba(255,255,255,.75);font-size:14.5px;flex:1 1 180px}
+.abx-live{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(31,168,85,.18);color:#4fe08f;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.abx-live i{width:8px;height:8px;border-radius:50%;background:#4fe08f;box-shadow:0 0 0 0 rgba(79,224,143,.7);animation:abxPing 1.6s infinite}
+@keyframes abxPing{70%{box-shadow:0 0 0 8px rgba(79,224,143,0)}100%{box-shadow:0 0 0 0 rgba(79,224,143,0)}}
+.abx-fz{padding-bottom:70px}
+.abx-marq{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);margin-top:8px}
+.abx-track{display:flex;gap:14px;width:max-content;animation:abxMarq 36s linear infinite;padding:12px 0}
+.abx-marq:hover .abx-track{animation-play-state:paused}
+.abx-track span{display:grid;gap:2px;min-width:170px;padding:18px 20px;border-radius:18px;background:#fff;border:1px solid #eee3e5;box-shadow:0 18px 34px -28px rgba(60,20,25,.5);transform:perspective(600px) rotateY(-8deg)}
+.abx-track b{font-size:17px;color:#141012}.abx-track small{font-size:13px;color:#8a7f82}
+@keyframes abxMarq{to{transform:translateX(-50%)}}
+@media (max-width:900px){.abx-tiles{grid-template-columns:1fr 1fr;gap:12px}.abx-t{padding:20px 16px}.abx-acts{grid-template-columns:1fr}.abx-lcard{transform:none}.abx-row{grid-template-columns:96px 1fr}}
+@media (max-width:520px){.abx-tiles{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.abx-cube,.abx-track,.abx-holo{animation:none}}
+/* phones: the countdown ring's labels stay inside the screen */
+@media (max-width:600px){html body .v2-ring{max-width:250px;margin-left:auto;margin-right:auto}html body .v2-ring .d0{left:-6%!important}html body .v2-ring .d1{right:-6%!important}html body .v2-ring .rg-dots em{font-size:11.5px;padding:6px 10px}}

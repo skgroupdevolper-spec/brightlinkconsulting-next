@@ -286,3 +286,15 @@
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', go); else go();
 })();
+/* about: live count of days since the licence was issued; the free-zone strip loops seamlessly */
+(function () {
+  var d = document; function go() {
+    [].forEach.call(d.querySelectorAll('.abx-dn'), function (b) {
+      if (b.__d) return; b.__d = 1; var s = new Date(b.getAttribute('data-since') + 'T00:00:00+04:00'), n = Math.floor((Date.now() - s) / 864e5), t0 = 0;
+      function step(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 1400); b.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))).toLocaleString('en-US') + '+'; if (k < 1) requestAnimationFrame(step); }
+      if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); requestAnimationFrame(step); } }); io.observe(b); } else b.textContent = n + '+';
+    });
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', go); else go();
+  addEventListener('load', function () { setTimeout(go, 600); });
+})();

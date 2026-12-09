@@ -179,3 +179,14 @@ html.fvc-modal-open,html.fvc-modal-open body{overflow:hidden}
 @media (max-width:520px){.fvc .fvc-acts2{grid-template-columns:repeat(3,minmax(0,1fr))}.fvc .fvc-acts2 .fvc-b{font-size:13px}}
 html[dir=rtl] .fvc .fvc-acts2 .fvc-b{flex-direction:row-reverse}
 @media (max-width:520px){.fvc .fvc-acts2{display:flex!important;flex-wrap:wrap;justify-content:center}.fvc .fvc-acts2 .fvc-b,.fvc .fvc-acts2 .fvc-b.ed{flex:0 0 calc(33.333% - 6px)}}
+/* phones: an option's name uses the full row; its starting price sits under it */
+@media (max-width:520px){
+ .fvc .fvc-row1{display:grid!important;grid-template-columns:40px minmax(0,1fr) 14px;grid-template-areas:"ic tx ch" "ic pr ch";column-gap:12px;row-gap:4px;align-items:center;text-align:left}
+ .fvc .fvc-row1>.fvc-oi{grid-area:ic;align-self:start}
+ .fvc .fvc-row1>.fvc-ot{grid-area:tx;min-width:0}
+ .fvc .fvc-row1>.fvc-from{grid-area:pr;display:flex!important;align-items:baseline;gap:6px;text-align:left!important;justify-content:flex-start!important}
+ .fvc .fvc-row1>.fvc-from small{font-size:11px}
+ .fvc .fvc-row1>:last-child:not(.fvc-from):not(.fvc-ot){grid-area:ch}
+ html[dir=rtl] .fvc .fvc-row1{text-align:right}
+}
+@media (max-width:520px){.fvc .fvc-row1>.fvc-from>*{display:inline!important;margin:0!important}.fvc .fvc-row1>.fvc-from small{margin-right:6px!important}}
