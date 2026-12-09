@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '294'
+ASSETS_V = '295'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -2584,6 +2584,15 @@ def build_glossary():
     by_link = {}
     terms = sorted(GLOSSARY, key=lambda t: t[0].lower())
     letters = sorted(set(t[0][0].upper() for t in terms))
+    ptitles = [(plain(p['title']), p['path']) for p in posts]
+    def guide_for(term, short):
+        keys = [k for k in [term.split(' / ')[0], short] if k and len(k) > 2]
+        for k in keys:
+            rx = re.compile(r'(?<![A-Za-z])' + re.escape(k) + r'(?![A-Za-z])', re.I if len(k) > 4 else 0)
+            for t, pth in ptitles:
+                if rx.search(t):
+                    return pth
+        return None
     cat_name = dict(GLOSSARY_CATS)
     def slug(t):
         return re.sub(r'[^a-z0-9]+', '-', t.lower()).strip('-')
@@ -2594,6 +2603,10 @@ def build_glossary():
             if term[0].upper() != L:
                 continue
             more = ('<a class="gs-more" href="%s">Our service %s</a>' % (attr(link), svg('arrow', 14))) if link else ''
+            g = guide_for(term, short)
+            if g:
+                more += '<a class="gs-more gs-guide" href="%s">Read the guide %s</a>' % (attr(g), svg('arrow', 14))
+            more = '<div class="gs-links">%s<a class="gs-copy" href="#%s" data-copy="1">Copy link</a></div>' % (more, slug(term))
             items.append('<article class="gs-item" id="%s" data-cat="%s" data-q="%s"><div class="gs-h"><h3>%s%s</h3><span class="gs-cat">%s</span></div><p>%s</p>%s</article>' % (
                 slug(term), cat, attr((term + ' ' + short + ' ' + d).lower()), esc(term), (' <small>(%s)</small>' % esc(short)) if short and short not in term else '', esc(cat_name[cat]), esc(d), more))
         rows.append('<div class="gs-letter" id="letter-%s"><div class="gs-L">%s</div><div class="gs-list">%s</div></div>' % (L.lower(), L, ''.join(items)))
@@ -2601,10 +2614,14 @@ def build_glossary():
     tabs = '<button class="on" data-cat="">All <i>%d</i></button>' % len(terms) + ''.join('<button data-cat="%s">%s <i>%d</i></button>' % (k, esc(n), sum(1 for t in terms if t[2] == k)) for k, n in GLOSSARY_CATS)
     lead = '<div class="blc-hero-lead"><p>The words you meet when you set up a company, apply for a visa or file tax in the UAE — explained in plain English by our advisors. %d terms, with links to the service behind each one.</p></div>' % len(terms)
     top = hero('UAE business <em>glossary</em>', lead, [('Home', '/'), ('Glossary', path)], '/blc/img/c010a5cf238c.webp')
+    pop = ['Emirates ID', 'Golden Visa', 'Trade License', 'Ejari', 'VAT', 'Corporate Tax', 'MOHRE', 'GDRFA', 'Free Zone', 'Attestation', 'UAE Pass', 'Entry Permit']
+    POPULAR_GS = ('<div class="gs-pop"><span>Popular terms</span>%s</div>' % ''.join('<a href="#%s">%s</a>' % (slug(x), esc(x)) for x in pop if any(t[0] == x for t in terms)))
     body = ('<section class="blc-sec gs" style="background:#fff"><div class="blc-wrap">'
+            + POPULAR_GS +
             '<div class="gs-bar"><label class="blc-dsearch">%s<input type="search" id="gs-q" placeholder="Search a term — e.g. Ejari, QFZP, MOHRE" aria-label="Search the glossary"></label>'
             '<div class="blc-dtabs gs-tabs">%s</div><nav class="gs-az" aria-label="A to Z">%s</nav><p class="gs-count"><b id="gs-n">%d</b> of %d terms</p></div>'
-            '<div class="gs-body">%s</div><p class="gs-none" hidden>No term matches — <a href="/contact-us/">ask an advisor</a>.</p></div></section>') % (svg('search', 20), tabs, az, len(terms), len(terms), ''.join(rows))
+            '<div class="gs-body">%s</div><p class="gs-none" hidden>No term matches — <a href="/contact-us/">ask an advisor</a>.</p>'
+            '<div class="gs-note"><b>How we write these definitions</b><p>Each term is explained in plain English by Brightlink advisors, from the way it is used in real applications. Definitions are guidance, not legal advice; the responsible authority always has the final word. Last reviewed 9 December 2026.</p></div></div></section>') % (svg('search', 20), tabs, az, len(terms), len(terms), ''.join(rows))
     schema = {'@context': 'https://schema.org', '@type': 'DefinedTermSet', 'name': 'UAE business glossary', 'hasDefinedTerm': [{'@type': 'DefinedTerm', 'name': t[0], 'description': t[3]} for t in terms]}
     meta = {'title': 'UAE Business Glossary: Company, Visa & Tax Terms Explained | Brightlink', 'description': 'Plain-language definitions of %d UAE business terms: trade licences, free zones, visas, Emirates ID, VAT, corporate tax, attestation and banking.' % len(terms), 'extraSchema': schema}
     write(path, page_html(path, meta, top + body + CTA))
@@ -2815,6 +2832,41 @@ def build_legal_pages():
         write(path, page_html(path, meta_d, top + main + CTA))
 
 
+def build_resources():
+    """/resources/: the Resources hub of the menu handoff (learn, tools, latest guides, official portals, travel)"""
+    path = '/resources/'
+    ic = svg
+    tools = [('calculator', 'Visa Cost Calculator', 'Government fees for family, Golden, property and work visas, emirate by emirate.', '/golden-visa-cost-calculator/'),
+             ('building', 'Business Setup Cost Calculator', 'Licence, visas and add-ons for mainland or free zone, in one minute.', '/business-setup-cost-calculator-dubai/'),
+             ('crown', 'Golden Visa Eligibility Check', 'See which 10-year route fits your property, salary or talent.', '/check-uae-golden-visa-eligibility-online/'),
+             ('passport', 'Check Visa Validity', 'The official ways to check a UAE visa or residence permit.', '/check-visa-validity/'),
+             ('search', 'Track Application', 'Follow your Brightlink application in your client account.', '/portal/')]
+    learn = [('document', 'Blog & guides', '%d plain-English guides on visas, company setup, property and tax.' % len(posts), '/articles/'),
+             ('users', 'FAQs', 'Short answers to the questions clients ask us most.', '/faq/'),
+             ('translate', 'Glossary', '%d UAE business, visa and tax terms explained.' % len(GLOSSARY), '/glossary/')]
+    portals = [('GDRFA Dubai', 'Dubai visas and residence', 'https://gdrfad.gov.ae/en'), ('ICP', 'Federal identity and residence', 'https://icp.gov.ae/'),
+               ('UAE Government Portal', 'Official information and services', 'https://u.ae/'), ('MOHRE', 'Work permits and labour', 'https://www.mohre.gov.ae/'),
+               ('Federal Tax Authority', 'VAT and corporate tax', 'https://tax.gov.ae/'), ('Dubai Land Department', 'Property and title deeds', 'https://dubailand.gov.ae/'),
+               ('MOFA', 'Document attestation', 'https://www.mofa.gov.ae/'), ('Dubai DET', 'Dubai trade licences', 'https://www.dubaidet.gov.ae/')]
+    latest = sorted([p for p in posts if p.get('path')], key=lambda x: x.get('date', ''), reverse=True)[:6]
+    card = lambda i, t, x, h: '<a class="rs-card" href="%s"%s><span class="rs-ic">%s</span><span class="rs-t">%s</span><span class="rs-x">%s</span><span class="rs-go">%s</span></a>' % (attr(h), ' target="_blank" rel="noopener"' if h.startswith('http') else '', ic(i, 20), esc(t), esc(x), ic('arrow', 16))
+    sec = lambda k, t, inner, bg='#fff': '<section class="rs-sec" style="background:%s"><div class="rs-wrap"><span class="rs-k">%s</span><span class="rs-h" role="heading" aria-level="2">%s</span>%s</div></section>' % (bg, esc(k), t, inner)
+    lead = '<div class="blc-hero-lead"><p>Guides, calculators and official links for living, working and doing business in the UAE, gathered in one place by our advisors.</p></div>'
+    top = hero('UAE <em>resources</em>', lead, [('Home', '/'), ('Resources', path)])
+    body = sec('Tools', 'Work it out before you apply', '<div class="rs-grid">%s</div>' % ''.join(card(*t) for t in tools))
+    body += sec('Learn', 'Read, search and understand', '<div class="rs-grid rs-3">%s</div>' % ''.join(card(*t) for t in learn), '#faf6f5')
+    body += sec('Latest guides', 'Fresh from the blog', '<div class="rs-posts">%s</div><div class="rs-more"><a href="/articles/">All guides %s</a></div>' % (''.join(
+        '<a class="rs-post" href="%s"><span class="rs-d">%s</span><span class="rs-t">%s</span></a>' % (attr(p['path']), esc(date_str(p.get('date', ''))), esc(plain(p['title']))) for p in latest), ic('arrow', 15)))
+    body += sec('Official portals', 'Go straight to the authority', '<div class="rs-portals">%s</div><div class="rs-fine">Brightlink is a private consultancy. These are the official government websites; you can always apply through them yourself.</div>' % ''.join(
+        '<a class="rs-portal" href="%s" target="_blank" rel="noopener"><span class="rs-t">%s</span><span class="rs-x">%s</span></a>' % (attr(h), esc(t), esc(x)) for t, x, h in portals), '#faf6f5')
+    body += sec('Travel', 'Visit the UAE or Saudi Arabia', '<div class="rs-grid rs-3">%s</div>' % ''.join(card(*t) for t in [
+        ('plane', 'UAE tourist and transit visas', '30 and 60-day tourist visas and 48 or 96-hour transit visas, on our partner portal.', 'https://dubaivisaportal.ae/visa-types'),
+        ('globe', 'Saudi Arabia visas', '1-year and 90-day multiple-entry visas, on our partner portal.', 'https://visit-saudi.ae/visa/one-year-multiple'),
+        ('passport', 'UAE Tourist Visa guide', 'What each visit visa allows and how to apply with us.', '/services/tourist-visa-uae/')]))
+    meta = {'title': 'UAE Resources: Guides, Calculators & Official Links | Brightlink', 'description': 'Visa and business setup calculators, plain-English guides, FAQs, a UAE glossary and links to the official government portals, in one place.'}
+    write(path, page_html(path, meta, top + body + CTA))
+
+
 def main():
     if os.path.isdir(EN):
         shutil.rmtree(EN)
@@ -2833,6 +2885,7 @@ def main():
     build_faq()
     build_legal()
     build_legal_pages()
+    build_resources()
     build_sitemap_page()
     n += 2
     for p in posts:

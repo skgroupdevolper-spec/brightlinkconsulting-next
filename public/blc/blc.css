@@ -7107,3 +7107,51 @@ html body header nav[aria-label="Main"]:not(#_){max-width:1520px!important}
 .nv-policy a:hover,.nv-cookie:hover{color:#fff!important}
 @media (max-width:1100px){html body .bl-fgrid.nv-fgrid:not(#_){grid-template-columns:repeat(3,minmax(0,1fr))!important}html body .bl-fgrid.nv-fgrid>.bl-fbrand:not(#_){grid-column:1/-1}}
 @media (max-width:640px){html body .bl-fgrid.nv-fgrid:not(#_){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:28px 20px!important}}
+/* glossary: popular terms, guide and copy links, editorial note */
+.gs-pop{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 18px}
+.gs-pop span{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#EB2433;margin-right:4px}
+html body .gs-pop a:not(#_){padding:7px 13px;border-radius:99px;background:#fbf1f2;color:#2a2124!important;font-size:13.5px;text-decoration:none!important;border:1px solid #f3dfe1}
+html body .gs-pop a:hover:not(#_){background:#EB2433;color:#fff!important}
+.gs-links{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:10px}
+.gs-links .gs-more{margin:0!important}
+html body a.gs-copy:not(#_){font-size:12.5px;color:#8a7f82!important;text-decoration:none!important;margin-left:auto}
+html body a.gs-copy:hover:not(#_){color:#C4121F!important}
+.gs-item:target{outline:2px solid #EB2433;outline-offset:4px}
+.gs-note{margin-top:30px;padding:18px 20px;border-radius:18px;background:#faf6f5;border:1px solid #f0e6e7}
+.gs-note b{display:block;margin-bottom:4px}
+.gs-note p{margin:0;font-size:14px;color:#4a4044;line-height:1.6}
+/* header utility row folds away once the page scrolls */
+.nv-util{transition:max-height .3s,opacity .25s,margin .3s;max-height:40px;overflow:hidden}
+html.nv-scrolled .nv-util{max-height:0;opacity:0;margin-bottom:0}
+/* resources hub */
+.rs-sec{padding:64px 20px}
+.rs-k{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#EB2433}
+.rs-sec h2{margin:8px 0 26px;font-size:clamp(26px,2.8vw,36px)}
+.rs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.rs-grid.rs-3{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+html body a.rs-card:not(#_){position:relative;display:flex;flex-direction:column;gap:8px;padding:22px;border-radius:20px;background:#fff;border:1px solid #efe6e7;color:#141012!important;text-decoration:none!important;transition:border-color .2s,box-shadow .2s}
+html body a.rs-card:hover:not(#_){border-color:#f2a9b0;box-shadow:0 20px 40px -28px rgba(60,10,20,.4)}
+.rs-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:#ffe9eb;color:#C4121F}
+.rs-card b{font-size:16.5px;line-height:1.3}
+.rs-card p{margin:0;font-size:14px;line-height:1.55;color:#5a5055}
+.rs-go{position:absolute;top:22px;right:20px;color:#c9bfc1}
+.rs-card:hover .rs-go{color:#EB2433}
+.rs-posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+html body a.rs-post:not(#_){display:flex;flex-direction:column;gap:6px;padding:18px 20px;border-radius:16px;border:1px solid #efe6e7;background:#fff;color:#141012!important;text-decoration:none!important}
+html body a.rs-post:hover:not(#_){border-color:#f2a9b0}
+.rs-post small{color:#8a7f82;font-size:12.5px}
+.rs-post b{font-size:15.5px;line-height:1.4}
+.rs-more{margin:18px 0 0}
+html body .rs-more a:not(#_){display:inline-flex;align-items:center;gap:6px;font-weight:800;color:#C4121F!important;text-decoration:none!important}
+.rs-portals{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+html body a.rs-portal:not(#_){display:flex;flex-direction:column;gap:3px;padding:16px 18px;border-radius:16px;background:#fff;border:1px solid #efe6e7;color:#141012!important;text-decoration:none!important}
+html body a.rs-portal:hover:not(#_){border-color:#f2a9b0}
+.rs-portal small{color:#6b6064;font-size:13px}
+.rs-fine{margin:16px 0 0;font-size:13px;color:#6b6064}
+.rs-wrap{max-width:var(--bw,1200px);margin:0 auto}
+.rs-h{display:block;margin:8px 0 26px;font-family:'Actay Wide','Geist',sans-serif;font-weight:700;font-size:clamp(26px,2.8vw,36px);line-height:1.15;color:#141012}
+.rs-t{display:block;font-size:16.5px;line-height:1.3;font-weight:700;color:#141012}
+.rs-x{display:block;font-size:14px;line-height:1.55;color:#5a5055}
+.rs-d{display:block;color:#8a7f82;font-size:12.5px}
+.rs-post .rs-t{font-size:15.5px;line-height:1.4}
+.rs-portal .rs-x{font-size:13px}

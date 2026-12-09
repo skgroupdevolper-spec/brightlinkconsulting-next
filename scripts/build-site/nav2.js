@@ -20,6 +20,19 @@
     a.addEventListener('click', function (e) { if (matchMedia('(hover: none)').matches && !dd.classList.contains('nv-open')) { e.preventDefault(); set(true); } });
   });
 
+  /* the utility row folds away once the page scrolls */
+  var sc = function () { d.documentElement.classList.toggle('nv-scrolled', scrollY > 60); };
+  addEventListener('scroll', sc, { passive: true }); sc();
+
+  /* glossary: copy a term's link */
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-copy]'); if (!a) return;
+    e.preventDefault(); var url = location.href.split('#')[0] + a.getAttribute('href');
+    history.replaceState(null, '', a.getAttribute('href'));
+    var done = function () { var t = a.textContent; a.textContent = 'Link copied'; setTimeout(function () { a.textContent = t; }, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, done); else done();
+  });
+
   /* phone menu */
   var mob;
   function buildMob() {
