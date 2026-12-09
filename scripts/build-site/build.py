@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '321'
+ASSETS_V = '322'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1182,7 +1182,7 @@ def footer_extras(html):
         allsvc = '<div class="bl-fall"><div class="bl-fall-head"><b>All our services</b><a class="bl-flink" href="/sitemap/">Full sitemap →</a></div><div class="bl-fall-grid">%s</div></div>' % ''.join(cols)
         pays = ''.join('<span class="bl-pay%s"><img src="/blc/pay/%s" alt="%s" width="60" height="20" loading="lazy"></span>' % (c, f, n) for f, n, c in
                        [('visa.svg', 'Visa', ''), ('mastercard-full.png', 'Mastercard', ' bl-pay-mc'), ('paypal.svg', 'PayPal', ''), ('apple-pay.svg', 'Apple Pay', ''), ('amex.svg', 'American Express', ''), ('stripe.svg', 'Stripe', ''),
-                        ('tabby-chip.png', 'Tabby', ' bl-pay-full'), ('tamara-chip.png', 'Tamara', ' bl-pay-full bl-pay-clear'), ('ziina-chip.png', 'Ziina', ' bl-pay-full')])
+                        ('tabby-chip.png', 'Tabby', ' bl-pay-full'), ('tamara-chip.png', 'Tamara', ' bl-pay-full bl-pay-clear'), ('ziina-chip2.png', 'Ziina', ' bl-pay-full')])
         _FOOTX.extend([allsvc + visit, pays])
     extra, pays = _FOOTX
     # 1) every service, directions and hours, right after the link columns (every copy of the footer on the page)
