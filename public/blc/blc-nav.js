@@ -262,7 +262,7 @@ window.BL_NAV={"menus": [{"t": "Business Setup", "h": "/business-setup/", "g": [
         [].forEach.call(sec.querySelectorAll('.ctx-dot'), function (p) { p.classList.toggle('on', p.classList.contains('d-' + r)); });
       }
       sec.addEventListener('click', function (e) { var b = e.target.closest('.ctx-way'); if (b) pick(b.dataset.r); });
-      pick('metro');
+      pick('air');
     });
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', go); else go();
@@ -306,3 +306,53 @@ document.addEventListener('click', function (e) {
   [].forEach.call(box.querySelectorAll('.cfq-chip'), function (x) { x.classList.toggle('on', x === b); });
   [].forEach.call(box.querySelectorAll('.cfq-i'), function (i) { i.classList.toggle('cfq-hide', f !== 'all' && i.getAttribute('data-c') !== f); });
 });
+/* contact "Getting here": the plane lands, the traveller walks to the car, the car drives the route to Crystal Tower; metro, car and taxi drive their own routes */
+(function () {
+  var d = document;
+  function ease(t) { return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function setup(sec) {
+    if (sec.__cv) return; var svg = sec.querySelector('.ctx-scene'); if (!svg) return; sec.__cv = 1;
+    var rm = matchMedia('(prefers-reduced-motion: reduce)').matches, raf = 0, tok = 0, seen = false, mode = 'air';
+    var plane = svg.querySelector('.cv-plane'), psh = svg.querySelector('.cv-psh'), man = svg.querySelector('.cv-man'), tower = sec.querySelector('.ctx-tower');
+    function path(m) { return sec.querySelector('.rt-' + m); }
+    function place(el, x, y, a, s) { el.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + a.toFixed(1) + ')' + (s ? ' scale(' + s.toFixed(3) + ')' : '')); }
+    function at(p, l) { var L = p.getTotalLength(); l = Math.max(0, Math.min(L, l)); var a = p.getPointAtLength(l), b = p.getPointAtLength(Math.min(L, l + 1)), c = l + 1 > L ? p.getPointAtLength(l - 1) : a; var ang = l + 1 > L ? Math.atan2(a.y - c.y, a.x - c.x) : Math.atan2(b.y - a.y, b.x - a.x); return { x: a.x, y: a.y, a: ang * 180 / Math.PI }; }
+    function trail(p, k) { var L = p.getTotalLength(); p.style.strokeDasharray = L + ' ' + L; p.style.strokeDashoffset = (L * (1 - k)).toFixed(1); }
+    function clear() { [].forEach.call(sec.querySelectorAll('.ctx-routes .rt'), function (p) { p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; }); tower && tower.classList.remove('arrive'); sec.classList.remove('cv-landing'); [].forEach.call(svg.querySelectorAll('.cv-v'), function (v) { v.classList.remove('lit'); }); }
+    function parkPlane() { place(plane, 246, 273, 0); place(psh, 246, 273, 0); psh.style.opacity = 1; man.style.opacity = 0; }
+    function run(steps) { var my = ++tok, i = 0, t0 = 0; cancelAnimationFrame(raf); function f(now) { if (my !== tok) return; if (!t0) t0 = now; var st = steps[i], k = Math.min(1, (now - t0) / st.ms); st.fn(k); if (k >= 1) { i++; t0 = now; if (i >= steps.length) return; } raf = requestAnimationFrame(f); } raf = requestAnimationFrame(f); }
+    function drive(v, p, ms, lag) {
+      var parts = lag ? [].slice.call(v.querySelectorAll('.cv-tcar')) : null;
+      return { ms: ms, fn: function (k) { var L = p.getTotalLength(), e = ease(k), l = e * L; trail(p, e);
+        if (parts) parts.forEach(function (c, j) { var q = at(p, l - j * 22); place(c, q.x, q.y, q.a); c.style.opacity = l - j * 22 < -2 ? 0 : 1; });
+        else { var q = at(p, l); place(v, q.x, q.y, q.a); }
+        if (k >= 1) { tower && tower.classList.add('arrive'); v.classList.remove('lit'); } } };
+    }
+    function play(m) {
+      mode = m; sec.setAttribute('data-m', m); clear();
+      var p = path(m), v = svg.querySelector('.cv-v-' + m); if (!p || !v) return;
+      if (m !== 'air') parkPlane();
+      if (rm) { trail(p, 1); var e = at(p, p.getTotalLength()); if (m === 'metro') [].forEach.call(v.querySelectorAll('.cv-tcar'), function (c, j) { var q = at(p, p.getTotalLength() - j * 22); place(c, q.x, q.y, q.a); }); else place(v, e.x, e.y, e.a); return; }
+      var s0 = at(p, 0);
+      if (m === 'metro') [].forEach.call(v.querySelectorAll('.cv-tcar'), function (c) { c.style.opacity = 0; }); else place(v, s0.x, s0.y, s0.a);
+      trail(p, 0);
+      if (m !== 'air') { v.classList.add('lit'); run([{ ms: 350, fn: function () {} }, drive(v, p, 3200, m === 'metro')]); return; }
+      /* air: approach with height (plane lifted from its shadow), touchdown, roll out, walk to the car, drive */
+      sec.classList.add('cv-landing'); man.style.opacity = 0;
+      run([
+        { ms: 2100, fn: function (k) { var x = -70 + 225 * (1 - Math.pow(1 - k, 1.3)), h = Math.pow(1 - k, 1.6); place(psh, x, 273, 0); psh.style.opacity = .35 + .65 * (1 - h); place(plane, x - h * 12, 273 - h * 38, -h * 4, 1 + h * .45); } },
+        { ms: 1300, fn: function (k) { var e = 1 - Math.pow(1 - k, 3), x = 155 + 91 * e; place(psh, x, 273, 0); place(plane, x, 273, 0, 1); if (k >= 1) sec.classList.remove('cv-landing'); } },
+        { ms: 900, fn: function (k) { var e = ease(k); man.style.opacity = k < .05 ? k * 20 : (k > .92 ? (1 - k) * 12 : 1); man.setAttribute('cx', (246 + 42 * e).toFixed(1)); man.setAttribute('cy', (281 - 6 * e + Math.sin(k * 40) * .6).toFixed(1)); if (k >= 1) v.classList.add('lit'); } },
+        { ms: 300, fn: function () {} },
+        drive(v, p, 3400)
+      ]);
+    }
+    sec.addEventListener('click', function (e) { var b = e.target.closest('.ctx-way'); if (b) setTimeout(function () { play(b.dataset.r); }, 0); });
+    parkPlane(); sec.setAttribute('data-m', 'air'); var s = at(path('air'), 0); place(svg.querySelector('.cv-v-air'), s.x, s.y, s.a);
+    if (!('IntersectionObserver' in window)) { play('air'); return; }
+    new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting && !seen) { seen = true; play(mode); } }); }, { threshold: .35 }).observe(sec.querySelector('.ctx-map') || sec);
+  }
+  function go() { [].forEach.call(d.querySelectorAll('.ctx-here'), setup); }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', go); else go();
+  addEventListener('load', function () { setTimeout(go, 300); });
+})();
