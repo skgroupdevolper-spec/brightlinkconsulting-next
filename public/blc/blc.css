@@ -7566,3 +7566,14 @@ input#amt[type=range]::-moz-range-progress{height:8px;border-radius:999px;backgr
 input#amt[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #EB2433;box-shadow:0 6px 16px -4px rgba(235,36,51,.55)}
 input#amt[type=range]:focus-visible{outline:none}
 input#amt[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 8px rgba(235,36,51,.25)}
+/* footer: brochure downloads under the social icons */
+html body footer .bl-fdocs{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}
+html body footer .bl-fdoc{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#fff!important;font-weight:600;font-size:14.5px;text-decoration:none;transition:background .2s,border-color .2s,transform .2s}
+html body footer .bl-fdoc svg{color:#ff6b76;transition:transform .2s}
+html body footer .bl-fdoc:hover{background:rgba(235,36,51,.16);border-color:rgba(235,36,51,.55);transform:translateY(-2px)}
+html body footer .bl-fdoc:hover svg{transform:translateY(2px)}
+/* payment logos that come with their own colour background fill the whole chip */
+.bl-pay.bl-pay-full{padding:0;overflow:hidden;border:0}
+.bl-pay.bl-pay-full img{height:36px;width:auto}
+.bl-pay.bl-pay-clear{background:transparent}
+.bl-pay.bl-pay-mc img{height:28px}

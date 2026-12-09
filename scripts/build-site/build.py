@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '316'
+ASSETS_V = '317'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1180,8 +1180,9 @@ def footer_extras(html):
                  '</div>') % (isvg('map-pin', 16), g, ext, isvg('map-pin', 12), isvg('clock', 16),
                               ''.join('<li data-d="%d"><span>%s</span><b>%s</b></li>' % (d, n, t) for n, t, d in days))
         allsvc = '<div class="bl-fall"><div class="bl-fall-head"><b>All our services</b><a class="bl-flink" href="/sitemap/">Full sitemap →</a></div><div class="bl-fall-grid">%s</div></div>' % ''.join(cols)
-        pays = ''.join('<span class="bl-pay"><img src="/blc/pay/%s.svg" alt="%s" width="60" height="20" loading="lazy"></span>' % (f, n) for f, n in
-                       [('visa', 'Visa'), ('mastercard', 'Mastercard'), ('paypal', 'PayPal'), ('apple-pay', 'Apple Pay'), ('amex', 'American Express'), ('stripe', 'Stripe')])
+        pays = ''.join('<span class="bl-pay%s"><img src="/blc/pay/%s" alt="%s" width="60" height="20" loading="lazy"></span>' % (c, f, n) for f, n, c in
+                       [('visa.svg', 'Visa', ''), ('mastercard-full.png', 'Mastercard', ' bl-pay-mc'), ('paypal.svg', 'PayPal', ''), ('apple-pay.svg', 'Apple Pay', ''), ('amex.svg', 'American Express', ''), ('stripe.svg', 'Stripe', ''),
+                        ('tabby.png', 'Tabby', ' bl-pay-full'), ('tamara.png', 'Tamara', ' bl-pay-full bl-pay-clear'), ('ziina.png', 'Ziina', ' bl-pay-full')])
         _FOOTX.extend([allsvc + visit, pays])
     extra, pays = _FOOTX
     # 1) every service, directions and hours, right after the link columns (every copy of the footer on the page)
@@ -1641,6 +1642,10 @@ def footer_fix(html):
         icons = soc.group(1)
         html = html.replace(soc.group(0), '')
         row = '<div class="bl-fsoc"><span class="bl-fsoc-k">Follow us</span><div class="bl-fsoc-i">' + icons + '</div></div>'
+        _dl = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>'
+        row += ('<div class="bl-fdocs">'
+                '<a class="bl-fdoc" href="https://brightlink.ae/legal/company-profile.pdf" target="_blank" rel="noopener"><span>Company Profile</span>' + _dl + '</a>'
+                '<a class="bl-fdoc" href="https://brightlink.ae/legal/golden-visa-guide.pdf" target="_blank" rel="noopener"><span>Golden Visa Guide</span>' + _dl + '</a></div>')
         html = re.sub(r'(<p class="bl-fdir-note">.*?</p>)', lambda m: m.group(1) + row, html, flags=re.S)
     # official portals: each name opens the authority's own website
     PORTALS = {'GDRFA Dubai': 'https://www.gdrfad.gov.ae/', 'ICP': 'https://icp.gov.ae/', 'u.ae': 'https://u.ae/', 'Dubai Land Dept.': 'https://dubailand.gov.ae/',

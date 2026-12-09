@@ -27,7 +27,7 @@
     const d = DOCS[id];
     const body = src
       ? `<div class="dbk-scan" style="background-image:url('${src}')" role="img" aria-label="Scanned ${esc(d.t)}"></div>`
-      : `<div class="dbk-slot"><span><b style="display:block;color:#C4121F;font-size:1.15em;margin-bottom:6px">${d.t}</b>Your scanned certificate appears here.<br>Use “Add your scans” or set SCANS.${id} in the code.</span></div>`;
+      : `<div class="dbk-slot"><span><b style="display:block;color:#C4121F;font-size:1.15em;margin-bottom:6px">${d.t}</b>Your scanned certificate appears here.<br></span></div>`;
     return `<div class="dbk-page">${head(n, d.k)}${body}${foot(src ? 'SCANNED COPY' : 'SCAN SLOT')}</div>`;
   }
   function cover() {
@@ -67,7 +67,7 @@
     host.innerHTML = `<div class="dbk" style="--dbk-steps:${L}">
       <div class="dbk-sticky">
         <div class="dbk-top"><div><div class="dbk-kick">— OFFICIAL DOCUMENTS · FRAMED FOLIO</div><h2>Our licences, <em>page by page.</em></h2></div>
-          <div class="dbk-tools"><button class="dbk-tool dbk-zoom" type="button">⤢ Zoom page</button><label class="dbk-tool red" style="cursor:pointer">＋ Add your scans<input class="dbk-file" type="file" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0"></label></div></div>
+          <div class="dbk-tools"><button class="dbk-tool dbk-zoom" type="button">⤢ Zoom page</button></div></div>
         <div class="dbk-stage"><div class="dbk-frame"><div class="dbk-desk"><div class="dbk-book"><div class="dbk-shadow"></div><div class="dbk-gutter"></div></div></div></div></div>
         <div class="dbk-nav"><button class="dbk-btn dbk-prev" type="button" aria-label="Previous page">‹</button><div class="dbk-count" aria-live="polite"><span class="dbk-lab">Cover</span><small class="dbk-num">Scroll to turn</small></div><button class="dbk-btn dbk-next" type="button" aria-label="Next page">›</button></div>
         <div class="dbk-prog"><i></i></div>
@@ -148,7 +148,7 @@
     lb.addEventListener('click', (e) => { if (e.target === lb || e.target.closest('.dbk-lb-x')) closeLb(); else if (!lb.classList.contains('is-scan')) { zoom = zoom === 1 ? 1.5 : 1; lbIn.style.transform = `scale(${zoom})`; } });
     const onEsc = (e) => { if (e.key === 'Escape') closeLb(); }; window.addEventListener('keydown', onEsc);
     // import scans
-    $('.dbk-file').addEventListener('change', (e) => {
+    $('.dbk-file') && $('.dbk-file').addEventListener('change', (e) => {
       const files = [...e.target.files].filter((f) => f.type.startsWith('image/')).slice(0, 3);
       files.forEach((f, i) => { scans[ORDER[i]] = URL.createObjectURL(f); });
       if (files.length) { build(); scrollToStep(1); }
