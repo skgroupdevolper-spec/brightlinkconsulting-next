@@ -7660,3 +7660,42 @@ html body .dbk-page a[href*="wa.me"]{font-size:max(7.8px,2.8cqw)!important;white
 .pgn-a b{display:block;font:800 clamp(17px,1.6vw,21px)/1.2 Geist,sans-serif}
 [dir=rtl] .pgn-next{text-align:left}[dir=rtl] .pgn-a i svg{transform:scaleX(-1)}
 @media (max-width:640px){.pgn{grid-template-columns:1fr}.pgn-a{padding:14px 16px}.pgn-a i{width:40px;height:40px}}
+/* Arabic / Urdu / Persian desktop header: extra shrink steps so the whole menu stays on one line */
+html.hfit-5 header nav[aria-label="Main"] .bl-nav,html.hfit-6 header nav[aria-label="Main"] .bl-nav,html.hfit-7 header nav[aria-label="Main"] .bl-nav{gap:0!important}
+html.hfit-5 header nav[aria-label="Main"] .bl-nav.nv2>.bl-dd>a{font-size:11.5px!important;padding-left:2px!important;padding-right:2px!important;white-space:nowrap!important}
+html.hfit-6 header nav[aria-label="Main"] .bl-nav.nv2>.bl-dd>a{font-size:11px!important;padding-left:1px!important;padding-right:1px!important;white-space:nowrap!important;gap:2px!important}
+html.hfit-6 header nav[aria-label="Main"] .bl-nav.nv2>.bl-dd>a svg{width:9px!important;height:9px!important}
+html.hfit-7 header nav[aria-label="Main"] .bl-nav.nv2>.bl-dd>a{font-size:10.5px!important;padding-left:1px!important;padding-right:1px!important;white-space:nowrap!important;gap:1px!important}
+html.hfit-7 header nav[aria-label="Main"] .bl-nav.nv2>.bl-dd>a svg{display:none!important}
+html:is(.hfit-6,.hfit-7) header nav[aria-label="Main"] .blc-logo img{max-width:118px!important}
+html:is(.hfit-6,.hfit-7) header .hd-apply{font-size:12.5px!important;padding-left:12px!important}
+html:is(.hfit-6,.hfit-7) header .lg-btn{padding-left:8px!important;padding-right:8px!important}
+/* Arabic / Urdu / Persian menu words start at a readable size; the header shrinks them step by step only when needed */
+@media (min-width:1101px){
+html:is([lang=ar],[lang=fa]) body .bl-nav>.bl-dd>a{font-size:14.5px!important;letter-spacing:0!important;text-transform:none!important}
+html[lang=ur] body .bl-nav>.bl-dd>a{font-size:15.5px!important;letter-spacing:0!important;text-transform:none!important}
+}
+/* policy pages: 3D paper object beside the title */
+.lg-hero{position:relative;overflow:hidden}
+.lg-art{position:absolute;top:150px;right:max(4vw,calc((100vw - 1240px) / 2));width:330px;height:300px;perspective:1200px;pointer-events:none;z-index:0}
+.lg-hero .lg-in{position:relative;z-index:1}
+.lga-stack{position:absolute;left:28px;top:34px;width:220px;height:250px;transform-style:preserve-3d;transform:rotateX(16deg) rotateY(-24deg) rotateZ(5deg);animation:lgaFloat 7s ease-in-out infinite}
+.lga-sheet{position:absolute;inset:0;border-radius:12px;background:linear-gradient(160deg,#fffefb,#f8f1e8);border:1px solid #eadfd6;box-shadow:0 30px 50px -30px rgba(90,20,30,.45)}
+.lga-sheet.s2{transform:translateZ(-16px) translate(-12px,10px) rotate(-5deg);background:#f6eee4}
+.lga-sheet.s3{transform:translateZ(-32px) translate(-22px,20px) rotate(-10deg);background:#efe4d8}
+.lga-sheet.s1{padding:26px 24px;display:flex;flex-direction:column;gap:11px;transform:translateZ(0)}
+.lga-head{display:block;width:58%;height:12px;border-radius:6px;background:linear-gradient(90deg,#EB2433,#ff7782)}
+.lga-l{display:block;height:7px;border-radius:4px;background:#e7dcd6}
+.lga-l.w1{width:92%}.lga-l.w2{width:78%}.lga-l.w3{width:86%}.lga-l.w4{width:60%}
+.lga-seal{position:absolute;right:18px;bottom:18px;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;border:2.5px dashed rgba(235,36,51,.55);color:#C4121F;background:rgba(255,241,242,.8);transform:rotate(-12deg)}
+.lga-seal svg,.lga-badge svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lga-sign{position:absolute;left:24px;bottom:30px;width:90px;height:26px;border-bottom:2px solid #c9b9b1;background:radial-gradient(60px 14px at 40% 100%,transparent 60%,transparent 61%) ;}
+.lga-sign::before{content:"";position:absolute;left:4px;bottom:4px;width:70px;height:16px;border:2.5px solid #2b2124;border-color:transparent transparent #2b2124 #2b2124;border-radius:0 0 0 40px;transform:skewX(-25deg)}
+.lga-badge{position:absolute;right:20px;top:0;width:104px;height:104px;border-radius:30px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#ff5c68,#C4121F);box-shadow:0 26px 40px -18px rgba(196,18,31,.75),inset 0 2px 0 rgba(255,255,255,.4);transform:rotate(9deg);animation:lgaFloat 6s ease-in-out -2s infinite}
+.lga-pin{position:absolute;left:8px;top:8px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#f4d29a 45%,#b8873a);box-shadow:0 14px 24px -12px rgba(120,80,20,.6);animation:lgaFloat 8s ease-in-out -4s infinite}
+@keyframes lgaFloat{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@media (max-width:1180px){.lg-art{display:none}}
+@media (min-width:1181px){.lg-hero .lg-lead,.lg-hero .lg-meta{max-width:calc(100% - 360px)}}
+@media (prefers-reduced-motion:reduce){.lga-stack,.lga-badge,.lga-pin{animation:none}}
+[dir=rtl] .lg-art{right:auto;left:max(4vw,calc((100vw - 1240px) / 2));transform:scaleX(-1)}
+[dir=rtl] .lga-badge svg{transform:scaleX(-1)}

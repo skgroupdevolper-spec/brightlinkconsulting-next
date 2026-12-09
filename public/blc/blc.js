@@ -379,24 +379,28 @@
     var lg = d.documentElement.lang + (d.fonts && d.fonts.status); if (force !== true && innerWidth === fitW && lg === fitL) return; fitW = innerWidth; fitL = lg;
     var links = nav.querySelector('.bl-nav'), logo = nav.firstElementChild, right = nav.lastElementChild;
     d.documentElement.classList.remove('nav-fold');
-    if (!links || getComputedStyle(links).display === 'none') { d.documentElement.classList.remove('hfit-1', 'hfit-2', 'hfit-3', 'hfit-4'); return; }
+    if (!links || getComputedStyle(links).display === 'none') { d.documentElement.classList.remove('hfit-1', 'hfit-2', 'hfit-3', 'hfit-4', 'hfit-5', 'hfit-6', 'hfit-7'); return; }
     function bad() {
       var L = logo.getBoundingClientRect(), N = links.getBoundingClientRect(), R = right.getBoundingClientRect();
       var last = links.lastElementChild ? links.lastElementChild.getBoundingClientRect() : N, first = links.firstElementChild ? links.firstElementChild.getBoundingClientRect() : N;
       var tall = [].some.call(links.querySelectorAll(':scope>a,:scope>.bl-dd>a'), function (a) { return a.getBoundingClientRect().height > 46; });
       var rtl = getComputedStyle(nav).direction === 'rtl';
       // nothing may run off the screen either (the Apply button in longer languages)
-      var out = [].some.call(nav.querySelectorAll(':scope>*,:scope>div:last-child>*'), function (c) { var r = c.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > innerWidth + 1); }) || nav.scrollWidth > nav.clientWidth + 6;
+      var out = [].some.call(nav.querySelectorAll(':scope>*,:scope>div:last-child>*'), function (c) { var r = c.getBoundingClientRect(); return r.width && (r.left < -1 || r.right > innerWidth + 1); }) || (getComputedStyle(nav).direction !== 'rtl' && nav.scrollWidth > nav.clientWidth + 6); /* in right-to-left pages the hidden drop-down panel inflates scrollWidth, so only the real items are checked there */
       return (rtl ? (first.right > L.left + 1 || last.left < R.right - 1) : (first.left < L.right - 1 || last.right > R.left + 1)) || tall || out;
     }
     var h = d.documentElement;
-    for (var k = 0; k <= (links.classList.contains("nv2") ? 4 : 2); k++) {
-      h.classList.remove('hfit-1', 'hfit-2', 'hfit-3', 'hfit-4');
+    /* Arabic, Urdu and Persian: keep the full menu on desktop and shrink it a few more steps before folding it into the burger */
+    var rtlLang = /^(ar|ur|fa)/.test(d.documentElement.lang || '') || getComputedStyle(nav).direction === 'rtl';
+    var maxK = links.classList.contains("nv2") ? (rtlLang ? 7 : 4) : 2;
+    for (var k = 0; k <= maxK; k++) {
+      h.classList.remove('hfit-1', 'hfit-2', 'hfit-3', 'hfit-4', 'hfit-5', 'hfit-6', 'hfit-7');
+      if (k > 4) h.classList.add('hfit-4');
       if (k) h.classList.add('hfit-' + k);
       if (!bad()) return;
     }
     // still too long for one line: the menu folds into the burger button (as on tablets)
-    h.classList.remove('hfit-1', 'hfit-2', 'hfit-3', 'hfit-4');
+    h.classList.remove('hfit-1', 'hfit-2', 'hfit-3', 'hfit-4', 'hfit-5', 'hfit-6', 'hfit-7');
     h.classList.add('nav-fold');
   }
   var fitT;

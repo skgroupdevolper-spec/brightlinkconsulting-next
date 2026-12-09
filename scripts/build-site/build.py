@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '327'
+ASSETS_V = '328'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -2175,6 +2175,23 @@ def write(path, html):
     if path.strip('/') == 'contact-us' and 'ctx-home' not in html:
         html = html.replace('<section class="rv-sec rv-static"', CONTACT_EXTRA + CONTACT_FAQ + '<section class="rv-sec rv-static"')
         html = html.replace('</head>', CONTACT_FAQ_LD + '</head>', 1)
+    _slug = path.strip('/')
+    # policy pages: a small 3D paper object on the empty right side of the title area, chosen by policy
+    _LGA = {
+        'privacy-policy': ('M12 3 5 6v5c0 4.5 3 8.3 7 9.5 4-1.2 7-5 7-9.5V6l-7-3Z', 'M9.5 11V9.5a2.5 2.5 0 0 1 5 0V11M8.5 11h7v5h-7z'),
+        'terms-and-conditions': ('M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z', 'M14 3v5h5M8.5 13h7M8.5 16.5h4M15 17.5l2.5-2.5 1.5 1.5-2.5 2.5H15z'),
+        'refund-policy': ('M3 12a9 9 0 1 0 3-6.7', 'M3 4v4.5h4.5M12 7.5v9M14.5 9.5c0-1.1-1.1-2-2.5-2s-2.5.9-2.5 2 1.1 1.7 2.5 2 2.5.9 2.5 2-1.1 2-2.5 2-2.5-.9-2.5-2'),
+        'disclaimer': ('M12 3 2 20h20L12 3Z', 'M12 9.5v5M12 17.5h.01'),
+        'accessibility': ('M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19Z', 'M12 7.2h.01M7.5 9.5l4.5 1 4.5-1M12 10.5v3.5l-2.5 4.5M12 14l2.5 4.5'),
+        'check-visa-validity': ('M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z', 'M12 13.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM9 17h6M9.5 14.5l1.7 1.7 3.3-3.3'),
+    }
+    if _slug in _LGA and '<section class="lg-hero"><div class="lg-in">' in html:
+        _a, _b = _LGA[_slug]
+        _ic = lambda sz: '<svg viewBox="0 0 24 24" width="%d" height="%d" aria-hidden="true"><path d="%s"/><path d="%s"/></svg>' % (sz, sz, _a, _b)
+        _art = ('<div class="lg-art" aria-hidden="true"><div class="lga-stack"><i class="lga-sheet s3"></i><i class="lga-sheet s2"></i>'
+                '<div class="lga-sheet s1"><b class="lga-head"></b><i class="lga-l w1"></i><i class="lga-l w2"></i><i class="lga-l w3"></i><i class="lga-l w1"></i><i class="lga-l w4"></i><i class="lga-l w2"></i>'
+                '<span class="lga-seal">%s</span><i class="lga-sign"></i></div></div><div class="lga-badge">%s</div><i class="lga-pin"></i></div>') % (_ic(22), _ic(46))
+        html = html.replace('<section class="lg-hero"><div class="lg-in">', '<section class="lg-hero">' + _art + '<div class="lg-in">')
     # previous / next page at the end of the company and policy pages
     _PG = [('about-us', 'About Us'), ('contact-us', 'Contact Us'), ('privacy-policy', 'Privacy Policy'), ('terms-and-conditions', 'Terms and Conditions'), ('refund-policy', 'Refund Policy'), ('disclaimer', 'Disclaimer'), ('accessibility', 'Accessibility')]
     _slug = path.strip('/')
