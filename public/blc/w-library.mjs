@@ -56,8 +56,8 @@ const SERVICES = [
     color: '#F2EBE3', foil: '#C4121F', bg1: '#3a1418', bg2: '#C4121F', w: 1.08, h: 1.64, d: 0.27, motif: 'globe' }
 ];
 
-const HEAD = "'Instrument Serif', 'Geist', Georgia, serif";
-const SANS = "Geist, 'Helvetica Neue', Arial, sans-serif";
+const HEAD = "'Actay Wide', 'Space Grotesk', Arial, sans-serif";
+const SANS = "'Space Grotesk', 'Helvetica Neue', Arial, sans-serif"; /* real bold faces, so page text is crisp and bold */
 const clamp = THREE.MathUtils.clamp, damp = THREE.MathUtils.damp, lerp = THREE.MathUtils.lerp;
 const smooth = (v) => v * v * (3 - 2 * v);
 const smoother = (v) => v * v * v * (v * (v * 6 - 15) + 10);
@@ -205,11 +205,11 @@ export function mountShelf(host) {
       draw(g); pages.push(tex(c)); };
     const T = (g, t, x, y, w, size, lh, lines, wt = 700) => { g.font = `${wt} ${size}px ${SANS}`; return wrapText(g, t, x, y, w, lh, lines); };
     const head = (g, t) => { g.fillStyle = accent; g.font = `900 20px ${SANS}`; if ('letterSpacing' in g) g.letterSpacing = '2px'; g.fillText(t, 46, 122); if ('letterSpacing' in g) g.letterSpacing = '0px'; g.fillRect(46, 134, 60, 4); g.fillStyle = ink; };
-    make(0, (g) => { head(g, s.kicker.toUpperCase()); g.font = `800 48px ${SANS}`; const n = wrapText(g, s.title, 44, 205, 424, 56, 2); T(g, s.deck, 46, 205 + n * 56 + 34, 420, 25, 36, 11, 650); });
+    make(0, (g) => { head(g, s.kicker.toUpperCase()); g.font = `700 40px ${HEAD}`; const n = wrapText(g, s.title, 44, 205, 424, 52, 2); T(g, s.deck, 46, 205 + n * 52 + 34, 420, 25, 36, 11, 500); });
     make(1, (g) => { head(g, "WHAT'S INCLUDED"); s.includes.forEach((t, i) => { const y = 200 + i * 118; g.fillStyle = accent; g.beginPath(); g.arc(64, y - 9, 19, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.font = `800 19px ${SANS}`; g.textAlign = 'center'; g.fillText('✓', 64, y - 2); g.textAlign = 'left'; g.fillStyle = ink; T(g, t, 98, y, 370, 29, 36, 2); }); });
     make(2, (g) => { head(g, 'THE PROCESS'); g.strokeStyle = accent; g.lineWidth = 3; g.beginPath(); g.moveTo(68, 200); g.lineTo(68, 200 + 3 * 128); g.stroke(); s.steps.forEach((t, i) => { const y = 200 + i * 128; g.fillStyle = accent; g.beginPath(); g.arc(68, y, 23, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.font = `800 20px ${SANS}`; g.textAlign = 'center'; g.fillText(String(i + 1), 68, y + 7); g.textAlign = 'left'; g.fillStyle = ink; T(g, t, 108, y + 10, 360, 29, 35, 2); }); });
     make(3, (g) => { head(g, 'DOCUMENTS YOU NEED'); s.docs.forEach((t, i) => { const y = 206 + i * 100; g.strokeStyle = accent; g.lineWidth = 3; g.strokeRect(48, y - 26, 30, 36); g.fillStyle = accent; g.fillRect(55, y - 15, 16, 3); g.fillRect(55, y - 7, 11, 3); g.fillStyle = ink; T(g, t, 96, y, 372, 27, 33, 2); }); g.fillStyle = accent; T(g, "Missing something? We guide you in the free consultation.", 46, 640, 420, 22, 30, 2, 700); });
-    make(4, (g) => { head(g, 'START TODAY'); g.font = `800 42px ${SANS}`; wrapText(g, 'Talk to an advisor — it’s free.', 44, 205, 424, 50, 3); g.fillStyle = ink; ['WhatsApp  +971 56 655 6645', 'info@brightlinkconsulting.ae', 'Crystal Tower, Business Bay'].forEach((t, i) => T(g, t, 46, 420 + i * 50, 430, 24, 30, 1)); g.fillStyle = accent; g.fillRect(46, 600, 280, 70); g.fillStyle = '#fff'; g.font = `800 26px ${SANS}`; g.fillText('APPLY NOW  →', 66, 646); });
+    make(4, (g) => { head(g, 'START TODAY'); g.font = `700 36px ${HEAD}`; wrapText(g, 'Talk to an advisor — it’s free.', 44, 205, 424, 46, 3); g.fillStyle = ink; ['WhatsApp  +971 56 655 6645', 'info@brightlinkconsulting.ae', 'Crystal Tower, Business Bay'].forEach((t, i) => T(g, t, 46, 420 + i * 50, 430, 24, 30, 1)); g.fillStyle = accent; g.fillRect(46, 600, 280, 70); g.fillStyle = '#fff'; g.font = `800 26px ${SANS}`; g.fillText('APPLY NOW  →', 66, 646); });
     make(5, (g) => { g.globalAlpha = 0.5; drawMotif(g, s.motif, 256, 360, 90, ink); g.globalAlpha = 0.85; g.font = `700 20px ${SANS}`; g.textAlign = 'center'; g.fillText('Brightlink Management Consultancy', 256, 560); g.font = `800 13px ${SANS}`; g.fillText('BUSINESS BAY · DUBAI', 256, 592); g.textAlign = 'left'; g.globalAlpha = 1; });
     return pages;
   }
@@ -231,7 +231,7 @@ export function mountShelf(host) {
     const endMat = new THREE.MeshStandardMaterial({ map: endp, roughness: 0.95, transparent: true, side: THREE.DoubleSide });
     const edgeMat = new THREE.MeshStandardMaterial({ map: edgeTex, roughness: 0.95, transparent: true });
     const paperMat = new THREE.MeshStandardMaterial({ color: 0xf1ebdf, roughness: 0.95, transparent: true });
-    const pageMats = pages.map((t) => new THREE.MeshStandardMaterial({ map: t, roughness: 0.96, transparent: true, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.45 }));
+    const pageMats = pages.map((t) => new THREE.MeshStandardMaterial({ map: t, roughness: 0.96, transparent: true, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.72 }));
     mats.push(cloth, coverMat, spineMat, endMat, edgeMat, paperMat, ...pageMats);
 
     const coverGeo = new RoundedBoxGeometry(w, h, board, 2, 0.006); geos.push(coverGeo);
@@ -535,7 +535,7 @@ export function mountShelf(host) {
   }
   async function start() {
     await loadCovers();
-    try { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]); } catch (e) { /* system fonts */ }
+    try { await Promise.race([Promise.all([document.fonts.ready, document.fonts.load("700 24px 'Space Grotesk'"), document.fonts.load("500 24px 'Space Grotesk'"), document.fonts.load("700 24px 'Actay Wide'")]), new Promise((r) => setTimeout(r, 2500))]); } catch (e) { /* system fonts */ }
     readyFonts = true;
     if (disposed) return;
     books = SERVICES.map((s, i) => { const b = buildBook(s, i); shelfStage.add(b.root); return b; });
