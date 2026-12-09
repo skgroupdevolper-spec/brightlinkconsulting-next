@@ -92,7 +92,7 @@ MENUS = [
         ('Tools', [('Visa Cost Calculator', '/golden-visa-cost-calculator/'), ('Business Setup Cost Calculator', '/business-setup-cost-calculator-dubai/'),
                    ('Golden Visa Eligibility Check', '/check-uae-golden-visa-eligibility-online/'), ('Check Visa Validity', '/check-visa-validity/'), ('Track Application', '/portal/')]),
         ('Explore Dubai', [('Dubai Travel Guide', '/dubai-travel-guide/'), ('Things to Do', '/dubai-travel-guide/'), ('Plan Your Trip', '/dubai-travel-guide/')]),
-        ('Company', [('About Us', '/about-us/'), ('Our Team', '/our-team/'), ('Our Ventures', '/our-ventures/'), ('Referral Program', '/referral-program/'), ('Contact Us', '/contact-us/')]),
+        ('Company', [('About Us', '/about-us/'), ('Our Team', '/our-team/'), ('Our Ventures', '/our-ventures/'), ('Referral Program', '/referral/'), ('Contact Us', '/contact-us/')]),
     ], ('Guides', 'Read before you apply', 'Plain-English guides on visas, company setup and tax, updated for 2026.', 'Browse the blog', '/articles/')),
 ]
 
