@@ -30,7 +30,7 @@ export const SITE_FACTS = [
   'Office hours: Monday to Saturday 9:00 AM to 6:00 PM (Dubai time), Sunday closed.',
   'Services: business setup (mainland, free zone, offshore), trade, e-commerce, industrial, professional, commercial, general trading, tourism and holding company licences, licence renewals, UAE Golden Visa and other residence visas, PRO services and government approvals.',
   'Documents can be shared on WhatsApp; a rider collects an original document when one is needed.',
-  'Contact: WhatsApp / phone +971 56 655 6645, email info@brightlinkconsulting.ae, Golden Visa enquiries visa@brightlinkconsulting.ae.',
+  'Contact: WhatsApp / phone +971 56 655 6645, email info@brightlinkconsulting.ae, Golden Visa enquiries info@brightlinkconsulting.ae.',
 ];
 /** the website's main pages, for links in articles and in the assistant's answers */
 export const SITE_LINKS: { href: string; title: string }[] = [

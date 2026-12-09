@@ -108,7 +108,7 @@ def panel(active):
     return ('<div class="bl-ddm mm mm-dark" data-active="%s"><div class="mm-feat"><span class="mm-cap">Featured services</span>' % active + tiles + '</div><div class="mm-in">' +
             ''
             '<aside class="mm-rail"><span class="mm-cap">Our services</span>%s<span class="mm-cap mm-cap2">Quick links</span><div class="mm-quick">%s</div></aside>'
-            '<div class="mm-main">%s<div class="mm-foot"><div><small>Email</small><a href="mailto:visa@brightlinkconsulting.ae">visa@brightlinkconsulting.ae</a></div>'
+            '<div class="mm-main">%s<div class="mm-foot"><div><small>Email</small><a href="mailto:info@brightlinkconsulting.ae">info@brightlinkconsulting.ae</a></div>'
             '<div><small>Phone</small><a href="tel:+971566556645">+971 56 655 6645</a></div>'
             '<div class="mm-trust"><span class="mm-g"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2.1 5-4.4 6.6v5.5h7.1c4.2-3.9 6.6-9.6 6.6-16.1z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7A22 22 0 0 0 24 46z"/><path fill="#FBBC05" d="M11.8 28.2a13 13 0 0 1 0-8.4v-5.7H4.5a22 22 0 0 0 0 19.8z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3A22 22 0 0 0 4.5 14.1l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg></span><span><b>4.8 on Google · 45 reviews</b><small>Trusted by founders &amp; families</small></span></div></div></div>'
             '</div></div>') % (rail, quick, ''.join(panes))
@@ -177,7 +177,7 @@ def panel2(active):
     tiles = ''.join('<div class="mm-fts" data-feat="m%d"%s>%s</div>' % (i, '' if i == active else ' hidden', ''.join(tile(*x) for x in row)) for i, row in enumerate(FEAT2))
     return ('<div class="bl-ddm mm mm-dark mm2" data-active="m%d"><div class="mm-feat"><span class="mm-cap">Featured services</span>' % active + tiles + '</div><div class="mm-in">'
             '<aside class="mm-rail"><span class="mm-cap">Our menus</span>%s<span class="mm-cap mm-cap2">Quick links</span><div class="mm-quick">%s</div></aside>'
-            '<div class="mm-main">%s<div class="mm-foot"><div><small>Email</small><a href="mailto:visa@brightlinkconsulting.ae">visa@brightlinkconsulting.ae</a></div>'
+            '<div class="mm-main">%s<div class="mm-foot"><div><small>Email</small><a href="mailto:info@brightlinkconsulting.ae">info@brightlinkconsulting.ae</a></div>'
             '<div><small>Phone</small><a href="tel:+971566556645">+971 56 655 6645</a></div>'
             '<div class="mm-trust"><span class="mm-g"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2.1 5-4.4 6.6v5.5h7.1c4.2-3.9 6.6-9.6 6.6-16.1z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7A22 22 0 0 0 24 46z"/><path fill="#FBBC05" d="M11.8 28.2a13 13 0 0 1 0-8.4v-5.7H4.5a22 22 0 0 0 0 19.8z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3A22 22 0 0 0 4.5 14.1l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg></span><span><b>4.8 on Google · 45 reviews</b><small>Trusted by founders &amp; families</small></span></div></div></div>'
             '</div></div>') % (rail, quick, ''.join(panes))

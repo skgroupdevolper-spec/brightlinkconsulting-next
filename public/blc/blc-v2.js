@@ -680,16 +680,21 @@
       if (!sx.id) sx.id = 'p-' + (RAIL.length + 1); RAIL.push({ s: sx, t: t });
     });
     if (RAIL.length < 3) return;
+    /* the list follows the order of the sections on the page */
+    RAIL.sort(function (a, b) { return a.s.compareDocumentPosition(b.s) & 4 ? -1 : 1; });
     rail.innerHTML = '<span class="tc-k">On this page</span><ol class="rr">' + RAIL.map(function (r, i) { return '<li><a href="#' + r.s.id + '"><i><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="rr-f" cx="18" cy="18" r="15" pathLength="100"/></svg><b>' + (i < 9 ? '0' : '') + (i + 1) + '</b></i><span>' + esc(r.t) + '</span></a><em class="rr-l"></em></li>'; }).join('') + '</ol>';
     rail.classList.add('v2-rail');
     var lis = [].slice.call(rail.querySelectorAll('li'));
     function upd() {
-      var vh = innerHeight, cur = -1;
-      RAIL.forEach(function (r, i) {
-        var q = r.s.getBoundingClientRect(), pr = Math.max(0, Math.min(1, (vh * .5 - q.top) / Math.max(1, q.height)));
-        var li = lis[i]; li.style.setProperty('--rp', (pr * 100).toFixed(1)); li.classList.toggle('done', pr >= .999); if (pr > 0 && pr < .999) cur = i;
+      /* ticks go strictly in order: every section above the one you are reading is done, the current one fills its ring, the rest wait */
+      var vh = innerHeight, mid = vh * .5, cur = -1, qs = RAIL.map(function (r) { return r.s.getBoundingClientRect(); });
+      qs.forEach(function (q, i) { if (q.height && q.top < mid) cur = i; });
+      if (cur >= 0 && qs[cur].bottom < mid && cur === qs.length - 1) cur = qs.length; /* read past the last one */
+      lis.forEach(function (li, i) {
+        var pr = i < cur ? 1 : i > cur ? 0 : Math.max(0, Math.min(1, (mid - qs[i].top) / Math.max(1, qs[i].height)));
+        var v = (pr * 100).toFixed(1); if (li.__rp !== v) { li.__rp = v; li.style.setProperty('--rp', v); }
+        li.classList.toggle('done', i < cur); li.classList.toggle('on', i === cur);
       });
-      lis.forEach(function (li, i) { li.classList.toggle('on', i === cur); });
       /* the rail steps aside over the footer and at the very top, so it never covers the logo or text */
       var ft = d.querySelector('footer'); rail.classList.toggle('rr-hide', !!(ft && ft.getBoundingClientRect().top < vh * .92) || scrollY < vh * .4);
     }

@@ -298,7 +298,8 @@
     const txt = host.querySelector('.prc-h'), btn = host.querySelector('.prc-btn');
     if (!txt || !btn) return () => {};
     const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (rm) { host.classList.add('prc-on', 'prc-btn-on'); return () => {}; }
+    /* headline and Apply button show at once (no slow particle build-up) */
+    if (true) { host.classList.add('prc-on', 'prc-btn-on'); return () => {}; }
     const cv = document.createElement('canvas'); cv.className = 'prc-cv'; host.appendChild(cv);
     const ctx = cv.getContext('2d');
     const SAND = ['#F6D9A8', '#EEC488', '#E2A964', '#FFF0D2', '#D9934E'];

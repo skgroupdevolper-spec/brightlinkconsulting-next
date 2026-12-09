@@ -5560,7 +5560,7 @@ html body .jr-k3 .jr-line{width:1px!important;left:32px!important}
 @media (prefers-reduced-motion:reduce){html body.blc .bl-page .rtl-card.now,html body .jr-steps li.on button{animation:none}}
 /* v227 phones: calm image height; strips wrap instead of cutting */
 @media (max-width:700px){
-html body.blc .bl-page img:not(.o3 img):not([class*=logo]):not(.sh-hero img):not(.rv-sec img):not(.v2-auth img){max-height:300px!important;width:auto!important;max-width:100%!important;height:auto!important;object-fit:contain!important;margin-left:auto;margin-right:auto}
+html body.blc.blc-content .bl-page img:not(.o3 img):not([class*=logo]):not(.sh-hero img):not(.rv-sec img):not(.v2-auth img):not([style*=object-fit]):not([style*="position: absolute"]){max-height:300px!important;width:auto!important;max-width:100%!important;height:auto!important;object-fit:contain!important;margin-left:auto;margin-right:auto}
 html body .rv-tabs{display:grid!important;grid-template-columns:1fr 1fr!important;overflow:visible!important;scroll-snap-type:none!important;gap:8px!important}
 html body .rv-tabs>*{min-width:0!important;width:auto!important}
 html body .rv-tabs>* *{white-space:normal!important;overflow-wrap:anywhere}
@@ -5568,7 +5568,7 @@ html body .tsw-nodes{flex-wrap:wrap!important;overflow:visible!important;justify
 html body .tsw-nodes>button{flex:1 1 140px!important;min-width:0!important}
 html body .tsw-nodes>button *{white-space:normal!important}
 }
-@media (min-width:701px){html body.blc .bl-page img:not(.o3 img):not([class*=logo]):not(.sh-hero img):not(.rv-sec img):not(.v2-auth img):not(.bx-wheel img){max-height:400px!important;width:auto!important;max-width:100%!important;height:auto!important;object-fit:contain!important}}
+@media (min-width:701px){html body.blc.blc-content .bl-page img:not(.o3 img):not([class*=logo]):not(.sh-hero img):not(.rv-sec img):not(.v2-auth img):not(.bx-wheel img):not([style*=object-fit]):not([style*="position: absolute"]){max-height:400px!important;width:auto!important;max-width:100%!important;height:auto!important;object-fit:contain!important}}
 @media (max-width:700px){
 html body .rv-tabs{grid-template-columns:1fr!important;gap:6px!important}
 html body .rv-tabs>*{display:flex!important;align-items:center!important;gap:12px!important;padding:10px 12px!important;text-align:left!important}
@@ -7577,3 +7577,35 @@ html body footer .bl-fdoc:hover svg{transform:translateY(2px)}
 .bl-pay.bl-pay-full img{height:36px;width:auto}
 .bl-pay.bl-pay-clear{background:transparent}
 .bl-pay.bl-pay-mc img{height:28px}
+
+/* home contact: the advisor photo sits in a circle that fills the rings; the client photo fills its arch with the head in view */
+html body img[alt="Your dedicated Brightlink advisor"]{inset:7%!important;width:86%!important;height:86%!important;aspect-ratio:1;object-fit:cover!important;object-position:50% 12%!important;border-radius:50%!important;mix-blend-mode:normal!important;box-shadow:0 30px 60px -30px rgba(160,20,35,.55),0 0 0 8px rgba(255,255,255,.75)}
+html body img[alt="Happy Brightlink client"]{object-fit:cover!important;object-position:40% 0%!important;max-height:none!important;height:auto!important}
+/* payment logos: every chip the same size, logos centred inside */
+html body .bl-pay,html body .bl-pay.bl-pay-full{box-sizing:border-box;width:92px;height:40px;padding:0 12px;border-radius:10px;background:#fff;border:1px solid rgba(255,255,255,.18);overflow:hidden;display:inline-flex;align-items:center;justify-content:center;flex:none}
+html body .bl-pay img{width:auto!important;height:auto!important;max-width:100%!important;max-height:20px!important;object-fit:contain}
+html body .bl-pay.bl-pay-mc img{max-height:32px!important;mix-blend-mode:multiply}
+html body .bl-pay.bl-pay-full{padding:0;border:0}
+html body .bl-pay.bl-pay-full img{width:100%!important;height:100%!important;max-height:none!important;max-width:none!important;object-fit:cover}
+@media (max-width:700px){html body .bl-pay,html body .bl-pay.bl-pay-full{width:78px;height:34px}html body .bl-pay img{max-height:17px!important}html body .bl-pay.bl-pay-mc img{max-height:27px!important}}
+/* hover colours: one brand rule everywhere - no button turns black or plain white on hover */
+html body :is(.mm-card-btn,.lm-btn,.stk-cta,.zx-more,.wc-step button):hover{background:#EB2433!important;border-color:#EB2433!important;color:#fff!important}
+html body :is(.mm-card-btn,.lm-btn,.stk-cta,.zx-more,.wc-step button):hover *{color:#fff!important}
+html body .kt-opt:hover{background:#fff1f2!important;border-color:#EB2433!important}
+html body .v2-gl button:hover{background:#fff1f2!important;color:#C4121F!important}
+html body :is(.lib-round,.lib-pbtn:not(:disabled),.lib-open,.lib-toggle,.lib-close):hover{background:#EB2433!important;border-color:#EB2433!important;color:#fff!important}
+html body .rc-more:hover{background:#fff1f2!important;color:#C4121F!important;border-color:#f3c4ca!important}
+html body .fvc-row1:hover{background:#fff6f7!important;border-color:#EB2433!important}
+/* dark buttons (call, continue) hover to brand red instead of staying black */
+html body a.bl-btn[style*="background: #141012"]:hover,html body button.bl-btn[style*="background: #141012"]:hover{background:#EB2433!important}
+/* policy pages: the facts under the title and the licence note stand out */
+html body .lg-meta li{background:linear-gradient(180deg,#fff,#fff4f5);border:1.5px solid #f3b9c0;color:#141012;font-weight:600;box-shadow:0 8px 18px -14px rgba(235,36,51,.6)}
+html body .lg-meta li svg{color:#EB2433}
+html body .lg-meta li:last-child{background:linear-gradient(135deg,#EB2433,#b80f1c);border-color:#b80f1c;color:#fff}
+html body .lg-meta li:last-child svg{color:#fff}
+html body .lg-note{display:flex;align-items:flex-start;gap:12px;margin:14px 0 0;padding:14px 16px;border:1.5px solid #f3b9c0;border-left:5px solid #EB2433;border-radius:14px;background:#fff4f5;color:#3d3437;font-weight:600}
+html body .lg-note::before{content:"";flex:none;width:20px;height:20px;margin-top:1px;background:#EB2433;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6l-8-3Z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6l-8-3Z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E") center/contain no-repeat}
+[dir=rtl] html body .lg-note{border-left-width:1.5px;border-right:5px solid #EB2433}
+/* chips on top of photos: solid and readable */
+html body .stk-chip{background:#fff!important;border:1.5px solid rgba(235,36,51,.35)!important;color:#141012!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 12px 26px -12px rgba(60,10,20,.55);display:inline-flex;align-items:center;gap:7px;text-shadow:none!important}
+html body .stk-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:#EB2433;flex:none}

@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '317'
+ASSETS_V = '318'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1553,7 +1553,7 @@ CONTACT_WAYS = [
      '<path d="M3.5 20.5 5 16a8.5 8.5 0 1 1 3.2 3.1z"/><path d="M9 8.5c.2 2.8 2.6 5.3 5.5 5.6l1.3-1.3 2 .9-.4 1.8c-4.8.3-8.9-3.7-8.7-8.6l1.8-.4.9 2z"/>'),
     ('mailto:info@brightlinkconsulting.ae', 'em', 'Email us', 'For all general enquiries.', 'info@brightlinkconsulting.ae',
      '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/>'),
-    ('mailto:visa@brightlinkconsulting.ae', 'vi', 'Visa enquiries', 'Golden Visa questions and documents.', 'visa@brightlinkconsulting.ae',
+    ('mailto:info@brightlinkconsulting.ae', 'vi', 'Visa enquiries', 'Golden Visa questions and documents.', 'info@brightlinkconsulting.ae',
      '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>'),
     ('https://t.me/brightlinkgroup', 'tg', 'Telegram', 'Message us on Telegram anytime.', 't.me/brightlinkgroup',
      '<path d="m21 4-18 7 6 2 2 6 3-4 5 4z"/><path d="m9 13 8-6"/>'),
@@ -2793,7 +2793,7 @@ def build_glossary():
 FAQ_GENERAL = [
     ('Who is Brightlink?', 'Brightlink Management Consultancy L.L.C is a Dubai consultancy, licensed by Dubai DET, that helps people and companies with business setup, visas, Golden Visas, tax, attestation and government paperwork.'),
     ('Where is your office?', 'Crystal Tower, Office M08-27, M1 Floor, Millennium Central, Al Asayel Street, Business Bay, Dubai. We are open Monday to Saturday, 9:00 am to 6:00 pm.'),
-    ('How do I contact an advisor?', 'WhatsApp us on +971 56 655 6645, email visa@brightlinkconsulting.ae, or book a free consultation on the contact page.'),
+    ('How do I contact an advisor?', 'WhatsApp us on +971 56 655 6645, email info@brightlinkconsulting.ae, or book a free consultation on the contact page.'),
     ('Do you charge for the first consultation?', 'No. The first consultation is free. After it you receive a written quote, and nothing is charged before you agree to it.'),
 ]
 FAQ_CAT_OF = [('golden|visa|emirates-id|medical|translation', 'visas', 'Visas & residency'), ('tax|vat|fta|audit|account|aml', 'tax', 'Tax, accounting & compliance'), ('licen|setup|company|mainland|free-zone|intellectual', 'setup', 'Company setup & licences')]
@@ -2845,7 +2845,7 @@ LEGAL = {
         ('Government fees', ['Fees paid to a government authority, free zone or third party (for example medical tests, typing centres or translators) are set and kept by that authority. Once paid, they can only be refunded if the authority itself refunds them.']),
         ('Our service fee', ['If you cancel before we have started work on your file, contact us and we will discuss a refund of the service fee. Once work has started, any refund depends on the work already done and is agreed with you in writing.']),
         ('Refused applications', ['Authorities decide every application. A refusal does not on its own make the service fee refundable, but we will always look at what can be done next, such as an appeal or a different route.']),
-        ('How to ask for a refund', ['Write to visa@brightlinkconsulting.ae with your name, the service and the reason. We reply within a few working days. Approved refunds are paid back to the original payment method.']),
+        ('How to ask for a refund', ['Write to info@brightlinkconsulting.ae with your name, the service and the reason. We reply within a few working days. Approved refunds are paid back to the original payment method.']),
     ]),
     '/disclaimer/': ('<em>Disclaimer</em>', 'Disclaimer', 'Important information about the content on this website.', [
         ('General information only', ['The articles, calculators, estimates and guides on this website are for general information. They are not legal, tax, immigration or financial advice for your personal situation.']),
@@ -2861,7 +2861,7 @@ def build_legal():
         lead = '<div class="blc-hero-lead"><p>%s</p></div>' % esc(desc)
         top = hero(h1, lead, [('Home', '/'), (title, path)], None)
         inner = ''.join('<h2>%s</h2>%s' % (esc(h), ''.join('<p>%s</p>' % esc(p) for p in ps)) for h, ps in parts)
-        body = '<section class="blc-sec lg-sec" style="background:#fff"><div class="blc-wrap"><div class="lg-doc"><p class="lg-up">Last updated: December 2026</p>%s<p class="lg-q">Questions about this page? Email <a href="mailto:visa@brightlinkconsulting.ae">visa@brightlinkconsulting.ae</a>.</p></div></div></section>' % inner
+        body = '<section class="blc-sec lg-sec" style="background:#fff"><div class="blc-wrap"><div class="lg-doc"><p class="lg-up">Last updated: December 2026</p>%s<p class="lg-q">Questions about this page? Email <a href="mailto:info@brightlinkconsulting.ae">info@brightlinkconsulting.ae</a>.</p></div></div></section>' % inner
         write(path, page_html(path, {'title': title + ' | Brightlink Consulting', 'description': desc}, top + body + CTA))
 
 
@@ -2974,7 +2974,7 @@ def build_legal_pages():
                     out.append('<div class="lg-contact">'
                                '<div><small>Company</small><b>Brightlink Management Consultancy L.L.C.</b></div>'
                                '<div><small>DET licence</small><b>Licence No. 1053387</b></div>'
-                               '<div><small>Email</small><a href="mailto:visa@brightlinkconsulting.ae">visa@brightlinkconsulting.ae</a></div>'
+                               '<div><small>Email</small><a href="mailto:info@brightlinkconsulting.ae">info@brightlinkconsulting.ae</a></div>'
                                '<div><small>Phone and WhatsApp</small><a href="https://wa.me/971566556645" target="_blank" rel="noopener">+971 56 655 6645</a></div>'
                                '<div><small>Office hours</small><b>Monday to Saturday: 9 AM to 6 PM · Sunday: Closed</b></div>'
                                '<div><small>Office</small><b>Office M08-27, M1 Floor, Crystal Tower, Business Bay, Dubai, UAE</b></div>'

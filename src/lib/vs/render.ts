@@ -495,6 +495,8 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
     /* the built menu stays */
   }
   page = withAlternates(page, p === '/' ? '' : p);
+  // the contact email is info@ everywhere, also in pages stored before the change
+  page = page.split('visa@brightlinkconsulting.ae').join('info@brightlinkconsulting.ae');
   return { kind: 'html', status: 200, body: page };
 }
 
