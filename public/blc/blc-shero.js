@@ -134,7 +134,7 @@
   var form = '<div class="sh-form sh-hascalc">' + calc + '</div>';
 
   var html = '<div class="sh-in"><div class="sh-l">' + (crumbs ? crumbs.outerHTML : '') +
-    '<div class="sh-pills"><span class="sh-pill sh-live"><b></b>Open Mon–Sat · 9am–6pm</span><span class="sh-pill"><i>★★★★★</i>4.8 · 45 Google reviews</span><span class="sh-pill">DET licensed · 13+ years</span></div>' +
+    '<div class="sh-pills"><span class="sh-pill sh-live"><b></b>Open Mon–Sat · 9am–6pm</span><span class="sh-pill has-g"><svg class="g-ico" viewBox="0 0 48 48" width="16" height="16" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2.1 5-4.4 6.6v5.5h7.1c4.2-3.9 6.6-9.6 6.6-16.1z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7A22 22 0 0 0 24 46z"/><path fill="#FBBC05" d="M11.8 28.2a13 13 0 0 1 0-8.4v-5.7H4.5a22 22 0 0 0 0 19.8z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3A22 22 0 0 0 4.5 14.1l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg><i>★★★★★</i>4.8 · 45 Google reviews</span><span class="sh-pill">DET licensed · 13+ years</span></div>' +
     '<h1 class="sh-h1">' + h1html + '</h1>' +
     '<p class="sh-hl">' + HL.map(function (x, i) { return '<span>' + ic(i ? 'M12 2 4 6v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6z' : 'M13 2 4 14h7l-1 8 9-12h-7z') + esc(x) + '</span>'; }).join('') + '</p>' +
     (lead ? '<p class="sh-lead">' + esc(lead) + '</p>' : '') +

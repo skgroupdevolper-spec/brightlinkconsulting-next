@@ -1075,14 +1075,17 @@ if (document.readyState === 'complete') setTimeout(wsRun, 1200); else addEventLi
   }
   function run() {
     [].forEach.call(document.querySelectorAll('.bl-page h1,.bl-page h2,.bl-page h3,.bl-page h4,.bl-page strong,.bl-page b,.bl-page p,.bl-page li'), function (e) {
+      if (e.__txc) return; e.__txc = 1;
       if (!e.offsetParent || e.closest('.tx-on-dark') && e.closest('.tx-on-dark') !== e) return;
       if (e.closest('.pn-card,.wt-box,.sh-calc,.bl-ddm,.blc-side,.blc-article,.rc-card')) return; /* light boxes: never flip to white */
       var c = rgb(getComputedStyle(e).color); if (!c) return;
       if (L(c) < .3 && bg(e) < .2) e.classList.add('tx-on-dark');
     });
   }
+  /* runs a few times while the page settles, then only for new content: never a repeating full-page check */
   if (document.readyState === 'complete') setTimeout(run, 900); else addEventListener('load', function () { setTimeout(run, 900); });
-  setInterval(run, 5000);
+  setTimeout(run, 4000);
+  var rq = 0; new MutationObserver(function (ms) { if (rq) return; if (!ms.some(function (m) { return m.addedNodes.length; })) return; rq = setTimeout(function () { rq = 0; run(); }, 1500); }).observe(document.querySelector('.bl-page') || document.body, { childList: true, subtree: true });
 })();
 
 /* a card heading followed by its own lists becomes one box (heading + points together) */

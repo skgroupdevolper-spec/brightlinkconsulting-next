@@ -62,6 +62,7 @@ window.BL_NAV={"menus": [{"t": "Business Setup", "h": "/business-setup/", "g": [
     var SEL = 'p,h1,h2,h3,h4,h5,h6,li,dt,dd,label,small,blockquote,td,th,figcaption,summary';
     var fixRtl = function (root) {
       [].forEach.call((root || d.body).querySelectorAll(SEL), function (e) {
+        if (e.__rtl) return; e.__rtl = 1;
         if (e.closest('svg,code,pre,.notranslate[dir=ltr],input,textarea')) return;
         var ta = getComputedStyle(e).textAlign;
         if (ta === 'left' || ta === '-webkit-left') e.style.setProperty('text-align', 'right', 'important');
@@ -70,8 +71,8 @@ window.BL_NAV={"menus": [{"t": "Business Setup", "h": "/business-setup/", "g": [
     var rtlT = 0; var rtlRun = function () { if (rtlT) return; rtlT = setTimeout(function () { rtlT = 0; fixRtl(); }, 250); };
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', rtlRun); else rtlRun();
     addEventListener('load', rtlRun);
-    setInterval(rtlRun, 2000);
-    if ('MutationObserver' in window) new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length || ms[i].type === 'attributes') { rtlRun(); break; } }).observe(d.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+    /* new content only (a redraw that resets inline styles is covered by the stylesheet rule for inline left text) */
+    if ('MutationObserver' in window) new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length) { rtlRun(); break; } }).observe(d.body || d.documentElement, { childList: true, subtree: true });
   }
 
   /* search */
@@ -181,35 +182,7 @@ window.BL_NAV={"menus": [{"t": "Business Setup", "h": "/business-setup/", "g": [
     q = requestAnimationFrame(function () { q = 0; apply(); });
   }).observe(d.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'open'] });
 })();
-/* every Google rating on the site carries the real Google "G", and the footer shows the live rating with a link to the reviews */
-(function () {
-  var d = document;
-  var G = '<svg class="g-ico" viewBox="0 0 48 48" width="16" height="16" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2.1 5-4.4 6.6v5.5h7.1c4.2-3.9 6.6-9.6 6.6-16.1z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7A22 22 0 0 0 24 46z"/><path fill="#FBBC05" d="M11.8 28.2a13 13 0 0 1 0-8.4v-5.7H4.5a22 22 0 0 0 0 19.8z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3A22 22 0 0 0 4.5 14.1l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>';
-  function mark() {
-    [].forEach.call(d.querySelectorAll('span,a,p,small,div,li,b'), function (el) {
-      if (el.querySelector('svg.g-ico') || el.closest('svg,script,.rv-sec .rv-badge,.mm-trust,.ft-g,.has-g')) return;
-      var own = [].filter.call(el.childNodes, function (n) { return n.nodeType === 3; }).map(function (n) { return n.textContent; }).join(' ');
-      var tx = el.textContent.replace(/\s+/g, ' ').trim();
-      if (!/Google/i.test(own) || !/\d\.\d/.test(tx) || tx.length > 90) return;
-      var f0 = el.firstElementChild; if (f0 && f0.tagName === 'SPAN' && f0.querySelector('path[d^="m12 2.8"]')) f0.remove();
-      if (el.querySelector('svg') && /google/i.test(el.innerHTML.slice(0, 600)) && el.querySelector('path[fill="#4285F4"]')) return;
-      el.insertAdjacentHTML('afterbegin', G); el.classList.add('has-g');
-    });
-  }
-  function foot() {
-    var R = window.BL_REVIEWS; var f = d.querySelector('footer'); if (!f || f.querySelector('.ft-g')) return;
-    var rating = R ? R.rating : 4.8, count = R ? R.count : 45, url = R ? R.url : 'https://www.google.com/maps/search/Brightlink+Management+Consultancy';
-    var a = d.createElement('a'); a.className = 'ft-g'; a.href = url; a.target = '_blank'; a.rel = 'noopener';
-    a.innerHTML = G + '<b>' + rating.toFixed(1) + '</b><i>★★★★★</i><span>' + count + ' Google reviews</span>';
-    var host = f.querySelector('.nv-pol, .bl-policy, [class*=policy]') || f.lastElementChild; host.parentNode.insertBefore(a, host);
-  }
-  function go() { mark(); foot(); }
-  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', go); else go();
-  addEventListener('load', function () { setTimeout(go, 600); setTimeout(mark, 2500); });
-  /* pages that redraw themselves get the marks back */
-  var mt = 0, last = 0;
-  new MutationObserver(function () { if (mt) return; mt = setTimeout(function () { mt = 0; if (Date.now() - last < 800) return; last = Date.now(); mark(); }, 300); }).observe(d.body || d.documentElement, { childList: true, subtree: true });
-})();
+
 /* service pages: the documents list becomes a checklist you can tick, with a live "x of n ready" counter and a one-tap WhatsApp message of what is still missing */
 (function () {
   var d = document, P = location.pathname.replace(/^\/[a-z]{2}(-[a-z]+)?\//, '/');

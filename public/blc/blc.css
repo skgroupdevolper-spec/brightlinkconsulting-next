@@ -7238,3 +7238,9 @@ html body .dk .dk-wa{text-align:center;justify-content:center}
 }
 @media (max-width:600px){html body.blc .bl-page .v2-stats .v2-in>div>b,html body.blc .bl-page .v2-stats .v2-in>div>span{align-self:flex-start!important}html[dir=rtl] body.blc .bl-page .v2-stats .v2-in>div>b,html[dir=rtl] body.blc .bl-page .v2-stats .v2-in>div>span{align-self:flex-start!important}}
 html body .rv-sec .rv-card,html body .rv-sec .rv-main{height:auto!important;max-height:none!important}
+/* opening the calculator never freezes the screen: no live blur over the moving page, and page animations rest while a panel or pop-up is open */
+html body .w-scrim{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(20,16,18,.5)!important}
+html body .fvc-modal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(8,20,40,.62)!important}
+html.wc-open .bl-page *,html.wc-open .bl-page *::before,html.wc-open .bl-page *::after,html.fvc-modal-open .bl-page *,html.fvc-modal-open .bl-page *::before,html.fvc-modal-open .bl-page *::after{animation-play-state:paused!important}
+html body .w-calc{will-change:transform;contain:layout paint}
+html[dir=rtl] body [style*="text-align: left"]:not(input):not(textarea),html[dir=rtl] body [style*="text-align:left"]:not(input):not(textarea){text-align:right!important}

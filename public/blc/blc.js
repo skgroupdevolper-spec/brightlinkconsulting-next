@@ -371,8 +371,11 @@
   })();
 
   // the header fits on one line in every language: smaller steps until nothing overlaps
-  function fitHeader() {
+  var fitW = -1, fitL = '';
+  function fitHeader(force) {
     var nav = d.querySelector('header nav[aria-label="Main"]'); if (!nav) return;
+    /* already fitted for this width and language: nothing to measure again (a phone's toolbar changing the height is not a new width) */
+    var lg = d.documentElement.lang + (d.fonts && d.fonts.status); if (force !== true && innerWidth === fitW && lg === fitL) return; fitW = innerWidth; fitL = lg;
     var links = nav.querySelector('.bl-nav'), logo = nav.firstElementChild, right = nav.lastElementChild;
     d.documentElement.classList.remove('nav-fold');
     if (!links || getComputedStyle(links).display === 'none') { d.documentElement.classList.remove('hfit-1', 'hfit-2', 'hfit-3', 'hfit-4'); return; }
@@ -396,7 +399,7 @@
     h.classList.add('nav-fold');
   }
   var fitT;
-  function fitSoon() { clearTimeout(fitT); fitT = setTimeout(fitHeader, 120); }
+  function fitSoon() { if (innerWidth === fitW) return; clearTimeout(fitT); fitT = setTimeout(fitHeader, 120); }
   if (d.fonts && d.fonts.ready) d.fonts.ready.then(function () { fitSoon(); setTimeout(fitHeader, 600); });
   addEventListener('load', function () { setTimeout(fitHeader, 300); });
   addEventListener('resize', fitSoon); addEventListener('load', fitHeader);

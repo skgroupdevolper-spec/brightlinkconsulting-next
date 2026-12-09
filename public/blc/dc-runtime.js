@@ -87,7 +87,10 @@ class Component extends DCLogic {
     this.onHash = () => {};
     try { fetch('/blc/prices.json').then(r => r.ok ? r.json() : null).then(j => { if (!j || !j.items) return; const m = {}; j.items.forEach(i => { if (i.from) m[i.slug] = i.from; }); this.setState({ prices: m }); }).catch(() => {}); } catch (e) {}
     this.jPlay();
-    this.timer = setInterval(() => this.setState(s => ({ r: (s.r + 1) % this.rvN() })), 6000);
+    const inView = id => { const e = document.getElementById(id); if (!e || document.hidden) return false; const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+    this.inView = inView;
+    /* the page redraws only while the part that changes is on screen, so scrolling and taps never wait for it */
+    this.timer = setInterval(() => { if (inView('reviews')) this.setState(s => ({ r: (s.r + 1) % this.rvN() })); }, 6000);
   }
 
   jGo(i) { this.jPause(); this.setState({ jStep: i }); }
@@ -97,6 +100,7 @@ class Component extends DCLogic {
     if (this.state.jStep >= 6) this.setState({ jStep: 0 });
     this.setState({ jPlaying: true });
     this.jt = setInterval(() => {
+      if (this.inView && !this.inView('journey')) return;
       const n = (this.state.jStep || 0) + 1;
       if (n > 6) { this.setState({ jStep: 0 }); } else { this.setState({ jStep: n }); }
     }, 4000);
