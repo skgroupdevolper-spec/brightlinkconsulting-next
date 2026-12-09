@@ -685,7 +685,7 @@
 /* boxes: when the last row is not full, its boxes share the whole row (no lone box off to one side) — the same on every page */
 (function () {
   var SKIP = '.rs-grid,.rs-portals,.rs-posts,.gs-pop,.blc-accs,.dc-list,form,table,nav,header,footer,.bl-fgrid,.bl-fall,.lib,.dbk,.gvc,.of-grid,.blc-deck,.blc-stack,[data-3d],.blc-team,.fz-list,.kt-opts,.rv-tabs,.blc-pcards,.v2,.tl-list';
-  function reset(c) { c.style.gridTemplateColumns = c.__gtc0 != null ? c.__gtc0 : ''; [].forEach.call(c.children, function (k) { k.style.gridColumn = ''; k.style.maxWidth = ''; k.style.flexGrow = ''; k.style.flexBasis = ''; }); c.removeAttribute('data-rows'); }
+  function reset(c) { c.style.gridTemplateColumns = c.__gtc0 != null ? c.__gtc0 : ''; var f0 = c.firstElementChild; if (f0 && f0.__gr0 != null) f0.style.gridRow = f0.__gr0; [].forEach.call(c.children, function (k) { k.style.gridColumn = ''; k.style.maxWidth = ''; k.style.flexGrow = ''; k.style.flexBasis = ''; }); c.removeAttribute('data-rows'); }
   function fixFlex(c, kids) {
     if (c.__gtc0 == null) c.__gtc0 = c.style.gridTemplateColumns;
     if (c.matches('.blc-btns,.blc-dtabs,.blc-chips,.hx-chips,.blc-tags') || !kids.every(function (k) { var r = k.getBoundingClientRect(); return r.width >= 140 && r.height >= 70; })) return;
@@ -703,6 +703,18 @@
     if (cs.display.indexOf('flex') >= 0) { if (cs.flexWrap === 'wrap' && cs.flexDirection.indexOf('row') === 0 && kids.length >= 3) fixFlex(c, kids); return; }
     var cols = cs.gridTemplateColumns.split(' ').filter(Boolean).length;
     if (cols < 2 || cols > 6) return;
+    /* a tall first box (it spans rows, like the Golden Visa card): give it as many rows as the other boxes fill, so no box is left alone below */
+    var tall = kids[0].getAttribute('style') || '';
+    if (/grid-row\s*:\s*span/.test(tall) && cols >= 3) {
+      var others = kids.length - 1, per = cols - 1;
+      if (kids.slice(1).every(function (k) { return !/grid-(row|column)/.test(k.getAttribute('style') || ''); }) && others % per === 0) {
+        if (c.__gtc0 == null) c.__gtc0 = c.style.gridTemplateColumns;
+        if (kids[0].__gr0 == null) kids[0].__gr0 = kids[0].style.gridRow;
+        kids[0].style.gridRow = 'span ' + Math.max(2, others / per); c.setAttribute('data-rows', '1');
+      }
+      return;
+    }
+    if (kids.some(function (k) { return /grid-(row|column)\s*:/.test(k.getAttribute('style') || ''); })) return;
     for (var i = 0; i < kids.length; i++) { var gc = getComputedStyle(kids[i]); if (gc.gridColumnStart !== 'auto' || gc.gridColumnEnd !== 'auto' || gc.gridRowEnd !== 'auto') return; }
     var rest = kids.length % cols;
     if (!rest) return;
@@ -860,4 +872,12 @@ document.addEventListener('click', function (e) {
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', scan); else scan();
   addEventListener('load', soon);
   new MutationObserver(soon).observe(d.body, { childList: true, subtree: true });
+})();
+/* smart check slider: the red part of the track follows the handle (kept in its own style tag, because the page redraw resets inline styles) */
+(function () {
+  var st = document.createElement('style'); document.head.appendChild(st); var last = '';
+  function upd() { var i = document.getElementById('amt'); if (!i) return; var mn = +i.min || 0, mx = +i.max || 100, p = (mx > mn ? (+i.value - mn) / (mx - mn) * 100 : 0).toFixed(1) + '%'; if (p !== last) { last = p; st.textContent = 'input#amt[type=range]{--p:' + p + '}'; } }
+  document.addEventListener('input', function (e) { if (e.target.id === 'amt') { upd(); requestAnimationFrame(upd); } }, true);
+  document.addEventListener('change', function (e) { if (e.target.id === 'amt') upd(); }, true);
+  setInterval(function () { if (!document.hidden) upd(); }, 1000); upd();
 })();

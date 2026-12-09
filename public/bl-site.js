@@ -702,7 +702,7 @@
     setTimeout(place, 1500);
   }
   // ---- Golden Visa page: "See which visa your property unlocks" slider
-  var ON = '-translate-y-1.5 border-amber-400 shadow-2xl shadow-amber-500/15 ring-2 ring-amber-300/60'.split(' ');
+  var ON = 'border-amber-400 shadow-2xl shadow-amber-500/15 ring-2 ring-amber-300/60'.split(' ');
   var OFF = 'border-line/60 opacity-90 shadow-sm hover:-translate-y-1 hover:opacity-100 hover:shadow-lg'.split(' ');
   function propertySlider() {
     d.querySelectorAll('input.gv-range[type="range"]').forEach(function (inp) {

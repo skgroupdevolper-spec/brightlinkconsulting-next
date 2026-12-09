@@ -7556,3 +7556,13 @@ header .bl-nav.nv2 .nv-dd.nv-hold::after{pointer-events:auto}
 .hfq-none{margin:18px 0 0;color:#6B6164}
 @media (max-width:700px){.hfq-top{flex-direction:column;align-items:stretch}.hfq-s{max-width:none}.hfq-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.hfq-tabs::-webkit-scrollbar{display:none}.hfq-tab{flex:none}.hfq-i summary{font-size:17px;padding:18px 0;gap:14px}.hfq-i summary i{width:34px;height:34px}.hfq-a{padding:0 0 18px;font-size:15px}[dir=rtl] .hfq-a{padding:0 0 18px}}
 @media (max-width:700px){.hfq-s{flex:none}}
+/* Golden Visa smart check: a clear red slider with a big round handle (the default handle was a tiny dot) */
+input#amt[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:34px!important;cursor:pointer;--p:50%}
+input#amt[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(90deg,#EB2433 0,#ff6b76 var(--p),#ece4e6 var(--p))}
+input#amt[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:#fff;border:3px solid #EB2433;box-shadow:0 6px 16px -4px rgba(235,36,51,.55),0 0 0 6px rgba(235,36,51,.12);transition:transform .15s}
+input#amt[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
+input#amt[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#ece4e6}
+input#amt[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:linear-gradient(90deg,#EB2433,#ff6b76)}
+input#amt[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #EB2433;box-shadow:0 6px 16px -4px rgba(235,36,51,.55)}
+input#amt[type=range]:focus-visible{outline:none}
+input#amt[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 8px rgba(235,36,51,.25)}
