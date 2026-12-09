@@ -6901,7 +6901,6 @@ html body:has(.blc-post-s) .rv-sec,html body .blc-article .kt-sum,html body .blc
 html body .kt-next,html body .kt-next *{transition:none!important}
 html body .kt-next:hover,html body .kt-next *:hover{transform:none!important;box-shadow:inherit;filter:none!important}
 html body .kt-next{transform:none!important}
-html body .blc-side,html body .blc-side *{overflow-x:visible!important}
 html body .blc-side :is(.kt-nb,div){max-width:100%}
 /* previous / next */
 .blc-pn{padding:10px 0 60px!important;background:#fff!important}
@@ -6994,3 +6993,11 @@ html body .ask-strip img.ask-ph:not(#_){flex:none!important;width:64px!important
 html body .ask-strip .blc-col:has(>.ask-ph){display:flex!important;align-items:center;gap:14px}
 /* v288 phones: home hero starts just under the header */
 @media (max-width:760px){html body #home.hx-hero:not(#_){padding-top:98px!important}}
+/* v289 blog posts: calm end box, no sidebar scrollbars, text off the chapter line */
+html body .kt-next:hover:not(#_){background:linear-gradient(135deg,#1d1416,#3a1a1f)!important;transform:none!important}
+html body .blc-side:not(#_){overflow:visible!important;max-height:none!important;scrollbar-width:none}
+html body .blc-side::-webkit-scrollbar,html body .blc-side *::-webkit-scrollbar{display:none}
+html body .blc-side .blc-btn:not(#_){overflow:hidden!important}
+html body .blc-article section.blc-chap:not(#_){padding-left:26px!important}
+html body .blc-article>:is(p,ul,ol,h2,h3,table,.blc-table):not(#_){margin-left:0}
+@media (max-width:760px){html body .blc-article section.blc-chap:not(#_){padding-left:16px!important;padding-right:4px!important}}
