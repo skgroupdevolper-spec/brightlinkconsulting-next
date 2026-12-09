@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '292'
+ASSETS_V = '294'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -305,6 +305,7 @@ SCRIPTS = '\n'.join([
     '<script src="/blc/w-directory.js?v=%s" defer></script>' % ASSETS_V,
     '<script src="/blc/w-header.js?v=%s" defer></script>' % ASSETS_V,
     '<script src="/blc/w-widgets.js?v=%s" defer></script>' % ASSETS_V,
+    '<script src="/blc/blc-nav.js?v=%s" defer></script>' % ASSETS_V,
     '<script type="module" src="/blc/w-globe.mjs?v=%s"></script>' % ASSETS_V,
     '<script type="module" src="/blc/w-library.mjs?v=%s"></script>' % ASSETS_V,
     '<script src="/blc/blc.js?v=%s" defer></script>' % ASSETS_V,
@@ -1151,8 +1152,10 @@ def footer_extras(html):
         from megamenu import TABS
         from icons import svg as isvg
         cols = []
-        for tab in TABS:
-            links = [l for g in tab[3] for l in g[2]]
+        import nav2
+        for (label, _h, groups, _c), ic in zip(nav2.MENUS[:4], ['building', 'passport', 'document', 'receipt']):
+            tab = (None, label, ic)
+            links = [(t, u, '') for _g, items in groups for t, u in items if u.startswith('/')]
             cols.append('<div class="bl-fall-col"><h3><span class="bl-fall-ic">%s</span>%s</h3><ul>%s</ul></div>' % (
                 isvg(tab[2], 16), H.escape(tab[1]),
                 ''.join('<li><a class="bl-flink" href="%s">%s</a></li>' % (H.escape(l[1]), H.escape(l[0])) for l in links)))
@@ -1885,6 +1888,46 @@ def only_needed_scripts(html):
     return html
 
 
+def new_header(html):
+    """the menus of the client's menu handoff: seven drop-downs, utility links and Book a Consultation (every header, the page's and the template's)"""
+    import nav2
+    out, i = [], 0
+    for m in re.finditer(r'<div class="bl-nav"', html):
+        if m.start() < i:
+            continue
+        out.append(html[i:m.start()]); out.append(nav2.nav_html()); i = div_end(html, m.start())
+    out.append(html[i:])
+    html = ''.join(out)
+    html = re.sub(r'(<a href=")[^"]*("(?: onClick="\{\{[^}]*\}\}")? class="bl-btn hd-apply[^"]*">)\s*Apply now', r'\1/contact-us/\2Book a Consultation', html)
+    html = re.sub(r'(<header\b[^>]*>)(?!<div class="nv-util")', lambda m: m.group(1) + nav2.util_html(), html)
+    # footer: the handoff's columns (Company, Popular Services, Quick Links, Travel & Relocation, Contact) next to the brand
+    out, i = [], 0
+    for m in re.finditer(r'<div class="bl-fgrid" style="[^"]*">', html):
+        if m.start() < i:
+            continue
+        end = div_end(html, m.start())
+        b = html.find('<div class="bl-fbrand"', m.end(), end)
+        if b < 0:
+            continue
+        be = div_end(html, b)
+        out.append(html[i:m.start()])
+        out.append('<div class="bl-fgrid nv-fgrid" style="display: grid; grid-template-columns: 1.5fr repeat(5, minmax(0, 1fr)); gap: 34px; padding: 70px 0 50px">' + html[b:be] + nav2.footer_grid_cols() + '</div>')
+        i = end
+    out.append(html[i:])
+    html = ''.join(out)
+    # policy bar: Privacy, Terms of Service, Disclaimer, Refund, Accessibility, Sitemap and Cookie Settings
+    html = re.sub(r'<span[^>]*>\s*<a class="bl-flink" href="/terms-and-conditions/"[^>]*>Terms &amp; Conditions</a>.*?</span>', lambda m: nav2.policy_html(), html, flags=re.S)
+    return html
+
+
+def write_nav_js():
+    """public/blc/blc-nav.js: the menu data and the header script"""
+    import nav2
+    base = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public', 'blc')
+    js = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nav2.js')).read()
+    open(os.path.join(base, 'blc-nav.js'), 'w').write('window.BL_NAV=' + nav2.data_json() + ';\n' + js)
+
+
 def write(path, html):
     # content pages: start the footer's moving brand name (the main HTML pages start it with their own engine)
     if '/blc/dc-runtime.js' not in html and 'data-3d=' in html and '/blc/dc-static.js' not in html:
@@ -1977,6 +2020,7 @@ def write(path, html):
     html = only_needed_scripts(html)
     for _ in range(6):
         html = re.sub(r'<mark>(\s*)<mark>((?:(?!<mark>).)*?)</mark>(\s*)</mark>', r'<mark>\1\2\3</mark>', html, flags=re.S)
+    html = new_header(html)
     d = os.path.join(EN, path.strip('/'))
     os.makedirs(d, exist_ok=True)
     open(os.path.join(d, 'index.html'), 'w').write(html)
@@ -2698,7 +2742,9 @@ def sitemap():
 LEGAL_FILES = [('/privacy-policy/', 'privacy', 'Your data, handled with care', 'Privacy Policy | Brightlink Management Consultancy'),
                ('/terms-and-conditions/', 'terms', 'Clear terms for every service', 'Terms and Conditions | Brightlink Management Consultancy'),
                ('/refund-policy/', 'refund', 'Fair and clear refunds', 'Refund Policy | Brightlink Management Consultancy'),
-               ('/disclaimer/', 'disclaimer', 'Independent and transparent', 'Disclaimer | Brightlink Management Consultancy')]
+               ('/disclaimer/', 'disclaimer', 'Independent and transparent', 'Disclaimer | Brightlink Management Consultancy'),
+               ('/check-visa-validity/', 'visa-validity', 'Official checking options', 'Check UAE Visa Validity | Brightlink Management Consultancy'),
+               ('/accessibility/', 'accessibility', 'A website for everyone', 'Accessibility | Brightlink Management Consultancy')]
 
 
 def build_legal_pages():
@@ -2737,6 +2783,10 @@ def build_legal_pages():
                 if k not in ('DT', 'DD') and dl: flush()
                 if k == 'P': out.append('<p>%s</p>' % esc(t))
                 elif k == 'H3': out.append('<h3>%s</h3>' % esc(t))
+                elif k == 'LINK':
+                    a, b = t.split('|', 1)
+                    ext = b.startswith('http')
+                    out.append('<p class="lg-linkp"><a class="lg-link" href="%s"%s>%s →</a></p>' % (esc(b), ' target="_blank" rel="noopener"' if ext else '', esc(a)))
                 elif k == 'LI': ul.append(t)
                 elif k == 'DT': pend = t
                 elif k == 'DD': dl.append((pend or '', t)); pend = None
@@ -2809,6 +2859,7 @@ def main():
     import prices
     prices.write(os.path.join(ROOT, 'public'))
     write_mobsub()
+    write_nav_js()
     write_library_m()
     hp = os.path.join(EN, 'index.html')
     h = open(hp).read()

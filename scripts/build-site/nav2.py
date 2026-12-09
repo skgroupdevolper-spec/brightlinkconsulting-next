@@ -1,0 +1,155 @@
+"""The header menus from the client's menu handoff (Brightlink-Website-Menu.md): seven drop-downs, utility links,
+the Book a Consultation button, the phone menu with expandable sections and the footer columns.
+Only pages that exist on the site (or the tested partner portals) are linked."""
+import html as H
+import json
+
+E = H.escape
+DVP = 'https://dubaivisaportal.ae'
+KSA = 'https://visit-saudi.ae'
+
+# (label, overview href, [(group heading, [(label, href)])], (card kicker, card title, card text, button, href))
+MENUS = [
+    ('Business Setup', '/business-setup/', [
+        ('Company Formation', [('Mainland Company Setup', '/business-setup/mainland-company-formation-in-uae/'), ('Free Zone Company Setup', '/business-setup/free-zone-company-formation/'),
+                               ('Offshore Company Setup', '/business-setup/offshore-company-formation-in-uae/'), ('Compare Setup Options', '/dubai-mainland-vs-free-zone-company-setup-in-2025/'),
+                               ('Company Legal Structures', '/business-setup/company-legal-structures-dubai/')]),
+        ('Setup by Emirate', [('Dubai Mainland', '/services/dubai-mainland-company-formation/'), ('Dubai Free Zones', '/business-setup/dubai-free-zone-business-setup/'),
+                              ('Abu Dhabi Mainland', '/services/business-setup-in-abu-dhabi-mainland/'), ('Sharjah Mainland', '/services/business-setup-in-sharjah-mainland/'),
+                              ('Ajman Mainland', '/services/business-setup-in-ajman-mainland/'), ('All UAE Free Zones', '/business-setup/free-zones-in-uae/')]),
+        ('Licence Management', [('Trade Licence Renewal', '/services/trade-license-renewal/'), ('Trade Licence Amendment', '/services/trade-license-amendment-uae/'),
+                                ('Company Liquidation', '/services/company-liquidation-in-uae/'), ('Dubai Unified Licence', '/business-setup/dubai-unified-licence/')]),
+        ('Business Support', [('Corporate Bank Account Assistance', '/services/corporate-bank-account-opening-uae/'), ('Office Setup', '/services/office-space-solutions/'),
+                              ('Virtual Office', '/services/virtual-office-uae/'), ('Ejari Registration', '/services/ejari-registration-uae/'), ('Local Sponsor', '/services/local-sponsor-uae/')]),
+    ], ('Setup cost', 'What will your company cost?', 'Pick the emirate, licence and visas and see the full price before you speak to anyone.', 'Open the cost planner', '/business-setup-cost-calculator-dubai/')),
+    ('Visas & Immigration', '/services/visa-services/', [
+        ('Golden Visa', [('Golden Visa Overview', '/golden-visa/'), ('Property Investor', '/golden-visa/property-golden-visa/'), ('Fixed Deposit', '/golden-visa-through-fixed-term-bank-deposit/'),
+                         ('Entrepreneurs', '/golden-visa-uae-for-entrepreneurs/'), ('Skilled Professionals', '/uae-golden-visa-for-skilled-professionals/'),
+                         ('Managers & Executives', '/how-to-qualify-for-a-uae-golden-visa-through-salary-in-2026/'), ('Creative Talent', '/uae-cultural-creative-visa/'),
+                         ('Scientists & Researchers', '/golden-visa-uae-for-scientists-and-researchers/'), ('Outstanding Students & Graduates', '/golden-visa-for-outstanding-students-and-graduates/'),
+                         ('Humanitarian Pioneers', '/golden-visa-uae-for-humanitarian-pioneers/'), ('Frontline Heroes', '/golden-visa-uae-for-frontline-heroes/'),
+                         ('Golden Visa Dependents', '/uae-golden-visa-for-dependents/')]),
+        ('Golden Visa by Emirate', [('Dubai', '/golden-visa/dubai-golden-visa/'), ('Abu Dhabi', '/golden-visa/abu-dhabi-golden-visa/'), ('Ras Al Khaimah', '/golden-visa/rak-golden-visa/')]),
+        ('Family & Domestic Workers', [('Family Visa Overview', '/services/dependent-and-family-visas/'), ('Spouse, Child & Parent Visas', '/uae-family-visa-sponsorship/'),
+                                       ('Newborn Residence Visa', '/newborn-baby-visa-in-the-uae-complete-guide-for-2025/'), ('Domestic Worker or Maid Visa', '/services/domestic-worker-visa-uae/')]),
+        ('Residency & Work', [('UAE Residence Visa Overview', '/services/uae-residence-visa/'), ('2-Year Property Investor Visa', '/golden-visa/property-investor-visa/'),
+                              ('Company Investor or Partner Visa', '/services/investor-and-partner-visa/'), ('5-Year Retirement Visa', '/golden-visa/five-year-retirement-visa/'),
+                              ('Employment Visa', '/services/employment-visas/'), ('Work Permit Services', '/services/labor-and-immigration-services/'),
+                              ('Freelance Licence & Visa', '/services/freelancer-visa-uae/'), ('Virtual Work Visa', '/services/virtual-work-visa-uae/'), ('Green Visa', '/services/green-visa-uae/'),
+                              ('Blue Visa', '/services/blue-visa-uae/'), ('Student Visa', '/services/student-visa-uae/'), ('Job Seeker Visa', '/services/job-seeker-visa-uae/')]),
+        ('Visa Management', [('Visa Renewal & Cancellation', '/services/visa-renewal-and-cancellation/'), ('Types of UAE Visas', '/services/types-of-visas-in-dubai-uae/')]),
+        ('ID, Medical & Insurance', [('Emirates ID Services', '/services/emirates-id-and-medical-typing/'), ('Medical Fitness Test', '/services/medical-fitness-test-uae/'),
+                                     ('ILOE Insurance Assistance', '/services/involuntary-loss-of-employment-iloe/')]),
+        ('Shortcuts', [('Check Golden Visa Eligibility', '/check-uae-golden-visa-eligibility-online/'), ('Visa Cost Calculator', '/golden-visa-cost-calculator/'), ('Track My Application', '/portal/')]),
+    ], ('Free check', 'Which visa fits you?', 'Tell us your plans. An advisor replies with the right visa, the documents and the real cost.', 'Check my eligibility', '/check-uae-golden-visa-eligibility-online/')),
+    ('Documents & PRO', '/services/legalization-and-attestation-services/', [
+        ('Attestation & Legalisation', [('MOFA & Embassy Attestation', '/services/embassy-and-mofa-attestation-uae/'), ('MEA Attestation (India)', '/services/ministry-of-external-affairs-mea-attestation/'),
+                                        ('Marriage & Birth Certificate Attestation', '/services/marriage-and-birth-certificate-attestation/'),
+                                        ('Educational Document Attestation', '/services/educational-document-attestation/'), ('Commercial Document Attestation', '/services/commercial-document-attestation/')]),
+        ('Translation', [('Certified Legal Translation', '/services/legal-translation-dubai/')]),
+        ('Notary & Legal Documents', [('Notary Services', '/services/notary-public-court-attestation-services-uae/'), ('Personal & Corporate Powers of Attorney', '/services/poa-services-uae/'),
+                                      ('MOA & Service Agent Agreements', '/services/moa-and-local-service-agent-agreement-typing/')]),
+        ('Government Transactions', [('Document Clearing & PRO Services', '/services/document-clearance-and-government-liaison/'), ('PRO Services in Dubai', '/services/pro-services-in-dubai/'),
+                                     ('Economy & Free Zone PRO Support', '/services/dubai-economy-and-free-zone-pro-support/'), ('Labour & Immigration', '/services/labor-and-immigration-services/')]),
+    ], ('Attestation', 'Documents ready for the UAE', 'From your home country to MOFA, checked first and collected from your door.', 'Get my documents attested', '/services/embassy-and-mofa-attestation-uae/')),
+    ('Tax, Audit & Compliance', '/services/tax-and-vat-consultancy/', [
+        ('Corporate Tax & VAT', [('Corporate Tax Registration & Returns', '/services/corporate-tax-registration-in-uae/'), ('Tax Advisory & VAT Refund', '/services/vat-refund-tax-advisory-uae/'),
+                                 ('VAT Registration', '/services/vat-registration-de-registration-uae/'), ('VAT Returns', '/services/vat-return-filing-uae/'),
+                                 ('Tax Residency Certificate', '/services/tax-residency-certificate-trc-uae/')]),
+        ('Accounting', [('Accounting & Bookkeeping', '/services/accounting-bookkeeping-uae/')]),
+        ('Audit & Compliance', [('Audit Services', '/services/audit-services-uae/'), ('FTA Tax Audit Support', '/services/fta-tax-audit-support/'), ('AML Compliance', '/services/aml-compliance-uae/'),
+                                ('UBO Compliance', '/services/ultimate-beneficial-owner-ubo-uae/'), ('Regulations & Legal Compliance', '/services/regulations-legal-compliance-and-taxation/')]),
+        ('Intellectual Property', [('Trademark Registration', '/services/trademark-registration-in-uae/'), ('Copyright & Patent Registration', '/services/intellectual-property-uae/')]),
+    ], ('Tax deadlines', 'VAT and corporate tax, handled', 'Registration, returns and FTA audits prepared and filed for you on EmaraTax.', 'Talk to a tax advisor', '/services/tax-and-vat-consultancy/')),
+    ('Invest & Relocate', '/invest-in-uae/', [
+        ('Invest in the UAE', [('Why Invest in the UAE', '/invest-in-uae/'), ('How to Invest', '/how-to-invest-in-uae/'),
+                               ('Thriving Business Sectors', '/the-top-business-sectors-thriving-in-the-uae-opportunities-for-entrepreneurs/'),
+                               ('Best Time to Invest in Dubai Property', '/best-time-to-invest-in-dubai-property-for-residency/')]),
+        ('Property Support', [('Property Valuation', '/property-valuation-golden-visa-uae/'), ('Gift (Hiba) Transfer', '/gift-hiba-transfer-dubai/'), ('Bank NOC Assistance', '/bank-noc-for-dubai-golden-visa/'),
+                              ('Joint Property Ownership', '/joint-property-ownership-dubai-guide/'), ('Buying Property in Dubai', '/legal-requirements-for-buying-property-in-dubai-for-the-golden-visa/')]),
+        ('Live & Work', [('Personal Bank Account Assistance', '/services/bank-account-opening-in-uae/'), ('Work Remotely', '/services/virtual-work-visa-uae/'),
+                         ('Roads & Driving', '/uae-driving-license-with-golden-visa-uae/'), ('Emirates ID Renewal', '/emirates-id-renewal-guide/'),
+                         ('End of Service Benefits', '/understanding-end-of-service-benefits-in-the-uae-gratuity-2025-update/')]),
+    ], ('Relocate', 'Moving to the UAE?', 'Visa, company, bank account and home: one advisor plans the whole move with you.', 'Plan my move', '/contact-us/')),
+    ('Travel Visas', '/services/tourist-visa-uae/', [
+        ('UAE', [('UAE Tourist Visa', '/services/tourist-visa-uae/'), ('Explore UAE Visa Types', DVP + '/visa-types'),
+                 ('30-Day Tourist Visa · Single Entry', DVP + '/visa/30-day-single-entry-tourist-visa'), ('30-Day Tourist Visa · Multiple Entry', DVP + '/visa/30-day-multiple-entry-tourist-visa'),
+                 ('60-Day Tourist Visa · Single Entry', DVP + '/visa/60-day-single-entry-tourist-visa'), ('60-Day Tourist Visa · Multiple Entry', DVP + '/visa/60-day-multiple-entry-tourist-visa'),
+                 ('48-Hour Transit Visa', DVP + '/visa/48-hour-transit-visa'), ('96-Hour Transit Visa', DVP + '/visa/96-hour-transit-visa')]),
+        ('Saudi Arabia', [('1-Year Multiple-Entry Visa', KSA + '/visa/one-year-multiple'), ('90-Day Multiple-Entry Visa', KSA + '/visa/ninety-day-multiple')]),
+    ], ('Travel', 'Visit the UAE or Saudi Arabia', 'Apply online in minutes on our partner travel visa portals.', 'See UAE visa types', DVP + '/visa-types')),
+    ('Resources', '/articles/', [
+        ('Learn', [('Blog', '/articles/'), ('FAQs', '/faq/'), ('Glossary', '/glossary/')]),
+        ('Tools', [('Visa Cost Calculator', '/golden-visa-cost-calculator/'), ('Business Setup Cost Calculator', '/business-setup-cost-calculator-dubai/'),
+                   ('Golden Visa Eligibility Check', '/check-uae-golden-visa-eligibility-online/'), ('Check Visa Validity', '/check-visa-validity/'), ('Track Application', '/portal/')]),
+        ('Company', [('About Us', '/about-us/'), ('Our Team', '/our-team/'), ('Our Ventures', '/our-ventures/'), ('Referral Program', '/referral-program/'), ('Contact Us', '/contact-us/')]),
+    ], ('Guides', 'Read before you apply', 'Plain-English guides on visas, company setup and tax, updated for 2026.', 'Browse the blog', '/articles/')),
+]
+
+UTIL = [('Check Visa Validity', '/check-visa-validity/'), ('Track Application', '/portal/'), ('Contact Us', '/contact-us/')]
+BOOK = ('Book a Consultation', '/contact-us/')
+
+FOOTER_CONTACT = ('Contact', [('Book a Consultation', '/contact-us/'), ('WhatsApp', 'https://wa.me/971566556645'), ('Office Location', 'https://maps.app.goo.gl/QFGXjvV6yqnNJ6vW7')])
+FOOTER = [
+    ('Company', [('Home', '/'), ('About Us', '/about-us/'), ('Our Team', '/our-team/'), ('Contact Us', '/contact-us/')]),
+    ('Popular Services', [('Company Formation', '/business-setup/'), ('Golden Visa', '/golden-visa/'), ('Family Visa', '/services/dependent-and-family-visas/'),
+                          ('Property Investor Visa', '/golden-visa/property-investor-visa/'), ('Employment Visa', '/services/employment-visas/'),
+                          ('Attestation', '/services/legalization-and-attestation-services/'), ('Corporate Tax & VAT', '/services/tax-and-vat-consultancy/')]),
+    ('Quick Links', [('All Services', '/services/'), ('Check Visa Validity', '/check-visa-validity/'), ('Track Application', '/portal/'), ('FAQs', '/faq/'), ('Blog', '/articles/'), ('Glossary', '/glossary/')]),
+    ('Travel & Relocation', [('UAE Tourist Visas', '/services/tourist-visa-uae/'), ('Saudi Visas', KSA + '/visa/one-year-multiple'), ('Live & Work', '/services/uae-residence-visa/'), ('Invest in the UAE', '/invest-in-uae/')]),
+]
+POLICY = [('Privacy Policy', '/privacy-policy/'), ('Terms of Service', '/terms-and-conditions/'), ('Disclaimer', '/disclaimer/'), ('Refund Policy', '/refund-policy/'), ('Accessibility', '/accessibility/'), ('Sitemap', '/sitemap/')]
+
+CHEV = '<svg class="nv-chev" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'
+ARROW = '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+EXT = '<svg class="nv-ext" aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>'
+
+
+def _a(label, href, cls=''):
+    ext = href.startswith('http')
+    return '<a%s href="%s"%s>%s%s</a>' % (' class="%s"' % cls if cls else '', E(href), ' target="_blank" rel="noopener"' if ext else '', E(label), EXT if ext else '')
+
+
+def nav_html():
+    out = []
+    for i, (label, href, groups, card) in enumerate(MENUS):
+        n = sum(len(g[1]) for g in groups)
+        cols = ''.join('<div class="nv-g"><p class="nv-gh">%s</p>%s</div>' % (E(g), ''.join(_a(t, h, 'nv-l') for t, h in items)) for g, items in groups)
+        k, t, x, b, bh = card
+        side = ('<div class="nv-card"><span class="nv-k">%s</span><b>%s</b><p>%s</p>%s</div>' % (E(k), E(t), E(x), _a(b, bh, 'nv-cbtn')))
+        out.append('<div class="bl-dd nv-dd"><a href="%s" class="nv-top" aria-haspopup="true" aria-expanded="false">%s%s</a>'
+                   '<div class="bl-ddm nv-panel%s" role="region" aria-label="%s"><div class="nv-in"><div class="nv-cols c%d">%s</div><div class="nv-side">%s'
+                   '<a class="nv-all" href="%s">View all %s %s</a></div></div></div></div>' % (
+                       E(href), E(label), CHEV, ' wide' if n > 14 else '', E(label), min(len(groups), 4), cols, side, E(href), E(label), ARROW))
+    return '<div class="bl-nav nv2">%s</div>' % ''.join(out)
+
+
+def util_html():
+    links = ''.join('<a href="%s">%s</a>' % (E(h), E(t)) for t, h in UTIL)
+    return ('<div class="nv-util"><div class="nv-util-in"><button type="button" class="nv-search-btn" aria-label="Search the website">'
+            '<svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span></button>'
+            '%s</div></div>') % links
+
+
+def data_json():
+    return json.dumps({'menus': [{'t': l, 'h': h, 'g': [{'t': g, 'l': [[a, b] for a, b in items]} for g, items in groups]} for l, h, groups, _ in MENUS],
+                       'util': [[a, b] for a, b in UTIL], 'book': list(BOOK)}, ensure_ascii=False)
+
+
+def footer_cols_html():
+    return ''.join('<div class="nv-fcol"><h3>%s</h3><ul>%s</ul></div>' % (E(t), ''.join('<li>%s</li>' % _a(a, b, 'bl-flink') for a, b in links)) for t, links in FOOTER)
+
+
+def policy_html():
+    return ('<nav class="nv-policy" aria-label="Policies">%s<button type="button" class="nv-cookie">Cookie Settings</button></nav>' %
+            ''.join('<a href="%s">%s</a>' % (E(h), E(t)) for t, h in POLICY))
+
+
+def footer_grid_cols():
+    """the footer link columns in the footer's own style"""
+    out = []
+    for t, links in FOOTER + [FOOTER_CONTACT]:
+        out.append('<div><h3 style="color: #fff; font-family: \'Geist\', sans-serif; font-size: 17px; margin: 0 0 18px; display: flex; align-items: center; gap: 10px"><span style="width: 18px; height: 2px; background: #EB2433"></span>%s</h3>'
+                   '<div style="display: grid; gap: 11px; font-size: 14px">%s</div></div>' % (E(t), ''.join(
+                       '<a class="bl-flink" href="%s"%s style="display: flex; align-items: center; gap: 8px">%s</a>' % (E(h), ' target="_blank" rel="noopener"' if h.startswith('http') else '', E(a)) for a, h in links)))
+    return ''.join(out)

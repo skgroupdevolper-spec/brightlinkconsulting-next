@@ -384,7 +384,7 @@
       return (rtl ? (first.right > L.left + 1 || last.left < R.right - 1) : (first.left < L.right - 1 || last.right > R.left + 1)) || tall || out;
     }
     var h = d.documentElement;
-    for (var k = 0; k <= 2; k++) {
+    for (var k = 0; k <= (links.classList.contains("nv2") ? 4 : 2); k++) {
       h.classList.remove('hfit-1', 'hfit-2', 'hfit-3', 'hfit-4');
       if (k) h.classList.add('hfit-' + k);
       if (!bad()) return;
@@ -820,8 +820,8 @@ document.addEventListener('click', function (e) {
 })();
 /* cookie notice: shown once at the bottom; only essential cookies until accepted */
 (function () {
-  var d = document, K = 'bl-cookies';
-  try { if (localStorage.getItem(K)) return; } catch (e) { return; }
+  var d = document, K = 'bl-cookies', seen = 1;
+  try { seen = localStorage.getItem(K); } catch (e) {}
   function show() {
     if (d.querySelector('.bl-ck')) return;
     var b = d.createElement('div'); b.className = 'bl-ck notranslate-no'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Cookies');
@@ -829,6 +829,10 @@ document.addEventListener('click', function (e) {
     d.body.appendChild(b);
     b.addEventListener('click', function (e) { var t = e.target.closest('button'); if (!t) return; try { localStorage.setItem(K, t.classList.contains('ck-ok') ? 'all' : 'essential'); } catch (x) {} b.remove(); });
   }
+  // Cookie Settings (footer) opens the same choice again
+  window.blCookieSettings = show;
+  d.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.nv-cookie,[data-cookie-settings]')) { e.preventDefault(); show(); } });
+  if (seen) return;
   if (d.readyState === 'complete') setTimeout(show, 1500); else addEventListener('load', function () { setTimeout(show, 1500); });
 })();
 /* legal pages: the contents list starts closed on phones */

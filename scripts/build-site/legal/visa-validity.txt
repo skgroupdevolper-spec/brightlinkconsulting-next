@@ -1,0 +1,22 @@
+H1|Check Your UAE Visa Validity
+P|You can check whether a UAE residence visa, entry permit or visit visa is still valid through the official government channels. The right channel depends on the emirate that issued the visa.
+META|Last updated 9 December 2026|2 min read|Official channels only
+CARD|Issued in Dubai|Dubai visas and residence permits are checked with GDRFA Dubai.
+CARD|Issued in another emirate|Visas from Abu Dhabi, Sharjah, Ajman, Umm Al Quwain, Ras Al Khaimah and Fujairah are checked with ICP.
+CARD|Have your details ready|Passport number, nationality and, if you have them, the file number or Emirates ID number.
+CARD|We can check for you|Send us your details on WhatsApp and an advisor checks the status with you.
+H2|Visas issued in Dubai
+P|Residence visas, entry permits and visit visas issued in Dubai are managed by the General Directorate of Identity and Foreigners Affairs in Dubai (GDRFA Dubai). Its website and smart app offer a visa validity enquiry.
+LINK|Go to the GDRFA Dubai website|https://gdrfad.gov.ae/en
+H2|Visas issued in the other emirates
+P|Visas and residence permits issued in Abu Dhabi, Sharjah, Ajman, Umm Al Quwain, Ras Al Khaimah and Fujairah are managed by the Federal Authority for Identity, Citizenship, Customs and Port Security (ICP). Its smart services include a file validity enquiry.
+LINK|Go to the ICP website|https://icp.gov.ae/
+H2|What you need
+LI|Passport number and nationality
+LI|Visa file number or Emirates ID number, where you have it
+LI|Date of birth, for some enquiries
+P|Official websites change their menus from time to time. If you cannot find the enquiry, message us and we will guide you.
+H2|Ask us to check
+P|Brightlink is a private consultancy, not a government authority. With your permission, an advisor can check your visa or residence status through the official channels and tell you what to do next, such as a renewal, cancellation or change of status.
+LINK|Check my visa on WhatsApp|https://wa.me/971566556645?text=Hello%20Brightlink%2C%20please%20help%20me%20check%20my%20UAE%20visa%20validity.
+CONTACT|

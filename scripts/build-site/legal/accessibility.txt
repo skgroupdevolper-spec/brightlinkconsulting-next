@@ -1,0 +1,19 @@
+H1|Accessibility
+P|We want everyone to be able to use the Brightlink website, read our guides and contact us, whatever device, language or assistive technology they use.
+META|Last updated 9 December 2026|2 min read|Feedback welcome
+CARD|21 languages|Every page can be read in 21 languages from the language menu.
+CARD|Keyboard friendly|Menus, calculators and forms can be used with a keyboard.
+CARD|Readable on any screen|Pages adapt to phones, tablets and desktops.
+CARD|Other ways to reach us|WhatsApp, phone, email or a visit to our office in Business Bay.
+H2|What we do
+LI|Use clear headings, plain language and descriptive link text.
+LI|Give images text alternatives where they carry meaning.
+LI|Keep menus, dialogs and calculators usable with a keyboard, with visible focus.
+LI|Respect the reduced-motion setting of your device for animations.
+LI|Offer every page in 21 languages, including right-to-left languages.
+H2|Known limits
+P|Some older documents and images on this website may not be fully accessible yet. We review pages as we update them.
+H2|Tell us about a problem
+P|If something on this website is hard to use, tell us which page and what happened. We will reply and, where we can, send you the information in another format.
+LINK|Send feedback on WhatsApp|https://wa.me/971566556645?text=Hello%20Brightlink%2C%20I%20have%20accessibility%20feedback%20about%20your%20website.
+CONTACT|
