@@ -299,3 +299,10 @@ window.BL_NAV={"menus": [{"t": "Business Setup", "h": "/business-setup/", "g": [
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', go); else go();
   addEventListener('load', function () { setTimeout(go, 600); });
 })();
+/* contact FAQ: filter chips */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('.cfq-chip'); if (!b) return;
+  var box = b.closest('.cfq'), f = b.getAttribute('data-f');
+  [].forEach.call(box.querySelectorAll('.cfq-chip'), function (x) { x.classList.toggle('on', x === b); });
+  [].forEach.call(box.querySelectorAll('.cfq-i'), function (i) { i.classList.toggle('cfq-hide', f !== 'all' && i.getAttribute('data-c') !== f); });
+});

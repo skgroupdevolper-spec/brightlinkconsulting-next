@@ -848,3 +848,16 @@ document.addEventListener('click', function (e) {
 })();
 /* legal pages: the contents list starts closed on phones */
 (function () { if (innerWidth < 901) [].forEach.call(document.querySelectorAll('.lg-toc[open]'), function (d) { d.removeAttribute('open'); }); })();
+/* speed: pause CSS animations of sections that are off screen */
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  var d = document, seen = new WeakSet(), all = [];
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.__off = !e.isIntersecting; e.target.classList.toggle('blc-offv', e.target.__off); }); }, { rootMargin: '300px 0px' });
+  /* page redraws can drop the class, so it is put back from the saved state */
+  function scan() { all = all.filter(function (s) { return s.isConnected; }); [].forEach.call(d.querySelectorAll('section,footer'), function (s) { if (seen.has(s) || (s.parentElement && s.parentElement.closest('section,footer'))) return; seen.add(s); all.push(s); io.observe(s); }); all.forEach(function (s) { if (s.__off !== undefined && s.classList.contains('blc-offv') !== s.__off) s.classList.toggle('blc-offv', s.__off); }); }
+  var t = 0; function soon() { if (!t) t = setTimeout(function () { t = 0; scan(); }, 250); }
+  addEventListener('scroll', soon, { passive: true });
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', scan); else scan();
+  addEventListener('load', soon);
+  new MutationObserver(soon).observe(d.body, { childList: true, subtree: true });
+})();
