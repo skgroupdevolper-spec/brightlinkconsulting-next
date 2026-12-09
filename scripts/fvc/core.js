@@ -5,7 +5,7 @@ const fee = k => { const v = FEES_FLAT[k]; return typeof v === 'number' ? v : (v
 const ct = FVDATA.ct;
 const T = name => FVDATA.text[name] || {};
 const fillText = (s, vars) => String(s).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] != null ? vars[k] : m));
-const aed = n => fillText(ct.currency, { amount: Math.round(n).toLocaleString('en-US') });
+const aed = n => fillText(ct.currency, { amount: Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }) });
 const sumGroups = groups => groups.reduce((t, g) => t + g.lines.reduce((s, l) => s + l.amount, 0) * g.count, 0);
 function withMedicalFees(opts, standard, vip){ return opts.map(o => Object.assign({}, o, { note: aed(o.id === 'vip' ? vip : standard) + ' · ' + (o.note || '') })); }
 function whoText(adults, children){

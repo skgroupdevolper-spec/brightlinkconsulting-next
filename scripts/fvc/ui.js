@@ -32,7 +32,20 @@ const ICP = {
  redo: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',
  back: 'M19 12H5M12 19l-7-7 7-7',
  check: 'M20 6 9 17l-5-5',
- plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', x: 'M18 6 6 18M6 6l12 12'
+ plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', x: 'M18 6 6 18M6 6l12 12',
+ chev: 'm9 18 6-6-6-6', arrow: 'M5 12h14M13 6l6 6-6 6', info: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 16v-4M12 8h.01',
+ plane: 'M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z',
+ idcard: 'M16 10h2M16 14h2M6.17 15a3 3 0 0 1 5.66 0M9 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z',
+ folder: 'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z',
+ swap: 'M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4', stamp: 'M5 22h14M19.27 13.73A2.5 2.5 0 0 0 17.5 13h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1.5c0-.66-.26-1.3-.73-1.77ZM14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-6 0c0 2 1 2 1 3.5V13',
+ wallet: 'M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4',
+ home: 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+ userplus: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM19 8v6M22 11h-6', userminus: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 11h-6',
+ clock3: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 6v6h4', shield: 'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM9 12l2 2 4-4',
+ shieldplus: 'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM9 12h6M12 9v6',
+ grad: 'M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5',
+ gift: 'M3 8h18v4H3zM12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C9.5 3 12 8 12 8s2.5-5 4.5-5a2.5 2.5 0 0 1 0 5',
+ unlock: 'M5 11h14v11H5zM7 11V7a5 5 0 0 1 9.9-1', map: 'M14.1 6 9.9 3.9a2 2 0 0 0-1.8 0L3.6 6.2A1 1 0 0 0 3 7v13a1 1 0 0 0 1.4.9l4.7-2.4a2 2 0 0 1 1.8 0l4.2 2.1a2 2 0 0 0 1.8 0l4.5-2.3A1 1 0 0 0 21 17.4V4.6a1 1 0 0 0-1.4-.9l-4.7 2.4a2 2 0 0 1-1.8 0ZM9 4v14M15 6v14'
 };
 const ico = (k, s) => '<svg class="fvc-i" viewBox="0 0 24 24" width="' + (s || 18) + '" height="' + (s || 18) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (ICP[k] || ICP.calc) + '"/></svg>';
 
@@ -55,3 +68,20 @@ function copyText(text, btn){
  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, done); else done();
 }
 const actionsHTML = waText => '<div class="fvc-acts"><a class="fvc-wa" target="_blank" rel="noopener" href="' + esc(waLink(waText)) + '">' + ico('wa') + '<span>' + esc(SC.sendQuote) + '</span></a><div class="fvc-acts2"><button type="button" class="fvc-b" data-act="pdf">' + ico('pdf', 16) + '<span>PDF</span></button><button type="button" class="fvc-b" data-act="share">' + ico('share', 16) + '<span>Share</span></button><button type="button" class="fvc-b" data-act="copy">' + ico('copy', 16) + '<span>' + esc(UI.copy) + '</span></button><button type="button" class="fvc-b" data-act="restart">' + ico('redo', 16) + '<span>' + esc(UI.restart) + '</span></button></div></div>';
+
+/* the frame every calculator is drawn in: dark head, progress bar, scrolling body, footer bar */
+function frameHTML(o){
+ return '<div class="fvc-top"><span class="fvc-ti">' + ico('calc', 20) + '</span><h3>' + esc(o.title) + '</h3><span class="fvc-badge"><i></i>' + esc(o.badge) + '</span>' + (o.close ? '<button type="button" class="fvc-x" data-act="close" aria-label="' + esc(UI.close) + '">' + ico('x', 16) + '</button>' : '') + '</div>'
+  + '<div class="fvc-bar"><i style="width:' + o.pct + '%"></i></div>'
+  + '<div class="fvc-body">' + (o.chips.length ? '<div class="fvc-ans">' + o.chips.map(c => '<button type="button" class="fvc-chip" ' + (c.pre ? 'data-pre' : 'data-edit') + '="' + c.k + '" title="' + esc(UI.changeAnswer) + '">' + ico('check', 13) + '<b>' + esc(c.t) + '</b>' + ico('edit', 12) + '</button>').join('') + '</div>' : '') + o.body + '</div>'
+  + '<div class="fvc-bot">' + (o.back ? '<button type="button" class="fvc-back" data-act="back">' + ico('back', 14) + esc(UI.back) + '</button>' : '<span>' + esc(o.consultText || '') + '</span>') + (o.consultLink ? '<a target="_blank" rel="noopener" href="' + esc(waLink(o.consultMsg)) + '">' + esc(o.consultLink) + ico('arrow', 14) + '</a>' : '') + '</div>';
+}
+const stepHead = (n, total, q) => '<span class="fvc-stepn">' + esc(fillText(UI.stepOf, { n, total })) + '</span><h4>' + esc(q.title) + '</h4>' + (q.help ? '<p class="fvc-help">' + esc(q.help) + '</p>' : '');
+function optRow(k, o, on, price, iconKey){
+ return '<button type="button" class="fvc-row1' + (on ? ' on' : '') + '" data-k="' + k + '" data-id="' + esc(o.id) + '"><span class="fvc-oi">' + ico(iconKey, 20) + '</span><span class="fvc-ot"><b>' + esc(o.label) + (o.tag ? ' <em class="fvc-tag">' + esc(o.tag) + '</em>' : '') + '</b>' + (o.note ? '<small>' + esc(o.note) + '</small>' : '') + '</span>' + (price ? '<span class="fvc-from"><small>' + esc(UI.from) + '</small><b class="notranslate">' + esc(price) + '</b>' + (o.suffix ? '<small>' + esc(o.suffix) + '</small>' : '') + '</span>' : '') + '<span class="fvc-chev">' + ico('chev', 16) + '</span></button>';
+}
+function optCard(k, o, on){
+ return '<button type="button" class="fvc-opt' + (on ? ' on' : '') + '" data-k="' + k + '" data-id="' + esc(o.id) + '"><span class="fvc-rad"></span><span class="fvc-ot"><b>' + esc(o.label) + (o.tag ? ' <em class="fvc-tag">' + esc(o.tag) + '</em>' : '') + '</b>' + (o.note ? '<small>' + esc(o.note) + '</small>' : '') + '</span></button>';
+}
+const resActs = (waText, label) => '<a class="fvc-wa" target="_blank" rel="noopener" href="' + esc(waLink(waText)) + '">' + ico('wa', 18) + '<span>' + esc(label) + '</span></a><div class="fvc-acts2"><button type="button" class="fvc-b" data-act="copy">' + ico('copy', 15) + '<span>' + esc(UI.copy) + '</span></button><button type="button" class="fvc-b" data-act="pdf">' + ico('pdf', 15) + '<span>PDF</span></button><button type="button" class="fvc-b" data-act="share">' + ico('share', 15) + '<span>Share</span></button><button type="button" class="fvc-b ed" data-act="edit">' + ico('edit', 15) + '<span>' + esc(UI.edit) + '</span></button><button type="button" class="fvc-b" data-act="restart">' + ico('redo', 15) + '<span>' + esc(UI.restart) + '</span></button></div>';
+const notesBox = list => list.length ? '<ul class="fvc-notes">' + list.map(n => '<li>' + ico('info', 14) + '<span>' + esc(n) + '</span></li>').join('') + '</ul>' : '';

@@ -56,7 +56,7 @@
     addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
     window.__openCalc = () => open(true);
     // pages with their own visa calculator get it on the page too
-    if (/visa|golden|medical|emirates-id|famil|dependent|marriage-and-birth/.test(location.pathname)) {
+    if (/visa|golden|medical|emirates-id|famil|dependent|marriage-and-birth|labor|iloe|domestic/.test(location.pathname)) {
       const go = () => loadFvc(() => {});
       'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1200);
     }

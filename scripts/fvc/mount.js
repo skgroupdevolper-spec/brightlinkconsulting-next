@@ -7,17 +7,34 @@ const PAGE_MAP = [
  [/\/(uae-golden-visa-for-dependents|golden-visa-for-dependents[^/]*)\/$/, 'res:familygolden'],
  [/\/golden-visa\/(dubai-golden-visa\/)?$|\/(golden-visa-[^/]+|uae-golden-visa-[^/]+|renewal-of-golden-visa-uae|outstanding-student-golden-visa|uae-cultural-creative-visa|golden-visa-cost-calculator)\/$/, 'res:golden'],
  [/\/services\/(dependent-and-family-visas|marriage-and-birth-certificate-attestation)\/$|\/uae-family-visa-sponsorship\/$/, 'res:family'],
- [/\/services\/medical-fitness-test-uae\/$/, 'medical'],
- [/\/services\/(emirates-id-and-medical-typing)\/$/, 'medical']
+ [/\/services\/investor-and-partner-visa\/$/, 'investor'],
+ [/\/services\/domestic-worker-visa-uae\/$/, 'maid'],
+ [/\/services\/virtual-work-visa-uae\/$/, 'virtualwork'],
+ [/\/services\/(employment-visas|visa-renewal-and-cancellation|job-seeker-visa-uae)\/$/, 'employment'],
+ [/\/services\/labor-and-immigration-services\/$/, 'tasheel'],
+ [/\/services\/involuntary-loss-of-employment-iloe\/$/, 'iloe'],
+ [/\/services\/emirates-id-and-medical-typing\/$/, 'emiratesid'],
+ [/\/services\/medical-fitness-test-uae\/$/, 'medical']
 ];
 const CALCS = [
- { id: 'res:family', label: 'Family Visa', note: 'Spouse, children, parents, newborn' },
- { id: 'res:golden', label: 'Golden Visa', note: '10-year residency, all routes' },
- { id: 'property', label: 'Property Visa', note: 'Golden, retirement or 2-year' },
- { id: 'res:newborn', label: 'Newborn Visa', note: 'Baby born in the UAE' },
- { id: 'res:adgolden', label: 'Abu Dhabi Golden Visa', note: 'Property investor or family' },
- { id: 'res:rakgolden', label: 'RAK Golden Visa', note: 'Property investor or family' },
- { id: 'medical', label: 'Medical Fitness Test', note: 'Standard or VIP' }
+ { id: 'res:family', icon: 'parents', label: 'Family Visa', note: 'Spouse, children, parents, newborn' },
+ { id: 'res:golden', icon: 'crown', label: 'Golden Visa', note: '10-year residency, all routes' },
+ { id: 'property', icon: 'landmark', label: 'Property Visa', note: 'Golden, retirement or 2-year' },
+ { id: 'investor', icon: 'trend', label: 'Investor / Partner Visa', note: 'Dubai mainland company' },
+ { id: 'res:newborn', icon: 'newborn', label: 'Newborn Visa', note: 'Baby born in the UAE' },
+ { id: 'employment', icon: 'briefcase', label: 'Employment Visa', note: 'New visa, renewal, permit, cancellation' },
+ { id: 'maid', icon: 'hand', label: 'Maid Visa', note: 'Tadbeer or direct sponsorship' },
+ { id: 'virtualwork', icon: 'building2', label: 'Virtual Work Visa', note: 'Remote work, 1 year' },
+ { id: 'emiratesid', icon: 'idcard', label: 'Emirates ID', note: 'New card or renewal' },
+ { id: 'medical', icon: 'steth', label: 'Medical Fitness Test', note: 'Standard or VIP' },
+ { id: 'iloe', icon: 'shield', label: 'ILOE Insurance', note: 'Premium, VAT and fines' },
+ { id: 'tasheel', icon: 'badge', label: 'MOHRE / Tasheel', note: 'Labour transactions' },
+ { id: 'tawjeeh', icon: 'userplus', label: 'Tawjeeh', note: 'Worker orientation' },
+ { id: 'dld', icon: 'swap', label: 'DLD Transfer Fees', note: 'Sale, gift, mortgage' },
+ { id: 'revaluation', icon: 'home', label: 'Property Valuation', note: 'DLD valuation fee' },
+ { id: 'driving', icon: 'grad', label: 'Driving Licence', note: 'Convert or first licence' },
+ { id: 'res:adgolden', icon: 'landmark', label: 'Abu Dhabi Golden Visa', note: 'Property investor or family' },
+ { id: 'res:rakgolden', icon: 'building', label: 'RAK Golden Visa', note: 'Property investor or family' }
 ];
 function pathNoLang(){ return location.pathname.toLowerCase().replace(/^\/[a-z]{2}(?=\/)/, ''); }
 function pageCalc(){ const p = pathNoLang(); const m = PAGE_MAP.find(x => x[0].test(p)); return m ? m[1] : null; }
@@ -40,7 +57,7 @@ function section(){
 /* the sticky panel on the right: choose a service, then the same calculator */
 function dock(body){
  const pc = pageCalc();
- let h = '<div class="fvc-pick"><span class="fvc-kick">' + esc(SC.eyebrow) + '</span><h4>' + esc(SC.serviceStep) + '</h4><div class="fvc-opts">' + CALCS.map(c => '<button type="button" class="fvc-opt" data-calc="' + c.id + '"><span class="fvc-ot"><b>' + esc(c.label) + '</b><small>' + esc(c.note) + '</small></span><span class="fvc-ck">' + ico('check', 14) + '</span></button>').join('') + '<a class="fvc-opt" href="/business-setup-cost-calculator-dubai/"><span class="fvc-ot"><b>Company Setup</b><small>Licence, visas and add-ons planner</small></span></a></div></div><div class="fvc-dockcalc"></div>';
+ let h = '<div class="fvc-pick"><span class="fvc-stepn">' + esc(SC.eyebrow) + '</span><h4>' + esc(SC.serviceStep) + '</h4><div class="fvc-rows">' + CALCS.map(c => '<button type="button" class="fvc-row1" data-calc="' + c.id + '"><span class="fvc-oi">' + ico(c.icon, 20) + '</span><span class="fvc-ot"><b>' + esc(c.label) + '</b><small>' + esc(c.note) + '</small></span><span class="fvc-chev">' + ico('chev', 16) + '</span></button>').join('') + '<a class="fvc-row1" href="/business-setup-cost-calculator-dubai/"><span class="fvc-oi">' + ico('building2', 20) + '</span><span class="fvc-ot"><b>Company Setup</b><small>Licence, visas and add-ons planner</small></span><span class="fvc-chev">' + ico('chev', 16) + '</span></a></div></div><div class="fvc-dockcalc"></div>';
  body.innerHTML = h;
  const host = body.querySelector('.fvc-dockcalc'), pick = body.querySelector('.fvc-pick');
  function choose(id){ pick.hidden = true; host.hidden = false; host.innerHTML = '<button type="button" class="fvc-back fvc-other">' + ico('back', 14) + esc(SC.serviceStep) + '</button><div class="fvc-dh"></div>'; mountCalc(host.querySelector('.fvc-dh'), id, {}, { noScroll: true }); }

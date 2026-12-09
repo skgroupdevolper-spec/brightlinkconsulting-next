@@ -9,7 +9,7 @@ const fee = k => { const v = FEES_FLAT[k]; return typeof v === 'number' ? v : (v
 const ct = FVDATA.ct;
 const T = name => FVDATA.text[name] || {};
 const fillText = (s, vars) => String(s).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] != null ? vars[k] : m));
-const aed = n => fillText(ct.currency, { amount: Math.round(n).toLocaleString('en-US') });
+const aed = n => fillText(ct.currency, { amount: Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 }) });
 const sumGroups = groups => groups.reduce((t, g) => t + g.lines.reduce((s, l) => s + l.amount, 0) * g.count, 0);
 function withMedicalFees(opts, standard, vip){ return opts.map(o => Object.assign({}, o, { note: aed(o.id === 'vip' ? vip : standard) + ' · ' + (o.note || '') })); }
 function whoText(adults, children){
@@ -490,6 +490,475 @@ const model = {
 };
 return model;
 })();
+// port of lib/calc/investor.ts
+M.investor = (function(){
+const c = T('investor-visa.json').calculator, L = c.lines;
+const icons = { partner: 'bizcase', family: 'hand' };
+const med = vip => vip ? { name: L.medicalVip, amount: fee('medicalVip') } : { name: L.medicalStandard, amount: fee('medicalStandard') };
+function partnerLines(o){ o = o || {}; const l = [];
+ if (o.newCompany) l.push({ name: L.establishmentCard, amount: fee('investorEstablishmentCard') });
+ l.push({ name: L.entryPermit, amount: fee('investorMainEntryPermit') });
+ if (o.inside) l.push({ name: L.changeStatus, amount: fee('investorChangeStatus') });
+ l.push(med(!!o.vip), { name: L.stamping, amount: fee('investorMainStamping') }, { name: L.emiratesId, amount: fee('investorEmiratesId') });
+ return l; }
+function memberLines(adult, o){ o = o || {};
+ return [o.inside ? { name: L.entryInside, amount: fee('investorEntryInside') } : { name: L.entryOutside, amount: fee('investorEntryOutside') }].concat(o.inside ? [{ name: L.changeStatus, amount: fee('investorChangeStatus') }] : [], adult ? [med(!!o.vip)] : [], [{ name: L.familyStamping, amount: fee('investorStamping') }, { name: L.emiratesId, amount: fee('investorEmiratesId') }]); }
+const lineTotal = l => l.reduce((s, x) => s + x.amount, 0);
+const investorFrom = id => id === 'family' ? lineTotal(memberLines(true)) : lineTotal(partnerLines());
+const visaLabel = id => { const o = c.questions.visa.options.find(o => o.id === id); return o ? o.label : ct.titles.investorFallback; };
+function order(a){ const q = ['visa'];
+ if (a.visa === 'family') q.push('hasFile', 'people', 'loc'); else { q.push('card', 'loc', 'family'); if (a.family === 'yes') q.push('people'); }
+ if (a.visa !== 'family' || a.adults > 0) q.push('medical'); return q; }
+const isAnswered = (a, key) => key === 'people' ? a.adults + a.children > 0 : a[key] !== undefined;
+return {
+ text: c, firstKey: 'visa', firstIcon: id => icons[id] || 'bizcase', fromPrice: investorFrom,
+ fromSuffix: id => id === 'family' ? ct.fromSuffix.perAdult : '',
+ start: i => ({ adults: 0, children: 0, visa: i && i.visa }), order, isAnswered,
+ question(key, a){
+  if (key === 'people') return a.visa === 'family' ? { title: c.dependentPeopleTitle, help: c.dependentPeopleHelp, opts: [] } : { title: c.peopleTitle, help: c.peopleHelp, opts: [] };
+  const q = c.questions[key]; if (!q) return { title: '', help: '', opts: [] };
+  const opts = q.options.map(o => Object.assign({}, o));
+  return { title: q.title, help: q.help, opts: key === 'medical' ? withMedicalFees(opts, fee('medicalStandard'), fee('medicalVip')) : opts };
+ },
+ people: ct.people.dependants,
+ choose(prev, key, id){ const next = Object.assign({}, prev, { [key]: id });
+  if (key === 'visa' && prev.visa !== id) Object.assign(next, { card: undefined, hasFile: undefined, loc: undefined, family: undefined, medical: undefined, adults: 0, children: 0 });
+  if (key === 'family' && id === 'no') Object.assign(next, { adults: 0, children: 0 });
+  return next; },
+ estimate(a){
+  if (order(a).some(k => !isAnswered(a, k))) return null;
+  const vip = a.medical === 'vip', inside = a.loc === 'inside', main = a.visa !== 'family', newCompany = main && a.card === 'no';
+  const withFamily = main ? a.family === 'yes' : true, adults = withFamily ? a.adults : 0, children = withFamily ? a.children : 0;
+  const groups = [];
+  if (main) groups.push({ title: c.groups.partner, lines: partnerLines({ vip, inside, newCompany }), count: 1 });
+  const hasFamilyFile = (main && withFamily) || (!main && a.hasFile === 'no');
+  if (hasFamilyFile) groups.push({ title: c.groups.familyFile, lines: [{ name: L.familyFile, amount: fee('familyFile') }], count: 1 });
+  if (adults > 0) groups.push({ title: c.groups.adult, lines: memberLines(true, { vip, inside }), count: adults });
+  if (children > 0) groups.push({ title: c.groups.child, lines: memberLines(false, { inside }), count: children });
+  const who = whoText(adults, children);
+  const summary = [fillText(ct.summary.visa, { label: visaLabel(a.visa) })];
+  if (main) { summary.push(newCompany ? ct.summary.newCompany : ct.summary.companyCard); summary.push(withFamily ? fillText(ct.summary.withFamily, { who }) : ct.summary.alone); }
+  else summary.push(fillText(ct.summary.joining, { who }));
+  summary.push(inside ? ct.summary.inside : ct.summary.outside);
+  if (main || adults > 0) summary.push(fillText(ct.summary.medical, { label: vip ? ct.summary.medicalVip : ct.summary.medicalStandard }));
+  const notes = [];
+  if (main) notes.push(c.notes.partner); if (newCompany) notes.push(c.notes.card); if (inside) notes.push(c.notes.inside);
+  if (hasFamilyFile) notes.push(c.notes.familyFile);
+  if (adults + children > 0) notes.push(c.notes.deposit.replace('{deposit}', aed(fee('investorDeposit'))));
+  notes.push(c.notes.general);
+  return { title: main ? c.resultTitles.partner : c.resultTitles.family, summary, groups, total: sumGroups(groups), amerTotal: null, notes };
+ },
+ notIncluded: () => c.notIncluded,
+ messages: ct.messages.investor
+};
+})();
+// port of lib/calc/maid.ts
+M.maid = (function(){
+const c = T('maid-visa.json').calculator;
+const icons = { tadbeer: 'building2', direct: 'hand' };
+const fillFees = text => text.replace(/\{(\w+)\}/g, (_, k) => aed(fee(k)));
+function maidGroups(route, vip){
+ if (route === 'tadbeer') return [{ title: c.groups.tadbeer, lines: [{ name: c.lines.tadbeerPackage, amount: fee('maidTadbeerPackage') }], count: 1 }];
+ const lines = [{ name: c.lines.directSponsorship, amount: fee('maidDirectSponsorship') }, vip ? { name: c.lines.medicalVip, amount: fee('medicalVip') } : { name: c.lines.medicalStandard, amount: fee('medicalStandard') }, { name: c.lines.insurance, amount: fee('maidInsuranceYear') * 2 }];
+ return [{ title: c.groups.direct, lines, count: 1 }, { title: c.groups.deposit, lines: [{ name: c.lines.deposit, amount: fee('maidDeposit') }], count: 1 }];
+}
+const maidFrom = route => sumGroups(maidGroups(route === 'direct' ? 'direct' : 'tadbeer'));
+const isRoute = v => v === 'tadbeer' || v === 'direct';
+const label = (key, id) => { const o = c.questions[key].options.find(o => o.id === id); return o ? o.label : ''; };
+const order = a => { const q = ['route', 'loc']; if (a.route === 'direct') q.push('medical'); return q; };
+const isAnswered = (a, key) => a[key] !== undefined;
+return {
+ text: c, firstKey: 'route', firstIcon: id => icons[id] || 'hand', fromPrice: maidFrom,
+ fromSuffix: id => id === 'direct' ? c.directSuffix : '',
+ start: i => ({ adults: 0, children: 0, route: i && isRoute(i.route) ? i.route : undefined, loc: i && i.loc }), order, isAnswered,
+ question(key){ if (key === 'people') return { title: c.peopleTitle, help: c.peopleHelp, opts: [] };
+  const q = c.questions[key]; if (!q) return { title: '', help: '', opts: [] };
+  const opts = q.options.map(o => Object.assign({}, o));
+  return { title: q.title, help: q.help, opts: key === 'medical' ? withMedicalFees(opts, fee('medicalStandard'), fee('medicalVip')) : opts }; },
+ people: { adults: '', children: '' },
+ choose(prev, key, id){ const next = Object.assign({}, prev, { [key]: id }); if (key === 'route' && id !== 'direct') next.medical = undefined; return next; },
+ estimate(a){
+  if (order(a).some(k => !isAnswered(a, k)) || !isRoute(a.route)) return null;
+  const vip = a.medical === 'vip', groups = maidGroups(a.route, vip), inside = a.loc === 'inside';
+  const summary = [c.summary.route + ': ' + label('route', a.route), inside ? c.summary.inside : c.summary.outside];
+  if (a.route === 'direct') summary.push(c.summary.medical + ': ' + label('medical', a.medical));
+  const notes = [c.notes[a.route]];
+  if (a.route === 'direct') notes.push(c.notes.insurance, c.notes.deposit);
+  notes.push(inside ? c.notes.inside : c.notes.outside, c.notes.general);
+  return { title: c.resultTitles[a.route], summary, groups, total: sumGroups(groups), amerTotal: null, notes: notes.map(fillFees) };
+ },
+ notIncluded: () => c.notIncluded,
+ messages: ct.messages.maid
+};
+})();
+
+// port of lib/calc/iloe.ts
+M.iloe = (function(){
+const c = T('iloe-insurance.json').calculator;
+const KEYS = ['cat', 'period', 'years', 'fine'];
+const iloeMonthly = cat => fee(cat === 'b' ? 'iloeCatBMonthly' : 'iloeCatAMonthly');
+const vatRate = () => fee('iloeVatPercent');
+const round2 = n => Math.round(n * 100) / 100;
+const withVat = n => round2(n * (1 + vatRate() / 100));
+const label = (key, id) => { const o = c.questions[key].options.find(o => o.id === id); return o ? o.label : ''; };
+function iloeGroups(a){
+ const months = a.years * 12, monthly = iloeMonthly(a.cat), premium = monthly * months;
+ const lines = [{ name: fillText(c.lines.premium, { cat: a.cat.toUpperCase(), months, monthly: aed(monthly) }), amount: premium }, { name: fillText(c.lines.vat, { rate: vatRate() }), amount: round2(premium * vatRate() / 100) }];
+ const groups = [{ title: c.groups.premium, lines, count: 1 }];
+ const fines = [];
+ if (a.fine === 'late' || a.fine === 'both') fines.push({ name: c.lines.late, amount: fee('iloeFineNoSubscription') });
+ if (a.fine === 'arrears' || a.fine === 'both') fines.push({ name: c.lines.arrears, amount: fee('iloeFineArrears') });
+ if (fines.length) groups.push({ title: c.groups.fines, lines: fines, count: 1 });
+ return groups;
+}
+const order = () => KEYS.slice();
+const isAnswered = (a, key) => a[key] !== undefined;
+return {
+ text: c, firstKey: 'cat', firstIcon: id => id === 'b' ? 'shieldplus' : 'shield', fromPrice: id => iloeMonthly(id),
+ fromSuffix: () => ct.fromSuffix.perMonthVat,
+ start: i => ({ adults: 0, children: 0, cat: i && i.cat }), order, isAnswered,
+ question(key){ const q = c.questions[key]; if (!q) return { title: '', help: '', opts: [] };
+  const opts = q.options.map(o => Object.assign({}, o));
+  if (key === 'fine') return { title: q.title, help: q.help, opts: opts.map(o => { const amt = o.id === 'late' ? fee('iloeFineNoSubscription') : o.id === 'arrears' ? fee('iloeFineArrears') : o.id === 'both' ? fee('iloeFineNoSubscription') + fee('iloeFineArrears') : 0; return amt ? Object.assign({}, o, { note: aed(amt) + ' · ' + (o.note || '') }) : o; }) };
+  return { title: q.title, help: q.help, opts }; },
+ people: { adults: '', children: '' },
+ choose: (prev, key, id) => Object.assign({}, prev, { [key]: id }),
+ estimate(a){
+  if (order().some(k => !isAnswered(a, k))) return null;
+  const cat = a.cat === 'b' ? 'b' : 'a', years = Number(a.years) || 1, per = Number(a.period) || 12;
+  const groups = iloeGroups({ cat, years, fine: String(a.fine) });
+  const notes = [c.notes[cat]]; if (a.fine !== 'none') notes.push(c.notes.fines); notes.push(c.notes.general);
+  return { title: fillText(ct.titles.iloe, { label: label('cat', cat) }), summary: [fillText(c.summary.cat, { cat: cat.toUpperCase() }), fillText(c.summary.period, { period: label('period', a.period).toLowerCase() }), fillText(c.summary.years, { years: label('years', a.years) }), fillText(c.summary.instalment, { amount: aed(withVat(iloeMonthly(cat) * per)) })], groups, total: round2(sumGroups(groups)), amerTotal: null, notes };
+ },
+ notIncluded: () => c.notIncluded,
+ messages: ct.messages.iloe
+};
+})();
+// port of lib/calc/employment.ts
+M.employment = (function(){
+const c = T('employment-visa.json').calculator, L = c.lines;
+const icons = { newVisa: 'userplus', renewal: 'redo', permit: 'badge', parttime: 'clock3', cancel: 'userminus' };
+const offerKey = { unskilled: 'employmentOfferUnskilled', ug: 'employmentOfferGraduate', pg: 'employmentOfferPostgrad', phd: 'employmentOfferPhd' };
+const labourKey = { cat1: 'employmentLabourCat1', cat2: 'employmentLabourCat2', cat3: 'employmentLabourCat3' };
+const renewalKey = (cat, skill) => 'employmentRenewal' + (cat === 'cat3' ? 'Cat3' : 'Cat2') + (skill === 'unskilled' ? 'Unskilled' : 'Skilled');
+const optionFee = { education: id => fee(offerKey[id] || ''), category: id => fee(labourKey[id] || ''), salary: id => fee(id === 'high' ? 'employmentIloeHigh' : 'employmentIloeLow'), where: id => fee(id === 'outside' ? 'employmentCancelOutside' : 'employmentCancelInside') };
+const round = n => Math.round(n * 100) / 100;
+const isService = v => ['newVisa', 'renewal', 'permit', 'parttime', 'cancel'].indexOf(v) >= 0;
+const medicalLine = a => a.medical === 'vip' ? { name: L.medicalVip, amount: fee('medicalVipAmer') } : { name: L.medicalStandard, amount: fee('medicalStandardAmer') };
+const iloeLine = a => ({ name: L.iloe, amount: fee(a.salary === 'high' ? 'employmentIloeHigh' : 'employmentIloeLow') });
+function groupsOf(a){
+ const g = (title, lines) => ({ title, lines, count: 1 });
+ switch (a.service) {
+ case 'newVisa': { const inside = a.loc === 'inside';
+  const imm = inside ? [{ name: L.entryInside, amount: fee('employmentEntryInside') }, { name: L.changeStatus, amount: fee('employmentChangeStatus') }] : [{ name: L.entryOutside, amount: fee('employmentEntryOutside') }];
+  imm.push({ name: L.stamping, amount: fee('employmentStamping') });
+  return [g(c.groups.labour, [{ name: L.offer, amount: fee(offerKey[String(a.education)] || 'employmentOfferUnskilled') }, { name: L.labourInsurance, amount: fee('employmentLabourInsurance') }, { name: L.labourFee, amount: fee(labourKey[String(a.category)] || 'employmentLabourCat1') }, { name: L.tawjeeh, amount: fee('employmentTawjeeh') }]), g(c.groups.immigration, imm), g(c.groups.health, [medicalLine(a), { name: L.emiratesId, amount: fee('employmentEmiratesId') }, iloeLine(a)])]; }
+ case 'renewal':
+  return [g(c.groups.labour, [{ name: L.renewalTyping, amount: fee('employmentRenewalTyping') }, { name: L.renewalPayment, amount: fee(renewalKey(a.renewCat, a.skill)) }, { name: L.labourInsurance, amount: fee('employmentLabourInsurance') }]), g(c.groups.immigration, [{ name: L.stamping, amount: fee('employmentStamping') }]), g(c.groups.health, [medicalLine(a), { name: L.emiratesId, amount: fee('employmentEmiratesId') }, iloeLine(a)])];
+ case 'permit': case 'parttime': { const part = a.service === 'parttime';
+  return [g(c.groups.labour, [part ? { name: L.partTimePermit, amount: fee('employmentPartTimePermit') } : { name: L.workPermit, amount: fee('employmentWorkPermit') }, { name: L.submission, amount: fee('employmentSubmission') }, { name: L.labourInsurance, amount: fee('employmentLabourInsurance') }, { name: L.labourFee, amount: fee(part ? 'employmentLabourPartTime' : 'employmentLabourWorkPermit') }])]; }
+ case 'cancel':
+  return [g(c.groups.labour, [{ name: L.labourCancel, amount: fee('employmentLabourCancel') }, { name: L.cancelSubmission, amount: fee('employmentCancelSubmission') }]), g(c.groups.immigration, [a.where === 'outside' ? { name: L.cancelOutside, amount: fee('employmentCancelOutside') } : { name: L.cancelInside, amount: fee('employmentCancelInside') }])];
+ default: return [];
+ }
+}
+const total = a => round(sumGroups(groupsOf(a)));
+function from(service){ const lowest = { newVisa: { service, education: 'unskilled', category: 'cat1', loc: 'outside' }, renewal: { service, renewCat: 'cat2', skill: 'skilled' }, cancel: { service, where: 'inside' } }; return total(Object.assign({ adults: 0, children: 0 }, lowest[service] || { service })); }
+function order(a){ switch (a.service) {
+ case 'newVisa': return ['service', 'education', 'category', 'loc', 'medical', 'salary'];
+ case 'renewal': return ['service', 'renewCat', 'skill', 'medical', 'salary'];
+ case 'permit': return ['service', 'holder'];
+ case 'cancel': return ['service', 'where'];
+ default: return ['service']; } }
+const isAnswered = (a, key) => a[key] !== undefined;
+const label = (key, id) => { const q = c.questions[key]; const o = q && q.options.find(o => o.id === id); return o ? o.label : ''; };
+const model = {
+ text: c, firstKey: 'service', firstIcon: id => icons[id] || 'bizcase', fromPrice: from,
+ start(i){ const a = { adults: 0, children: 0 }; if (i && isService(i.service)) { a.service = i.service; order(a).slice(1).forEach(k => { if (i[k] !== undefined) a[k] = i[k]; }); } return a; },
+ order, isAnswered,
+ question(key){ const q = c.questions[key]; if (!q) return { title: '', help: '', opts: [] }; const pr = optionFee[key];
+  const opts = q.options.map(o => Object.assign({}, o, { note: pr ? aed(pr(o.id)) + ' · ' + o.note : o.note }));
+  return { title: q.title, help: q.help, opts: key === 'medical' ? withMedicalFees(opts, fee('medicalStandardAmer'), fee('medicalVipAmer')) : opts }; },
+ people: { adults: '', children: '' },
+ choose(prev, key, id){ if (key === 'service' && prev.service !== id) return { adults: 0, children: 0, service: id }; return Object.assign({}, prev, { [key]: id }); },
+ estimate(a){
+  if (!isService(a.service) || order(a).some(k => !isAnswered(a, k))) return null;
+  const s = c.summary, summary = [];
+  if (a.service === 'newVisa') summary.push(s.education + ': ' + label('education', a.education), s.category + ': ' + label('category', a.category), a.loc === 'inside' ? s.inside : s.outside);
+  if (a.service === 'renewal') summary.push(s.category + ': ' + label('renewCat', a.renewCat), s.skill + ': ' + label('skill', a.skill));
+  if (a.service === 'newVisa' || a.service === 'renewal') summary.push(s.medical + ': ' + label('medical', a.medical), s.salary + ': ' + label('salary', a.salary));
+  if (a.service === 'permit') summary.push(s.holder + ': ' + label('holder', a.holder));
+  if (a.service === 'cancel') summary.push(a.where === 'outside' ? s.whereOutside : s.whereInside);
+  const groups = groupsOf(a);
+  return { title: c.resultTitles[a.service], summary, groups, total: round(sumGroups(groups)), amerTotal: null, notes: [c.notes[a.service], c.notes.general] };
+ },
+ notIncluded: () => c.notIncluded,
+ messages: ct.messages.employment
+};
+return model;
+})();
+
+// port of lib/calc/emiratesid.ts
+M.emiratesid = (function(){
+const c = T('emirates-id.json').calculator;
+const icons = { residence: 'parents', investor: 'trend', retirement: 'clock', golden: 'landmark' };
+const cardKey = { residence: 'employeeEmiratesId', investor: 'investorEmiratesId', retirement: 'retirementEmiratesId', golden: 'goldenEmiratesId' };
+const cardName = { residence: c.lines.card2, investor: c.lines.card2, retirement: c.lines.card5, golden: c.lines.card10 };
+const bandDays = { ok: 0, d45: 45, d60: 60, d80: Infinity };
+const isHolder = v => v in cardKey;
+function lateFine(days){ const over = Math.max(0, days - fee('emiratesIdGraceDays')); return Math.min(fee('emiratesIdLateFineCap'), over * fee('emiratesIdLateFinePerDay')); }
+const bandFine = band => lateFine(bandDays[String(band)] || 0);
+function eidLines(a){ if (!isHolder(a.holder)) return []; const lines = [{ name: cardName[a.holder], amount: fee(cardKey[a.holder]) }]; if (a.service === 'renew' && bandFine(a.late) > 0) lines.push({ name: c.lines.fine, amount: bandFine(a.late) }); return lines; }
+const cards = a => a.adults + a.children;
+const order = a => !isHolder(a.holder) ? ['holder'] : a.service === 'renew' ? ['holder', 'service', 'late', 'people'] : ['holder', 'service', 'people'];
+const isAnswered = (a, key) => key === 'people' ? cards(a) > 0 : a[key] !== undefined;
+const label = (key, id) => { const o = c.questions[key].options.find(o => o.id === id); return o ? o.label : ''; };
+return {
+ text: c, firstKey: 'holder', firstIcon: id => icons[id] || 'badge', fromPrice: id => isHolder(id) ? fee(cardKey[id]) : 0,
+ start(i){ const a = { adults: 1, children: 0 }; if (i && isHolder(i.holder)) { a.holder = i.holder; if (i.service === 'new' || i.service === 'renew') a.service = i.service; if (a.service === 'renew' && i.late && i.late in bandDays) a.late = i.late; } return a; },
+ order, isAnswered,
+ peopleConfirmed: () => false,
+ question(key){ if (key === 'people') return { title: c.peopleTitle, help: c.peopleHelp, opts: [] };
+  const q = c.questions[key]; if (!q) return { title: '', help: '', opts: [] };
+  const opts = key === 'holder' ? q.options.map(o => Object.assign({}, o, { note: aed(fee(cardKey[o.id])) + ' · ' + o.note })) : q.options;
+  return { title: q.title, help: q.help, opts }; },
+ people: { adults: c.peopleAdults, children: c.peopleChildren },
+ choose(prev, key, id){ if (key === 'holder' && prev.holder !== id) return { adults: prev.adults, children: prev.children, holder: id }; const next = Object.assign({}, prev, { [key]: id }); if (key === 'service' && id === 'new') delete next.late; return next; },
+ estimate(a){
+  if (!isHolder(a.holder) || order(a).some(k => !isAnswered(a, k))) return null;
+  const n = cards(a), groups = [{ title: c.groupTitle, lines: eidLines(a), count: n }];
+  const summary = [a.service === 'renew' ? c.summary.renew : c.summary.new, label('holder', a.holder), c.summary.cards.replace('{n}', String(n))];
+  if (a.service === 'renew') summary.push(c.summary.late.replace('{label}', label('late', a.late)));
+  const total = sumGroups(groups);
+  const amerTotal = a.holder === 'residence' ? total + (fee('employeeEmiratesIdAmer') - fee('employeeEmiratesId')) * n : null;
+  return { title: c.resultTitles[a.holder], summary, groups, total, amerTotal, notes: a.holder === 'residence' ? [c.notes.general, c.notes.amer] : [c.notes.general] };
+ },
+ notIncluded: () => c.notIncluded,
+ messages: ct.messages.emiratesid
+};
+})();
+// port of lib/calc/virtualwork.ts
+M.virtualwork = (function(){
+const c = T('virtual-work-visa.json').calculator;
+const addFils = xs => xs.reduce((s, x) => s + Math.round(x * 100), 0) / 100;
+function vwLines(route, loc, vip){
+ if (route === 'gdrfa') { const l = [{ name: c.lines.entry, amount: fee(loc === 'inside' ? 'vwGdrfaEntryInside' : 'vwGdrfaEntryOutside') }];
+  if (loc === 'inside') l.push({ name: c.lines.changeStatus, amount: fee('vwGdrfaChangeStatus') });
+  l.push({ name: c.lines.medicalStandard, amount: fee('vwGdrfaMedical') }, { name: c.lines.emiratesId, amount: fee('vwGdrfaEmiratesId') }, { name: c.lines.residenceGdrfa, amount: fee('vwGdrfaResidence') });
+  return l; }
+ const l = [{ name: c.lines.entry, amount: fee('vwIcpEntry') }];
+ if (loc === 'inside') l.push({ name: c.lines.changeStatus, amount: fee('vwIcpChangeStatus') });
+ l.push(vip ? { name: c.lines.medicalVip, amount: fee('vwIcpMedicalVip') } : { name: c.lines.medicalNormal, amount: fee('vwIcpMedicalNormal') }, { name: c.lines.emiratesId, amount: fee('vwIcpEmiratesId') }, { name: c.lines.residenceIcp, amount: fee('vwIcpResidence') });
+ return l;
+}
+const vwTotal = (route, loc, vip) => addFils(vwLines(route, loc, vip).map(l => l.amount));
+const aed2 = n => Number.isInteger(n) ? aed(n) : fillText(ct.currency, { amount: n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) });
+const isRoute = v => v === 'gdrfa' || v === 'icp', isLoc = v => v === 'outside' || v === 'inside';
+const order = a => a.route === 'icp' ? ['route', 'emirate', 'loc', 'medical'] : ['route', 'loc'];
+const isAnswered = (a, key) => a[key] !== undefined;
+const emirateName = id => { const o = c.questions.emirate.options.find(o => o.id === id); return o ? o.label : ''; };
+return {
+ text: c, firstKey: 'route', firstIcon: id => id === 'icp' ? 'landmark' : 'building2',
+ fromPrice: id => vwTotal(isRoute(id) ? id : 'gdrfa', 'outside'),
+ start: i => ({ adults: 0, children: 0, route: i && isRoute(i.route) ? i.route : undefined, loc: i && isLoc(i.loc) ? i.loc : undefined }),
+ order, isAnswered,
+ question(key, a){ const q = c.questions[key]; if (!q) return { title: c.peopleTitle, help: c.peopleHelp, opts: [] };
+  let opts = q.options.map(o => Object.assign({}, o));
+  if (key === 'medical') opts = opts.map(o => Object.assign({}, o, { note: aed2(fee(o.id === 'vip' ? 'vwIcpMedicalVip' : 'vwIcpMedicalNormal')) + ' · ' + o.note }));
+  if (key === 'loc' && isRoute(a.route)) opts = opts.map(o => isLoc(o.id) ? Object.assign({}, o, { note: aed2(vwTotal(a.route, o.id)) + ' · ' + o.note }) : o);
+  return { title: q.title, help: q.help, opts }; },
+ people: ct.people.virtualwork,
+ choose(prev, key, id){ const next = Object.assign({}, prev, { [key]: id }); if (key === 'route' && id !== 'icp') { next.emirate = undefined; next.medical = undefined; } return next; },
+ estimate(a){
+  if (order(a).some(k => !isAnswered(a, k)) || !isRoute(a.route) || !isLoc(a.loc)) return null;
+  const route = a.route, vip = route === 'icp' && a.medical === 'vip', lines = vwLines(route, a.loc, vip);
+  const summary = [route === 'icp' ? c.summary.icp.replace('{emirate}', emirateName(a.emirate)) : c.summary.gdrfa, c.summary[a.loc]];
+  if (route === 'icp') summary.push(c.summary.medical.replace('{type}', vip ? 'VIP' : 'normal'));
+  return { title: c.resultTitle, summary, groups: [{ title: c.groups[route], lines, count: 1 }], total: addFils(lines.map(l => l.amount)), amerTotal: null, notes: [c.notes[a.loc], route === 'icp' ? c.notes.icpMedical : c.notes.gdrfaMedical, c.notes.general] };
+ },
+ notIncluded: a => a.route === 'icp' ? c.notIncludedIcp : c.notIncluded,
+ messages: ct.messages.virtualwork
+};
+})();
+
+// port of lib/calc/tawjeeh.ts
+M.tawjeeh = (function(){
+const c = T('tawjeeh-services.json').calculator;
+const tawjeehFee = () => fee('employmentTawjeeh');
+const ORDER = ['reason', 'format', 'workers'];
+const valid = (key, v) => c.questions[key].options.some(o => o.id === v);
+const label = (key, id) => { const o = c.questions[key].options.find(o => o.id === id); return o ? o.label : ''; };
+const isAnswered = (a, key) => a[key] !== undefined;
+return {
+ text: c, firstKey: 'reason', firstIcon: id => id === 'transfer' ? 'redo' : id === 'company' ? 'building2' : 'userplus',
+ fromPrice: () => tawjeehFee(), fromSuffix: () => ct.fromSuffix.perWorker,
+ start(i){ const a = { adults: 1, children: 0 }; ORDER.forEach(k => { if (i && valid(k, i[k])) a[k] = i[k]; }); return a; },
+ order: () => ORDER, isAnswered,
+ question(key){ if (ORDER.indexOf(key) < 0) return { title: '', help: '', opts: [] }; const q = c.questions[key]; return { title: q.title, help: q.help, opts: q.options.map(o => Object.assign({}, o)) }; },
+ people: { adults: '', children: '' },
+ choose: (prev, key, id) => Object.assign({}, prev, { [key]: id }),
+ estimate(a){
+  if (ORDER.some(k => !isAnswered(a, k))) return null;
+  const n = Math.max(1, Number(a.workers) || 1);
+  const groups = [{ title: c.groupTitle, lines: [{ name: c.line, amount: tawjeehFee() }], count: n }];
+  const notes = [c.notes.general]; if (a.format === 'group' || n >= 5) notes.push(c.notes.group); if (a.reason === 'company') notes.push(c.notes.company);
+  return { title: c.resultTitle, summary: [c.summary.reason.replace('{label}', label('reason', a.reason)), c.summary.format.replace('{label}', label('format', a.format)), c.summary.workers.replace('{n}', String(n))], groups, total: sumGroups(groups), amerTotal: null, notes };
+ },
+ notIncluded: () => c.notIncluded,
+ messages: ct.messages.tawjeeh
+};
+})();
+// port of lib/calc/tasheel.ts
+M.tasheel = (function(){
+const c = T('tasheel-services.json').calculator, L = c.lines;
+const icons = { hire: 'userplus', renew: 'redo', permit: 'badge', parttime: 'clock3', cancel: 'userminus' };
+const offerKey = { unskilled: 'employmentOfferUnskilled', ug: 'employmentOfferGraduate', pg: 'employmentOfferPostgrad', phd: 'employmentOfferPhd' };
+const labourKey = { cat1: 'employmentLabourCat1', cat2: 'employmentLabourCat2', cat3: 'employmentLabourCat3' };
+const renewalKey = (cat, skill) => 'employmentRenewal' + (cat === 'cat3' ? 'Cat3' : 'Cat2') + (skill === 'unskilled' ? 'Unskilled' : 'Skilled');
+const optionFee = { education: id => fee(offerKey[id] || ''), category: id => fee(labourKey[id] || '') };
+const round = n => Math.round(n * 100) / 100;
+const fill = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => v[k] != null ? v[k] : '');
+const isTx = v => ['hire', 'renew', 'permit', 'parttime', 'cancel'].indexOf(v) >= 0;
+function lines(a){ switch (a.transaction) {
+ case 'hire': return [{ name: L.offer, amount: fee(offerKey[String(a.education)] || 'employmentOfferUnskilled') }, { name: L.labourInsurance, amount: fee('employmentLabourInsurance') }, { name: L.labourFee, amount: fee(labourKey[String(a.category)] || 'employmentLabourCat1') }];
+ case 'renew': return [{ name: L.renewalTyping, amount: fee('employmentRenewalTyping') }, { name: L.renewalPayment, amount: fee(renewalKey(a.renewCat, a.skill)) }, { name: L.labourInsurance, amount: fee('employmentLabourInsurance') }];
+ case 'permit': case 'parttime': { const part = a.transaction === 'parttime';
+  return [part ? { name: L.partTimePermit, amount: fee('employmentPartTimePermit') } : { name: L.workPermit, amount: fee('employmentWorkPermit') }, { name: L.submission, amount: fee('employmentSubmission') }, { name: L.labourInsurance, amount: fee('employmentLabourInsurance') }, { name: L.labourFee, amount: fee(part ? 'employmentLabourPartTime' : 'employmentLabourWorkPermit') }]; }
+ case 'cancel': return [{ name: L.labourCancel, amount: fee('employmentLabourCancel') }, { name: L.cancelSubmission, amount: fee('employmentCancelSubmission') }];
+ default: return []; } }
+const groupsFor = a => [{ title: c.group, lines: lines(a), count: 1 }];
+const from = transaction => round(sumGroups(groupsFor({ adults: 0, children: 0, transaction, education: 'unskilled', category: 'cat1', renewCat: 'cat2', skill: 'skilled' })));
+const order = a => a.transaction === 'hire' ? ['transaction', 'education', 'category'] : a.transaction === 'renew' ? ['transaction', 'renewCat', 'skill'] : ['transaction'];
+const isAnswered = (a, key) => a[key] !== undefined;
+const label = (key, id) => { const o = c.questions[key].options.find(o => o.id === id); return o ? o.label : ''; };
+return {
+ text: c, firstKey: 'transaction', firstIcon: id => icons[id] || 'bizcase', fromPrice: from, fromSuffix: () => ct.fromSuffix.perEmployee,
+ start(i){ const a = { adults: 0, children: 0 }; if (i && isTx(i.transaction)) { a.transaction = i.transaction; order(a).slice(1).forEach(k => { if (i[k] !== undefined) a[k] = i[k]; }); } return a; },
+ order, isAnswered,
+ question(key){ const q = c.questions[key]; if (!q) return { title: '', help: '', opts: [] }; const pr = optionFee[key];
+  return { title: q.title, help: q.help, opts: q.options.map(o => Object.assign({}, o, { note: pr ? aed(pr(o.id)) + ' · ' + o.note : o.note })) }; },
+ people: { adults: '', children: '' },
+ choose(prev, key, id){ if (key === 'transaction' && prev.transaction !== id) return { adults: 0, children: 0, transaction: id }; return Object.assign({}, prev, { [key]: id }); },
+ estimate(a){
+  if (!isTx(a.transaction) || order(a).some(k => !isAnswered(a, k))) return null;
+  const s = c.summary, summary = [];
+  if (a.transaction === 'hire') summary.push(s.education + ': ' + label('education', a.education), s.category + ': ' + label('category', a.category));
+  if (a.transaction === 'renew') summary.push(s.category + ': ' + label('renewCat', a.renewCat), s.skill + ': ' + label('skill', a.skill));
+  const groups = groupsFor(a);
+  return { title: c.resultTitles[a.transaction], summary, groups, total: round(sumGroups(groups)), amerTotal: null, notes: [fill(c.notes[a.transaction], { fine: fee('tasheelLateRenewalFine').toLocaleString('en-US') }), c.notes.general] };
+ },
+ notIncluded: () => c.notIncluded,
+ messages: ct.messages.tasheel
+};
+})();
+
+// port of lib/calc/driving.ts
+M.driving = (function(){
+const c = T('driving-licence.json').calculator;
+const drivingLines = () => [{ name: c.lines.file, amount: fee('drivingFileOpening') }, { name: c.lines.handbook, amount: fee('drivingHandbook') }, { name: c.lines.licence, amount: fee('drivingLicenceIssue') }, { name: c.lines.innovation, amount: fee('drivingInnovationFee') }];
+const drivingTotal = () => drivingLines().reduce((s, l) => s + l.amount, 0);
+const KEYS = ['route', 'language', 'vehicle', 'age'];
+const order = a => a.route === 'new' ? ['route', 'vehicle', 'age'] : ['route', 'language', 'age'];
+const valid = (key, v) => c.questions[key].options.some(o => o.id === v);
+const label = (key, id) => { const o = c.questions[key].options.find(o => o.id === id); return o ? o.label : ''; };
+const isAnswered = (a, key) => a[key] !== undefined;
+return {
+ text: c, firstKey: 'route', firstIcon: id => id === 'new' ? 'grad' : 'swap', fromPrice: () => drivingTotal(),
+ start(i){ const a = { adults: 1, children: 0 }; KEYS.forEach(k => { if (i && valid(k, i[k])) a[k] = i[k]; }); return a; },
+ order, isAnswered,
+ question(key){ if (KEYS.indexOf(key) < 0) return { title: '', help: '', opts: [] }; const q = c.questions[key]; return { title: q.title, help: q.help, opts: q.options.map(o => Object.assign({}, o)) }; },
+ people: { adults: '', children: '' },
+ choose(prev, key, id){ const next = Object.assign({}, prev, { [key]: id }); if (key === 'route' && prev.route !== id) { delete next.language; delete next.vehicle; } return next; },
+ estimate(a){
+  const keys = order(a); if (keys.some(k => !isAnswered(a, k))) return null;
+  const isNew = a.route === 'new', groups = [{ title: c.groupTitle, lines: drivingLines(), count: 1 }];
+  const notes = [c.notes.general];
+  if (!isNew && a.language === 'other') notes.push(c.notes.translation);
+  if (isNew) notes.push(c.notes.school);
+  if (isNew && a.age === 'under21' && (a.vehicle === 'bus' || a.vehicle === 'heavy')) notes.push(c.notes.age);
+  if (!isNew) notes.push(a.age === 'under21' ? c.notes.under21 : c.notes.over21);
+  return { title: isNew ? c.resultTitle.new : c.resultTitle.convert, summary: keys.map(k => c.summary[k].replace('{label}', label(k, a[k]))), groups, total: sumGroups(groups), amerTotal: null, notes };
+ },
+ notIncluded: () => c.notIncluded,
+ messages: ct.messages.driving
+};
+})();
+// port of lib/calc/dld.ts
+M.dld = (function(){
+const c = T('dld-trustee-services.json').calculator;
+const icons = { sale: 'swap', gift: 'gift', mortgage: 'landmark', release: 'unlock' };
+const isType = v => v in icons;
+const fill = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => String(v[k] != null ? v[k] : ''));
+const round = n => Math.round(n * 100) / 100;
+const pct = (key, base) => round(base * fee(key) / 100);
+const trusteeFee = price => fee(price < fee('dldTrusteeThreshold') ? 'dldTrusteeFeeLow' : 'dldTrusteeFee');
+function saleLines(price){ const t = trusteeFee(price);
+ return [{ name: fill(c.lines.transfer, { percent: fee('dldTransferPercent') }), amount: pct('dldTransferPercent', price) }, { name: c.lines.trustee, amount: t }, { name: fill(c.lines.vat, { percent: fee('dldVatPercent') }), amount: round(t * fee('dldVatPercent') / 100) }, { name: c.lines.titleDeed, amount: fee('dldTitleDeed') }]; }
+const giftFee = price => Math.max(fee('dldGiftMinimum'), pct('dldGiftPercent', price));
+const mortgageLines = loan => [{ name: fill(c.lines.mortgage, { percent: fee('dldMortgagePercent') }), amount: pct('dldMortgagePercent', loan) }, { name: c.lines.mortgageAdmin, amount: fee('dldMortgageAdmin') }];
+const lowest = key => Math.min.apply(null, c.questions[key].options.map(o => Number(o.id)));
+const total = l => l.reduce((s, x) => s + x.amount, 0);
+function fromPrice(id){ if (id === 'sale') return total(saleLines(lowest('price'))); if (id === 'gift') return giftFee(lowest('price')); if (id === 'mortgage') return total(mortgageLines(lowest('loan'))); if (id === 'release') return fee('dldMortgageRelease'); return 0; }
+function order(a){ if (a.type === 'sale') return a.finance === 'loan' ? ['type', 'price', 'finance', 'loan'] : ['type', 'price', 'finance']; if (a.type === 'gift') return ['type', 'price']; if (a.type === 'mortgage') return ['type', 'loan']; return ['type']; }
+const isAnswered = (a, key) => a[key] !== undefined;
+const optLabel = (key, id) => { const o = c.questions[key].options.find(o => o.id === id); return o ? o.label : ''; };
+return {
+ text: c, firstKey: 'type', firstIcon: id => icons[id] || 'landmark', fromPrice,
+ start: i => ({ adults: 0, children: 0, type: i && isType(i.type) ? i.type : undefined }), order, isAnswered,
+ question(key, a){ const q = c.questions[key]; if (!q) return { title: c.peopleTitle, help: c.peopleHelp, opts: [] };
+  if (key === 'price' && a.type === 'sale') return { title: q.title, help: q.help, opts: q.options.map(o => Object.assign({}, o, { note: fillText(ct.optionNotes.dldSale, { amount: aed(total(saleLines(Number(o.id)))) }) + (o.note ? ' · ' + o.note : '') })) };
+  if (key === 'price' && a.type === 'gift') return { title: q.title, help: q.help, opts: q.options.map(o => Object.assign({}, o, { note: fillText(ct.optionNotes.dldGift, { amount: aed(giftFee(Number(o.id))) }) })) };
+  if (key === 'loan') return { title: q.title, help: q.help, opts: q.options.map(o => Object.assign({}, o, { note: fillText(ct.optionNotes.dldMortgage, { amount: aed(total(mortgageLines(Number(o.id)))) }) })) };
+  return { title: q.title, help: q.help, opts: q.options.map(o => Object.assign({}, o)) }; },
+ people: { adults: '', children: '' },
+ choose(prev, key, id){ if (key === 'type' && prev.type !== id) return { adults: 0, children: 0, type: id }; const next = Object.assign({}, prev, { [key]: id }); if (key === 'finance' && id === 'cash') delete next.loan; return next; },
+ estimate(a){
+  if (!isType(a.type) || order(a).some(k => !isAnswered(a, k))) return null;
+  const price = Number(a.price || 0), loan = Number(a.loan || 0), groups = [], summary = [];
+  if (a.type === 'sale') { groups.push({ title: c.groups.transfer, lines: saleLines(price), count: 1 }); summary.push(fill(c.summary.price, { value: optLabel('price', a.price) }));
+   if (a.finance === 'loan') { groups.push({ title: c.groups.mortgage, lines: mortgageLines(loan), count: 1 }); summary.push(fill(c.summary.loan, { value: optLabel('loan', a.loan) })); } else summary.push(c.summary.cash); }
+  else if (a.type === 'gift') { groups.push({ title: c.groups.transfer, lines: [{ name: fill(c.lines.gift, { percent: fee('dldGiftPercent') }), amount: giftFee(price) }], count: 1 }); summary.push(fill(c.summary.price, { value: optLabel('price', a.price) })); }
+  else if (a.type === 'mortgage') { groups.push({ title: c.groups.mortgage, lines: mortgageLines(loan), count: 1 }); summary.push(fill(c.summary.loan, { value: optLabel('loan', a.loan) })); }
+  else groups.push({ title: c.groups.transfer, lines: [{ name: c.lines.release, amount: fee('dldMortgageRelease') }], count: 1 });
+  const notes = [c.notes[a.type]]; if (a.type === 'sale' && a.finance === 'loan') notes.push(c.notes.mortgage); notes.push(c.notes.general);
+  return { title: c.resultTitles[a.type], summary, groups, total: round(sumGroups(groups)), amerTotal: null, notes };
+ },
+ notIncluded: () => c.notIncluded,
+ messages: ct.messages.dld
+};
+})();
+// port of lib/calc/revaluation.ts
+M.revaluation = (function(){
+const c = T('property-revaluation.json').calculator;
+const icons = { residential: 'home', commercial: 'building2', land: 'map' };
+const feeKey = { residential: 'revaluationResidential', commercial: 'revaluationCommercial', land: 'revaluationLand' };
+const isType = v => v in feeKey;
+const count = a => Math.max(1, Number(a.count) || 1);
+const giftFee = v => Math.round(v * fee('revaluationGiftRate') / 100);
+const order = a => { const b = ['type', 'purpose', 'count']; return a.purpose === 'gift' ? b.concat('value') : b; };
+const isAnswered = (a, key) => a[key] !== undefined;
+const label = (key, id) => { const o = c.questions[key].options.find(o => o.id === id); return o ? o.label : ''; };
+return {
+ text: c, firstKey: 'type', firstIcon: id => icons[id] || 'pin', fromPrice: id => isType(id) ? fee(feeKey[id]) : 0,
+ start(i){ const a = { adults: 1, children: 0 }; if (i && isType(i.type)) a.type = i.type; if (i && i.purpose && c.questions.purpose.options.some(o => o.id === i.purpose)) a.purpose = i.purpose; return a; },
+ order, isAnswered,
+ question(key){ const q = c.questions[key]; if (!q) return { title: '', help: '', opts: [] };
+  if (key === 'value') return { title: q.title, help: q.help, opts: q.options.map(o => Object.assign({}, o, { note: c.lines.gift.replace(' of {value}', '') + ': ' + aed(giftFee(Number(o.id))) })) };
+  return { title: q.title, help: q.help, opts: q.options }; },
+ people: { adults: '', children: '' },
+ choose(prev, key, id){ const next = Object.assign({}, prev, { [key]: id }); if (key === 'purpose' && id !== 'gift') delete next.value; return next; },
+ estimate(a){
+  if (!isType(a.type) || order(a).some(k => !isAnswered(a, k))) return null;
+  const n = count(a);
+  const groups = [{ title: c.groupTitle, lines: [{ name: c.lines[a.type], amount: fee(feeKey[a.type]) }, { name: c.lines.knowledge, amount: fee('revaluationKnowledgeFee') }], count: n }];
+  const notes = [c.notes.general]; if (a.type !== 'residential') notes.push(c.notes.from);
+  if (a.purpose === 'gift') { const v = Number(a.value); groups.push({ title: c.giftGroupTitle, lines: [{ name: c.lines.gift.replace('{value}', aed(v)), amount: giftFee(v) }], count: 1 }); notes.push(c.notes.gift); }
+  return { title: c.resultTitles[a.type], summary: [label('type', a.type), c.summary.purpose.replace('{label}', label('purpose', a.purpose)), c.summary.properties.replace('{n}', String(n))], groups, total: sumGroups(groups), amerTotal: null, notes };
+ },
+ notIncluded: () => c.notIncluded,
+ messages: ct.messages.revaluation
+};
+})();
 // ---------------------------------------------------------------- UI
 const WA_NUM = '971566556645';
 const UI = T('ui.json').calc, SC = T('ui.json').serviceCalc, RC = T('residency-calculator.json');
@@ -524,7 +993,20 @@ const ICP = {
  redo: 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5',
  back: 'M19 12H5M12 19l-7-7 7-7',
  check: 'M20 6 9 17l-5-5',
- plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', x: 'M18 6 6 18M6 6l12 12'
+ plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', x: 'M18 6 6 18M6 6l12 12',
+ chev: 'm9 18 6-6-6-6', arrow: 'M5 12h14M13 6l6 6-6 6', info: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 16v-4M12 8h.01',
+ plane: 'M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z',
+ idcard: 'M16 10h2M16 14h2M6.17 15a3 3 0 0 1 5.66 0M9 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z',
+ folder: 'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z',
+ swap: 'M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4', stamp: 'M5 22h14M19.27 13.73A2.5 2.5 0 0 0 17.5 13h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1.5c0-.66-.26-1.3-.73-1.77ZM14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-6 0c0 2 1 2 1 3.5V13',
+ wallet: 'M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4',
+ home: 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
+ userplus: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM19 8v6M22 11h-6', userminus: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 11h-6',
+ clock3: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 6v6h4', shield: 'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM9 12l2 2 4-4',
+ shieldplus: 'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM9 12h6M12 9v6',
+ grad: 'M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0zM22 10v6M6 12.5V16a6 3 0 0 0 12 0v-3.5',
+ gift: 'M3 8h18v4H3zM12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C9.5 3 12 8 12 8s2.5-5 4.5-5a2.5 2.5 0 0 1 0 5',
+ unlock: 'M5 11h14v11H5zM7 11V7a5 5 0 0 1 9.9-1', map: 'M14.1 6 9.9 3.9a2 2 0 0 0-1.8 0L3.6 6.2A1 1 0 0 0 3 7v13a1 1 0 0 0 1.4.9l4.7-2.4a2 2 0 0 1 1.8 0l4.2 2.1a2 2 0 0 0 1.8 0l4.5-2.3A1 1 0 0 0 21 17.4V4.6a1 1 0 0 0-1.4-.9l-4.7 2.4a2 2 0 0 1-1.8 0ZM9 4v14M15 6v14'
 };
 const ico = (k, s) => '<svg class="fvc-i" viewBox="0 0 24 24" width="' + (s || 18) + '" height="' + (s || 18) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (ICP[k] || ICP.calc) + '"/></svg>';
 
@@ -547,6 +1029,23 @@ function copyText(text, btn){
  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, done); else done();
 }
 const actionsHTML = waText => '<div class="fvc-acts"><a class="fvc-wa" target="_blank" rel="noopener" href="' + esc(waLink(waText)) + '">' + ico('wa') + '<span>' + esc(SC.sendQuote) + '</span></a><div class="fvc-acts2"><button type="button" class="fvc-b" data-act="pdf">' + ico('pdf', 16) + '<span>PDF</span></button><button type="button" class="fvc-b" data-act="share">' + ico('share', 16) + '<span>Share</span></button><button type="button" class="fvc-b" data-act="copy">' + ico('copy', 16) + '<span>' + esc(UI.copy) + '</span></button><button type="button" class="fvc-b" data-act="restart">' + ico('redo', 16) + '<span>' + esc(UI.restart) + '</span></button></div></div>';
+
+/* the frame every calculator is drawn in: dark head, progress bar, scrolling body, footer bar */
+function frameHTML(o){
+ return '<div class="fvc-top"><span class="fvc-ti">' + ico('calc', 20) + '</span><h3>' + esc(o.title) + '</h3><span class="fvc-badge"><i></i>' + esc(o.badge) + '</span>' + (o.close ? '<button type="button" class="fvc-x" data-act="close" aria-label="' + esc(UI.close) + '">' + ico('x', 16) + '</button>' : '') + '</div>'
+  + '<div class="fvc-bar"><i style="width:' + o.pct + '%"></i></div>'
+  + '<div class="fvc-body">' + (o.chips.length ? '<div class="fvc-ans">' + o.chips.map(c => '<button type="button" class="fvc-chip" ' + (c.pre ? 'data-pre' : 'data-edit') + '="' + c.k + '" title="' + esc(UI.changeAnswer) + '">' + ico('check', 13) + '<b>' + esc(c.t) + '</b>' + ico('edit', 12) + '</button>').join('') + '</div>' : '') + o.body + '</div>'
+  + '<div class="fvc-bot">' + (o.back ? '<button type="button" class="fvc-back" data-act="back">' + ico('back', 14) + esc(UI.back) + '</button>' : '<span>' + esc(o.consultText || '') + '</span>') + (o.consultLink ? '<a target="_blank" rel="noopener" href="' + esc(waLink(o.consultMsg)) + '">' + esc(o.consultLink) + ico('arrow', 14) + '</a>' : '') + '</div>';
+}
+const stepHead = (n, total, q) => '<span class="fvc-stepn">' + esc(fillText(UI.stepOf, { n, total })) + '</span><h4>' + esc(q.title) + '</h4>' + (q.help ? '<p class="fvc-help">' + esc(q.help) + '</p>' : '');
+function optRow(k, o, on, price, iconKey){
+ return '<button type="button" class="fvc-row1' + (on ? ' on' : '') + '" data-k="' + k + '" data-id="' + esc(o.id) + '"><span class="fvc-oi">' + ico(iconKey, 20) + '</span><span class="fvc-ot"><b>' + esc(o.label) + (o.tag ? ' <em class="fvc-tag">' + esc(o.tag) + '</em>' : '') + '</b>' + (o.note ? '<small>' + esc(o.note) + '</small>' : '') + '</span>' + (price ? '<span class="fvc-from"><small>' + esc(UI.from) + '</small><b class="notranslate">' + esc(price) + '</b>' + (o.suffix ? '<small>' + esc(o.suffix) + '</small>' : '') + '</span>' : '') + '<span class="fvc-chev">' + ico('chev', 16) + '</span></button>';
+}
+function optCard(k, o, on){
+ return '<button type="button" class="fvc-opt' + (on ? ' on' : '') + '" data-k="' + k + '" data-id="' + esc(o.id) + '"><span class="fvc-rad"></span><span class="fvc-ot"><b>' + esc(o.label) + (o.tag ? ' <em class="fvc-tag">' + esc(o.tag) + '</em>' : '') + '</b>' + (o.note ? '<small>' + esc(o.note) + '</small>' : '') + '</span></button>';
+}
+const resActs = (waText, label) => '<a class="fvc-wa" target="_blank" rel="noopener" href="' + esc(waLink(waText)) + '">' + ico('wa', 18) + '<span>' + esc(label) + '</span></a><div class="fvc-acts2"><button type="button" class="fvc-b" data-act="copy">' + ico('copy', 15) + '<span>' + esc(UI.copy) + '</span></button><button type="button" class="fvc-b" data-act="pdf">' + ico('pdf', 15) + '<span>PDF</span></button><button type="button" class="fvc-b" data-act="share">' + ico('share', 15) + '<span>Share</span></button><button type="button" class="fvc-b ed" data-act="edit">' + ico('edit', 15) + '<span>' + esc(UI.edit) + '</span></button><button type="button" class="fvc-b" data-act="restart">' + ico('redo', 15) + '<span>' + esc(UI.restart) + '</span></button></div>';
+const notesBox = list => list.length ? '<ul class="fvc-notes">' + list.map(n => '<li>' + ico('info', 14) + '<span>' + esc(n) + '</span></li>').join('') + '</ul>' : '';
 /* ---------------------------------------------------------------- step calculator (CalcModel) */
 function StepCalc(host, model, initial, opts){
  opts = opts || {};
@@ -555,23 +1054,10 @@ function StepCalc(host, model, initial, opts){
  const answered = k => model.isAnswered(a, k) && (k !== 'people' || peopleOk || (model.peopleConfirmed && model.peopleConfirmed(a)));
  const optLabel = (k, id) => { const q = model.question(k, a); const o = q.opts.find(o => o.id === id); return o ? o.label : id; };
  const answerText = k => k === 'people' ? whoText(a.adults, a.children) : optLabel(k, a[k]);
- function current(){ if (editing) return editing; return model.order(a).find(k => !answered(k)) || null; }
- function card(k, o, first){
-  const on = a[k] === o.id;
-  let price = '';
-  if (first) { const p = model.fromPrice(o.id); if (p) price = '<span class="fvc-from">' + esc(UI.from) + ' <b>' + esc(aed(p)) + '</b>' + (model.fromSuffix && model.fromSuffix(o.id) ? ' <small>' + esc(model.fromSuffix(o.id)) + '</small>' : '') + '</span>'; }
-  return '<button type="button" class="fvc-opt' + (first ? ' big' : '') + (on ? ' on' : '') + '" data-k="' + k + '" data-id="' + esc(o.id) + '">' + (first ? '<span class="fvc-oi">' + ico(model.firstIcon(o.id), 22) + '</span>' : '') + '<span class="fvc-ot"><b>' + esc(o.label) + (o.tag ? ' <em class="fvc-tag">' + esc(o.tag) + '</em>' : '') + '</b>' + (o.note ? '<small>' + esc(o.note) + '</small>' : '') + '</span>' + price + '<span class="fvc-ck">' + ico('check', 14) + '</span></button>';
- }
- function peopleHTML(q){
+ const current = () => editing || model.order(a).find(k => !answered(k)) || null;
+ function peopleHTML(){
   const row = (key, label, sub) => '<div class="fvc-cnt"><span><b>' + esc(label) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><div class="fvc-stp"><button type="button" data-pc="' + key + '" data-d="-1" aria-label="' + esc(fillText(UI.fewer, { label })) + '"' + (a[key] <= 0 ? ' disabled' : '') + '>' + ico('minus', 16) + '</button><output>' + a[key] + '</output><button type="button" data-pc="' + key + '" data-d="1" aria-label="' + esc(fillText(UI.more, { label })) + '">' + ico('plus', 16) + '</button></div></div>';
-  return '<div class="fvc-people">' + row('adults', UI.adults, model.people.adults) + (model.people.children && model.people.children !== 'Not used' ? row('children', UI.children, model.people.children) : '') + '</div><button type="button" class="fvc-go" data-act="people"' + (a.adults + a.children > 0 ? '' : ' disabled') + '>' + esc(UI.continue) + '</button>';
- }
- function resultHTML(e){
-  const groups = e.groups.map(g => '<div class="fvc-g"><div class="fvc-gh"><b>' + esc(g.title) + '</b>' + (g.count > 1 ? '<span>× ' + g.count + '</span>' : '') + '</div>' + g.lines.map(l => '<div class="fvc-l"><span>' + esc(l.name) + '</span><b class="notranslate">' + esc(aed(l.amount)) + '</b></div>').join('') + (g.count > 1 ? '<div class="fvc-l sub"><span>' + g.count + ' × ' + esc(aed(g.lines.reduce((s, l) => s + l.amount, 0))) + '</span><b class="notranslate">' + esc(aed(g.lines.reduce((s, l) => s + l.amount, 0) * g.count)) + '</b></div>' : '') + '</div>').join('');
-  let amer = '';
-  if (e.amerTotal != null && e.amerTotal > e.total) amer = '<div class="fvc-amer' + (amerOpen ? ' open' : '') + '"><button type="button" data-act="amer">' + esc(amerOpen ? UI.amerHide : UI.amerShow) + '</button>' + (amerOpen ? '<div class="fvc-l"><span>' + esc(UI.amerOnline) + '</span><b class="notranslate">' + esc(aed(e.total)) + '</b></div><div class="fvc-l"><span>' + esc(UI.amerCentre) + '</span><b class="notranslate">' + esc(aed(e.amerTotal)) + '</b></div><p>' + esc(fillText(UI.amerSaving, { amount: aed(e.amerTotal - e.total) })) + '</p>' : '') + '</div>';
-  const ni = model.notIncluded(a);
-  return '<div class="fvc-res"><div class="fvc-rh"><span class="fvc-kick">' + esc(c.resultLabel || SC.live) + '</span><h4>' + esc(e.title) + '</h4><div class="fvc-chips">' + e.summary.map(s => '<span>' + esc(s) + '</span>').join('') + '</div></div>' + groups + '<div class="fvc-tot"><span>' + esc(c.totalLabel || 'Total') + '</span><b class="notranslate">' + esc(aed(e.total)) + '</b></div>' + amer + (e.notes.length ? '<ul class="fvc-notes">' + e.notes.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul>' : '') + (ni && ni.length ? '<div class="fvc-ni"><b>' + esc(c.notIncludedTitle) + '</b><ul>' + ni.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul></div>' : '') + actionsHTML(waMsg(e)) + '</div>';
+  return '<div class="fvc-people">' + row('adults', UI.adults, model.people.adults) + (model.people.children && model.people.children !== 'Not used' ? row('children', UI.children, model.people.children) : '') + '</div><button type="button" class="fvc-go" data-act="people"' + (a.adults + a.children > 0 ? '' : ' disabled') + '><span>' + esc(UI.continue) + '</span>' + ico('arrow', 16) + '</button>';
  }
  function waMsg(e){
   const L = [model.messages.intro, '', e.title].concat(e.summary.map(s => '• ' + s), ['']);
@@ -579,31 +1065,42 @@ function StepCalc(host, model, initial, opts){
   L.push('', (c.totalLabel || 'Total') + ': ' + aed(e.total), '', UI.messageEnding);
   return L.join('\n');
  }
+ function resultHTML(e){
+  const groups = '<div class="fvc-tbl">' + e.groups.map(g => { const per = g.lines.reduce((s, l) => s + l.amount, 0);
+   return '<div class="fvc-gh"><b>' + esc(g.title) + '</b>' + (g.count > 1 ? '<span>× ' + g.count + '</span>' : '') + '</div>' + g.lines.map(l => '<div class="fvc-l"><span>' + esc(l.name) + '</span><b class="notranslate">' + esc(aed(l.amount)) + '</b></div>').join('') + (g.count > 1 ? '<div class="fvc-l sub"><span>' + g.count + ' × ' + esc(aed(per)) + '</span><b class="notranslate">' + esc(aed(per * g.count)) + '</b></div>' : ''); }).join('') + '<div class="fvc-tot"><span>' + esc(c.totalLabel || 'Total') + '</span><b class="notranslate">' + esc(aed(e.total)) + '</b></div></div>';
+  let amer = '';
+  if (e.amerTotal != null && e.amerTotal > e.total) amer = '<div class="fvc-box fvc-amer"><button type="button" data-act="amer">' + esc(amerOpen ? UI.amerHide : UI.amerShow) + ico('chev', 14) + '</button>' + (amerOpen ? '<div class="fvc-l"><span>' + esc(UI.amerOnline) + '</span><b class="notranslate">' + esc(aed(e.total)) + '</b></div><div class="fvc-l"><span>' + esc(UI.amerCentre) + '</span><b class="notranslate">' + esc(aed(e.amerTotal)) + '</b></div><p>' + esc(fillText(UI.amerSaving, { amount: aed(e.amerTotal - e.total) })) + '</p>' : '') + '</div>';
+  const ni = model.notIncluded(a);
+  return '<div class="fvc-res"><span class="fvc-stepn">' + esc(c.resultLabel || SC.live) + '</span><h4>' + esc(e.title) + '</h4><p class="fvc-sub">' + e.summary.map(esc).join(' · ') + '</p>' + groups + amer + (ni && ni.length ? '<div class="fvc-box"><span class="fvc-bh">' + esc(c.notIncludedTitle) + '</span><ul class="fvc-ni">' + ni.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul></div>' : '') + notesBox(e.notes) + resActs(waMsg(e), c.whatsappButton || SC.sendQuote) + '</div>';
+ }
  function render(){
   const ord = model.order(a), cur = current(), e = cur ? null : model.estimate(a);
   const done = ord.filter(k => answered(k) && k !== cur).length, total = ord.length;
-  const stepN = cur ? ord.indexOf(cur) + 1 : total;
-  let h = '<div class="fvc-head"><div><span class="fvc-badge"><i></i>' + esc(c.badge || UI.live) + '</span><h3>' + esc(c.title) + '</h3></div><span class="fvc-stepof">' + esc(fillText(UI.stepOf, { n: stepN, total })) + '</span></div><div class="fvc-bar"><i style="width:' + Math.round((cur ? done : total) / total * 100) + '%"></i></div>';
-  const ans = ord.filter(k => k !== cur && answered(k) && (!cur || ord.indexOf(k) < ord.indexOf(cur) || !editing));
-  if (ans.length) h += '<div class="fvc-ans" aria-label="' + esc(UI.answersAria) + '">' + ans.map(k => '<button type="button" class="fvc-chip" data-edit="' + k + '" title="' + esc(UI.changeAnswer) + '"><small>' + esc(model.question(k, a).title) + '</small><b>' + esc(answerText(k)) + '</b>' + ico('edit', 13) + '</button>').join('') + '</div>';
+  const chips = (opts.preChips || []).concat(ord.filter(k => k !== cur && answered(k)).map(k => ({ k, t: answerText(k) })));
+  let body = '';
   if (cur) {
    const q = model.question(cur, a);
-   h += '<div class="fvc-q" data-key="' + cur + '"><h4>' + esc(q.title) + '</h4>' + (q.help ? '<p>' + esc(q.help) + '</p>' : '') + (cur === 'people' ? peopleHTML(q) : '<div class="fvc-opts' + (cur === model.firstKey ? ' first' : '') + '">' + q.opts.map(o => card(cur, o, cur === model.firstKey)).join('') + '</div>') + (ord.indexOf(cur) > 0 || editing ? '<button type="button" class="fvc-back" data-act="back">' + ico('back', 14) + esc(UI.back) + '</button>' : '') + '</div>';
-  } else if (e) h += resultHTML(e);
-  h += '<div class="fvc-foot"><span>' + esc(c.footer || '') + '</span>' + (c.consultText ? '<span>' + esc(c.consultText) + ' <a target="_blank" rel="noopener" href="' + esc(waLink(model.messages.consult)) + '">' + esc(c.consultLink) + '</a></span>' : '') + '</div>';
-  host.innerHTML = h;
+   body = stepHead(ord.indexOf(cur) + 1, total, q);
+   if (cur === 'people') body += peopleHTML();
+   else if (cur === model.firstKey) body += '<div class="fvc-rows">' + q.opts.map(o => { const p = model.fromPrice(o.id); return optRow(cur, Object.assign({}, o, { suffix: model.fromSuffix ? model.fromSuffix(o.id) : '' }), a[cur] === o.id, p ? aed(p) : '', model.firstIcon(o.id)); }).join('') + '</div>';
+   else body += '<div class="fvc-opts' + (q.opts.length > 2 ? ' g3' : '') + '">' + q.opts.map(o => optCard(cur, o, a[cur] === o.id)).join('') + '</div>';
+  } else if (e) body = resultHTML(e);
+  host.innerHTML = frameHTML({ title: c.title, badge: c.badge || UI.live, close: opts.onClose, pct: Math.round((cur ? done : total) / total * 100), chips, body, back: cur && (ord.indexOf(cur) > 0 || editing || opts.onLeave) ? 1 : 0, consultText: c.consultText, consultLink: c.consultLink, consultMsg: model.messages.consult });
   if (opts.onChange) opts.onChange(e);
  }
  host.addEventListener('click', ev => {
   const t = ev.target.closest('button'); if (!t || !host.contains(t)) return;
-  if (t.dataset.k) { a = model.choose(a, t.dataset.k, t.dataset.id); if (t.dataset.k === model.firstKey && !(model.peopleConfirmed && model.peopleConfirmed(a))) peopleOk = false; editing = null; render(); scrollIn(); return; }
+  if (t.dataset.pre) { opts.onLeave(t.dataset.pre); return; }
+  if (t.dataset.k) { a = model.choose(a, t.dataset.k, t.dataset.id); editing = null; render(); top(); return; }
   if (t.dataset.pc) { const k = t.dataset.pc; a = Object.assign({}, a, { [k]: Math.max(0, Math.min(20, a[k] + Number(t.dataset.d))) }); render(); return; }
-  if (t.dataset.edit) { editing = t.dataset.edit; if (editing === 'people') peopleOk = false; render(); return; }
+  if (t.dataset.edit) { editing = t.dataset.edit; if (editing === 'people') peopleOk = false; render(); top(); return; }
   const act = t.dataset.act;
-  if (act === 'people') { peopleOk = true; editing = null; render(); scrollIn(); }
-  else if (act === 'back') { const ord = model.order(a), cur = current(); const i = ord.indexOf(cur); editing = i > 0 ? ord[i - 1] : null; if (editing === 'people') peopleOk = false; render(); }
+  if (act === 'close') opts.onClose();
+  else if (act === 'people') { peopleOk = true; editing = null; render(); top(); }
+  else if (act === 'back') { const ord = model.order(a), i = ord.indexOf(current()); if (i <= 0 && !editing && opts.onLeave) { opts.onLeave(); return; } editing = i > 0 ? ord[i - 1] : null; if (editing === 'people') peopleOk = false; render(); }
+  else if (act === 'edit') { const ord = model.order(a); editing = ord[ord.length - 1]; if (editing === 'people') peopleOk = false; render(); }
   else if (act === 'amer') { amerOpen = !amerOpen; render(); }
-  else if (act === 'restart') { a = model.start(initial || {}); peopleOk = false; editing = null; amerOpen = false; render(); scrollIn(); }
+  else if (act === 'restart') { a = model.start(initial || {}); peopleOk = false; editing = null; amerOpen = false; render(); top(); }
   else if (act === 'pdf' || act === 'share' || act === 'copy') {
    const e = model.estimate(a); if (!e) return;
    if (act === 'copy') copyText(waMsg(e), t);
@@ -611,97 +1108,54 @@ function StepCalc(host, model, initial, opts){
    else printReceipt({ title: e.title, summary: e.summary, groups: e.groups.map(g => ({ title: g.title, count: g.count, lines: g.lines.map(l => ({ name: l.name, text: aed(l.amount) })) })), totalLabel: c.totalLabel || 'Total', totalText: aed(e.total), notes: e.notes, notIncluded: model.notIncluded(a), notIncludedTitle: c.notIncludedTitle });
   }
  });
- function scrollIn(){ if (opts.noScroll) return; const r = host.getBoundingClientRect(); if (r.top < 0) host.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+ function top(){ const b = host.querySelector('.fvc-body'); if (b) b.scrollTop = 0; if (opts.noScroll) return; const r = host.getBoundingClientRect(); if (r.top < 0) host.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
  render();
  return { reset(i){ initial = i || initial; a = model.start(initial || {}); peopleOk = false; editing = null; render(); } };
 }
-/* ---------------------------------------------------------------- residency calculator (other emirates, Dubai handed to the Dubai models) */
+/* ---------------------------------------------------------------- residency calculator (other emirates; Dubai handed to the Dubai models) */
 function ResCalc(host, cfgId, initial, opts){
  opts = opts || {};
- const cfg = M.resPages.configs[cfgId], P = M.resPages, R = M.res, Q = RC.questions, PE = RC.people;
- const text = cfg.text;
- const consultMsg = text.consultMessage || ct.messages.family.consult;
- let st, dubaiHost = null;
+ const cfg = M.resPages.configs[cfgId], P = M.resPages, R = M.res, Q = RC.questions, PE = RC.people, L = RC.lines, RR = RC.result;
+ const text = cfg.text, consultMsg = text.consultMessage || ct.messages.family.consult;
+ const LICON = { entry_permit: 'plane', change_status: 'swap', medical_normal: 'steth', medical_vip: 'steth', emirates_id: 'idcard', issue_residence: 'landmark', sponsor_file: 'folder', dependent_deposit: 'wallet', birth_attestation: 'stamp', property_valuation: 'home' };
+ let st, inDubai = false;
+ const blank = () => ({ dob: '', age: '', location: undefined, medical: 'normal', attest: true });
  function fresh(){
   const pr = cfg.preset(initial || {});
-  const route = pr.route || (cfg.routes.length === 1 ? cfg.routes[0].id : undefined);
-  const n = pr.cards || 1;
-  st = { route, presetRoute: !!pr.route || cfg.routes.length === 1, newborn: !!pr.newborn || cfgId === 'newborn', emirate: undefined, app: pr.app, file: undefined, deposit: undefined, people: [], peopleOk: false, editing: null, date: R.dubaiToday() };
-  for (let i = 0; i < n; i++) st.people.push(blank());
+  const single = cfg.routes.length === 1;
+  st = { route: pr.route || (single ? cfg.routes[0].id : undefined), newborn: !!pr.newborn || cfgId === 'newborn', emirate: undefined, app: pr.app, file: undefined, deposit: undefined, people: [], peopleOk: false, editing: null, date: R.dubaiToday() };
+  for (let i = 0; i < (pr.cards || 1); i++) st.people.push(blank());
+  inDubai = false;
  }
- const blank = () => ({ dob: '', age: '', location: undefined, medical: undefined, attest: true });
  const routeDef = () => cfg.routes.find(r => r.id === st.route);
  const category = () => P.routeCategory(routeDef(), st.newborn);
  const catDef = () => category() ? R.CATEGORIES[category()] : null;
- const isNewbornCat = () => { const c = catDef(); return c && c.applicant === 'newborn' && st.app !== 'renewal'; };
+ const priceCat = () => { const c = catDef(); if (!c) return null; return st.app === 'renewal' && c.renewal !== 'manual_quote' ? c.renewal : category(); };
+ const isNewbornCat = () => { const c = priceCat(); return c && R.CATEGORIES[c].applicant === 'newborn'; };
  const isPrincipal = () => { const c = catDef(); return c && c.applicant === 'principal'; };
  function order(){
   const q = [];
-  if (!st.presetRoute || cfg.routes.length > 1) q.push('route');
-  const r = routeDef();
-  if (r && r.dubaiOnly) return q;
-  q.push('emirate');
-  if (st.emirate === 'dubai') return q;
+  if (cfg.routes.length > 1) q.push('route');
+  const r = routeDef(); if (r && r.dubaiOnly) return q;
+  q.push('emirate'); if (st.emirate === 'dubai') return q;
   q.push('app');
-  const c = catDef();
-  if (c) {
-   const priceCat = st.app === 'renewal' && c.renewal !== 'manual_quote' ? R.CATEGORIES[c.renewal] : c;
-   if (priceCat.fees.indexOf('sponsor_file') >= 0 || (priceCat.applicant === 'newborn')) q.push('file');
-   if (priceCat.fees.indexOf('dependent_deposit') >= 0) q.push('deposit');
-  }
+  const pc = priceCat();
+  if (pc && st.app) { const d = R.CATEGORIES[pc]; if (d.fees.indexOf('sponsor_file') >= 0 || d.applicant === 'newborn') q.push('file'); if (d.fees.indexOf('dependent_deposit') >= 0) q.push('deposit'); }
   q.push('people');
   return q;
  }
  const answered = k => k === 'route' ? !!st.route : k === 'emirate' ? !!st.emirate : k === 'app' ? !!st.app : k === 'file' ? st.file !== undefined : k === 'deposit' ? st.deposit !== undefined : k === 'people' ? st.peopleOk : false;
  const current = () => st.editing || order().find(k => !answered(k)) || null;
- function input(){
-  return { emirate: st.emirate, category: category(), application: st.app, applicationDate: st.date, sponsorFileRequired: st.file, depositRequired: st.deposit,
-   applicants: st.people.map(p => ({ dob: p.dob || undefined, age: p.dob ? undefined : (p.age === '' ? undefined : Number(p.age)), location: p.location, medical: p.medical, birthAttestation: p.attest })) };
- }
+ const input = () => ({ emirate: st.emirate, category: category(), application: st.app, applicationDate: st.date, sponsorFileRequired: st.file, depositRequired: st.deposit,
+  applicants: st.people.map(p => ({ dob: p.dob || undefined, age: p.dob ? undefined : (p.age === '' ? undefined : Number(p.age)), location: p.location, medical: p.medical, birthAttestation: p.attest })) });
  const routeText = id => { const o = (text.routes || []).find(o => o.id === id); return o ? o.label : id; };
  const emirateText = id => RC.emirates[id] || id;
+ const fmtA = a => a == null ? '' : P.aedAmount(a).replace(/\.00$/, '');
  function routeFrom(r){
-  if (cfgId === 'golden') return P.goldenRouteFrom(r.id) != null ? P.goldenRouteFrom(r.id) : (r.dubai ? P.dubaiFromAed('golden', r.dubai) : null);
+  if (cfgId === 'golden') { const g = P.goldenRouteFrom(r.id); return g != null ? g : (r.dubai ? P.dubaiFromAed('golden', r.dubai) : null); }
   const cat = P.routeCategory(r, st.newborn); return cat ? P.fromAed(cat, R.CATEGORIES[cat].applicant === 'principal' ? true : undefined) : null;
  }
- function opt(k, id, label, note, extra){ const on = st[k] === id || (k === 'file' && st.file === id) || (k === 'deposit' && st.deposit === id);
-  return '<button type="button" class="fvc-opt' + (extra && extra.big ? ' big' : '') + (on ? ' on' : '') + '" data-k="' + k + '" data-id="' + esc(String(id)) + '">' + (extra && extra.icon ? '<span class="fvc-oi">' + ico(extra.icon, 22) + '</span>' : '') + '<span class="fvc-ot"><b>' + esc(label) + (extra && extra.tag ? ' <em class="fvc-tag">' + esc(extra.tag) + '</em>' : '') + '</b>' + (note ? '<small>' + esc(note) + '</small>' : '') + '</span>' + (extra && extra.price ? '<span class="fvc-from">' + esc(RC.steps.from) + ' <b>' + esc(extra.price) + '</b></span>' : '') + '<span class="fvc-ck">' + ico('check', 14) + '</span></button>'; }
- function step(k){
-  const sponsorFee = () => { const c = category(); return c ? P.rateAed(c, 'sponsor_file') : null; };
-  const depFee = () => { const c = category(); return c ? P.rateAed(c, 'dependent_deposit') : null; };
-  if (k === 'route') return { title: text.routeTitle, help: text.routeHelp, body: '<div class="fvc-opts first">' + cfg.routes.map(r => { const f = routeFrom(r); const o = (text.routes || []).find(o => o.id === r.id) || { label: r.id };
-   return opt('route', r.id, o.label, o.note, { big: true, icon: r.icon, price: f != null ? P.aedAmount(f).replace(/\.00$/, '') : '' }); }).join('') + '</div>' };
-  if (k === 'emirate') return { title: Q.emirate.title, help: Q.emirate.help, body: '<div class="fvc-opts em">' + R.EMIRATES.map(id => { let note = '';
-   if (id === 'dubai') { const df = cfg.dubai && routeDef() && routeDef().dubai ? P.dubaiFromAed(cfg.dubai, Object.assign({}, routeDef().dubai, st.newborn && cfg.dubai === 'family' ? { relative: 'newborn' } : {})) : null; note = cfg.dubai ? (df ? fillText(Q.emirate.dubaiFromNote, { amount: aed(df) }) : '') : Q.emirate.dubaiNote; }
-   else { const c = catDef(); if (c && c.scope !== 'all_except_dubai' && c.scope !== id) note = RC.steps.quoteTag; else if (category()) { const f = P.fromAed(category(), isPrincipal() ? true : undefined); if (f != null) note = RC.steps.from + ' ' + P.aedAmount(f); } }
-   return opt('emirate', id, emirateText(id), note, { icon: 'pin' }); }).join('') + '</div>' };
-  if (k === 'app') return { title: Q.app.title, help: Q.app.help, body: '<div class="fvc-opts">' + opt('app', 'new', Q.app.newLabel, Q.app.newNote) + opt('app', 'renewal', Q.app.renewLabel, isPrincipal() ? Q.app.principalRenewNote : Q.app.renewNote) + '</div>' };
-  if (k === 'file') { const nb = isNewbornCat(); const q = nb ? Q.fileNewborn : Q.file; const f = sponsorFee();
-   return { title: q.title, help: q.help, body: '<div class="fvc-opts">' + opt('file', 'false', q.existsLabel, q.existsNote) + opt('file', 'true', q.requiredLabel, nb ? q.requiredNote : fillText(q.requiredNote, { amount: f != null ? P.aedAmount(f) : '' })) + '</div>' }; }
-  if (k === 'deposit') { const q = st.app === 'renewal' ? Q.depositRenewal : Q.deposit; const f = depFee();
-   return { title: q.title, help: q.help, body: '<div class="fvc-opts">' + opt('deposit', 'true', q.yesLabel, fillText(q.yesNote, { amount: f != null ? P.aedAmount(f) : '' })) + opt('deposit', 'false', q.noLabel, q.noNote) + '</div>' }; }
-  if (k === 'people') return peopleStep();
- }
- function peopleStep(){
-  const nb = isNewbornCat(), pr = isPrincipal(), renewal = st.app === 'renewal';
-  const title = pr ? PE.principalTitle : nb ? PE.newbornTitle : PE.title, help = pr ? PE.principalHelp : nb ? PE.newbornHelp : PE.help;
-  const attFee = nb ? P.rateAed(category(), 'birth_attestation') : null;
-  const cards = st.people.map((p, i) => {
-   const name = pr ? PE.principal : nb ? fillText(PE.baby, { n: i + 1 }) : fillText(PE.applicant, { n: i + 1 });
-   const age = p.dob ? R.completedAge(p.dob, st.date) : (p.age === '' ? null : Number(p.age));
-   const seg = (field, val, label) => '<button type="button" class="fvc-seg' + (p[field] === val ? ' on' : '') + '" data-pf="' + field + '" data-pi="' + i + '" data-v="' + val + '">' + esc(label) + '</button>';
-   let h = '<div class="fvc-pc"><div class="fvc-pch"><b>' + esc(name) + '</b>' + (!pr && st.people.length > 1 ? '<button type="button" class="fvc-rm" data-rm="' + i + '">' + ico('x', 14) + esc(PE.remove) + '</button>' : '') + '</div>';
-   if (!nb) h += '<div class="fvc-row"><label><small>' + esc(PE.dob) + '</small><input type="date" data-pin="dob" data-pi="' + i + '" value="' + esc(p.dob) + '" max="' + st.date + '"></label><span class="fvc-or">' + esc(PE.orAge) + '</span><label class="age"><small>' + esc(PE.agePlaceholder) + '</small><input type="number" inputmode="numeric" min="0" max="120" data-pin="age" data-pi="' + i + '" value="' + esc(p.age) + '" placeholder="' + esc(PE.agePlaceholder) + '"' + (p.dob ? ' disabled' : '') + '></label></div>' + (age != null ? '<p class="fvc-ageis">' + esc(fillText(PE.ageIs, { age })) + '</p>' : '');
-   if (!renewal) h += '<div class="fvc-row"><small>' + esc(nb ? PE.born : pr ? PE.whereSelf : PE.where) + '</small><div class="fvc-segs">' + seg('location', 'inside', nb ? PE.bornInside : PE.inside) + seg('location', 'outside', nb ? PE.bornOutside : PE.outside) + '</div></div>';
-   if (nb) h += '<div class="fvc-row"><small>' + esc(fillText(PE.attestation, { amount: attFee != null ? P.aedAmount(attFee) : '' })) + '</small><div class="fvc-segs">' + seg('attest', true, PE.attestationNeeded) + seg('attest', false, PE.attestationDone) + '</div></div>';
-   if (!nb) h += '<div class="fvc-row"><small>' + esc(PE.medical) + '</small>' + (age == null ? '<span class="fvc-muted">' + esc(PE.medicalNeedsAge) + '</span>' : age < 18 ? '<span class="fvc-muted">' + esc(PE.medicalUnder18) + '</span>' : '<div class="fvc-segs">' + seg('medical', 'normal', PE.medicalNormal + ' · ' + P.aedAmount(P.rateAed(category() && st.app === 'renewal' ? (catDef().renewal !== 'manual_quote' ? catDef().renewal : category()) : category(), 'medical_normal') || 0)) + seg('medical', 'vip', PE.medicalVip + ' · ' + P.aedAmount(P.rateAed(category() && st.app === 'renewal' ? (catDef().renewal !== 'manual_quote' ? catDef().renewal : category()) : category(), 'medical_vip') || 0)) + '</div>') + '</div>';
-   return h + '</div>';
-  }).join('');
-  const r = P.runEstimate(input()); let miss = '';
-  if (r.status === 'incomplete') { const who = r.applicant != null ? (pr ? PE.principal : nb ? fillText(PE.baby, { n: r.applicant + 1 }) : fillText(PE.applicant, { n: r.applicant + 1 })) : ''; miss = PE.missing[r.reason] ? fillText(PE.missing[r.reason], { who }) : ''; }
-  const body = cards + (!pr && st.people.length < 12 ? '<button type="button" class="fvc-add" data-act="add">' + ico('plus', 15) + esc(nb ? PE.addBaby : PE.add) + '</button>' : '') + '<label class="fvc-date"><small>' + esc(PE.appDate) + '</small><input type="date" data-pin="date" value="' + st.date + '"><em>' + esc(PE.appDateHelp) + '</em></label>' + (miss ? '<p class="fvc-miss">' + esc(miss) + '</p>' : '') + '<button type="button" class="fvc-go" data-act="people"' + (r.status === 'incomplete' ? ' disabled' : '') + '>' + esc(PE.continue) + '</button>';
-  return { title, help, body };
- }
+ const titleOf = k => k === 'route' ? text.routeTitle : k === 'people' ? (isPrincipal() ? PE.principalTitle : isNewbornCat() ? PE.newbornTitle : PE.title) : k === 'file' ? (isNewbornCat() ? Q.fileNewborn : Q.file).title : k === 'deposit' ? (st.app === 'renewal' ? Q.depositRenewal : Q.deposit).title : Q[k].title;
  function answerText(k){
   if (k === 'route') return routeText(st.route);
   if (k === 'emirate') return emirateText(st.emirate);
@@ -710,91 +1164,129 @@ function ResCalc(host, cfgId, initial, opts){
   if (k === 'deposit') { const q = st.app === 'renewal' ? Q.depositRenewal : Q.deposit; return st.deposit ? q.yesLabel : q.noLabel; }
   if (k === 'people') return st.people.length === 1 ? RC.steps.oneApplicant : fillText(RC.steps.peopleCount, { n: st.people.length });
  }
- const titleOf = k => k === 'route' ? text.routeTitle : k === 'people' ? peopleStep().title : (k === 'file' ? (isNewbornCat() ? Q.fileNewborn : Q.file).title : k === 'deposit' ? (st.app === 'renewal' ? Q.depositRenewal : Q.deposit).title : Q[k].title);
+ function stepBody(k){
+  const card = (id, label, note, on) => optCard(k, { id: String(id), label, note }, on);
+  if (k === 'route') return '<div class="fvc-rows">' + cfg.routes.map(r => { const o = (text.routes || []).find(o => o.id === r.id) || { id: r.id, label: r.id }; const f = routeFrom(r); return optRow('route', o, st.route === r.id, f != null ? fmtA(f) : '', r.icon); }).join('') + '</div>';
+  if (k === 'emirate') return '<div class="fvc-opts g2">' + R.EMIRATES.map(id => { let note = '';
+   if (id === 'dubai') { if (cfg.dubai && routeDef() && routeDef().dubai) { const det = Object.assign({}, routeDef().dubai); if (cfg.dubai === 'family' && st.newborn) det.relative = 'newborn'; else if (cfg.dubai === 'family' && initial && initial.relative) det.relative = initial.relative; const df = P.dubaiFromAed(cfg.dubai, det); note = df ? fillText(Q.emirate.dubaiFromNote, { amount: aed(df) }) : ''; } else note = Q.emirate.dubaiNote; }
+   else { const c = catDef(); if (c && c.scope !== 'all_except_dubai' && c.scope !== id) note = RC.steps.quoteTag; }
+   return card(id, emirateText(id), note, st.emirate === id); }).join('') + '</div>';
+  if (k === 'app') return '<div class="fvc-opts">' + card('new', Q.app.newLabel, Q.app.newNote, st.app === 'new') + card('renewal', Q.app.renewLabel, isPrincipal() ? Q.app.principalRenewNote : Q.app.renewNote, st.app === 'renewal') + '</div>';
+  if (k === 'file') { const nb = isNewbornCat(), q = nb ? Q.fileNewborn : Q.file, f = P.rateAed(priceCat(), 'sponsor_file');
+   return '<div class="fvc-opts">' + card('false', q.existsLabel, q.existsNote, st.file === false) + card('true', q.requiredLabel, nb ? q.requiredNote : fillText(q.requiredNote, { amount: f != null ? P.aedAmount(f) : '' }), st.file === true) + '</div>'; }
+  if (k === 'deposit') { const q = st.app === 'renewal' ? Q.depositRenewal : Q.deposit, f = P.rateAed(priceCat(), 'dependent_deposit');
+   return '<div class="fvc-opts">' + card('true', q.yesLabel, fillText(q.yesNote, { amount: f != null ? fmtA(f) : '' }), st.deposit === true) + card('false', q.noLabel, q.noNote, st.deposit === false) + '</div>'; }
+  if (k === 'people') return peopleBody();
+ }
+ function peopleBody(){
+  const nb = isNewbornCat(), pr = isPrincipal(), renewal = st.app === 'renewal', pc = priceCat();
+  const attFee = nb ? P.rateAed(pc, 'birth_attestation') : null;
+  let h = '<div class="fvc-date"><label><small>' + esc(PE.appDate) + '</small><input type="date" data-pin="date" value="' + st.date + '"></label><em>' + esc(PE.appDateHelp) + '</em></div>';
+  h += st.people.map((p, i) => {
+   const name = pr ? PE.principal : nb ? fillText(PE.baby, { n: i + 1 }) : fillText(PE.applicant, { n: i + 1 });
+   const age = p.dob ? R.completedAge(p.dob, st.date) : (p.age === '' ? null : Number(p.age));
+   const seg = (field, val, label) => '<button type="button" class="fvc-seg' + (p[field] === val ? ' on' : '') + '" data-pf="' + field + '" data-pi="' + i + '" data-v="' + val + '">' + (p[field] === val ? ico('check', 13) : '') + esc(label) + '</button>';
+   let c = '<div class="fvc-pc"><div class="fvc-pch"><b>' + esc(name) + '</b>' + (!pr && st.people.length > 1 ? '<button type="button" class="fvc-rm" data-rm="' + i + '">' + ico('x', 13) + esc(PE.remove) + '</button>' : '') + '</div>';
+   if (!nb) c += '<div class="fvc-dob"><label><small>' + esc(PE.dob) + '</small><input type="date" data-pin="dob" data-pi="' + i + '" value="' + esc(p.dob) + '" max="' + st.date + '"></label><label class="age"><small>' + esc(PE.orAge) + '</small><input type="number" inputmode="numeric" min="0" max="120" data-pin="age" data-pi="' + i + '" value="' + esc(p.age) + '" placeholder="' + esc(PE.agePlaceholder) + '"' + (p.dob ? ' disabled' : '') + '></label></div>' + (p.dob && age != null ? '<p class="fvc-ageis">' + esc(fillText(PE.ageIs, { age })) + '</p>' : '');
+   if (!renewal) c += '<div class="fvc-fld"><small>' + esc(nb ? PE.born : pr ? PE.whereSelf : PE.where) + '</small><div class="fvc-segs">' + seg('location', 'inside', nb ? PE.bornInside : PE.inside) + seg('location', 'outside', nb ? PE.bornOutside : PE.outside) + '</div></div>';
+   if (nb) c += '<div class="fvc-fld"><small>' + esc(fillText(PE.attestation, { amount: attFee != null ? fmtA(attFee) : '' })) + '</small><div class="fvc-segs">' + seg('attest', true, PE.attestationNeeded) + seg('attest', false, PE.attestationDone) + '</div></div>';
+   if (!nb) c += '<div class="fvc-fld"><small>' + esc(PE.medical) + '</small>' + (age == null ? '<span class="fvc-muted">' + esc(PE.medicalNeedsAge) + '</span>' : age < 18 ? '<span class="fvc-muted">' + esc(PE.medicalUnder18) + '</span>' : '<div class="fvc-segs">' + seg('medical', 'normal', PE.medicalNormal + ' · ' + P.aedAmount(P.rateAed(pc, 'medical_normal') || 0)) + seg('medical', 'vip', PE.medicalVip + ' · ' + P.aedAmount(P.rateAed(pc, 'medical_vip') || 0)) + '</div>') + '</div>';
+   return c + '</div>';
+  }).join('');
+  const r = P.runEstimate(input()); let miss = '';
+  if (r.status === 'incomplete') { const who = r.applicant != null ? (pr ? PE.principal : nb ? fillText(PE.baby, { n: r.applicant + 1 }) : fillText(PE.applicant, { n: r.applicant + 1 })) : ''; miss = PE.missing[r.reason] ? fillText(PE.missing[r.reason], { who }) : ''; }
+  h += (!pr && st.people.length < 12 ? '<button type="button" class="fvc-add" data-act="add">' + ico('plus', 15) + esc(nb ? PE.addBaby : PE.add) + '</button>' : '') + (miss ? '<p class="fvc-miss">' + esc(miss) + '</p>' : '') + '<button type="button" class="fvc-go" data-act="people"' + (r.status === 'incomplete' ? ' disabled' : '') + '><span>' + esc(PE.continue) + '</span>' + ico('arrow', 16) + '</button>';
+  return h;
+ }
  function quoteHTML(reason){ const q = RC.quotes[reason] || RC.quotes.unknown_category;
   const msg = [RC.whatsapp.intro, RC.whatsapp.category + ': ' + (category() ? RC.categories[category()] : routeText(st.route)), st.emirate ? RC.whatsapp.emirate + ': ' + emirateText(st.emirate) : '', RC.whatsapp.quote + ': ' + RC.whatsapp.quoteValue].filter(Boolean).join('\n');
-  return '<div class="fvc-quote"><span class="fvc-oi">' + ico('wa', 22) + '</span><h4>' + esc(q.title) + '</h4><p>' + esc(q.text) + '</p><a class="fvc-wa" target="_blank" rel="noopener" href="' + esc(waLink(msg)) + '">' + ico('wa') + '<span>' + esc(RC.quotes.button) + '</span></a></div>';
+  return '<div class="fvc-quote"><span class="fvc-oi">' + ico('wa', 22) + '</span><h4>' + esc(q.title) + '</h4><p>' + esc(q.text) + '</p><a class="fvc-wa" target="_blank" rel="noopener" href="' + esc(waLink(msg)) + '">' + ico('wa', 18) + '<span>' + esc(RC.quotes.button) + '</span></a><div class="fvc-acts2"><button type="button" class="fvc-b ed" data-act="edit">' + ico('edit', 15) + '<span>' + esc(RC.result.edit) + '</span></button><button type="button" class="fvc-b" data-act="restart">' + ico('redo', 15) + '<span>' + esc(RC.result.restart) + '</span></button></div></div>';
  }
- const L = RC.lines, RR = RC.result;
+ const appName = (i, nb) => isPrincipal() ? PE.principal : nb ? fillText(PE.baby, { n: i + 1 }) : fillText(PE.applicant, { n: i + 1 });
  function resultHTML(r){
-  const years = R.CATEGORIES[r.priceCategory].validityYears;
-  const chips = [emirateText(r.emirate), RC.categories[r.category], fillText(RR.years, { years }), r.application === 'renewal' ? RR.renewal : RR.newApp];
-  const nb = R.CATEGORIES[r.priceCategory].applicant === 'newborn', pr = isPrincipal();
-  const apps = r.applicants.map((ap, i) => { const name = pr ? PE.principal : nb ? fillText(PE.baby, { n: i + 1 }) : fillText(PE.applicant, { n: i + 1 });
-   const meta = [ap.age != null ? fillText(RR.age, { age: ap.age }) : RC.bands[ap.ageBand], ap.location === 'inside' ? RR.inside : ap.location === 'outside' ? RR.outside : ''].filter(Boolean).join(' · ');
-   return '<div class="fvc-g"><div class="fvc-gh"><b>' + esc(name) + '</b><span>' + esc(meta) + '</span></div>' + ap.lines.map(l => '<div class="fvc-l"><span>' + esc(L[l.code]) + '</span><b class="notranslate">' + esc(R.aedFils(l.fils)) + '</b></div>').join('') + '<div class="fvc-l sub"><span>' + esc(RR.subtotal) + '</span><b class="notranslate">' + esc(R.aedFils(ap.subtotalFils)) + '</b></div></div>'; }).join('');
-  const sponsor = r.sponsorFileCharged ? '<div class="fvc-g"><div class="fvc-gh"><b>' + esc(RR.sponsorTitle) + '</b></div><div class="fvc-l"><span>' + esc(L.sponsor_file) + '</span><b class="notranslate">' + esc(R.aedFils(r.sponsorFileFils)) + '</b></div></div>' : '';
-  const dep = r.depositFils > 0 ? '<div class="fvc-g dep"><div class="fvc-gh"><b>' + esc(RR.depositTitle) + '</b></div><div class="fvc-l"><span>' + esc(fillText(RR.depositLine, { n: r.applicants.filter(a => a.depositFils > 0).length, amount: R.aedFils(r.applicants.find(a => a.depositFils > 0).depositFils) })) + '</span><b class="notranslate">' + esc(R.aedFils(r.depositFils)) + '</b></div></div>' : '';
-  const notes = r.flags.map(f => RC.notes[f]).filter(Boolean);
-  return '<div class="fvc-res"><div class="fvc-rh"><span class="fvc-kick">' + esc(RR.label) + '</span><h4>' + esc(RC.categories[r.category]) + '</h4><div class="fvc-chips">' + chips.map(s => '<span>' + esc(s) + '</span>').join('') + '</div></div>' + sponsor + apps + '<div class="fvc-tot"><span>' + esc(RR.government) + '</span><b class="notranslate">' + esc(R.aedFils(r.governmentFils)) + '</b></div>' + dep + (r.depositFils > 0 ? '<div class="fvc-l known"><span>' + esc(RR.known) + '</span><b class="notranslate">' + esc(R.aedFils(r.knownBeforeQuotesFils)) + '</b></div>' : '') + '<div class="fvc-pend"><b>' + esc(RR.pendingTitle) + '</b><div class="fvc-l"><span>' + esc(RR.insurance) + '</span><em>' + esc(RR.insuranceValue) + '</em></div><div class="fvc-l"><span>' + esc(RR.service) + '</span><em>' + esc(RR.serviceValue) + '</em></div></div>' + '<ul class="fvc-notes">' + notes.concat(RR.wording).map(n => '<li>' + esc(n) + '</li>').join('') + '</ul><p class="fvc-src">' + esc(fillText(RR.source, { date: fee('residencySheetDate') || FVDATA.fees.residency.residencySheetDate })) + '</p>' + actionsHTML(waMsg(r)).replace(esc(SC.sendQuote), esc(RR.whatsappButton)) + '</div>';
+  const years = R.CATEGORIES[r.priceCategory].validityYears, nb = R.CATEGORIES[r.priceCategory].applicant === 'newborn';
+  const line = (code, fils) => '<div class="fvc-l"><span>' + ico(LICON[code] || 'check', 15) + esc(L[code]) + '</span><b class="notranslate">' + esc(R.aedFils(fils)) + '</b></div>';
+  let t = '<div class="fvc-tbl">';
+  r.applicants.forEach((ap, i) => { const meta = [ap.age != null ? fillText(RR.age, { age: ap.age }) : RC.bands[ap.ageBand], ap.location === 'inside' ? RR.inside : ap.location === 'outside' ? RR.outside : ''].filter(Boolean).join(' · ');
+   t += '<div class="fvc-gh"><b>' + esc(appName(i, nb)) + '</b><span>' + esc(meta) + '</span></div>' + ap.lines.map(l => line(l.code, l.fils)).join('') + (r.applicants.length > 1 ? '<div class="fvc-l sub"><span>' + esc(RR.subtotal) + '</span><b class="notranslate">' + esc(R.aedFils(ap.subtotalFils)) + '</b></div>' : ''); });
+  if (r.sponsorFileCharged) t += '<div class="fvc-gh"><b>' + esc(RR.sponsorTitle) + '</b></div>' + line('sponsor_file', r.sponsorFileFils);
+  t += '<div class="fvc-tot"><span>' + esc(RR.government) + '</span><b class="notranslate">' + esc(R.aedFils(r.governmentFils)) + '</b></div></div>';
+  if (r.depositFils > 0) { const per = r.applicants.find(a => a.depositFils > 0).depositFils;
+   t += '<div class="fvc-box"><span class="fvc-bh">' + esc(RR.depositTitle) + '</span><div class="fvc-l"><span>' + ico('wallet', 15) + esc(fillText(RR.depositLine, { n: r.applicants.filter(a => a.depositFils > 0).length, amount: R.aedFils(per) })) + '</span><b class="notranslate">' + esc(R.aedFils(r.depositFils)) + '</b></div><div class="fvc-l known"><span>' + esc(RR.known) + '</span><b class="notranslate">' + esc(R.aedFils(r.knownBeforeQuotesFils)) + '</b></div></div>'; }
+  t += '<div class="fvc-box"><span class="fvc-bh">' + esc(RR.pendingTitle) + '</span><div class="fvc-l"><span>' + esc(RR.insurance) + '</span><em>' + esc(RR.insuranceValue) + '</em></div><div class="fvc-l"><span>' + esc(RR.service) + '</span><em>' + esc(RR.serviceValue) + '</em></div></div>';
+  const notes = r.flags.map(f => RC.notes[f]).filter(Boolean).concat(RR.wording);
+  return '<div class="fvc-res"><span class="fvc-stepn">' + esc(RR.label) + '</span><h4>' + esc(RC.categories[r.category]) + '</h4><p class="fvc-sub">' + [emirateText(r.emirate), r.application === 'renewal' ? RR.renewal : RR.newApp, fillText(RR.years, { years })].map(esc).join(' · ') + '</p>' + t + notesBox(notes) + '<p class="fvc-src">' + esc(fillText(RR.source, { date: FVDATA.fees.residency.residencySheetDate })) + '</p>' + resActs(waMsg(r), RR.whatsappButton) + '</div>';
  }
  function waMsg(r){
-  const W = RC.whatsapp, nb = R.CATEGORIES[r.priceCategory].applicant === 'newborn';
+  const W = RC.whatsapp, nb = R.CATEGORIES[r.priceCategory].applicant === 'newborn', cat = R.CATEGORIES[r.priceCategory];
   const Lm = [W.intro, W.emirate + ': ' + emirateText(r.emirate), W.category + ': ' + RC.categories[r.category], W.application + ': ' + (r.application === 'renewal' ? RR.renewal : RR.newApp), W.people + ': ' + r.applicants.length, W.date + ': ' + st.date];
   r.applicants.forEach((ap, i) => { const bits = [ap.age != null ? fillText(RR.age, { age: ap.age }) : RC.bands[ap.ageBand]]; if (ap.location !== 'not_applicable') bits.push(ap.location === 'inside' ? RR.inside : RR.outside);
-   if (!nb) bits.push(ap.medical === 'not_required' ? W.noMedical : fillText(W.medical, { choice: ap.medical === 'vip' ? PE.medicalVip : PE.medicalNormal }));
-   else bits.push(fillText(W.attestation, { choice: ap.birthAttestation ? W.attestationYes : W.attestationNo }));
+   bits.push(nb ? fillText(W.attestation, { choice: ap.birthAttestation ? W.attestationYes : W.attestationNo }) : ap.medical === 'not_required' ? W.noMedical : fillText(W.medical, { choice: ap.medical === 'vip' ? PE.medicalVip : PE.medicalNormal }));
    Lm.push(fillText(W.applicant, { n: i + 1 }) + ': ' + bits.join(', ')); });
-  const cat = R.CATEGORIES[r.priceCategory];
   Lm.push(W.sponsorFile + ': ' + (cat.fees.indexOf('sponsor_file') >= 0 ? (r.sponsorFileCharged ? W.fileRequired : W.fileExists) : nb ? (st.file ? W.fileReview : W.fileExists) : W.notAsked));
   Lm.push(W.deposit + ': ' + (cat.fees.indexOf('dependent_deposit') >= 0 ? (r.depositFils > 0 ? fillText(W.depositYes, { amount: R.aedFils(r.depositFils) }) : W.depositNo) : W.notAsked));
   Lm.push(W.estimate + ': ' + R.aedFils(r.governmentFils), '', W.ending);
   return Lm.join('\n');
  }
  function render(){
-  if (dubaiHost) return;
-  const ord = order(), cur = current();
+  const ord = order(), cur = current(), rd = routeDef();
+  if (!cur && ((rd && rd.dubaiOnly) || (st.emirate === 'dubai' && cfg.dubai && rd && rd.dubai))) return toDubai();
+  inDubai = false;
   const r = cur ? null : P.runEstimate(input());
-  const stepN = cur ? ord.indexOf(cur) + 1 : ord.length, done = ord.filter(k => answered(k) && k !== cur).length;
-  let h = '<div class="fvc-head"><div><span class="fvc-badge"><i></i>' + esc(text.badge || RC.steps.live) + '</span><h3>' + esc(text.title) + '</h3></div><span class="fvc-stepof">' + esc(fillText(RC.steps.stepOf, { n: stepN, total: ord.length })) + '</span></div><div class="fvc-bar"><i style="width:' + Math.round((cur ? done : ord.length) / ord.length * 100) + '%"></i></div>';
-  const ans = ord.filter(k => k !== cur && answered(k) && !(k === 'route' && st.presetRoute && cfg.routes.length === 1));
-  if (ans.length) h += '<div class="fvc-ans">' + ans.map(k => '<button type="button" class="fvc-chip" data-edit="' + k + '" title="' + esc(RC.steps.changeAnswer) + '"><small>' + esc(titleOf(k)) + '</small><b>' + esc(answerText(k)) + '</b>' + ico('edit', 13) + '</button>').join('') + '</div>';
-  const rd = routeDef();
-  if (cur) { const s = step(cur); h += '<div class="fvc-q" data-key="' + cur + '"><h4>' + esc(s.title) + '</h4>' + (s.help ? '<p>' + esc(s.help) + '</p>' : '') + s.body + (ord.indexOf(cur) > 0 ? '<button type="button" class="fvc-back" data-act="back">' + ico('back', 14) + esc(RC.steps.back) + '</button>' : '') + '</div>'; }
-  else if (rd && rd.dubaiOnly) { return toDubai(); }
-  else if (st.emirate === 'dubai') { if (cfg.dubai && rd && rd.dubai) return toDubai(); h += quoteHTML('dubai'); }
-  else if (r.status === 'quote') h += quoteHTML(r.reason);
-  else if (r.status === 'ok') h += resultHTML(r);
-  h += '<div class="fvc-foot"><span>' + esc(text.footer || '') + '</span>' + (text.consultText ? '<span>' + esc(text.consultText) + ' <a target="_blank" rel="noopener" href="' + esc(waLink(consultMsg)) + '">' + esc(text.consultLink) + '</a></span>' : '') + '</div>';
-  host.innerHTML = h;
+  const done = ord.filter(k => answered(k) && k !== cur).length;
+  const chips = ord.filter(k => k !== cur && answered(k)).map(k => ({ k, t: answerText(k) }));
+  let body;
+  if (cur) body = stepHead(ord.indexOf(cur) + 1, ord.length, { title: titleOf(cur), help: cur === 'route' ? text.routeHelp : cur === 'people' ? (isPrincipal() ? PE.principalHelp : isNewbornCat() ? PE.newbornHelp : PE.help) : cur === 'file' ? (isNewbornCat() ? Q.fileNewborn : Q.file).help : cur === 'deposit' ? (st.app === 'renewal' ? Q.depositRenewal : Q.deposit).help : Q[cur].help }) + stepBody(cur);
+  else if (st.emirate === 'dubai') body = quoteHTML('dubai');
+  else if (r.status === 'quote') body = quoteHTML(r.reason);
+  else body = resultHTML(r);
+  host.innerHTML = frameHTML({ title: text.title, badge: text.badge || RC.steps.live, close: opts.onClose, pct: Math.round((cur ? done : ord.length) / ord.length * 100), chips, body, back: cur && ord.indexOf(cur) > 0 ? 1 : 0, consultText: text.consultText, consultLink: text.consultLink, consultMsg });
  }
  function toDubai(){
-  const rd = routeDef(); const detail = Object.assign({}, rd.dubai || {});
-  if (cfg.dubai === 'family') { if (st.newborn) detail.relative = 'newborn'; const pr = cfg.preset(initial || {}); if (initial && initial.relative) detail.relative = initial.relative; if (st.app) detail.app = st.app === 'renewal' ? 'renew' : 'new'; }
-  host.innerHTML = '<div class="fvc-dxb"><button type="button" class="fvc-back" data-act="leave">' + ico('back', 14) + esc(rd.dubaiOnly ? text.routeTitle : Q.emirate.title) + '</button><div class="fvc-dxbh"></div></div>';
-  dubaiHost = host.querySelector('.fvc-dxbh');
-  StepCalc(dubaiHost, M.dubai[cfg.dubai], detail, opts);
+  inDubai = true;
+  const rd = routeDef(), detail = Object.assign({}, rd.dubai || {});
+  if (cfg.dubai === 'family') { if (st.newborn) detail.relative = 'newborn'; else if (initial && initial.relative) detail.relative = initial.relative; if (st.app) detail.app = st.app === 'renewal' ? 'renew' : 'new'; }
+  const pre = []; if (cfg.routes.length > 1) pre.push({ k: 'route', t: routeText(st.route), pre: 1 }); if (!rd.dubaiOnly) pre.push({ k: 'emirate', t: emirateText('dubai'), pre: 1 });
+  StepCalc(host, M.dubai[cfg.dubai], detail, Object.assign({}, opts, { preChips: pre, onLeave: k => { if (k === 'route' || rd.dubaiOnly) { st.route = cfg.routes.length > 1 ? undefined : st.route; st.emirate = undefined; } else st.emirate = undefined; st.editing = null; host.replaceWith(host = host.cloneNode(false)); bind(); render(); } }));
  }
+ function bind(){
  host.addEventListener('click', ev => {
+  if (inDubai) return;
   const t = ev.target.closest('button'); if (!t || !host.contains(t)) return;
-  if (dubaiHost) { if (t.dataset.act === 'leave') { dubaiHost = null; if (routeDef() && routeDef().dubaiOnly) st.route = undefined; else st.emirate = undefined; st.editing = null; render(); } return; }
   if (t.dataset.k) { const k = t.dataset.k, v = t.dataset.id;
-   if (k === 'route') { if (st.route !== v) { st.emirate = undefined; st.file = undefined; st.deposit = undefined; st.peopleOk = false; } st.route = v; st.presetRoute = false; }
-   else if (k === 'emirate') { st.emirate = v; }
+   if (k === 'route') { if (st.route !== v) { st.emirate = undefined; st.file = undefined; st.deposit = undefined; st.peopleOk = false; } st.route = v; }
+   else if (k === 'emirate') st.emirate = v;
    else if (k === 'app') { if (st.app !== v) { st.file = undefined; st.deposit = undefined; st.peopleOk = false; } st.app = v; if (isPrincipal()) st.people = st.people.slice(0, 1); }
    else if (k === 'file') st.file = v === 'true';
    else if (k === 'deposit') st.deposit = v === 'true';
-   st.editing = null; render(); scroll(); return; }
-  if (t.dataset.pf) { const p = st.people[+t.dataset.pi]; const f = t.dataset.pf; p[f] = f === 'attest' ? t.dataset.v === 'true' : t.dataset.v; st.peopleOk = false; render(); return; }
+   st.editing = null; render(); top(); return; }
+  if (t.dataset.pf) { const p = st.people[+t.dataset.pi], f = t.dataset.pf; p[f] = f === 'attest' ? t.dataset.v === 'true' : t.dataset.v; st.peopleOk = false; render(); return; }
   if (t.dataset.rm) { st.people.splice(+t.dataset.rm, 1); render(); return; }
-  if (t.dataset.edit) { st.editing = t.dataset.edit; if (st.editing === 'people') st.peopleOk = false; render(); return; }
+  if (t.dataset.edit) { st.editing = t.dataset.edit; if (st.editing === 'people') st.peopleOk = false; render(); top(); return; }
   const act = t.dataset.act;
-  if (act === 'add') { st.people.push(blank()); render(); }
-  else if (act === 'people') { st.peopleOk = true; st.editing = null; render(); scroll(); }
+  if (act === 'close') opts.onClose();
+  else if (act === 'add') { st.people.push(blank()); render(); }
+  else if (act === 'people') { st.peopleOk = true; st.editing = null; render(); top(); }
   else if (act === 'back') { const ord = order(), i = ord.indexOf(current()); st.editing = i > 0 ? ord[i - 1] : null; if (st.editing === 'people') st.peopleOk = false; render(); }
-  else if (act === 'restart') { fresh(); render(); scroll(); }
+  else if (act === 'edit') { const ord = order(); st.editing = ord[ord.length - 1]; if (st.editing === 'people') st.peopleOk = false; render(); }
+  else if (act === 'restart') { fresh(); render(); top(); }
   else if (act === 'pdf' || act === 'share' || act === 'copy') { const r = P.runEstimate(input()); if (r.status !== 'ok') return; const msg = waMsg(r);
    if (act === 'copy') copyText(msg, t); else if (act === 'share') shareText(RC.categories[r.category], msg, t);
    else { const nb = R.CATEGORIES[r.priceCategory].applicant === 'newborn';
-    const groups = (r.sponsorFileCharged ? [{ title: RR.sponsorTitle, count: 1, lines: [{ name: L.sponsor_file, text: R.aedFils(r.sponsorFileFils) }] }] : []).concat(r.applicants.map((ap, i) => ({ title: (isPrincipal() ? PE.principal : nb ? fillText(PE.baby, { n: i + 1 }) : fillText(PE.applicant, { n: i + 1 })) + (ap.age != null ? ' (' + fillText(RR.age, { age: ap.age }) + ')' : ''), count: 1, lines: ap.lines.map(l => ({ name: L[l.code], text: R.aedFils(l.fils) })) })));
+    const groups = r.applicants.map((ap, i) => ({ title: appName(i, nb) + (ap.age != null ? ' (' + fillText(RR.age, { age: ap.age }) + ')' : ''), count: 1, lines: ap.lines.map(l => ({ name: L[l.code], text: R.aedFils(l.fils) })) })).concat(r.sponsorFileCharged ? [{ title: RR.sponsorTitle, count: 1, lines: [{ name: L.sponsor_file, text: R.aedFils(r.sponsorFileFils) }] }] : []);
     printReceipt({ title: RC.categories[r.category] + ' · ' + emirateText(r.emirate), summary: [fillText(RR.years, { years: R.CATEGORIES[r.priceCategory].validityYears }), r.application === 'renewal' ? RR.renewal : RR.newApp], groups, totalLabel: RR.government, totalText: R.aedFils(r.governmentFils), extra: r.depositFils > 0 ? '<p>' + esc(RR.depositTitle) + ': ' + esc(R.aedFils(r.depositFils)) + '</p>' : '', notes: r.flags.map(f => RC.notes[f]).filter(Boolean).concat(RR.wording), notIncluded: [RR.insurance + ': ' + RR.insuranceValue, RR.service + ': ' + RR.serviceValue], notIncludedTitle: RR.pendingTitle }); } }
  });
- host.addEventListener('change', ev => { const t = ev.target; if (!t.dataset || !t.dataset.pin) return;
+ let tmr;
+ host.addEventListener('input', ev => { if (inDubai) return; const t = ev.target; if (!t.dataset || t.dataset.pin !== 'age') return;
+  st.people[+t.dataset.pi].age = t.value; st.peopleOk = false;
+  clearTimeout(tmr); tmr = setTimeout(() => { const i = t.dataset.pi, pos = t.value.length; render(); const n = host.querySelector('input[data-pin="age"][data-pi="' + i + '"]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }, 350); });
+ host.addEventListener('change', ev => { if (inDubai) return; const t = ev.target; if (!t.dataset || !t.dataset.pin || t.dataset.pin === 'age') return;
   if (t.dataset.pin === 'date') st.date = t.value || R.dubaiToday();
-  else { const p = st.people[+t.dataset.pi]; p[t.dataset.pin] = t.value; if (t.dataset.pin === 'dob' && t.value) p.age = ''; }
+  else { const p = st.people[+t.dataset.pi]; p.dob = t.value; if (t.value) p.age = ''; }
   st.peopleOk = false; render(); });
- function scroll(){ if (opts.noScroll) return; const r = host.getBoundingClientRect(); if (r.top < 0) host.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
- fresh(); render();
+ }
+ function top(){ const b = host.querySelector('.fvc-body'); if (b) b.scrollTop = 0; if (opts.noScroll) return; const rr = host.getBoundingClientRect(); if (rr.top < 0) host.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+ fresh(); bind(); render();
  return {};
 }
 /* ---------------------------------------------------------------- where each calculator goes */
@@ -806,17 +1298,34 @@ const PAGE_MAP = [
  [/\/(uae-golden-visa-for-dependents|golden-visa-for-dependents[^/]*)\/$/, 'res:familygolden'],
  [/\/golden-visa\/(dubai-golden-visa\/)?$|\/(golden-visa-[^/]+|uae-golden-visa-[^/]+|renewal-of-golden-visa-uae|outstanding-student-golden-visa|uae-cultural-creative-visa|golden-visa-cost-calculator)\/$/, 'res:golden'],
  [/\/services\/(dependent-and-family-visas|marriage-and-birth-certificate-attestation)\/$|\/uae-family-visa-sponsorship\/$/, 'res:family'],
- [/\/services\/medical-fitness-test-uae\/$/, 'medical'],
- [/\/services\/(emirates-id-and-medical-typing)\/$/, 'medical']
+ [/\/services\/investor-and-partner-visa\/$/, 'investor'],
+ [/\/services\/domestic-worker-visa-uae\/$/, 'maid'],
+ [/\/services\/virtual-work-visa-uae\/$/, 'virtualwork'],
+ [/\/services\/(employment-visas|visa-renewal-and-cancellation|job-seeker-visa-uae)\/$/, 'employment'],
+ [/\/services\/labor-and-immigration-services\/$/, 'tasheel'],
+ [/\/services\/involuntary-loss-of-employment-iloe\/$/, 'iloe'],
+ [/\/services\/emirates-id-and-medical-typing\/$/, 'emiratesid'],
+ [/\/services\/medical-fitness-test-uae\/$/, 'medical']
 ];
 const CALCS = [
- { id: 'res:family', label: 'Family Visa', note: 'Spouse, children, parents, newborn' },
- { id: 'res:golden', label: 'Golden Visa', note: '10-year residency, all routes' },
- { id: 'property', label: 'Property Visa', note: 'Golden, retirement or 2-year' },
- { id: 'res:newborn', label: 'Newborn Visa', note: 'Baby born in the UAE' },
- { id: 'res:adgolden', label: 'Abu Dhabi Golden Visa', note: 'Property investor or family' },
- { id: 'res:rakgolden', label: 'RAK Golden Visa', note: 'Property investor or family' },
- { id: 'medical', label: 'Medical Fitness Test', note: 'Standard or VIP' }
+ { id: 'res:family', icon: 'parents', label: 'Family Visa', note: 'Spouse, children, parents, newborn' },
+ { id: 'res:golden', icon: 'crown', label: 'Golden Visa', note: '10-year residency, all routes' },
+ { id: 'property', icon: 'landmark', label: 'Property Visa', note: 'Golden, retirement or 2-year' },
+ { id: 'investor', icon: 'trend', label: 'Investor / Partner Visa', note: 'Dubai mainland company' },
+ { id: 'res:newborn', icon: 'newborn', label: 'Newborn Visa', note: 'Baby born in the UAE' },
+ { id: 'employment', icon: 'briefcase', label: 'Employment Visa', note: 'New visa, renewal, permit, cancellation' },
+ { id: 'maid', icon: 'hand', label: 'Maid Visa', note: 'Tadbeer or direct sponsorship' },
+ { id: 'virtualwork', icon: 'building2', label: 'Virtual Work Visa', note: 'Remote work, 1 year' },
+ { id: 'emiratesid', icon: 'idcard', label: 'Emirates ID', note: 'New card or renewal' },
+ { id: 'medical', icon: 'steth', label: 'Medical Fitness Test', note: 'Standard or VIP' },
+ { id: 'iloe', icon: 'shield', label: 'ILOE Insurance', note: 'Premium, VAT and fines' },
+ { id: 'tasheel', icon: 'badge', label: 'MOHRE / Tasheel', note: 'Labour transactions' },
+ { id: 'tawjeeh', icon: 'userplus', label: 'Tawjeeh', note: 'Worker orientation' },
+ { id: 'dld', icon: 'swap', label: 'DLD Transfer Fees', note: 'Sale, gift, mortgage' },
+ { id: 'revaluation', icon: 'home', label: 'Property Valuation', note: 'DLD valuation fee' },
+ { id: 'driving', icon: 'grad', label: 'Driving Licence', note: 'Convert or first licence' },
+ { id: 'res:adgolden', icon: 'landmark', label: 'Abu Dhabi Golden Visa', note: 'Property investor or family' },
+ { id: 'res:rakgolden', icon: 'building', label: 'RAK Golden Visa', note: 'Property investor or family' }
 ];
 function pathNoLang(){ return location.pathname.toLowerCase().replace(/^\/[a-z]{2}(?=\/)/, ''); }
 function pageCalc(){ const p = pathNoLang(); const m = PAGE_MAP.find(x => x[0].test(p)); return m ? m[1] : null; }
@@ -839,7 +1348,7 @@ function section(){
 /* the sticky panel on the right: choose a service, then the same calculator */
 function dock(body){
  const pc = pageCalc();
- let h = '<div class="fvc-pick"><span class="fvc-kick">' + esc(SC.eyebrow) + '</span><h4>' + esc(SC.serviceStep) + '</h4><div class="fvc-opts">' + CALCS.map(c => '<button type="button" class="fvc-opt" data-calc="' + c.id + '"><span class="fvc-ot"><b>' + esc(c.label) + '</b><small>' + esc(c.note) + '</small></span><span class="fvc-ck">' + ico('check', 14) + '</span></button>').join('') + '<a class="fvc-opt" href="/business-setup-cost-calculator-dubai/"><span class="fvc-ot"><b>Company Setup</b><small>Licence, visas and add-ons planner</small></span></a></div></div><div class="fvc-dockcalc"></div>';
+ let h = '<div class="fvc-pick"><span class="fvc-stepn">' + esc(SC.eyebrow) + '</span><h4>' + esc(SC.serviceStep) + '</h4><div class="fvc-rows">' + CALCS.map(c => '<button type="button" class="fvc-row1" data-calc="' + c.id + '"><span class="fvc-oi">' + ico(c.icon, 20) + '</span><span class="fvc-ot"><b>' + esc(c.label) + '</b><small>' + esc(c.note) + '</small></span><span class="fvc-chev">' + ico('chev', 16) + '</span></button>').join('') + '<a class="fvc-row1" href="/business-setup-cost-calculator-dubai/"><span class="fvc-oi">' + ico('building2', 20) + '</span><span class="fvc-ot"><b>Company Setup</b><small>Licence, visas and add-ons planner</small></span><span class="fvc-chev">' + ico('chev', 16) + '</span></a></div></div><div class="fvc-dockcalc"></div>';
  body.innerHTML = h;
  const host = body.querySelector('.fvc-dockcalc'), pick = body.querySelector('.fvc-pick');
  function choose(id){ pick.hidden = true; host.hidden = false; host.innerHTML = '<button type="button" class="fvc-back fvc-other">' + ico('back', 14) + esc(SC.serviceStep) + '</button><div class="fvc-dh"></div>'; mountCalc(host.querySelector('.fvc-dh'), id, {}, { noScroll: true }); }
