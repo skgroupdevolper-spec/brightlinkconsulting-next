@@ -149,7 +149,7 @@
   function show(n) {
     K = n; [].forEach.call(steps, function (x, i) { x.hidden = i !== n; if (i === n) { x.classList.remove('sc-in'); void x.offsetWidth; x.classList.add('sc-in'); } });
     [].forEach.call(tabs, function (x, i) { x.classList.toggle('on', i <= n); x.classList.toggle('cur', i === n); });
-    nav.hidden = n === 0; hero.querySelector('.sc-next').textContent = n === 3 ? 'See my price →' : 'Next →';
+    nav.hidden = n === 0; var scn = hero.querySelector('.sc-next'); if (scn) scn.textContent = n === 3 ? 'See my price →' : 'Next →';
     if (n === 2) marks();
   }
   /* fee lines written in the chosen row, e.g. "Immigration & Visa AED 2,710 · Medical AED 285" */
