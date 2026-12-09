@@ -78,7 +78,7 @@ TABS = [
     ], ('Visa check', 'Not sure which visa fits you?', 'Tell us your nationality and plans — an advisor replies with the right visa, the papers and the real cost.', ('Same day', 'Reply'), ('21', 'Languages'), 'Ask an advisor', '/contact-us/')),
 ]
 FEAT = [('Golden Visa', '/golden-visa/', 'crown'), ('Family Visa', '/services/dependent-and-family-visas/', 'family'), ('Mainland Company', '/business-setup/mainland-company-formation-in-uae/', 'building'),
-        ('Free Zone Company', '/business-setup/free-zone-company-formation/', 'globe'), ('Work Visa', '/services/employment-visas/', 'briefcase'), ('Emirates ID & Medical', '/services/emirates-id-and-medical-typing/', 'idcard'),
+        ('Free Zone Company', '/business-setup/free-zone-company-formation/', 'globe'), ('Work Visa', '/services/employment-visas/', '@work-visa'), ('Emirates ID & Medical', '/services/emirates-id-and-medical-typing/', 'idcard'),
         ('Attestation', '/services/embassy-and-mofa-attestation-uae/', 'stamp'), ('VAT & Tax', '/services/vat-registration-de-registration-uae/', 'receipt')]
 QUICK = [('Home', '/'), ('About us', '/about-us/'), ('Contact', '/contact-us/'), ('Insights', '/articles/'), ('Glossary', '/glossary/'), ('Sitemap', '/sitemap/')]
 
@@ -101,7 +101,7 @@ def panel(active):
             '<div class="mm-stats"><div><b>%s</b><small>%s</small></div><div><b>%s</b><small>%s</small></div></div>'
             '<a class="mm-card-btn" href="%s">%s %s</a><small class="mm-card-f">Free consultation with a specialist</small></div></div>' % (
                 ' on' if k == active else '', k, cols, svg('shield', 13), E(kick), E(title), E(text), E(s1[0]), E(s1[1]), E(s2[0]), E(s2[1]), href, E(btn), svg('arrow', 16)))
-    PIC = {'Golden Visa': 'golden-passport', 'Family Visa': 'family', 'Mainland Company': 'company', 'Free Zone Company': 'company', 'Emirates ID & Medical': 'id-card'}
+    PIC = {'Golden Visa': 'golden-passport', 'Family Visa': 'family', 'Mainland Company': 'company', 'Free Zone Company': 'company', 'Emirates ID & Medical': 'id-card', 'Work Visa': 'work-visa'}
     def _ic(t, ic):
         return ('<img class="mm-ft-3d" src="/blc/img/%s.webp" alt="" width="40" height="40" loading="lazy">' % PIC[t]) if t in PIC else svg(ic, 20)
     tiles = ''.join('<a class="mm-ft" href="%s"><span class="mm-ft-ic%s">%s</span><span>%s</span></a>' % (h, ' has-3d' if t in PIC else '', _ic(t, ic), E(t)) for t, h, ic in FEAT)
@@ -128,16 +128,16 @@ GROUP_ICON = {'Company Formation': 'building', 'Setup by Emirate': 'globe', 'Lic
 FEAT2 = [
     [('Mainland Company', '/business-setup/mainland-company-formation-in-uae/', '@company'), ('Free Zone Company', '/business-setup/free-zone-company-formation/', 'globe'),
      ('Offshore Company', '/business-setup/offshore-company-formation-in-uae/', 'layers'), ('Licence Renewal', '/services/trade-license-renewal/', 'license'),
-     ('Bank Account', '/services/corporate-bank-account-opening-uae/', 'bank'), ('Office Setup', '/services/office-space-solutions/', 'building'),
-     ('Unified Licence', '/business-setup/dubai-unified-licence/', 'document'), ('Setup Cost Planner', '/business-setup-cost-calculator-dubai/', 'calculator')],
+     ('Bank Account', '/services/corporate-bank-account-opening-uae/', '@tax-bank'), ('Office Setup', '/services/office-space-solutions/', 'building'),
+     ('Unified Licence', '/business-setup/dubai-unified-licence/', 'document'), ('Setup Cost Planner', '/business-setup-cost-calculator-dubai/', '@cost-calc')],
     [('Golden Visa', '/golden-visa/', '@golden-passport'), ('Family Visa', '/services/dependent-and-family-visas/', '@family'), ('Newborn Visa', '/newborn-baby-visa-in-the-uae-complete-guide-for-2025/', '@newborn'),
-     ('Maid Visa', '/services/domestic-worker-visa-uae/', '@maid'), ('Emirates ID & Medical', '/services/emirates-id-and-medical-typing/', '@id-card'), ('Work Visa', '/services/employment-visas/', 'briefcase'),
-     ('Investor Visa', '/services/investor-and-partner-visa/', 'chart'), ('Visa Cost Calculator', '/golden-visa-cost-calculator/', 'calculator')],
-    [('MOFA Attestation', '/services/embassy-and-mofa-attestation-uae/', 'stamp'), ('Marriage & Birth', '/services/marriage-and-birth-certificate-attestation/', 'family'),
+     ('Maid Visa', '/services/domestic-worker-visa-uae/', '@maid'), ('Emirates ID & Medical', '/services/emirates-id-and-medical-typing/', '@id-card'), ('Work Visa', '/services/employment-visas/', '@work-visa'),
+     ('Investor Visa', '/services/investor-and-partner-visa/', '@investor-visa'), ('Visa Cost Calculator', '/golden-visa-cost-calculator/', '@cost-calc')],
+    [('MOFA Attestation', '/services/embassy-and-mofa-attestation-uae/', '@attest-legal'), ('Marriage & Birth', '/services/marriage-and-birth-certificate-attestation/', 'family'),
      ('Educational', '/services/educational-document-attestation/', 'graduation'), ('Legal Translation', '/services/legal-translation-dubai/', 'translate'),
      ('Power of Attorney', '/services/poa-services-uae/', 'pen'), ('Notary', '/services/notary-public-court-attestation-services-uae/', 'scale'),
      ('PRO Services', '/services/pro-services-in-dubai/', 'briefcase'), ('Document Clearing', '/services/document-clearance-and-government-liaison/', 'check-doc')],
-    [('Corporate Tax', '/services/corporate-tax-registration-in-uae/', 'coins'), ('VAT Registration', '/services/vat-registration-de-registration-uae/', 'receipt'),
+    [('Corporate Tax', '/services/corporate-tax-registration-in-uae/', '@tax-bank'), ('VAT Registration', '/services/vat-registration-de-registration-uae/', 'receipt'),
      ('VAT Returns', '/services/vat-return-filing-uae/', 'calendar'), ('Accounting', '/services/accounting-bookkeeping-uae/', 'chart'),
      ('Audit', '/services/audit-services-uae/', 'check-doc'), ('AML Compliance', '/services/aml-compliance-uae/', 'shield'),
      ('Trademark', '/services/trademark-registration-in-uae/', 'trademark'), ('Tax Residency', '/services/tax-residency-certificate-trc-uae/', 'globe')],
@@ -149,7 +149,7 @@ FEAT2 = [
      ('48-Hour Transit', 'https://dubaivisaportal.ae/visa/48-hour-transit-visa', 'clock'), ('96-Hour Transit', 'https://dubaivisaportal.ae/visa/96-hour-transit-visa', 'clock'),
      ('Saudi 1-Year Visa', 'https://visit-saudi.ae/visa/one-year-multiple', 'globe'), ('Saudi 90-Day Visa', 'https://visit-saudi.ae/visa/ninety-day-multiple', 'globe')],
     [('Blog', '/articles/', 'document'), ('FAQs', '/faq/', 'chat'), ('Glossary', '/glossary/', 'translate'), ('Resources', '/resources/', 'layers'),
-     ('Visa Cost Calculator', '/golden-visa-cost-calculator/', 'calculator'), ('Eligibility Check', '/check-uae-golden-visa-eligibility-online/', 'crown'),
+     ('Visa Cost Calculator', '/golden-visa-cost-calculator/', '@cost-calc'), ('Eligibility Check', '/check-uae-golden-visa-eligibility-online/', 'crown'),
      ('Check Visa Validity', '/check-visa-validity/', 'passport'), ('Track Application', '/portal/', 'search')],
 ]
 

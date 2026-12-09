@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '319'
+ASSETS_V = '320'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1182,7 +1182,7 @@ def footer_extras(html):
         allsvc = '<div class="bl-fall"><div class="bl-fall-head"><b>All our services</b><a class="bl-flink" href="/sitemap/">Full sitemap →</a></div><div class="bl-fall-grid">%s</div></div>' % ''.join(cols)
         pays = ''.join('<span class="bl-pay%s"><img src="/blc/pay/%s" alt="%s" width="60" height="20" loading="lazy"></span>' % (c, f, n) for f, n, c in
                        [('visa.svg', 'Visa', ''), ('mastercard-full.png', 'Mastercard', ' bl-pay-mc'), ('paypal.svg', 'PayPal', ''), ('apple-pay.svg', 'Apple Pay', ''), ('amex.svg', 'American Express', ''), ('stripe.svg', 'Stripe', ''),
-                        ('tabby.png', 'Tabby', ' bl-pay-full'), ('tamara.png', 'Tamara', ' bl-pay-full bl-pay-clear'), ('ziina.png', 'Ziina', ' bl-pay-full')])
+                        ('tabby-chip.png', 'Tabby', ' bl-pay-full'), ('tamara-chip.png', 'Tamara', ' bl-pay-full bl-pay-clear'), ('ziina-chip.png', 'Ziina', ' bl-pay-full')])
         _FOOTX.extend([allsvc + visit, pays])
     extra, pays = _FOOTX
     # 1) every service, directions and hours, right after the link columns (every copy of the footer on the page)
@@ -2175,6 +2175,17 @@ def write(path, html):
     if path.strip('/') == 'contact-us' and 'ctx-home' not in html:
         html = html.replace('<section class="rv-sec rv-static"', CONTACT_EXTRA + CONTACT_FAQ + '<section class="rv-sec rv-static"')
         html = html.replace('</head>', CONTACT_FAQ_LD + '</head>', 1)
+    # previous / next page at the end of the company and policy pages
+    _PG = [('about-us', 'About Us'), ('contact-us', 'Contact Us'), ('privacy-policy', 'Privacy Policy'), ('terms-and-conditions', 'Terms and Conditions'), ('refund-policy', 'Refund Policy'), ('disclaimer', 'Disclaimer'), ('accessibility', 'Accessibility')]
+    _slug = path.strip('/')
+    _ix = [k for k, _ in _PG].index(_slug) if _slug in [k for k, _ in _PG] else -1
+    if _ix >= 0 and 'class="pgn-sec"' not in html:
+        _pv, _nx = _PG[_ix - 1], _PG[(_ix + 1) % len(_PG)]
+        _ar = lambda d: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="%s"/></svg>' % ('M15 6l-6 6 6 6' if d < 0 else 'M9 6l6 6-6 6')
+        _nav = ('<section class="pgn-sec" id="pgn-%s" data-mounted="1" aria-label="More pages"><nav class="pgn">'
+                '<a class="pgn-a pgn-prev" href="/%s/"><i>%s</i><span><small>Previous page</small><b>%s</b></span></a>'
+                '<a class="pgn-a pgn-next" href="/%s/"><span><small>Next page</small><b>%s</b></span><i>%s</i></a></nav></section>') % (_slug, _pv[0], _ar(-1), _pv[1], _nx[0], _nx[1], _ar(1))
+        html = re.sub(r'(<footer\b)', lambda m: _nav + m.group(1), html)
     if path.strip('/') == '':
         html, _nf = home_faq(html)
         if _nf != 2: print('WARN home faq blocks', _nf)
@@ -2617,7 +2628,7 @@ def hub():
         if not its:
             continue
         links = ''.join('<li><a href="%s">%s</a></li>' % (attr(q['path']), esc(plain(q['title']))) for q in its[:5])
-        pic = {'golden': 'golden-passport', 'setup': 'company', 'visa': 'family', 'pro': 'id-card'}.get(k)
+        pic = {'golden': 'golden-passport', 'setup': 'company', 'visa': 'family', 'pro': 'id-card', 'tax': 'tax-bank', 'legal': 'attest-legal'}.get(k)
         tiles.append(('<img class="blc-hub-3d" src="/blc/img/%s.webp" alt="" width="120" height="120" loading="lazy">' % pic if pic else '') + '')
         tiles[-1] = tiles[-1].replace('<img', '<img', 1)
         pre = tiles.pop()
