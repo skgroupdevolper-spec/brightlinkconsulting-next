@@ -38,8 +38,11 @@ function ResCalc(host, cfgId, initial, opts){
  const emirateText = id => RC.emirates[id] || id;
  const fmtA = a => a == null ? '' : P.aedAmount(a).replace(/\.00$/, '');
  function routeFrom(r){
-  if (cfgId === 'golden') { const g = P.goldenRouteFrom(r.id); return g != null ? g : (r.dubai ? P.dubaiFromAed('golden', r.dubai) : null); }
-  const cat = P.routeCategory(r, st.newborn); return cat ? P.fromAed(cat, R.CATEGORIES[cat].applicant === 'principal' ? true : undefined) : null;
+  /* as on familyvisauae: a priced route shows its lowest other-emirates estimate; a Dubai-only route shows its Dubai price */
+  const cat = P.routeCategory(r, st.newborn);
+  if (cat) return P.fromAed(cat);
+  if (r.dubai && cfg.dubai) return P.dubaiFromAed(cfg.dubai, r.dubai);
+  return null;
  }
  const titleOf = k => k === 'route' ? text.routeTitle : k === 'people' ? (isPrincipal() ? PE.principalTitle : isNewbornCat() ? PE.newbornTitle : PE.title) : k === 'file' ? (isNewbornCat() ? Q.fileNewborn : Q.file).title : k === 'deposit' ? (st.app === 'renewal' ? Q.depositRenewal : Q.deposit).title : Q[k].title;
  function answerText(k){

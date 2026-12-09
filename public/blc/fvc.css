@@ -146,3 +146,8 @@
 .fvc .fvc-chip,.fvc .fvc-seg{font-size:13px!important;line-height:1.3!important}
 .fvc .fvc-b{font-size:13px!important}
 @media (max-width:520px){.fvc-top{flex-wrap:wrap;row-gap:8px}.fvc-top h3{flex:1 1 calc(100% - 100px)}.fvc-badge{order:3;margin-left:44px}.fvc-x{order:2}.fvc-seg{padding:8px 12px}.fvc-acts2{gap:2px}.fvc-b{padding:8px 9px}}
+/* in the service hero, in place of the old quote calculator */
+.fvc-hero{width:100%;max-width:560px;justify-self:end}
+.fvc-hero .fvc{box-shadow:0 30px 70px -38px rgba(60,10,20,.55)}
+.fvc-hero .fvc-body{max-height:min(620px,72vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+@media (max-width:900px){.fvc-hero{max-width:none}.fvc-hero .fvc-body{max-height:none}}

@@ -43,8 +43,29 @@ function mountCalc(host, id, initial, opts){
  if (id.indexOf('res:') === 0) return ResCalc(host, id.slice(4), initial, opts);
  return StepCalc(host, M[id], initial, opts);
 }
+/* the hero's calculator becomes the step calculator (same steps, fees and results as familyvisauae) */
+function heroCalc(id){
+ const old = document.querySelector('.sh-hero .sh-calc');
+ if (!old || old.__fvc) return !!(old && old.__fvc);
+ const box = document.createElement('div'); box.className = 'fvc-hero'; box.__fvc = 1;
+ old.replaceWith(box); box.__fvc = 1;
+ const h = document.createElement('div'); box.appendChild(h);
+ mountCalc(h, id, {}, { noScroll: true });
+ return true;
+}
 function section(){
- const id = pageCalc(); if (!id || document.querySelector('.fvc-sec')) return;
+ const id = pageCalc(); if (!id) return;
+ if (heroCalc(id)) return;
+ if (document.querySelector('.sh-hero') === null && !document.querySelector('.fvc-sec')) {
+  /* the hero may still be drawing: try again shortly */
+  let n = 0; const t = setInterval(() => { if (heroCalc(id) || ++n > 20) { clearInterval(t); if (!document.querySelector('.fvc-hero')) addSection(id); } }, 150);
+  return;
+ }
+ if (document.querySelector('.sh-hero')) { let n = 0; const t = setInterval(() => { if (heroCalc(id) || ++n > 20) { clearInterval(t); if (!document.querySelector('.fvc-hero')) addSection(id); } }, 150); return; }
+ addSection(id);
+}
+function addSection(id){
+ if (document.querySelector('.fvc-sec')) return;
  const hero = document.querySelector('section.sh-hero') || (document.querySelector('h1') && document.querySelector('h1').closest('section'));
  if (!hero) return;
  const res = id.indexOf('res:') === 0, S = RC.section;

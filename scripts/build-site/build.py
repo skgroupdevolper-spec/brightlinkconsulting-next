@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '296'
+ASSETS_V = '297'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1898,6 +1898,10 @@ def new_header(html):
         out.append(html[i:m.start()]); out.append(nav2.nav_html_old_style()); i = div_end(html, m.start())
     out.append(html[i:])
     html = ''.join(out)
+    # top bar: the handoff's utility links (Search, Check Visa Validity, Track Application, Contact Us) and Book a Consultation
+    html = re.sub(r'<span class="bl-hide-sm" style="display: inline-flex; gap: 8px; align-items: center; padding: 3px 10px; border-radius: 999px; background: rgba\(235,36,51,.18\); color: #ff8a93; font-weight: 800; font-size: 12px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba\(34,197,94,.25\)"></span>Free Golden Visa eligibility check</span>',
+                  lambda m: nav2.topbar_util_html(), html)
+    html = html.replace('<div style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; justify-content: space-between">', '<div class="tb-in" style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; justify-content: space-between">')
     # phone menu: same panel, new sections
     out, i = [], 0
     for m in re.finditer(r'<div style="display: grid; gap: 4px; margin-top: 34px">', html):

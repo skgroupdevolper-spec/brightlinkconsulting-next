@@ -7091,3 +7091,21 @@ html body .bl-ddm.mm2 .mm-col:not(#_){break-inside:avoid;margin-bottom:18px;disp
 html body .bl-ddm.mm2 .mm-card:not(#_){align-self:start}
 html body .bl-ddm.mm2 .mm-card-all:not(#_){display:inline-flex;margin-top:12px;font-size:13px;font-weight:700;text-decoration:underline!important;text-underline-offset:3px}
 html body .bl-ddm.mm2:not(#_){max-height:calc(100vh - 140px);overflow-y:auto;overscroll-behavior:contain}
+/* top bar: utility links of the menu handoff */
+.tb-utils{display:inline-flex;align-items:center;gap:2px}
+html body .tb-u:not(#_){display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:99px;border:0;background:none;color:rgba(255,255,255,.78)!important;font:inherit;font-size:12.5px;cursor:pointer;text-decoration:none!important;white-space:nowrap}
+html body .tb-u:hover:not(#_){color:#fff!important;background:rgba(255,255,255,.08)}
+html body a.tb-book:not(#_){display:inline-flex;align-items:center;padding:5px 13px;border-radius:99px;background:linear-gradient(135deg,#F23A48,#C4121F);color:#fff!important;font-weight:800;font-size:12.5px;text-decoration:none!important;white-space:nowrap}
+@media (max-width:1180px){.tb-utils{display:none}}
+@media (max-width:760px){html body a.tb-book:not(#_){padding:4px 10px;font-size:12px}}
+/* wider header and top bar: the logo keeps its full size */
+@media (min-width:1181px){
+html body header nav[aria-label="Main"]:not(#_){max-width:1640px!important;width:calc(100vw - 40px)!important}
+html body #top>div:nth-child(2)>div:not(#_){max-width:1640px!important}
+html[class*=hfit] header nav[aria-label="Main"] .blc-logo img{max-width:none!important;width:auto!important}
+}
+@media (min-width:1181px){html body #top>header:not(#_),html body header[style*="sticky"]:not(#_){padding-left:20px!important;padding-right:20px!important}html body #top>div:nth-child(2):not(#_){padding-left:20px!important;padding-right:20px!important}}
+@media (min-width:1181px){html body .tb-in:not(#_){max-width:1600px!important;flex-wrap:nowrap!important}html body .tb-in>div:first-child:not(#_){flex-wrap:nowrap!important;white-space:nowrap}}
+@media (min-width:1181px) and (max-width:1560px){html body .tb-in>div:first-child>span.bl-hide-sm:not(#_){display:none!important}}
+@media (min-width:1181px) and (max-width:1300px){html body .tb-in>div:first-child>a.bl-hide-sm:not(#_){display:none!important}}
+html body header .bl-ddm.mm.mm-dark.mm2:not(#_){overflow-y:auto!important;overflow-x:hidden!important;max-height:calc(100vh - 140px)!important;overscroll-behavior:contain;scrollbar-width:thin}
