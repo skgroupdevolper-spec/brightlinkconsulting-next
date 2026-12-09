@@ -408,7 +408,7 @@
     }
     guide.forEach(function (g, j) { g.hidden = false; [].forEach.call(g.querySelectorAll('.blc-anim'), function (x) { x.classList.add('blc-in'); }); var nb = d.createElement('span'); nb.className = 'v2-pnum'; nb.textContent = (j < 9 ? '0' : '') + (j + 1); g.insertBefore(nb, g.firstChild); });
     gbox.classList.add('v2-gscroll');
-    var gsq = 0; addEventListener('scroll', function () { if (gsq) return; gsq = requestAnimationFrame(function () { gsq = 0; if (!gbox.classList.contains('v2-gscroll')) return; var k = 0; guide.forEach(function (g, j) { if (g.getBoundingClientRect().top < innerHeight * .45) k = j; }); if (k !== curG) show(k); var r = gp.getBoundingClientRect(); gbox.style.setProperty('--gp', Math.max(0, Math.min(1, (innerHeight * .45 - r.top) / Math.max(1, r.height))).toFixed(3)); }); }, { passive: true });
+    var gsq = 0; addEventListener('scroll', function () { if (gsq) return; gsq = requestAnimationFrame(function () { gsq = 0; if (!gbox.classList.contains('v2-gscroll')) return; var k = 0; guide.forEach(function (g, j) { if (g.getBoundingClientRect().top < innerHeight * .5) k = j; }); if (k !== curG) show(k); var r = gp.getBoundingClientRect(); gbox.style.setProperty('--gp', Math.max(0, Math.min(1, (innerHeight * .45 - r.top) / Math.max(1, r.height))).toFixed(3)); }); }, { passive: true });
     show(0);
     /* tree and cycle modes: click a node (or use the arrows) to open a topic */
     var GM = 'scroll'; gbox.classList.add('gx-' + (Math.floor(hsh / 11) % 5)); if (GM === 'cycle' && (guide.length < 3 || guide.length > 10)) GM = 'tree';
@@ -506,7 +506,7 @@
           /* the vehicle comes from the topic it left and lands on the new one, then taps it */
           veh.classList.remove('go'); veh.style.setProperty('--from', (-dir * 74) + 'px'); veh.style.setProperty('--rot', dir > 0 ? '180deg' : '0deg');
           void veh.offsetWidth; veh.classList.add('go');
-          var btn = btns[a]; setTimeout(function () { btn.classList.add('gw-knock'); setTimeout(function () { btn.classList.remove('gw-knock'); }, 520); }, 720);
+          var btn = btns[a]; setTimeout(function () { btn.classList.add('gw-knock'); setTimeout(function () { btn.classList.remove('gw-knock'); }, 420); }, 380);
         }
       }
       /* while reading, the vehicle drifts a little with the scroll and points the way you are going */
@@ -708,12 +708,12 @@
   var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var REV = '.jr-steps li,.v2-who-g article,.v2-rt li,.v2-stats .v2-in>div,.sh-tiles>div,.tl-item,.rt-cond li,.bk-ps button,.gv-ps button,.pk-card,.sv-qs li,.kt-step,.blc-card,.blc-step,.v2-gl button,.rv-card,.rv-side,.blc-accs>*,.sv-tool .sv-opts>*,.sv-need-g>*,.blc-dir a,.blc-pcards>*,.v2-risk .v2-rk,.blc-cols>.blc-col,.v2-pane table';
   if (!RM && 'IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('v2-in-v'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+    var io = new IntersectionObserver(function (es) { var bt = es.filter(function (e) { return e.isIntersecting; }).map(function (e) { return e.target; }); bt.sort(function (a, b) { return a.compareDocumentPosition(b) & 4 ? -1 : 1; }); var per = new Map(); bt.forEach(function (el) { var p = el.parentNode, k = per.get(p) || 0; per.set(p, k + 1); el.style.setProperty('--d', Math.min(k, 6) * 45 + 'ms'); el.classList.add('v2-in-v'); io.unobserve(el); }); }, { rootMargin: '0px 0px 18% 0px' });
     [].forEach.call(page.querySelectorAll(REV), function (el, i) {
       var r = el.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) return;
       if (r.height > innerHeight * .55 || el.matches('.kt-fl,.kt-fp')) return;
       var sib = el.parentNode ? [].indexOf.call(el.parentNode.children, el) : i;
-      el.classList.add('v2-rv', 'v2-fly', [['fl-l', 'fl-u', 'fl-r', 'fl-f'][sib % 4], 'fl-f', 'fl-z', sib % 2 ? 'fl-r' : 'fl-l', 'fl-u', 'fl-s'][V]); el.style.setProperty('--d', (sib % 6) * 90 + 'ms'); io.observe(el);
+      el.classList.add('v2-rv', 'v2-fly', [['fl-l', 'fl-u', 'fl-r', 'fl-f'][sib % 4], 'fl-f', 'fl-z', sib % 2 ? 'fl-r' : 'fl-l', 'fl-u', 'fl-s'][V]); el.style.setProperty('--d', (sib % 4) * 45 + 'ms'); io.observe(el);
     });
   }
 

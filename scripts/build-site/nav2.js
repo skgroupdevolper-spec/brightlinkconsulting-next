@@ -105,3 +105,44 @@
     if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((d.activeElement || {}).tagName || '') && !e.metaKey && !e.ctrlKey) { e.preventDefault(); openSearch(); }
   });
 })();
+/* policy / legal pages: the "On this page" list lights the section you are reading, ticks the ones above it */
+(function () {
+  var d = document; function go() {
+    var toc = d.querySelector('.lg-toc'); if (!toc) return;
+    var links = [].slice.call(toc.querySelectorAll('a[href^="#"]')), secs = links.map(function (a) { try { return d.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); } catch (e) { return null; } });
+    var ol = toc.querySelector('ol'), on = -2, raf = 0;
+    function upd() {
+      raf = 0; var k = -1, line = Math.min(innerHeight * 0.35, 260);
+      secs.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= line) k = i; });
+      if ((innerHeight + scrollY) >= d.documentElement.scrollHeight - 4) { for (var j = secs.length - 1; j >= 0; j--) if (secs[j]) { k = j; break; } }
+      if (k === on) return; on = k;
+      links.forEach(function (a, i) { a.classList.toggle('on', i === k); a.classList.toggle('done', i < k); if (i === k) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+      var ca = links[k]; if (ca && ol && ol.scrollHeight > ol.clientHeight + 4) { var li = ca.parentNode; ol.scrollTo({ top: Math.max(0, li.offsetTop - ol.clientHeight / 2), behavior: 'smooth' }); }
+      secs.forEach(function (s, i) { if (s) s.classList.toggle('lg-now', i === k); });
+    }
+    addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
+    addEventListener('resize', upd); upd();
+    links.forEach(function (a, i) { a.addEventListener('click', function () { setTimeout(function () { on = -2; upd(); }, 450); }); });
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', go); else go();
+})();
+/* safety net for fast scrolling: anything still waiting to appear that is already on screen shows at once */
+(function () {
+  var d = document; if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var PAIRS = [['.blc-anim:not(.blc-in)', 'blc-in'], ['.v2-rv:not(.v2-in-v)', 'v2-in-v'], ['.bl-rv:not(.in)', 'in'], ['h2:not(.wr-in)>.wr,h1:not(.wr-in)>.wr', 'wr-in', 1], ['.svt-hid:not(.svt-on)', 'svt-on']];
+  var raf = 0;
+  var last = 0;
+  function sweep() {
+    raf = 0; var now = Date.now(); if (now - last < 90) { raf = requestAnimationFrame(sweep); return; } last = now;
+    var H = innerHeight * 1.02, todo = [];
+    PAIRS.forEach(function (p) {
+      [].forEach.call(d.querySelectorAll(p[0]), function (el) {
+        var t = p[2] ? el.parentNode : el; var r = t.getBoundingClientRect();
+        if (r.top < H && r.bottom > -40) todo.push([t, p[1]]);
+      });
+    });
+    todo.forEach(function (x) { x[0].style.transitionDelay = '0ms'; x[0].classList.add(x[1]); });
+  }
+  addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(sweep); }, { passive: true });
+  addEventListener('load', function () { setTimeout(sweep, 300); });
+})();

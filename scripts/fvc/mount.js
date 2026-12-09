@@ -14,7 +14,18 @@ const PAGE_MAP = [
  [/\/services\/labor-and-immigration-services\/$/, 'tasheel'],
  [/\/services\/involuntary-loss-of-employment-iloe\/$/, 'iloe'],
  [/\/services\/emirates-id-and-medical-typing\/$/, 'emiratesid'],
- [/\/services\/medical-fitness-test-uae\/$/, 'medical']
+ [/\/services\/medical-fitness-test-uae\/$/, 'medical'],
+ [/\/services\/vip-medical-emirates-id\/$/, 'medical', { speed: 'vip' }],
+ [/\/services\/spouse-visa-uae\/$/, 'res:family', { relative: 'spouse' }],
+ [/\/services\/child-visa-uae\/$/, 'res:family', { relative: 'child' }],
+ [/\/services\/parent-visa-uae\/$/, 'res:family', { relative: 'parents' }],
+ [/\/services\/golden-visa-for-newborns\/$/, 'res:newborn', { sponsor: 'golden' }],
+ [/\/services\/change-of-status-uae\/$/, 'res:family'],
+ [/\/services\/dld-trustee-services\/$/, 'dld'],
+ [/\/services\/mortgage-registration-release\/$/, 'dld', { type: 'mortgage' }],
+ [/\/services\/property-valuation-revaluation\/$|\/property-valuation-golden-visa-uae\/$/, 'revaluation'],
+ [/\/gift-hiba-transfer-dubai\/$/, 'dld', { type: 'gift' }],
+ [/\/uae-driving-license-with-golden-visa-uae\/$/, 'driving']
 ];
 const CALCS = [
  { id: 'res:family', icon: 'parents', label: 'Family Visa', note: 'Spouse, children, parents, newborn' },
@@ -38,6 +49,7 @@ const CALCS = [
 ];
 function pathNoLang(){ return location.pathname.toLowerCase().replace(/^\/[a-z]{2}(?=\/)/, ''); }
 function pageCalc(){ const p = pathNoLang(); const m = PAGE_MAP.find(x => x[0].test(p)); return m ? m[1] : null; }
+function pageInit(){ const p = pathNoLang(); const m = PAGE_MAP.find(x => x[0].test(p)); return (m && m[2]) || {}; }
 function mountCalc(host, id, initial, opts){
  host.innerHTML = ''; host.classList.add('fvc');
  if (id.indexOf('res:') === 0) return ResCalc(host, id.slice(4), initial, opts);
@@ -50,7 +62,7 @@ function heroCalc(id){
  const box = document.createElement('div'); box.className = 'fvc-hero'; box.__fvc = 1;
  old.replaceWith(box); box.__fvc = 1;
  const h = document.createElement('div'); box.appendChild(h);
- mountCalc(h, id, {}, { noScroll: true });
+ mountCalc(h, id, pageInit(), { noScroll: true });
  return true;
 }
 function section(){
@@ -73,7 +85,7 @@ function addSection(id){
  const pts = T('home.json').calculator.points;
  sec.innerHTML = '<div class="fvc-wrap"><div class="fvc-side"><span class="fvc-eyebrow">' + esc(res ? S.eyebrow : SC.eyebrow) + '</span><h2>' + esc(res ? S.headingBefore : SC.headingBefore) + '<em>' + esc(res ? S.headingHighlight : SC.headingHighlight) + '</em></h2><p>' + esc(res ? S.text : SC.text) + '</p><ul>' + ['Every government fee shown line by line', 'Prices update for each emirate and option', 'Send it on WhatsApp, save a PDF or share it'].map(t => '<li>' + ico('check', 16) + '<span>' + esc(t) + '</span></li>').join('') + '</ul><p class="fvc-small">' + esc(T('home.json').calculator.note) + '</p></div><div class="fvc-card"></div></div>';
  hero.parentNode.insertBefore(sec, hero.nextSibling);
- mountCalc(sec.querySelector('.fvc-card'), id, {}, {});
+ mountCalc(sec.querySelector('.fvc-card'), id, pageInit(), {});
 }
 /* the sticky panel on the right: choose a service, then the same calculator */
 function dock(body){
@@ -81,9 +93,9 @@ function dock(body){
  let h = '<div class="fvc-pick"><span class="fvc-stepn">' + esc(SC.eyebrow) + '</span><h4>' + esc(SC.serviceStep) + '</h4><div class="fvc-rows">' + CALCS.map(c => '<button type="button" class="fvc-row1" data-calc="' + c.id + '"><span class="fvc-oi">' + ico(c.icon, 20) + '</span><span class="fvc-ot"><b>' + esc(c.label) + '</b><small>' + esc(c.note) + '</small></span><span class="fvc-chev">' + ico('chev', 16) + '</span></button>').join('') + '<a class="fvc-row1" href="/business-setup-cost-calculator-dubai/"><span class="fvc-oi">' + ico('building2', 20) + '</span><span class="fvc-ot"><b>Company Setup</b><small>Licence, visas and add-ons planner</small></span><span class="fvc-chev">' + ico('chev', 16) + '</span></a></div></div><div class="fvc-dockcalc"></div>';
  body.innerHTML = h;
  const host = body.querySelector('.fvc-dockcalc'), pick = body.querySelector('.fvc-pick');
- function choose(id){ pick.hidden = true; host.hidden = false; host.innerHTML = '<button type="button" class="fvc-back fvc-other">' + ico('back', 14) + esc(SC.serviceStep) + '</button><div class="fvc-dh"></div>'; mountCalc(host.querySelector('.fvc-dh'), id, {}, { noScroll: true }); }
+ function choose(id, init){ pick.hidden = true; host.hidden = false; host.innerHTML = '<button type="button" class="fvc-back fvc-other">' + ico('back', 14) + esc(SC.serviceStep) + '</button><div class="fvc-dh"></div>'; mountCalc(host.querySelector('.fvc-dh'), id, init || {}, { noScroll: true }); }
  body.addEventListener('click', ev => { const t = ev.target.closest('[data-calc],.fvc-other'); if (!t) return; if (t.dataset.calc) choose(t.dataset.calc); else { pick.hidden = false; host.hidden = true; } });
- if (pc) choose(pc); else host.hidden = true;
+ if (pc) choose(pc, pageInit()); else host.hidden = true;
 }
 window.FVC = { M, StepCalc, ResCalc, mountCalc, dock, pageCalc };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', section); else section();

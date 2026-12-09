@@ -117,6 +117,7 @@ function ResCalc(host, cfgId, initial, opts){
   Lm.push(W.estimate + ': ' + R.aedFils(r.governmentFils), '', W.ending);
   return Lm.join('\n');
  }
+ let wasDone = false, touched = false;
  function render(){
   const ord = order(), cur = current(), rd = routeDef();
   if (!cur && ((rd && rd.dubaiOnly) || (st.emirate === 'dubai' && cfg.dubai && rd && rd.dubai))) return toDubai();
@@ -130,6 +131,8 @@ function ResCalc(host, cfgId, initial, opts){
   else if (r.status === 'quote') body = quoteHTML(r.reason);
   else body = resultHTML(r);
   host.innerHTML = frameHTML({ title: text.title, badge: text.badge || RC.steps.live, close: opts.onClose, pct: Math.round((cur ? done : ord.length) / ord.length * 100), chips, body, back: cur && ord.indexOf(cur) > 0 ? 1 : 0, consultText: text.consultText, consultLink: text.consultLink, consultMsg });
+  if (!cur && !wasDone && touched) resultModal({ title: text.title, badge: text.badge || RC.steps.live, body, consultText: text.consultText, consultLink: text.consultLink, consultMsg, handler: onRes });
+  wasDone = !cur;
  }
  function toDubai(){
   inDubai = true;
@@ -139,9 +142,15 @@ function ResCalc(host, cfgId, initial, opts){
   StepCalc(host, M.dubai[cfg.dubai], detail, Object.assign({}, opts, { preChips: pre, onLeave: k => { if (k === 'route' || rd.dubaiOnly) { st.route = cfg.routes.length > 1 ? undefined : st.route; st.emirate = undefined; } else st.emirate = undefined; st.editing = null; host.replaceWith(host = host.cloneNode(false)); bind(); render(); } }));
  }
  function bind(){
- host.addEventListener('click', ev => {
+ host.addEventListener('click', onRes); bindTail();
+ }
+ function onRes(ev){
   if (inDubai) return;
-  const t = ev.target.closest('button'); if (!t || !host.contains(t)) return;
+  const t = ev.target.closest('button'); if (!t) return;
+  const inModal = FVC_MODAL && FVC_MODAL.contains(t);
+  if (!inModal && !host.contains(t)) return;
+  touched = true;
+  if (inModal && (t.dataset.act === 'edit' || t.dataset.act === 'restart')) closeResultModal();
   if (t.dataset.k) { const k = t.dataset.k, v = t.dataset.id;
    if (k === 'route') { if (st.route !== v) { st.emirate = undefined; st.file = undefined; st.deposit = undefined; st.peopleOk = false; } st.route = v; }
    else if (k === 'emirate') st.emirate = v;
@@ -164,7 +173,8 @@ function ResCalc(host, cfgId, initial, opts){
    else { const nb = R.CATEGORIES[r.priceCategory].applicant === 'newborn';
     const groups = r.applicants.map((ap, i) => ({ title: appName(i, nb) + (ap.age != null ? ' (' + fillText(RR.age, { age: ap.age }) + ')' : ''), count: 1, lines: ap.lines.map(l => ({ name: L[l.code], text: R.aedFils(l.fils) })) })).concat(r.sponsorFileCharged ? [{ title: RR.sponsorTitle, count: 1, lines: [{ name: L.sponsor_file, text: R.aedFils(r.sponsorFileFils) }] }] : []);
     printReceipt({ title: RC.categories[r.category] + ' · ' + emirateText(r.emirate), summary: [fillText(RR.years, { years: R.CATEGORIES[r.priceCategory].validityYears }), r.application === 'renewal' ? RR.renewal : RR.newApp], groups, totalLabel: RR.government, totalText: R.aedFils(r.governmentFils), extra: r.depositFils > 0 ? '<p>' + esc(RR.depositTitle) + ': ' + esc(R.aedFils(r.depositFils)) + '</p>' : '', notes: r.flags.map(f => RC.notes[f]).filter(Boolean).concat(RR.wording), notIncluded: [RR.insurance + ': ' + RR.insuranceValue, RR.service + ': ' + RR.serviceValue], notIncludedTitle: RR.pendingTitle }); } }
- });
+ }
+ function bindTail(){
  let tmr;
  host.addEventListener('input', ev => { if (inDubai) return; const t = ev.target; if (!t.dataset || t.dataset.pin !== 'age') return;
   st.people[+t.dataset.pi].age = t.value; st.peopleOk = false;

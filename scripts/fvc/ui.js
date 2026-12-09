@@ -85,3 +85,26 @@ function optCard(k, o, on){
 }
 const resActs = (waText, label) => '<a class="fvc-wa" target="_blank" rel="noopener" href="' + esc(waLink(waText)) + '">' + ico('wa', 18) + '<span>' + esc(label) + '</span></a><div class="fvc-acts2"><button type="button" class="fvc-b" data-act="copy">' + ico('copy', 15) + '<span>' + esc(UI.copy) + '</span></button><button type="button" class="fvc-b" data-act="pdf">' + ico('pdf', 15) + '<span>PDF</span></button><button type="button" class="fvc-b" data-act="share">' + ico('share', 15) + '<span>Share</span></button><button type="button" class="fvc-b ed" data-act="edit">' + ico('edit', 15) + '<span>' + esc(UI.edit) + '</span></button><button type="button" class="fvc-b" data-act="restart">' + ico('redo', 15) + '<span>' + esc(UI.restart) + '</span></button></div>';
 const notesBox = list => list.length ? '<ul class="fvc-notes">' + list.map(n => '<li>' + ico('info', 14) + '<span>' + esc(n) + '</span></li>').join('') + '</ul>' : '';
+
+/* the finished estimate opens in a pop-up (desktop: centred window; phone: full-height sheet) */
+let FVC_MODAL = null;
+function resultModal(o){
+ if (!FVC_MODAL) {
+  FVC_MODAL = document.createElement('div'); FVC_MODAL.className = 'fvc-modal'; FVC_MODAL.hidden = true;
+  FVC_MODAL.setAttribute('role', 'dialog'); FVC_MODAL.setAttribute('aria-modal', 'true');
+  FVC_MODAL.innerHTML = '<div class="fvc-mbox fvc"></div>';
+  document.body.appendChild(FVC_MODAL);
+  FVC_MODAL.addEventListener('click', ev => {
+   if (ev.target === FVC_MODAL || ev.target.closest('[data-act="close"]')) { ev.preventDefault(); closeResultModal(); return; }
+   if (FVC_MODAL.__handler) FVC_MODAL.__handler(ev);
+  });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && FVC_MODAL && !FVC_MODAL.hidden) closeResultModal(); });
+ }
+ const box = FVC_MODAL.querySelector('.fvc-mbox');
+ box.innerHTML = frameHTML({ title: o.title, badge: o.badge, close: true, pct: 100, chips: [], body: o.body, back: 0, consultText: o.consultText, consultLink: o.consultLink, consultMsg: o.consultMsg });
+ FVC_MODAL.__handler = o.handler;
+ FVC_MODAL.hidden = false; document.documentElement.classList.add('fvc-modal-open');
+ const b = box.querySelector('.fvc-body'); if (b) b.scrollTop = 0;
+ setTimeout(() => { const x = box.querySelector('.fvc-x'); if (x) x.focus({ preventScroll: true }); }, 30);
+}
+function closeResultModal(){ if (FVC_MODAL) { FVC_MODAL.hidden = true; document.documentElement.classList.remove('fvc-modal-open'); } }

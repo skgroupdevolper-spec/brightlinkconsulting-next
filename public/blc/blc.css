@@ -7140,3 +7140,31 @@ html body a.bl-fall-all:not(#_){display:inline-block;margin-top:12px;font-size:1
 @media (min-width:761px){.bl-fall-dd[open]{grid-column:1/-1;order:-1}.bl-fall-dd[open] .bl-fall-body{column-count:4;column-gap:28px}.bl-fall-dd[open] .bl-fall-gh,.bl-fall-dd[open] .bl-fall-body ul li{break-inside:avoid}.bl-fall-dd[open] .bl-fall-body ul{display:block!important}.bl-fall-dd[open] .bl-fall-body li{padding:3px 0}}
 @media (min-width:761px) and (max-width:1100px){.bl-fall-dd[open] .bl-fall-body{column-count:2}}
 html body .bl-ddm.mm2 .mm-ft .mm-ft-t:not(#_){white-space:normal!important;text-overflow:clip!important;word-break:normal;overflow-wrap:break-word;text-align:center}
+/* legal pages: current section in the side list */
+.lg-toc ol{position:relative}
+.lg-toc a{transition:background .2s,color .2s,box-shadow .2s}
+.lg-toc a.on{background:#fff1f2;color:#C4121F;font-weight:700;box-shadow:inset 3px 0 0 #C4121F}
+.lg-toc a.done{color:#8a7f82}
+.lg-toc a.done::before{content:"✓";min-width:22px;color:#1f9d55}
+.lg-sec{scroll-margin-top:130px}
+.lg-sec.lg-now{transition:box-shadow .3s}
+/* faster, in-sync scroll motion: things are already in place when they reach the reader */
+html body .v2-rv.v2-fly{transition:opacity .38s cubic-bezier(.2,.8,.2,1) var(--d,0ms),transform .5s cubic-bezier(.16,1,.3,1) var(--d,0ms),filter .38s ease var(--d,0ms)!important}
+html body .v2-rv:not(.v2-fly){transition:opacity .38s ease var(--d,0ms),transform .45s cubic-bezier(.16,1,.3,1) var(--d,0ms)}
+html body .blc-anim{transition-duration:.38s!important}
+html body .wr{transition-duration:.28s!important;transition-delay:calc(min(var(--i,0),12) * 18ms)!important}
+html body .v2-guide.gw-on .gw-fly .gw-veh.go{animation-duration:.5s!important}
+html body .v2-guide.gw-on .gw-fly .gw-veh.go .gw-trail{animation-duration:.5s!important}
+html body .v2-guide.gw-on .gw-wheel svg,html body .v2-guide.gw-on .v2-gl>button{transition-duration:.3s!important}
+html body .blc-step .blc-card-n,html body .blc-step:after{transition-duration:.3s!important}
+/* tree cards: icon, title and text share one centred axis (short and long lines alike) */
+html body .rtree>.rt-box{text-align:center}
+html body .rtree>.rt-box :is(h3,h4,p,small){text-align:center!important;margin-left:auto!important;margin-right:auto!important}
+html[dir=rtl] body .rtree>.rt-box :is(h3,h4,p,small){text-align:center!important}
+/* phones, service-style heroes on articles: no empty band above the title and no decoration behind the words */
+@media (max-width:760px){
+ html body .sh-hero.blc-hero{padding-top:74px!important}
+ html body .sh-hero .sh-3d,html body .sh-hero .f-ring{opacity:.18!important;pointer-events:none}
+ html body .sh-hero::after{opacity:.25!important}
+ html body .sh-hero .blc-crumbs,html body .sh-hero h1,html body .sh-hero p{position:relative;z-index:2}
+}

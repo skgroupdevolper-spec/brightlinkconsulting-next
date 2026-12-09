@@ -1046,6 +1046,29 @@ function optCard(k, o, on){
 }
 const resActs = (waText, label) => '<a class="fvc-wa" target="_blank" rel="noopener" href="' + esc(waLink(waText)) + '">' + ico('wa', 18) + '<span>' + esc(label) + '</span></a><div class="fvc-acts2"><button type="button" class="fvc-b" data-act="copy">' + ico('copy', 15) + '<span>' + esc(UI.copy) + '</span></button><button type="button" class="fvc-b" data-act="pdf">' + ico('pdf', 15) + '<span>PDF</span></button><button type="button" class="fvc-b" data-act="share">' + ico('share', 15) + '<span>Share</span></button><button type="button" class="fvc-b ed" data-act="edit">' + ico('edit', 15) + '<span>' + esc(UI.edit) + '</span></button><button type="button" class="fvc-b" data-act="restart">' + ico('redo', 15) + '<span>' + esc(UI.restart) + '</span></button></div>';
 const notesBox = list => list.length ? '<ul class="fvc-notes">' + list.map(n => '<li>' + ico('info', 14) + '<span>' + esc(n) + '</span></li>').join('') + '</ul>' : '';
+
+/* the finished estimate opens in a pop-up (desktop: centred window; phone: full-height sheet) */
+let FVC_MODAL = null;
+function resultModal(o){
+ if (!FVC_MODAL) {
+  FVC_MODAL = document.createElement('div'); FVC_MODAL.className = 'fvc-modal'; FVC_MODAL.hidden = true;
+  FVC_MODAL.setAttribute('role', 'dialog'); FVC_MODAL.setAttribute('aria-modal', 'true');
+  FVC_MODAL.innerHTML = '<div class="fvc-mbox fvc"></div>';
+  document.body.appendChild(FVC_MODAL);
+  FVC_MODAL.addEventListener('click', ev => {
+   if (ev.target === FVC_MODAL || ev.target.closest('[data-act="close"]')) { ev.preventDefault(); closeResultModal(); return; }
+   if (FVC_MODAL.__handler) FVC_MODAL.__handler(ev);
+  });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && FVC_MODAL && !FVC_MODAL.hidden) closeResultModal(); });
+ }
+ const box = FVC_MODAL.querySelector('.fvc-mbox');
+ box.innerHTML = frameHTML({ title: o.title, badge: o.badge, close: true, pct: 100, chips: [], body: o.body, back: 0, consultText: o.consultText, consultLink: o.consultLink, consultMsg: o.consultMsg });
+ FVC_MODAL.__handler = o.handler;
+ FVC_MODAL.hidden = false; document.documentElement.classList.add('fvc-modal-open');
+ const b = box.querySelector('.fvc-body'); if (b) b.scrollTop = 0;
+ setTimeout(() => { const x = box.querySelector('.fvc-x'); if (x) x.focus({ preventScroll: true }); }, 30);
+}
+function closeResultModal(){ if (FVC_MODAL) { FVC_MODAL.hidden = true; document.documentElement.classList.remove('fvc-modal-open'); } }
 /* ---------------------------------------------------------------- step calculator (CalcModel) */
 function StepCalc(host, model, initial, opts){
  opts = opts || {};
@@ -1073,6 +1096,7 @@ function StepCalc(host, model, initial, opts){
   const ni = model.notIncluded(a);
   return '<div class="fvc-res"><span class="fvc-stepn">' + esc(c.resultLabel || SC.live) + '</span><h4>' + esc(e.title) + '</h4><p class="fvc-sub">' + e.summary.map(esc).join(' · ') + '</p>' + groups + amer + (ni && ni.length ? '<div class="fvc-box"><span class="fvc-bh">' + esc(c.notIncludedTitle) + '</span><ul class="fvc-ni">' + ni.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul></div>' : '') + notesBox(e.notes) + resActs(waMsg(e), c.whatsappButton || SC.sendQuote) + '</div>';
  }
+ let wasDone = false, touched = false;
  function render(){
   const ord = model.order(a), cur = current(), e = cur ? null : model.estimate(a);
   const done = ord.filter(k => answered(k) && k !== cur).length, total = ord.length;
@@ -1087,9 +1111,15 @@ function StepCalc(host, model, initial, opts){
   } else if (e) body = resultHTML(e);
   host.innerHTML = frameHTML({ title: c.title, badge: c.badge || UI.live, close: opts.onClose, pct: Math.round((cur ? done : total) / total * 100), chips, body, back: cur && (ord.indexOf(cur) > 0 || editing || opts.onLeave) ? 1 : 0, consultText: c.consultText, consultLink: c.consultLink, consultMsg: model.messages.consult });
   if (opts.onChange) opts.onChange(e);
+  if (e && !wasDone && touched) resultModal({ title: c.title, badge: c.badge || UI.live, body: resultHTML(e), consultText: c.consultText, consultLink: c.consultLink, consultMsg: model.messages.consult, handler: onClick });
+  wasDone = !!e;
  }
- host.addEventListener('click', ev => {
-  const t = ev.target.closest('button'); if (!t || !host.contains(t)) return;
+ function onClick(ev){
+  const t = ev.target.closest('button'); if (!t) return;
+  const inModal = FVC_MODAL && FVC_MODAL.contains(t);
+  if (!inModal && !host.contains(t)) return;
+  touched = true;
+  if (inModal && ['edit', 'restart', 'amer'].indexOf(t.dataset.act) >= 0 && t.dataset.act !== 'amer') closeResultModal();
   if (t.dataset.pre) { opts.onLeave(t.dataset.pre); return; }
   if (t.dataset.k) { a = model.choose(a, t.dataset.k, t.dataset.id); editing = null; render(); top(); return; }
   if (t.dataset.pc) { const k = t.dataset.pc; a = Object.assign({}, a, { [k]: Math.max(0, Math.min(20, a[k] + Number(t.dataset.d))) }); render(); return; }
@@ -1099,7 +1129,7 @@ function StepCalc(host, model, initial, opts){
   else if (act === 'people') { peopleOk = true; editing = null; render(); top(); }
   else if (act === 'back') { const ord = model.order(a), i = ord.indexOf(current()); if (i <= 0 && !editing && opts.onLeave) { opts.onLeave(); return; } editing = i > 0 ? ord[i - 1] : null; if (editing === 'people') peopleOk = false; render(); }
   else if (act === 'edit') { const ord = model.order(a); editing = ord[ord.length - 1]; if (editing === 'people') peopleOk = false; render(); }
-  else if (act === 'amer') { amerOpen = !amerOpen; render(); }
+  else if (act === 'amer') { amerOpen = !amerOpen; render(); if (inModal) { const e2 = model.estimate(a); if (e2) resultModal({ title: c.title, badge: c.badge || UI.live, body: resultHTML(e2), consultText: c.consultText, consultLink: c.consultLink, consultMsg: model.messages.consult, handler: onClick }); } }
   else if (act === 'restart') { a = model.start(initial || {}); peopleOk = false; editing = null; amerOpen = false; render(); top(); }
   else if (act === 'pdf' || act === 'share' || act === 'copy') {
    const e = model.estimate(a); if (!e) return;
@@ -1107,7 +1137,8 @@ function StepCalc(host, model, initial, opts){
    else if (act === 'share') shareText(e.title, waMsg(e), t);
    else printReceipt({ title: e.title, summary: e.summary, groups: e.groups.map(g => ({ title: g.title, count: g.count, lines: g.lines.map(l => ({ name: l.name, text: aed(l.amount) })) })), totalLabel: c.totalLabel || 'Total', totalText: aed(e.total), notes: e.notes, notIncluded: model.notIncluded(a), notIncludedTitle: c.notIncludedTitle });
   }
- });
+}
+ host.addEventListener('click', onClick);
  function top(){ const b = host.querySelector('.fvc-body'); if (b) b.scrollTop = 0; if (opts.noScroll) return; const r = host.getBoundingClientRect(); if (r.top < 0) host.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
  render();
  return { reset(i){ initial = i || initial; a = model.start(initial || {}); peopleOk = false; editing = null; render(); } };
@@ -1231,6 +1262,7 @@ function ResCalc(host, cfgId, initial, opts){
   Lm.push(W.estimate + ': ' + R.aedFils(r.governmentFils), '', W.ending);
   return Lm.join('\n');
  }
+ let wasDone = false, touched = false;
  function render(){
   const ord = order(), cur = current(), rd = routeDef();
   if (!cur && ((rd && rd.dubaiOnly) || (st.emirate === 'dubai' && cfg.dubai && rd && rd.dubai))) return toDubai();
@@ -1244,6 +1276,8 @@ function ResCalc(host, cfgId, initial, opts){
   else if (r.status === 'quote') body = quoteHTML(r.reason);
   else body = resultHTML(r);
   host.innerHTML = frameHTML({ title: text.title, badge: text.badge || RC.steps.live, close: opts.onClose, pct: Math.round((cur ? done : ord.length) / ord.length * 100), chips, body, back: cur && ord.indexOf(cur) > 0 ? 1 : 0, consultText: text.consultText, consultLink: text.consultLink, consultMsg });
+  if (!cur && !wasDone && touched) resultModal({ title: text.title, badge: text.badge || RC.steps.live, body, consultText: text.consultText, consultLink: text.consultLink, consultMsg, handler: onRes });
+  wasDone = !cur;
  }
  function toDubai(){
   inDubai = true;
@@ -1253,9 +1287,15 @@ function ResCalc(host, cfgId, initial, opts){
   StepCalc(host, M.dubai[cfg.dubai], detail, Object.assign({}, opts, { preChips: pre, onLeave: k => { if (k === 'route' || rd.dubaiOnly) { st.route = cfg.routes.length > 1 ? undefined : st.route; st.emirate = undefined; } else st.emirate = undefined; st.editing = null; host.replaceWith(host = host.cloneNode(false)); bind(); render(); } }));
  }
  function bind(){
- host.addEventListener('click', ev => {
+ host.addEventListener('click', onRes); bindTail();
+ }
+ function onRes(ev){
   if (inDubai) return;
-  const t = ev.target.closest('button'); if (!t || !host.contains(t)) return;
+  const t = ev.target.closest('button'); if (!t) return;
+  const inModal = FVC_MODAL && FVC_MODAL.contains(t);
+  if (!inModal && !host.contains(t)) return;
+  touched = true;
+  if (inModal && (t.dataset.act === 'edit' || t.dataset.act === 'restart')) closeResultModal();
   if (t.dataset.k) { const k = t.dataset.k, v = t.dataset.id;
    if (k === 'route') { if (st.route !== v) { st.emirate = undefined; st.file = undefined; st.deposit = undefined; st.peopleOk = false; } st.route = v; }
    else if (k === 'emirate') st.emirate = v;
@@ -1278,7 +1318,8 @@ function ResCalc(host, cfgId, initial, opts){
    else { const nb = R.CATEGORIES[r.priceCategory].applicant === 'newborn';
     const groups = r.applicants.map((ap, i) => ({ title: appName(i, nb) + (ap.age != null ? ' (' + fillText(RR.age, { age: ap.age }) + ')' : ''), count: 1, lines: ap.lines.map(l => ({ name: L[l.code], text: R.aedFils(l.fils) })) })).concat(r.sponsorFileCharged ? [{ title: RR.sponsorTitle, count: 1, lines: [{ name: L.sponsor_file, text: R.aedFils(r.sponsorFileFils) }] }] : []);
     printReceipt({ title: RC.categories[r.category] + ' · ' + emirateText(r.emirate), summary: [fillText(RR.years, { years: R.CATEGORIES[r.priceCategory].validityYears }), r.application === 'renewal' ? RR.renewal : RR.newApp], groups, totalLabel: RR.government, totalText: R.aedFils(r.governmentFils), extra: r.depositFils > 0 ? '<p>' + esc(RR.depositTitle) + ': ' + esc(R.aedFils(r.depositFils)) + '</p>' : '', notes: r.flags.map(f => RC.notes[f]).filter(Boolean).concat(RR.wording), notIncluded: [RR.insurance + ': ' + RR.insuranceValue, RR.service + ': ' + RR.serviceValue], notIncludedTitle: RR.pendingTitle }); } }
- });
+ }
+ function bindTail(){
  let tmr;
  host.addEventListener('input', ev => { if (inDubai) return; const t = ev.target; if (!t.dataset || t.dataset.pin !== 'age') return;
   st.people[+t.dataset.pi].age = t.value; st.peopleOk = false;
@@ -1308,7 +1349,18 @@ const PAGE_MAP = [
  [/\/services\/labor-and-immigration-services\/$/, 'tasheel'],
  [/\/services\/involuntary-loss-of-employment-iloe\/$/, 'iloe'],
  [/\/services\/emirates-id-and-medical-typing\/$/, 'emiratesid'],
- [/\/services\/medical-fitness-test-uae\/$/, 'medical']
+ [/\/services\/medical-fitness-test-uae\/$/, 'medical'],
+ [/\/services\/vip-medical-emirates-id\/$/, 'medical', { speed: 'vip' }],
+ [/\/services\/spouse-visa-uae\/$/, 'res:family', { relative: 'spouse' }],
+ [/\/services\/child-visa-uae\/$/, 'res:family', { relative: 'child' }],
+ [/\/services\/parent-visa-uae\/$/, 'res:family', { relative: 'parents' }],
+ [/\/services\/golden-visa-for-newborns\/$/, 'res:newborn', { sponsor: 'golden' }],
+ [/\/services\/change-of-status-uae\/$/, 'res:family'],
+ [/\/services\/dld-trustee-services\/$/, 'dld'],
+ [/\/services\/mortgage-registration-release\/$/, 'dld', { type: 'mortgage' }],
+ [/\/services\/property-valuation-revaluation\/$|\/property-valuation-golden-visa-uae\/$/, 'revaluation'],
+ [/\/gift-hiba-transfer-dubai\/$/, 'dld', { type: 'gift' }],
+ [/\/uae-driving-license-with-golden-visa-uae\/$/, 'driving']
 ];
 const CALCS = [
  { id: 'res:family', icon: 'parents', label: 'Family Visa', note: 'Spouse, children, parents, newborn' },
@@ -1332,6 +1384,7 @@ const CALCS = [
 ];
 function pathNoLang(){ return location.pathname.toLowerCase().replace(/^\/[a-z]{2}(?=\/)/, ''); }
 function pageCalc(){ const p = pathNoLang(); const m = PAGE_MAP.find(x => x[0].test(p)); return m ? m[1] : null; }
+function pageInit(){ const p = pathNoLang(); const m = PAGE_MAP.find(x => x[0].test(p)); return (m && m[2]) || {}; }
 function mountCalc(host, id, initial, opts){
  host.innerHTML = ''; host.classList.add('fvc');
  if (id.indexOf('res:') === 0) return ResCalc(host, id.slice(4), initial, opts);
@@ -1344,7 +1397,7 @@ function heroCalc(id){
  const box = document.createElement('div'); box.className = 'fvc-hero'; box.__fvc = 1;
  old.replaceWith(box); box.__fvc = 1;
  const h = document.createElement('div'); box.appendChild(h);
- mountCalc(h, id, {}, { noScroll: true });
+ mountCalc(h, id, pageInit(), { noScroll: true });
  return true;
 }
 function section(){
@@ -1367,7 +1420,7 @@ function addSection(id){
  const pts = T('home.json').calculator.points;
  sec.innerHTML = '<div class="fvc-wrap"><div class="fvc-side"><span class="fvc-eyebrow">' + esc(res ? S.eyebrow : SC.eyebrow) + '</span><h2>' + esc(res ? S.headingBefore : SC.headingBefore) + '<em>' + esc(res ? S.headingHighlight : SC.headingHighlight) + '</em></h2><p>' + esc(res ? S.text : SC.text) + '</p><ul>' + ['Every government fee shown line by line', 'Prices update for each emirate and option', 'Send it on WhatsApp, save a PDF or share it'].map(t => '<li>' + ico('check', 16) + '<span>' + esc(t) + '</span></li>').join('') + '</ul><p class="fvc-small">' + esc(T('home.json').calculator.note) + '</p></div><div class="fvc-card"></div></div>';
  hero.parentNode.insertBefore(sec, hero.nextSibling);
- mountCalc(sec.querySelector('.fvc-card'), id, {}, {});
+ mountCalc(sec.querySelector('.fvc-card'), id, pageInit(), {});
 }
 /* the sticky panel on the right: choose a service, then the same calculator */
 function dock(body){
@@ -1375,9 +1428,9 @@ function dock(body){
  let h = '<div class="fvc-pick"><span class="fvc-stepn">' + esc(SC.eyebrow) + '</span><h4>' + esc(SC.serviceStep) + '</h4><div class="fvc-rows">' + CALCS.map(c => '<button type="button" class="fvc-row1" data-calc="' + c.id + '"><span class="fvc-oi">' + ico(c.icon, 20) + '</span><span class="fvc-ot"><b>' + esc(c.label) + '</b><small>' + esc(c.note) + '</small></span><span class="fvc-chev">' + ico('chev', 16) + '</span></button>').join('') + '<a class="fvc-row1" href="/business-setup-cost-calculator-dubai/"><span class="fvc-oi">' + ico('building2', 20) + '</span><span class="fvc-ot"><b>Company Setup</b><small>Licence, visas and add-ons planner</small></span><span class="fvc-chev">' + ico('chev', 16) + '</span></a></div></div><div class="fvc-dockcalc"></div>';
  body.innerHTML = h;
  const host = body.querySelector('.fvc-dockcalc'), pick = body.querySelector('.fvc-pick');
- function choose(id){ pick.hidden = true; host.hidden = false; host.innerHTML = '<button type="button" class="fvc-back fvc-other">' + ico('back', 14) + esc(SC.serviceStep) + '</button><div class="fvc-dh"></div>'; mountCalc(host.querySelector('.fvc-dh'), id, {}, { noScroll: true }); }
+ function choose(id, init){ pick.hidden = true; host.hidden = false; host.innerHTML = '<button type="button" class="fvc-back fvc-other">' + ico('back', 14) + esc(SC.serviceStep) + '</button><div class="fvc-dh"></div>'; mountCalc(host.querySelector('.fvc-dh'), id, init || {}, { noScroll: true }); }
  body.addEventListener('click', ev => { const t = ev.target.closest('[data-calc],.fvc-other'); if (!t) return; if (t.dataset.calc) choose(t.dataset.calc); else { pick.hidden = false; host.hidden = true; } });
- if (pc) choose(pc); else host.hidden = true;
+ if (pc) choose(pc, pageInit()); else host.hidden = true;
 }
 window.FVC = { M, StepCalc, ResCalc, mountCalc, dock, pageCalc };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', section); else section();

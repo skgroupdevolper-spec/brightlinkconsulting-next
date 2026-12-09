@@ -13,11 +13,11 @@
   if (!RM && 'IntersectionObserver' in window) {
     var boxes = [].filter.call(d.querySelectorAll(BOX), ok);
     var io = new IntersectionObserver(function (es) {
-      es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('m3-in'); io.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px 10% 0px', threshold: 0 });
+      var bt = es.filter(function (en) { return en.isIntersecting; }).map(function (en) { return en.target; }); bt.sort(function (a, b) { return a.compareDocumentPosition(b) & 4 ? -1 : 1; }); var per = new Map(); bt.forEach(function (el) { var p = el.parentElement, k = per.get(p) || 0; per.set(p, k + 1); el.style.setProperty('--m3d', Math.min(k, 6) * 40 + 'ms'); el.classList.add('m3-in'); io.unobserve(el); });
+    }, { rootMargin: '0px 0px 18% 0px', threshold: 0 });
     boxes.forEach(function (e) {
       var sib = e.parentElement ? [].indexOf.call(e.parentElement.children, e) : 0;
-      e.style.setProperty('--m3d', Math.min(sib, 5) * 45 + 'ms');
+      e.style.setProperty('--m3d', Math.min(sib, 3) * 40 + 'ms');
       e.classList.remove('blc-anim', 'blc-in');
       if (e.getBoundingClientRect().top < innerHeight * 1.05) { e.classList.add('m3-in'); return; }
       e.classList.add('m3'); io.observe(e);
@@ -50,7 +50,7 @@
     var hs = [].filter.call(d.querySelectorAll('.blc-sec h2, .blc-hero h1'), function (h) { return ok(h) && !h.querySelector('.wr') && !h.classList.contains('wr-h') && !h.closest('.blc-ctasec') && h.textContent.length < 140; });
     var ioh = new IntersectionObserver(function (es) {
       es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('mw-in'); ioh.unobserve(en.target); } });
-    }, { rootMargin: '0px 0px 8% 0px', threshold: 0 });
+    }, { rootMargin: '0px 0px 18% 0px', threshold: 0 });
     hs.forEach(function (h) {
       var n = 0;
       (function walk(node) {

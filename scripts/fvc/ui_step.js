@@ -25,6 +25,7 @@ function StepCalc(host, model, initial, opts){
   const ni = model.notIncluded(a);
   return '<div class="fvc-res"><span class="fvc-stepn">' + esc(c.resultLabel || SC.live) + '</span><h4>' + esc(e.title) + '</h4><p class="fvc-sub">' + e.summary.map(esc).join(' · ') + '</p>' + groups + amer + (ni && ni.length ? '<div class="fvc-box"><span class="fvc-bh">' + esc(c.notIncludedTitle) + '</span><ul class="fvc-ni">' + ni.map(n => '<li>' + esc(n) + '</li>').join('') + '</ul></div>' : '') + notesBox(e.notes) + resActs(waMsg(e), c.whatsappButton || SC.sendQuote) + '</div>';
  }
+ let wasDone = false, touched = false;
  function render(){
   const ord = model.order(a), cur = current(), e = cur ? null : model.estimate(a);
   const done = ord.filter(k => answered(k) && k !== cur).length, total = ord.length;
@@ -39,9 +40,15 @@ function StepCalc(host, model, initial, opts){
   } else if (e) body = resultHTML(e);
   host.innerHTML = frameHTML({ title: c.title, badge: c.badge || UI.live, close: opts.onClose, pct: Math.round((cur ? done : total) / total * 100), chips, body, back: cur && (ord.indexOf(cur) > 0 || editing || opts.onLeave) ? 1 : 0, consultText: c.consultText, consultLink: c.consultLink, consultMsg: model.messages.consult });
   if (opts.onChange) opts.onChange(e);
+  if (e && !wasDone && touched) resultModal({ title: c.title, badge: c.badge || UI.live, body: resultHTML(e), consultText: c.consultText, consultLink: c.consultLink, consultMsg: model.messages.consult, handler: onClick });
+  wasDone = !!e;
  }
- host.addEventListener('click', ev => {
-  const t = ev.target.closest('button'); if (!t || !host.contains(t)) return;
+ function onClick(ev){
+  const t = ev.target.closest('button'); if (!t) return;
+  const inModal = FVC_MODAL && FVC_MODAL.contains(t);
+  if (!inModal && !host.contains(t)) return;
+  touched = true;
+  if (inModal && ['edit', 'restart', 'amer'].indexOf(t.dataset.act) >= 0 && t.dataset.act !== 'amer') closeResultModal();
   if (t.dataset.pre) { opts.onLeave(t.dataset.pre); return; }
   if (t.dataset.k) { a = model.choose(a, t.dataset.k, t.dataset.id); editing = null; render(); top(); return; }
   if (t.dataset.pc) { const k = t.dataset.pc; a = Object.assign({}, a, { [k]: Math.max(0, Math.min(20, a[k] + Number(t.dataset.d))) }); render(); return; }
@@ -51,7 +58,7 @@ function StepCalc(host, model, initial, opts){
   else if (act === 'people') { peopleOk = true; editing = null; render(); top(); }
   else if (act === 'back') { const ord = model.order(a), i = ord.indexOf(current()); if (i <= 0 && !editing && opts.onLeave) { opts.onLeave(); return; } editing = i > 0 ? ord[i - 1] : null; if (editing === 'people') peopleOk = false; render(); }
   else if (act === 'edit') { const ord = model.order(a); editing = ord[ord.length - 1]; if (editing === 'people') peopleOk = false; render(); }
-  else if (act === 'amer') { amerOpen = !amerOpen; render(); }
+  else if (act === 'amer') { amerOpen = !amerOpen; render(); if (inModal) { const e2 = model.estimate(a); if (e2) resultModal({ title: c.title, badge: c.badge || UI.live, body: resultHTML(e2), consultText: c.consultText, consultLink: c.consultLink, consultMsg: model.messages.consult, handler: onClick }); } }
   else if (act === 'restart') { a = model.start(initial || {}); peopleOk = false; editing = null; amerOpen = false; render(); top(); }
   else if (act === 'pdf' || act === 'share' || act === 'copy') {
    const e = model.estimate(a); if (!e) return;
@@ -59,7 +66,8 @@ function StepCalc(host, model, initial, opts){
    else if (act === 'share') shareText(e.title, waMsg(e), t);
    else printReceipt({ title: e.title, summary: e.summary, groups: e.groups.map(g => ({ title: g.title, count: g.count, lines: g.lines.map(l => ({ name: l.name, text: aed(l.amount) })) })), totalLabel: c.totalLabel || 'Total', totalText: aed(e.total), notes: e.notes, notIncluded: model.notIncluded(a), notIncludedTitle: c.notIncludedTitle });
   }
- });
+}
+ host.addEventListener('click', onClick);
  function top(){ const b = host.querySelector('.fvc-body'); if (b) b.scrollTop = 0; if (opts.noScroll) return; const r = host.getBoundingClientRect(); if (r.top < 0) host.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
  render();
  return { reset(i){ initial = i || initial; a = model.start(initial || {}); peopleOk = false; editing = null; render(); } };

@@ -24,13 +24,15 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '299'
+ASSETS_V = '300'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
 pages = json.load(open(os.path.join(WP, 'pages.json')))
 posts = json.load(open(os.path.join(WP, 'posts.json')))
 from custom_pages import PAGES as CUSTOM_PAGES
+from handoff_pages import PAGES as HANDOFF_PAGES
+CUSTOM_PAGES = CUSTOM_PAGES + HANDOFF_PAGES
 from glossary_data import TERMS as GLOSSARY, CATS as GLOSSARY_CATS
 from custom_posts import POSTS as CUSTOM_POSTS
 for _c in CUSTOM_POSTS:
