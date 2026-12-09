@@ -194,13 +194,13 @@ export function mountShelf(host) {
     return tex(c);
   }
   function paperBase(g, w, h, seed) {
-    const r = rand(seed); g.fillStyle = '#f3ede2'; g.fillRect(0, 0, w, h);
+    const r = rand(seed); g.fillStyle = '#fbf8f2'; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 1400; i++) { const x = r() * w, y = r() * h; g.strokeStyle = r() > 0.5 ? `rgba(255,255,255,${0.04 + r() * 0.05})` : `rgba(110,90,70,${0.02 + r() * 0.03})`; g.lineWidth = 0.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 6 + r() * 20, y + (r() - 0.5) * 2); g.stroke(); }
   }
   function pageTextures(s) {
     const ink = '#0b0607', accent = s.color === '#F2EBE3' || luminance(s.color) > 0.7 ? '#C4121F' : s.color;
     const pages = [];
-    const make = (idx, draw) => { const [c, g] = canvasOf(1024, 1536); g.scale(2, 2); paperBase(g, 512, 768, idx * 31 + s.title.length); g.fillStyle = ink; g.strokeStyle = ink;
+    const make = (idx, draw) => { const [c, g] = canvasOf(1536, 2304); g.scale(3, 3); paperBase(g, 512, 768, idx * 31 + s.title.length); g.fillStyle = ink; g.strokeStyle = ink;
       g.globalAlpha = 1; g.font = `800 13px ${SANS}`; g.textAlign = 'left'; g.fillText(`BRIGHTLINK · VOL. ${s.roman}`, 44, 44); g.textAlign = 'right'; g.fillText(pad(idx + 1), 468, 44); g.textAlign = 'left'; g.fillRect(44, 58, 424, 1); g.fillRect(44, 724, 424, 1); g.globalAlpha = 1;
       draw(g); pages.push(tex(c)); };
     const T = (g, t, x, y, w, size, lh, lines, wt = 700) => { g.font = `${wt} ${size}px ${SANS}`; return wrapText(g, t, x, y, w, lh, lines); };
@@ -231,7 +231,7 @@ export function mountShelf(host) {
     const endMat = new THREE.MeshStandardMaterial({ map: endp, roughness: 0.95, transparent: true, side: THREE.DoubleSide });
     const edgeMat = new THREE.MeshStandardMaterial({ map: edgeTex, roughness: 0.95, transparent: true });
     const paperMat = new THREE.MeshStandardMaterial({ color: 0xf1ebdf, roughness: 0.95, transparent: true });
-    const pageMats = pages.map((t) => new THREE.MeshStandardMaterial({ map: t, roughness: 0.96, transparent: true, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.72 }));
+    const pageMats = pages.map((t) => new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false })); /* unlit, no tone mapping: page text stays sharp black on white */
     mats.push(cloth, coverMat, spineMat, endMat, edgeMat, paperMat, ...pageMats);
 
     const coverGeo = new RoundedBoxGeometry(w, h, board, 2, 0.006); geos.push(coverGeo);
