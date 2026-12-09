@@ -6888,43 +6888,14 @@ html body footer .bl-flegal p{text-align:left!important}
 /* v284 heroes: plain white and clean */
 html body #home.hx-hero:not(#_){background:#fff!important;background-image:none!important}
 html body #home.hx-hero #x3d-sand-home,html body .hx-hero .sand-cv,html body canvas.blc-smoke{display:none!important}
-html body .bl-page section.sh-hero:not(#_){background:#fff!important;background-image:none!important;color:#141012!important;border-bottom:1px solid #f1e6e8}
-html body .bl-page section.sh-hero:not(#_)::before,html body .bl-page section.sh-hero:not(#_)::after{display:none!important}
-html body .bl-page section.sh-hero:not(#_) :is(h1,h1 span,h1 .mw){color:#141012!important;-webkit-text-fill-color:#141012!important}
-html body .bl-page section.sh-hero:not(#_) h1 em,html body .bl-page section.sh-hero:not(#_) h1 em *{color:#C4121F!important;-webkit-text-fill-color:#C4121F!important}
-html body .bl-page section.sh-hero:not(#_) :is(p,li,.sh-sub,.sh-l>div>span){color:#4d4347!important;-webkit-text-fill-color:#4d4347!important}
-html body .bl-page section.sh-hero:not(#_) .sh-pill{background:#FAF7F5!important;border:1px solid #efe3e5!important;color:#3d3437!important;-webkit-text-fill-color:#3d3437!important}
-html body .bl-page section.sh-hero:not(#_) .sh-pill *{color:#3d3437!important;-webkit-text-fill-color:#3d3437!important}
-html body .bl-page section.sh-hero:not(#_) .sh-l>div>div[style*="rgba(255"] *{color:#3d3437!important;-webkit-text-fill-color:#3d3437!important}
-html body .bl-page section.sh-hero:not(#_) .sh-l>div>div[style*="rgba(255"]{background:#fff!important;border:1px solid #efe3e5!important;box-shadow:0 14px 30px -24px rgba(60,10,18,.35)!important}
-html body .bl-page section.sh-hero:not(#_) a.sh-b2{background:#fff!important;border:1px solid #e6d8db!important;color:#141012!important;-webkit-text-fill-color:#141012!important}
-html body .bl-page section.sh-hero:not(#_) a.sh-b2 *{color:#141012!important;-webkit-text-fill-color:#141012!important}
-html body .bl-page section.sh-hero:not(#_) a.sh-b1,html body .bl-page section.sh-hero:not(#_) a.sh-b1 *{color:#fff!important;-webkit-text-fill-color:#fff!important}
-html body .bl-page section.sh-hero:not(#_) .blc-crumbs a{color:#6b6064!important;-webkit-text-fill-color:#6b6064!important}
-html body .bl-page section.sh-hero:not(#_) .blc-crumbs span:last-child{color:#C4121F!important;-webkit-text-fill-color:#C4121F!important}
-html body .bl-page section.sh-hero:not(#_) img.sh-bg,html body .bl-page section.sh-hero:not(#_) .sh-photo{display:none!important}
 /* v284 home hero: plain white, nothing floating behind the text */
 html body #home.hx-hero:not(#_){background:#fff!important}
 html body #home.hx-hero>[aria-hidden="true"],html body #home .hx-aurora,html body #home [data-3d="herofx"],html body #home canvas,html body #home .hx-dots,html body #home .hx-spark,html body .hx-docs .hd-glow,html body .hx-docs .hd-ring{display:none!important}
 .hx-docs .hd-pic img{-webkit-mask-image:radial-gradient(ellipse 64% 62% at 50% 52%,#000 50%,transparent 100%)!important;mask-image:radial-gradient(ellipse 64% 62% at 50% 52%,#000 50%,transparent 100%)!important}
-/* v284 topic rail (01–11) removed everywhere */
-html body .tc.tc-float,html body .tc.v2-rail,html body nav.v2-rail{display:none!important}
+/* topic rail: desktop only */
 /* calculator headings keep their own size, not the big page heading style */
 html body :is(.sh-calc,.kt-calc,.w-calc,.wt-box) :is(h3,h4):not(#_){font-size:clamp(17px,1.6vw,20px)!important;line-height:1.25!important;text-transform:none!important}
 @media (min-width:1001px){html body .sh-hero .sh-in:not(#_){grid-template-columns:minmax(0,1.15fr) minmax(360px,.85fr)!important}html body .sh-hero .sh-in>.sh-l{order:0!important}html body .sh-hero .sh-in>.sh-r{order:1!important}}
-/* v285 service calculators: clean, no hover motion, brand black and red */
-html body .sh-calc :is(.sh-opt,button,a):not(#_){transition:background-color .15s,border-color .15s!important}
-html body .sh-calc :is(.sh-opt,button,a):hover:not(#_){transform:none!important;box-shadow:none!important;filter:none!important;translate:none!important}
-html body .sh-calc .sh-opt:not(#_){background:#fff!important;border:1px solid #ebdfe1!important;box-shadow:none!important}
-html body .sh-calc .sh-opt:hover:not(#_){border-color:#141012!important;background:#fff!important}
-html body .sh-calc .sh-opt:is(.on,[aria-pressed="true"],.sel):not(#_){border-color:#EB2433!important;background:#fff6f7!important}
-html body .sh-calc .sh-opt :is(i,.sh-oi,.sh-ic):first-child:not(#_){background:#141012!important;color:#fff!important}
-html body .sh-calc .sh-opt b:not(#_),html body .sh-calc .sh-opt strong:not(#_){color:#C4121F!important}
-html body .sh-calc .sh-opt::before,html body .sh-calc .sh-opt::after{display:none!important}
-html body .sh-calc>:first-child:not(#_){background:linear-gradient(135deg,#141012 0%,#2a1215 60%,#6e0f17 100%)!important}
-html body .sh-calc .sh-steps li.on:not(#_){color:#C4121F!important}
-html body .sh-calc .sh-opt b:not(#_),html body .sh-calc .sh-opt strong:not(#_){color:#141012!important}
-html body .sh-calc .sh-opt em:not(#_),html body .sh-calc .sh-opt em *:not(#_){color:#C4121F!important}
 /* v285 single posts: calm and clean */
 html body:has(.blc-post-s) .rv-sec,html body .blc-article .kt-sum,html body .blc-article :has(>.kt-sum):not(table):not(.blc-table):not(.blc-article){display:none!important}
 html body .kt-next,html body .kt-next *{transition:none!important}
@@ -7021,7 +6992,5 @@ html body .ask-strip img.ask-ph:not(#_){flex:none!important;width:64px!important
 .lm-btn:hover{background:#141012;color:#fff}
 .lm-btn small{font-size:12.5px;opacity:.7;font-weight:400}
 html body .ask-strip .blc-col:has(>.ask-ph){display:flex!important;align-items:center;gap:14px}
-/* v287 hero feature tiles readable on every hero colour */
-html body .sh-tiles>.v2-dp:not(#_){background:linear-gradient(150deg,#1d1517,#2a1215)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 18px 34px -22px rgba(20,16,18,.55)!important}
-html body .sh-tiles>.v2-dp *:not(svg):not(svg *):not(#_){color:#fff!important;-webkit-text-fill-color:#fff!important}
-html body .sh-tiles>.v2-dp :is(i,span):first-child:not(#_){opacity:1!important;filter:none!important}
+/* v288 phones: home hero starts just under the header */
+@media (max-width:760px){html body #home.hx-hero:not(#_){padding-top:98px!important}}
