@@ -7139,3 +7139,4 @@ html body .bl-fall-body a.bl-flink:not(#_){font-size:13.5px;color:rgba(255,255,2
 html body a.bl-fall-all:not(#_){display:inline-block;margin-top:12px;font-size:13px;font-weight:800;color:#fff!important;text-decoration:none!important}
 @media (min-width:761px){.bl-fall-dd[open]{grid-column:1/-1;order:-1}.bl-fall-dd[open] .bl-fall-body{column-count:4;column-gap:28px}.bl-fall-dd[open] .bl-fall-gh,.bl-fall-dd[open] .bl-fall-body ul li{break-inside:avoid}.bl-fall-dd[open] .bl-fall-body ul{display:block!important}.bl-fall-dd[open] .bl-fall-body li{padding:3px 0}}
 @media (min-width:761px) and (max-width:1100px){.bl-fall-dd[open] .bl-fall-body{column-count:2}}
+html body .bl-ddm.mm2 .mm-ft .mm-ft-t:not(#_){white-space:normal!important;text-overflow:clip!important;word-break:normal;overflow-wrap:break-word;text-align:center}
