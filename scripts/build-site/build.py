@@ -2596,7 +2596,7 @@ def related(p):
     if p['path'] in SKIP_DIR:
         return ''
     g = group_of(p['path'])
-    its = [q for gg, q in dir_items([g]) if q['id'] != p['id']][:6]
+    its = [q for gg, q in dir_items([g]) if q['id'] != p['id'] and q['path'] != '/referral/'][:6]
     if not its:
         return ''
     name = next(n for k, n, *_ in GROUPS if k == g)

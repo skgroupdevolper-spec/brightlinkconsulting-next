@@ -8085,3 +8085,4 @@ html body .wd-table thead th:not(#a){color:#fff!important;white-space:nowrap}
 html body .wd-life article:not(#a) :is(h3,p,span){color:#fff!important;opacity:1!important;-webkit-text-fill-color:#fff!important}
 html body .wd-life article:not(#a) p{color:rgba(255,255,255,.88)!important;-webkit-text-fill-color:rgba(255,255,255,.88)!important}
 .wd-stats-s{margin-top:0!important;padding:clamp(28px,4vw,44px) 0 0;background:#fff}
+.gpn-go{white-space:nowrap;flex:1 1 240px!important}
