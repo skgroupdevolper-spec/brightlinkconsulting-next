@@ -34,11 +34,13 @@ from custom_pages import PAGES as CUSTOM_PAGES
 from handoff_pages import PAGES as HANDOFF_PAGES
 import referral_page
 import neighbourhoods
+import living_pages
 import hero3d
 import invest_page
 import why_dubai
 import invest_options
-CUSTOM_PAGES = CUSTOM_PAGES + HANDOFF_PAGES + [referral_page.PAGE, neighbourhoods.PAGE]
+import invest_uae
+CUSTOM_PAGES = CUSTOM_PAGES + HANDOFF_PAGES + [referral_page.PAGE, neighbourhoods.PAGE, living_pages.TRANSPORT_PAGE, living_pages.APPS_PAGE]
 from glossary_data import TERMS as GLOSSARY, CATS as GLOSSARY_CATS
 from custom_posts import POSTS as CUSTOM_POSTS
 for _c in CUSTOM_POSTS:
@@ -865,7 +867,7 @@ def balance_cols(html):
             return m.group(0)
         wide = ' blc-h3cards-wide' if max(len(plain(x)) for x in parts) > 300 else ''
         return '<div class="blc-cards blc-h3cards%s">%s</div>' % (wide, ''.join('<div class="blc-card">%s</div>' % x for x in parts))
-    html = re.sub(r'(?:<h3[ >](?:(?!<h2|<h3[ >]|<section|</section|<div|</div).)*){4,}', grid, html, flags=re.S)
+    html = re.sub(r'(?:<h3[ >](?:(?!<h2|<h3[ >]|<section|</section|<div|</div|<article|</article).)*){4,}', grid, html, flags=re.S)
     return html
 
 
@@ -2298,6 +2300,30 @@ def write(path, html):
                       '<a class="blc-btn" href="#nb-explore">Explore neighbourhoods ↓</a><a class="blc-btn blc-btn-2" href="#consult">Plan your relocation</a>', html)
         html = re.sub(r'(<h1 class="blc-h1"[^>]*>)[^<]*(</h1>)', r'\1Find your place in <em>Dubai.</em>\2', html, count=2)
         html = html.replace('</body>', neighbourhoods.SCRIPT.replace('<script>', '<script id="nb-script">', 1) + '</body>', 1)
+    # invest in the UAE: clean sections with the page's own facts
+    if path.strip('/') == 'invest-in-uae' and 'iu-stats' not in html:
+        _a = html.find('<section class="blc-sec" data-n="01"')
+        _b = html.find('<section class="blc-dir blc-rel">')
+        if _a > 0 and _b > _a:
+            html = html[:_a] + invest_uae.body() + html[_b:]
+        html = re.sub(r'<script type="application/ld\+json">\{"@context":"https://schema.org","@type":"FAQPage".*?</script>',
+                      lambda m: '<script type="application/ld+json">' + invest_page.faq_ld() + '</script>', html, count=1, flags=re.S)
+    # living guides: public transport, useful apps, and the virtual work visa additions
+    _lv = {'public-transport-dubai': (living_pages.transport, 'tr-cards', '#tr-modes', 'Explore transport options ↓', None),
+           'useful-uae-apps': (living_pages.apps, 'ap-grid', '#ap-dir', 'Explore useful apps ↓', 'Your UAE life. <em>One tap away.</em>')}
+    if path.strip('/') in _lv and 'lv-done' not in html:
+        _fn, _id, _anc, _btn, _h1 = _lv[path.strip('/')]
+        html = re.sub(r'<a class="blc-btn" href="/portal/apply[^"]*">Apply online</a><a class="blc-btn blc-btn-2" href="https://wa\.me/971566556645" target="_blank" rel="noopener">WhatsApp an advisor</a>',
+                      '<a class="blc-btn" href="%s">%s</a><a class="blc-btn blc-btn-2" href="https://wa.me/971566556645" target="_blank" rel="noopener">Talk to an advisor</a>' % (_anc, _btn), html)
+        if _h1:
+            html = re.sub(r'(<h1 class="blc-h1"[^>]*>).*?(</h1>)', lambda m: m.group(1) + _h1 + m.group(2), html, count=2, flags=re.S)
+        html = html.replace('</body>', _fn()[1].replace('<script>', '<script class="lv-done">', 1) + '</body>', 1)
+    if path.strip('/') == 'services/virtual-work-visa-uae' and 'vw-stats' not in html:
+        _b = html.find('<section class="blc-dir blc-rel">')
+        if _b > 0:
+            _body, _js = living_pages.remote()
+            html = html[:_b] + _body + html[_b:]
+            html = html.replace('</body>', _js + '</body>', 1)
     # travel guide: notice before leaving for an official government portal
     if path.strip('/') == 'dubai-travel-guide' and 'blc-portal.js' not in html:
         html = html.replace('</body>', '<script src="/blc/blc-portal.js?v=%s" defer></script></body>' % ASSETS_V, 1)
@@ -2858,7 +2884,7 @@ def custom_block(b, i):
         return ('<section class="blc-sec df-sec" style="background:%s"><div class="blc-wrap"><div class="df-head"><h2>%s</h2><p>Pick the taxes you are registered for. Tick what you already have, so you can see what is missing.</p></div>'
                 '<div class="df-box"><div class="df-tabs" role="group" aria-label="Taxes">%s</div><div class="df-prog"><b class="df-n">0</b> of <b class="df-all">0</b> ready<i><u></u></i></div><ul class="df-list">%s</ul></div></div></section>') % (bg, esc(h), tabs, lis)
     if kind == 'raw':
-        return neighbourhoods.body() if b[1] == 'nb' else referral_page.blocks()
+        return {'nb': neighbourhoods.body, 'tr': lambda: living_pages.transport()[0], 'ap': lambda: living_pages.apps()[0]}.get(b[1], referral_page.blocks)()
     if kind == 'faq':
         _, qa = b
         inner = ''.join('<details class="blc-acc"><summary>%s</summary><div class="blc-acc-b"><p>%s</p></div></details>' % (esc(q), esc(a)) for q, a in qa)
