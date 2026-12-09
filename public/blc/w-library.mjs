@@ -276,7 +276,7 @@ export function mountShelf(host) {
   }
   let blankTex = null;
   function blankPage() { if (!blankTex) { const [c, g] = canvasOf(64, 96); g.fillStyle = '#f6f1e7'; g.fillRect(0, 0, 64, 96); blankTex = tex(c); } return blankTex; }
-  function paintPages(b) { if (b.painted) return; b.painted = true; const tx = pageTextures(b.s); b.pageMats.forEach((m, i) => { if (!tx[i]) return; m.map = tx[i]; m.emissiveMap = tx[i]; m.needsUpdate = true; }); }
+  function paintPages(b) { if (b.painted) return; b.painted = true; const tx = pageTextures(b.s); b.pageMats.forEach((m, i) => { if (!tx[i]) return; m.map = tx[i]; m.needsUpdate = true; }); }
 
   function bendLeaf(leaf, target, dt) {
     leaf.curve = dt > 0 ? damp(leaf.curve, target, 12, dt) : target;
