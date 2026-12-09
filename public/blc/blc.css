@@ -7179,3 +7179,45 @@ html body .blc-sec p.blc-anim mark{background-size:100% 100%!important}
 footer .ft-g{display:inline-flex;align-items:center;gap:8px;margin:18px auto 6px;padding:9px 16px;border-radius:999px;background:#fff;color:#141012!important;text-decoration:none!important;font-size:14px;box-shadow:0 8px 24px -14px rgba(0,0,0,.4);width:max-content;max-width:100%}
 footer .ft-g b{font-size:15px}footer .ft-g i{color:#FBBC05;font-style:normal;letter-spacing:1px}footer .ft-g span{color:#5b5154}
 footer .ft-g svg{width:18px;height:18px}
+/* stacked (phone / crowded) process road: one card per step, number on the line beside it */
+html body.blc .bl-page .rtl.rtl-stack .rtl-g{display:block!important;position:relative}
+html body.blc .bl-page .rtl.rtl-stack .rtl-card{display:block;margin:0 0 14px 66px!important;position:relative}
+html body.blc .bl-page .rtl.rtl-stack .rtl-card>.rtl-pin{position:absolute!important;left:-66px;top:10px;margin:0!important;width:56px;display:grid;place-items:center}
+html body.blc .bl-page .rtl.rtl-stack .rtl-card>.rtl-pin::after{display:none}
+/* phones: numbered step cards put the number above the title, so the text uses the full card width */
+@media (max-width:600px){
+ html body .blc-steps li{padding:70px 18px 16px!important}
+ html body .blc-steps li:before{left:18px!important;top:16px!important}
+}
+/* phones: the eligibility answer is one clean card, not a box inside a box */
+@media (max-width:860px){html body .gv-body .gv-out{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}html body .gv-body .gv-out .sv-res{margin:0!important}}
+/* document checklist */
+.dk{margin:18px 0 22px;padding:22px;border-radius:22px;background:linear-gradient(170deg,#fff,#fff6f7);border:1px solid #f1dfe2;box-shadow:0 24px 50px -40px rgba(60,20,25,.45);text-align:left}
+.dk-src{display:none!important}
+.dk-top{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.dk-k{display:block;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#C4121F;font-weight:700}
+.dk-t{display:block;font-size:20px;line-height:1.25;color:#141012;margin-top:4px}
+.dk-ring{position:relative;width:58px;height:58px;flex:none}.dk-ring svg{width:58px;height:58px;transform:rotate(-90deg)}
+.dk-ring circle{fill:none;stroke:#f3e3e6;stroke-width:3.4}.dk-ring .dk-p{stroke:#EB2433;stroke-linecap:round;stroke-dasharray:97.4;stroke-dashoffset:97.4;transition:stroke-dashoffset .35s}
+.dk-n{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:13px;color:#141012}
+.dk-sum{margin:12px 0 6px!important;font-size:14px!important;color:#5f5557!important}.dk-sum b{color:#141012}
+.dk-bar{height:6px;border-radius:6px;background:#f3e3e6;overflow:hidden;margin-bottom:14px}.dk-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff5a67,#EB2433);transition:width .35s}
+.dk-l{list-style:none!important;margin:0!important;padding:0!important;display:grid;gap:8px}
+.dk-l li{margin:0!important;padding:0!important}.dk-l li::before,.dk-l li::marker{content:none!important}
+.dk-i{width:100%;display:flex;align-items:flex-start;gap:12px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid #eee3e5;background:#fff;cursor:pointer;font:inherit;color:#2b2427;transition:border-color .2s,background .2s}
+.dk-i:hover{border-color:#f3a2a9}
+.dk-x{flex:none;width:22px;height:22px;border-radius:7px;border:1.5px solid #d9c4c8;display:grid;place-items:center;margin-top:1px;transition:.2s}
+.dk-i.on{background:#fff1f2;border-color:#f3a2a9}.dk-i.on .dk-x{background:linear-gradient(135deg,#ff5a67,#EB2433);border-color:#EB2433}
+.dk-i.on .dk-x::after{content:"✓";color:#fff;font:900 13px/1 sans-serif}
+.dk-i.on .dk-tx{color:#141012}
+.dk-tx{font-size:15px;line-height:1.45}
+.dk-note{margin:14px 0 0!important;font-size:13px!important;color:#7a6f72!important}
+.dk-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.dk-wa{flex:1 1 220px;display:inline-flex;align-items:center;justify-content:center;padding:13px 18px;border-radius:999px;background:#1fa855;color:#fff!important;font-weight:700;text-decoration:none!important}
+.dk-rs{padding:12px 18px;border-radius:999px;border:1px solid #e6d6d9;background:#fff;color:#5f5557;cursor:pointer;font:inherit}
+.dk-done{border-color:#bfe6cb;background:linear-gradient(170deg,#fff,#f1fbf4)}
+html[dir=rtl] .dk,html[dir=rtl] .dk-i{text-align:right}
+@media (max-width:600px){.dk{padding:18px 16px}.dk-t{font-size:18px}}
+html body .dk .dk-wa{background:#1fa855!important;color:#fff!important;border:0!important;opacity:1!important}
+html body .dk .dk-rs{background:#fff!important;color:#5f5557!important}
+html body .dk .dk-wa{text-align:center;justify-content:center}

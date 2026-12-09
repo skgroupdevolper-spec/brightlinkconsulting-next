@@ -209,3 +209,54 @@
   var mt = 0, last = 0;
   new MutationObserver(function () { if (mt) return; mt = setTimeout(function () { mt = 0; if (Date.now() - last < 800) return; last = Date.now(); mark(); }, 300); }).observe(d.body || d.documentElement, { childList: true, subtree: true });
 })();
+/* service pages: the documents list becomes a checklist you can tick, with a live "x of n ready" counter and a one-tap WhatsApp message of what is still missing */
+(function () {
+  var d = document, P = location.pathname.replace(/^\/[a-z]{2}(-[a-z]+)?\//, '/');
+  if (!/\/services\/|visa|golden|business-setup|attestation|licen/.test(P) || /\/(blog|category|insights)\//.test(P)) return;
+  function go() {
+    if (d.querySelector('.dk')) return;
+    var hs = [].filter.call(d.querySelectorAll('.bl-page h2, .bl-page h3'), function (h) { return (h.hasAttribute('data-docs') || /document|requirement|what you need|checklist|paperwork/i.test(h.textContent)) && !h.closest('header,footer,.fvc,.v2-guide .v2-gl,.dk,.kt-faq,.blc-acc,.rv-sec,.mm2'); });
+    for (var i = 0; i < hs.length; i++) {
+      var h = hs[i], n = h.nextElementSibling, k = 0, ul = null;
+      while (n && k < 4) { if (/^(UL|OL)$/.test(n.tagName)) { ul = n; break; } var inner = n.querySelector && n.querySelector(':scope > ul, :scope > ol'); if (inner) { ul = inner; break; } if (/^H[1-4]$/.test(n.tagName)) break; n = n.nextElementSibling; k++; }
+      if (!ul && h.parentElement) { var col = h.parentElement.nextElementSibling; if (col) ul = col.matches('ul,ol') ? col : col.querySelector(':scope > ul, :scope > ol'); }
+      if (!ul || ul.closest('.dk') || !ul.offsetParent) continue;
+      var lis = [].filter.call(ul.children, function (li) { return li.tagName === 'LI' && li.textContent.trim().length > 2 && li.textContent.trim().length < 160; });
+      if (lis.length < 3 || lis.length > 14 || lis.length !== ul.children.length) continue;
+      build(h, ul, lis.map(function (li) { return li.textContent.replace(/\s+/g, ' ').trim(); }));
+      return;
+    }
+  }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function build(h, ul, items) {
+    var KEY = 'dk:' + P, saved = []; try { saved = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
+    var box = d.createElement('div'); box.className = 'dk';
+    box.innerHTML = '<div class="dk-top"><div><span class="dk-k">Document checklist</span><b class="dk-t">Tick what you already have</b></div><div class="dk-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle class="dk-p" cx="18" cy="18" r="15.5"/></svg><span class="dk-n">0/' + items.length + '</span></div></div>' +
+      '<p class="dk-sum"><b class="dk-c">0 of ' + items.length + '</b> ready</p><div class="dk-bar"><i></i></div><ul class="dk-l">' +
+      items.map(function (t, i) { return '<li><button type="button" class="dk-i" data-i="' + i + '" aria-pressed="false"><span class="dk-x"></span><span class="dk-tx">' + esc(t) + '</span></button></li>'; }).join('') +
+      '</ul><p class="dk-note">Certificates issued abroad usually need attestation in the issuing country and by the UAE Ministry of Foreign Affairs.</p>' +
+      '<div class="dk-act"><a class="dk-wa" target="_blank" rel="noopener" href="#">Send my checklist on WhatsApp</a><button type="button" class="dk-rs">Clear</button></div>';
+    var anchor = ul.closest('.rtree') || ul.closest('.blc-cols') || ul;
+    if (anchor === ul) ul.parentNode.insertBefore(box, ul); else anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    ul.classList.add('dk-src');
+    var col = ul.parentElement; if (anchor !== ul && col && col.children.length === 1) col.classList.add('dk-src');
+    var bs = [].slice.call(box.querySelectorAll('.dk-i'));
+    function upd() {
+      var on = bs.filter(function (b) { return b.classList.contains('on'); }).length, n = bs.length;
+      box.querySelector('.dk-c').textContent = on + ' of ' + n; box.querySelector('.dk-n').textContent = on + '/' + n;
+      box.querySelector('.dk-bar i').style.width = (on / n * 100) + '%';
+      box.querySelector('.dk-p').style.strokeDashoffset = (97.4 - 97.4 * on / n).toFixed(1);
+      box.classList.toggle('dk-done', on === n);
+      var miss = bs.filter(function (b) { return !b.classList.contains('on'); }).map(function (b) { return '- ' + b.textContent; });
+      var title = (d.querySelector('h1') || {}).textContent || 'my application';
+      var msg = 'Hi Brightlink, my checklist for ' + title.replace(/\s+/g, ' ').trim() + ': ' + on + ' of ' + n + ' documents ready.' + (miss.length ? '\nStill missing:\n' + miss.join('\n') : '\nEverything is ready.') + '\nCan you check my file?';
+      box.querySelector('.dk-wa').href = 'https://wa.me/971566556645?text=' + encodeURIComponent(msg);
+      try { localStorage.setItem(KEY, JSON.stringify(bs.map(function (b) { return b.classList.contains('on') ? 1 : 0; }))); } catch (e) {}
+    }
+    bs.forEach(function (b, i) { if (saved[i]) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); } b.addEventListener('click', function () { var v = !b.classList.contains('on'); b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); upd(); }); });
+    box.querySelector('.dk-rs').addEventListener('click', function () { bs.forEach(function (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }); upd(); });
+    upd();
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { setTimeout(go, 400); }); else setTimeout(go, 400);
+  addEventListener('load', function () { setTimeout(go, 1200); });
+})();

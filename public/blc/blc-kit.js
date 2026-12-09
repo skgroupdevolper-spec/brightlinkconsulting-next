@@ -178,6 +178,9 @@
       q = 0; var r = w.getBoundingClientRect(); if (!r.height) return;
       w.classList.toggle('rtl-v', innerWidth > 860 && r.width / n < 200);
       var vert = innerWidth <= 860 || w.classList.contains('rtl-v'), vh = innerHeight;
+      /* vertical layout: each pin rides inside its own card, so a tall card can never run under the next one */
+      if (w.__vert !== vert) { w.__vert = vert; w.classList.toggle('rtl-stack', vert);
+        [].forEach.call(pins, function (x, i) { var c = cards[i]; if (vert) c.insertBefore(x, c.firstChild); else c.parentNode.insertBefore(x, c); }); }
       var p = vert ? (vh * .7 - r.top) / Math.max(1, r.height) : (vh * .85 - r.top) / (vh * .55);
       p = Math.max(0, Math.min(1, p)); tgt = p; if (!run) { run = true; requestAnimationFrame(drive); }
       var at = p * (n - 1) + .35;
