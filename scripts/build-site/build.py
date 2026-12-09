@@ -36,6 +36,7 @@ import referral_page
 import hero3d
 import invest_page
 import why_dubai
+import invest_options
 CUSTOM_PAGES = CUSTOM_PAGES + HANDOFF_PAGES + [referral_page.PAGE]
 from glossary_data import TERMS as GLOSSARY, CATS as GLOSSARY_CATS
 from custom_posts import POSTS as CUSTOM_POSTS
@@ -2277,6 +2278,19 @@ def write(path, html):
         if _a > 0 and _b > _a:
             html = html[:_a] + why_dubai.body() + html[_b:]
             html = html.replace('</body>', why_dubai.SCRIPT + '</body>', 1)
+    # investment options: the featured page (client brief) in the site theme
+    if path.strip('/') == 'investment-options-uae' and 'io-stats' not in html:
+        html = html.replace('<p>Your investment can also be your route to residence. Here are the main options and the visas linked to them.</p>',
+                            '<p>Explore opportunities. Understand the requirements. Build your next chapter with a clear investment strategy.</p>')
+        html = re.sub(r'<a class="blc-btn" href="/portal/apply\?service=investment-options-uae">Apply online</a><a class="blc-btn blc-btn-2" href="https://wa\.me/971566556645" target="_blank" rel="noopener">WhatsApp an advisor</a>',
+                      '<a class="blc-btn" href="#bl-explore">Explore investment options ↓</a><a class="blc-btn blc-btn-2" href="#consult">Talk to an advisor</a>', html)
+        _a = html.find('<section class="blc-sec" data-n="01"')
+        _b = html.find('<section class="blc-dir blc-rel">')
+        if _a > 0 and _b > _a:
+            html = html[:_a] + invest_options.body() + html[_b:]
+            html = html.replace('</body>', invest_options.SCRIPT + '</body>', 1)
+    # founder photo is served from this site, not from another domain
+    html = html.replace('https://propertyvisadubai.com/blc/img/ceo-bilal.webp', '/blc/img/ceo-bilal.webp')
     # travel guide: notice before leaving for an official government portal
     if path.strip('/') == 'dubai-travel-guide' and 'blc-portal.js' not in html:
         html = html.replace('</body>', '<script src="/blc/blc-portal.js?v=%s" defer></script></body>' % ASSETS_V, 1)
