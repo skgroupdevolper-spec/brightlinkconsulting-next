@@ -182,7 +182,7 @@ export function CustomersManager() {
         exportType: 'users',
         defaults: { role: 'CUSTOMER', active: true },
         initialFilters: { role: 'CUSTOMER' },
-        filters: [{ key: 'role', label: 'Roles', options: [{ value: 'CUSTOMER', label: 'Customers' }, { value: 'ADMIN', label: 'Admins' }, { value: 'EDITOR', label: 'Editors' }] }],
+        filters: [{ key: 'role', label: 'Roles', options: [{ value: 'CUSTOMER', label: 'Customers' }, { value: 'ADMIN', label: 'Admins' }, { value: 'EDITOR', label: 'Editors' }, { value: 'PARTNER', label: 'Referral partners' }] }],
         transformBeforeEdit: (r) => ({ ...r, password: '' }),
         fields: [
           { name: 'name', label: 'Full name', type: 'text' },

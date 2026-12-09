@@ -62,7 +62,7 @@ export async function POST(req: Request, { params }: Ctx) {
       if (pw.length < 8) return fail('Password must be at least 8 characters');
       data.email = String(data.email).toLowerCase().trim();
       data.passwordHash = await hashPassword(pw);
-      if (!['ADMIN', 'EDITOR', 'CUSTOMER'].includes(data.role)) data.role = 'CUSTOMER';
+      if (!['ADMIN', 'EDITOR', 'CUSTOMER', 'PARTNER'].includes(data.role)) data.role = 'CUSTOMER';
     }
     if (resource === 'subscribers') data.email = String(data.email).toLowerCase().trim();
     if (resource === 'pages' && data.blocks === undefined) data.blocks = '[]';

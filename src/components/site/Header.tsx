@@ -72,7 +72,7 @@ export default function Header({ site, header }: { site: SiteSettings; header: H
   const mega = header.mega?.enabled && header.mega.groups?.length ? header.mega : null;
   const isMega = (href: string) => !!mega && href === mega.attachTo;
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname?.startsWith(href));
-  const accountHref = me ? (me.role === 'CUSTOMER' ? '/account' : '/admin') : L('/login');
+  const accountHref = me ? (me.role === 'CUSTOMER' ? '/account' : me.role === 'PARTNER' ? '/referral/dashboard/' : '/admin') : L('/login');
 
   return (
     <>

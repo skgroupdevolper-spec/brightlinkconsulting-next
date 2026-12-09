@@ -28,7 +28,7 @@ export async function GET() {
   const [leads, apps, team, assign] = await Promise.all([
     prisma.lead.findMany({ orderBy: { createdAt: 'desc' }, take: 500 }),
     prisma.application.findMany({ select: { id: true, refNo: true, email: true, phone: true }, orderBy: { createdAt: 'desc' } }),
-    prisma.user.findMany({ where: { role: { not: 'CUSTOMER' }, active: true }, select: { email: true, name: true }, orderBy: { name: 'asc' } }),
+    prisma.user.findMany({ where: { role: { notIn: ['CUSTOMER', 'PARTNER'] }, active: true }, select: { email: true, name: true }, orderBy: { name: 'asc' } }),
     assignMap(),
   ]);
   const byRef = new Map(apps.map((a) => [a.refNo.toUpperCase(), a]));
@@ -56,7 +56,7 @@ export async function POST(req: Request) {
     const id = String(b.id || '');
     const email = String(b.email || '').trim().toLowerCase();
     if (!id || !(await prisma.lead.findUnique({ where: { id }, select: { id: true } }))) return fail('Enquiry not found', 404);
-    if (email && !(await prisma.user.findFirst({ where: { email, role: { not: 'CUSTOMER' } }, select: { id: true } }))) return fail('Choose a team member');
+    if (email && !(await prisma.user.findFirst({ where: { email, role: { notIn: ['CUSTOMER', 'PARTNER'] } }, select: { id: true } }))) return fail('Choose a team member');
     const m = await assignMap();
     if (email) m[id] = email;
     else delete m[id];

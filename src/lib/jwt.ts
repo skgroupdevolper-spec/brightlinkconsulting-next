@@ -3,7 +3,7 @@ import { SignJWT, jwtVerify } from 'jose';
 
 export type SessionPayload = {
   sub: string;
-  role: 'ADMIN' | 'EDITOR' | 'CUSTOMER';
+  role: 'ADMIN' | 'EDITOR' | 'CUSTOMER' | 'PARTNER';
   name: string;
   email: string;
 };

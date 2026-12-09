@@ -41,6 +41,7 @@ import {
   FileStack,
   Megaphone,
   Tags,
+  Handshake,
 } from 'lucide-react';
 import { Toaster, toast } from './ui';
 import { UiTranslate, UI_LANGS } from '@/components/UiTranslate';
@@ -65,6 +66,7 @@ const NAV = [
       { href: '/admin/applications', label: 'Applications', icon: FolderKanban, badge: 'apps' },
       { href: '/admin/leads', label: 'Enquiries', icon: Inbox, badge: 'newLeads' },
       { href: '/admin/customers', label: 'Customers', icon: Users },
+      { href: '/admin/referrals', label: 'Referral partners', icon: Handshake },
       { href: '/admin/steps', label: 'Application steps', icon: ListChecks, adminOnly: true },
       { href: '/admin/payments', label: 'Online payments', icon: Wallet, adminOnly: true },
       { href: '/admin/whatsapp', label: 'WhatsApp', icon: WhatsAppIcon, adminOnly: true },

@@ -55,7 +55,7 @@ export async function PUT(req: Request, { params }: Ctx) {
         data.passwordHash = await hashPassword(String(body.password));
       }
       if (data.email) data.email = String(data.email).toLowerCase().trim();
-      if (data.role && !['ADMIN', 'EDITOR', 'CUSTOMER'].includes(data.role)) delete data.role;
+      if (data.role && !['ADMIN', 'EDITOR', 'CUSTOMER', 'PARTNER'].includes(data.role)) delete data.role;
       if (g.id === g.s.sub && (data.role && data.role !== 'ADMIN')) return fail('You cannot remove your own admin role');
       if (g.id === g.s.sub && data.active === false) return fail('You cannot disable your own account');
     }

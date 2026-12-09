@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '336'
+ASSETS_V = '337'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -43,7 +43,7 @@ import why_dubai
 import invest_options
 import invest_uae
 import live_work
-CUSTOM_PAGES = CUSTOM_PAGES + HANDOFF_PAGES + [referral_page.PAGE, neighbourhoods.PAGE, living_pages.TRANSPORT_PAGE, living_pages.APPS_PAGE, living_pages.PRACTICAL_PAGE, living_pages.STAY_PAGE, visa_guide.PAGE, driving.PAGE]
+CUSTOM_PAGES = CUSTOM_PAGES + HANDOFF_PAGES + [referral_page.PAGE, referral_page.DASH_PAGE, neighbourhoods.PAGE, living_pages.TRANSPORT_PAGE, living_pages.APPS_PAGE, living_pages.PRACTICAL_PAGE, living_pages.STAY_PAGE, visa_guide.PAGE, driving.PAGE]
 from glossary_data import TERMS as GLOSSARY, CATS as GLOSSARY_CATS
 from custom_posts import POSTS as CUSTOM_POSTS
 for _c in CUSTOM_POSTS:
@@ -2249,9 +2249,11 @@ def write(path, html):
         html = html.replace('<section class="lg-main">', visa_tool.tool_html() + '<section class="lg-main">', 1)
         html = html.replace('</body>', visa_tool.SCRIPT + '</body>', 1)
     # referral programme: hero buttons point to the form and the dashboard; page script
-    if path.strip('/') == 'referral' and 'rf-reg' in html and 'rf-script' not in html:
+    if path.strip('/') in ('referral', 'referral/dashboard') and ('rf-reg' in html or 'rd-sec' in html) and 'rf-script' not in html:
+        _dash = path.strip('/') == 'referral/dashboard'
         html = re.sub(r'<a class="blc-btn" href="/portal/apply[^"]*">Apply online</a><a class="blc-btn blc-btn-2" href="https://wa\.me/971566556645" target="_blank" rel="noopener">WhatsApp an advisor</a>',
-                      '<a class="blc-btn" href="#register">Become a referral partner</a><a class="blc-btn blc-btn-2" href="#dashboard">See the partner dashboard</a>', html)
+                      ('<a class="blc-btn" href="#dashboard">Open my dashboard ↓</a><a class="blc-btn blc-btn-2" href="/referral/">Referral programme</a>' if _dash else
+                       '<a class="blc-btn" href="#register">Become a referral partner ↓</a><a class="blc-btn blc-btn-2" href="#register" data-t="login">Partner login</a>'), html)
         html = html.replace('</body>', referral_page.SCRIPT.replace('<script>', '<script id="rf-script">', 1) + '</body>', 1)
     # content-page heroes: text on the left, the page's own 3D object on the right
     _bm = re.search(r'<body[^>]*class="([^"]*)"', html)
@@ -2898,7 +2900,7 @@ def custom_block(b, i):
         return ('<section class="blc-sec df-sec" style="background:%s"><div class="blc-wrap"><div class="df-head"><h2>%s</h2><p>Pick the taxes you are registered for. Tick what you already have, so you can see what is missing.</p></div>'
                 '<div class="df-box"><div class="df-tabs" role="group" aria-label="Taxes">%s</div><div class="df-prog"><b class="df-n">0</b> of <b class="df-all">0</b> ready<i><u></u></i></div><ul class="df-list">%s</ul></div></div></section>') % (bg, esc(h), tabs, lis)
     if kind == 'raw':
-        return {'nb': neighbourhoods.body, 'tr': lambda: living_pages.transport()[0], 'ap': lambda: living_pages.apps()[0], 'pi': lambda: living_pages.practical()[0], 'st': lambda: living_pages.stay()[0], 'vg': visa_guide.body, 'dl': driving.body}.get(b[1], referral_page.blocks)()
+        return {'nb': neighbourhoods.body, 'tr': lambda: living_pages.transport()[0], 'ap': lambda: living_pages.apps()[0], 'pi': lambda: living_pages.practical()[0], 'st': lambda: living_pages.stay()[0], 'vg': visa_guide.body, 'dl': driving.body, 'rd': referral_page.dashboard}.get(b[1], referral_page.blocks)()
     if kind == 'faq':
         _, qa = b
         inner = ''.join('<details class="blc-acc"><summary>%s</summary><div class="blc-acc-b"><p>%s</p></div></details>' % (esc(q), esc(a)) for q, a in qa)
@@ -2917,6 +2919,8 @@ def build_custom(c):
     body = ''.join(custom_block(b, i) for i, b in enumerate(c['blocks']))
     qa = [b[1] for b in c['blocks'] if b[0] == 'faq']
     meta = {'title': c['seo_title'] + ' | Brightlink', 'description': c['desc']}
+    if c.get('robots'):
+        meta['robots'] = c['robots']
     if qa:
         meta['extraSchema'] = {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in qa[0]]}
     pseudo = next(q for q in pages if q['path'] == path)
@@ -3094,6 +3098,8 @@ def sitemap():
     mod = {p['path']: p.get('modified', '')[:10] for p in pages + posts}
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for p in urls:
+        if p.startswith('/referral/dashboard'):
+            continue
         xml.append('<url><loc>%s%s</loc>%s</url>' % (SITE_URL, p, ('<lastmod>%s</lastmod>' % mod[p]) if mod.get(p) else ''))
     xml.append('</urlset>')
     open(os.path.join(OUT, 'sitemap.xml'), 'w').write('\n'.join(xml))

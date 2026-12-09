@@ -36,7 +36,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       decisionData: decisionOf(app),
       metaData: { ...metaOf(app), defaultRequests: DEFAULT_REQUESTS },
       services: (await prisma.service.findMany({ where: { active: true }, select: { title: true, price: true }, orderBy: [{ category: 'asc' }, { order: 'asc' }] })).map((x) => ({ label: x.title, price: x.price || '' })),
-      team: await prisma.user.findMany({ where: { role: { not: 'CUSTOMER' }, active: true }, select: { email: true, name: true }, orderBy: { name: 'asc' } }),
+      team: await prisma.user.findMany({ where: { role: { notIn: ['CUSTOMER', 'PARTNER'] }, active: true }, select: { email: true, name: true }, orderBy: { name: 'asc' } }),
       links: { file: await fileLink(app), quotePdf: links.quotePdf, receipt: Object.fromEntries(app.payments.filter((p) => p.status === 'paid').map((p) => [p.id, links.receiptPdf(p.id)])), pay: Object.fromEntries(app.payments.map((p) => [p.id, links.pay(p.id)])) },
       log,
     },

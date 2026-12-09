@@ -8263,3 +8263,32 @@ html body .tsw-nodes button.on:not(#a),html body .tsw-nodes button.on:not(#a) *{
 #lw-total{display:block;font-size:clamp(30px,4vw,44px);font-weight:800;letter-spacing:-.03em;margin:6px 0}
 @media(max-width:900px){.lw-layout{grid-template-columns:1fr}.lw-nav{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}.lw-nav span{width:100%}.lw-nav a{border:1px solid #e1e5eb;font-size:13px;padding:6px 10px}}
 @media(max-width:560px){.lw-costs{grid-template-columns:1fr}}
+/* referral: highlighted registration / login right after the hero, and the live partner dashboard */
+.rf-sec.rf-hl{background:linear-gradient(180deg,#fff 0%,#fff5f5 100%);padding-top:clamp(28px,4vw,48px)}
+.rf-hlbox{max-width:1020px;margin:0 auto;padding:clamp(18px,3vw,30px);border-radius:32px;background:#fff;border:2px solid #f3c9cb;box-shadow:0 40px 90px -50px rgba(184,20,27,.55),0 0 0 8px rgba(184,20,27,.04)}
+.rf-hlbox .rf-form{max-width:none;border:0;box-shadow:none;padding:0;background:none}
+.rf-hlbox .rf-head{margin-bottom:18px}
+.rf-tabs{display:flex;gap:6px;padding:6px;border-radius:999px;background:#f6eef0;margin:0 auto 22px;width:max-content;max-width:100%}
+.rf-tab{border:0;background:none;padding:11px 20px;border-radius:999px;font:inherit;font-weight:700;font-size:14.5px;color:#4b4245;cursor:pointer}
+.rf-tab.on{background:#b8141b;color:#fff;box-shadow:0 10px 20px -12px rgba(184,20,27,.9)}
+.rf-tabs[hidden],.rf-pane[hidden],.rf-signed[hidden],.rd[hidden],.rd-auth[hidden],.rd-wait[hidden],.rd-note[hidden],.rd-ok[hidden]{display:none!important}
+.rf-link{border:0;background:none;padding:0;font:inherit;color:#b8141b;font-weight:700;text-decoration:underline;cursor:pointer}
+.rf-signed{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:6px}
+.rf-signed>div{flex:1;min-width:220px}.rf-signed p{margin:4px 0 0;color:#5b5154}
+.rf-loginf{max-width:640px!important;margin:0 auto}
+.rf-btn.is-busy,.rf-btn:disabled{opacity:.6;cursor:wait}
+.rd-sec .rd-auth{max-width:720px}
+.rd-wait{display:flex;align-items:center;justify-content:center;gap:12px;padding:60px 0;color:#5b5154;font-weight:600}
+.rd-spin{width:22px;height:22px;border-radius:50%;border:3px solid #f3c9cb;border-top-color:#b8141b;animation:rdspin .8s linear infinite}
+@keyframes rdspin{to{transform:rotate(360deg)}}
+.rd-note{margin:0 0 16px;padding:12px 16px;border-radius:14px;background:#FFF4E0;color:#6b4700;font-weight:600;font-size:14.5px}
+.rd-act.wait{background:#FFF4E0;color:#8a5a00}
+.rd-empty{text-align:center;color:#6b6266;padding:24px 10px!important}
+.rd-ok{margin:10px 0;padding:10px 14px;border-radius:12px;background:#E6F6EC;color:#1c7c4a;font-weight:600}
+.rd-flow li.done{background:#E6F6EC;color:#1c7c4a}
+.rd-h4{margin-top:22px}
+.rd-out{margin-top:6px;color:#8b1218!important}
+.rd-copyl{margin-top:10px;width:100%}
+.rf-st.off{background:#eee;color:#666}
+.rf-consent input[type=checkbox]{width:20px!important;min-width:20px;height:20px!important;flex:none!important;padding:0!important}
+.rd-side .rd-out,.rd-side .rd-out span{color:#ff9da0!important}
