@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '329'
+ASSETS_V = '330'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1643,6 +1643,7 @@ def footer_fix(html):
         html = html.replace(soc.group(0), '')
         row = '<div class="bl-fsoc"><span class="bl-fsoc-k">Follow us</span><div class="bl-fsoc-i">' + icons + '</div></div>'
         _dl = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>'
+        row += ('<div class="bl-fdocs-h"><span class="bl-fdocs-ic"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg></span>Download guides</div>')
         row += ('<div class="bl-fdocs">'
                 '<a class="bl-fdoc" href="https://brightlink.ae/legal/company-profile.pdf" target="_blank" rel="noopener"><span>Company Profile</span>' + _dl + '</a>'
                 '<a class="bl-fdoc" href="https://brightlink.ae/legal/golden-visa-guide.pdf" target="_blank" rel="noopener"><span>Golden Visa Guide</span>' + _dl + '</a></div>')

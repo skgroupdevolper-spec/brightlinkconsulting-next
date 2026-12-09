@@ -392,7 +392,7 @@
     var h = d.documentElement;
     /* Arabic, Urdu and Persian: keep the full menu on desktop and shrink it a few more steps before folding it into the burger */
     var rtlLang = /^(ar|ur|fa)/.test(d.documentElement.lang || '') || getComputedStyle(nav).direction === 'rtl';
-    var maxK = links.classList.contains("nv2") ? (rtlLang ? 7 : 4) : 2;
+    var maxK = links.classList.contains("nv2") ? 7 : 2; /* every language gets the extra shrink steps before folding */
     for (var k = 0; k <= maxK; k++) {
       h.classList.remove('hfit-1', 'hfit-2', 'hfit-3', 'hfit-4', 'hfit-5', 'hfit-6', 'hfit-7');
       if (k > 4) h.classList.add('hfit-4');

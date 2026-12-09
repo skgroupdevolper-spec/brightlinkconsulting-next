@@ -400,3 +400,9 @@ document.addEventListener('click', function (e) {
     }, 120);
   });
 })();
+/* FAQ lists: opening one question closes the others */
+document.addEventListener('toggle', function (e) {
+  var t = e.target; if (!t.open || !t.matches || !t.matches('.hfq-i,.cfq-i,.blc-acc')) return;
+  var box = t.parentElement; if (!box) return;
+  [].forEach.call(box.children, function (x) { if (x !== t && x.tagName === 'DETAILS' && x.open) x.open = false; });
+}, true);
