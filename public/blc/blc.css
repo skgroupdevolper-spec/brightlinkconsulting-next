@@ -7221,3 +7221,20 @@ html[dir=rtl] .dk,html[dir=rtl] .dk-i{text-align:right}
 html body .dk .dk-wa{background:#1fa855!important;color:#fff!important;border:0!important;opacity:1!important}
 html body .dk .dk-rs{background:#fff!important;color:#5f5557!important}
 html body .dk .dk-wa{text-align:center;justify-content:center}
+/* phones: stat tiles stack the icon above the number and label, words never split letter by letter */
+@media (max-width:600px){
+ html body.blc .bl-page .v2-stats .v2-in>div{display:flex!important;flex-direction:column!important;align-items:flex-start!important;text-align:left!important;gap:8px!important;padding:14px!important;transform:none!important}
+ html body.blc .bl-page .v2-stats .v2-in>div>*{min-width:0!important;width:auto!important}
+ html body .v2-stats .v2-in>div b,html body .v2-stats .v2-in>div span{overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important}
+ html body .v2-stats .v2-in>div span{font-size:11px!important;letter-spacing:.06em!important;line-height:1.35!important}
+ html body .v2-stats .v2-in>div b{font-size:26px!important;line-height:1.1!important}
+ html[dir=rtl] body.blc .bl-page .v2-stats .v2-in>div{align-items:flex-start!important;text-align:right!important}
+}
+@media (max-width:600px){
+ html body.blc .bl-page .v2-stats .v2-in>div *{text-align:left!important;margin-left:0!important}
+ html[dir=rtl] body.blc .bl-page .v2-stats .v2-in>div *{text-align:right!important}
+ html body.blc .bl-page .v2-stats .v2-in>div>i{width:40px!important;height:40px!important;min-height:0!important;max-height:40px!important;border-radius:12px!important;display:grid!important;place-items:center!important}
+ html body.blc .bl-page .v2-stats .v2-in>div>:not(i){display:flex;flex-direction:column;align-items:flex-start}
+}
+@media (max-width:600px){html body.blc .bl-page .v2-stats .v2-in>div>b,html body.blc .bl-page .v2-stats .v2-in>div>span{align-self:flex-start!important}html[dir=rtl] body.blc .bl-page .v2-stats .v2-in>div>b,html[dir=rtl] body.blc .bl-page .v2-stats .v2-in>div>span{align-self:flex-start!important}}
+html body .rv-sec .rv-card,html body .rv-sec .rv-main{height:auto!important;max-height:none!important}

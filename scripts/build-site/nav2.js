@@ -214,7 +214,7 @@
   var d = document, P = location.pathname.replace(/^\/[a-z]{2}(-[a-z]+)?\//, '/');
   if (!/\/services\/|visa|golden|business-setup|attestation|licen/.test(P) || /\/(blog|category|insights)\//.test(P)) return;
   function go() {
-    if (d.querySelector('.dk')) return;
+    if (d.querySelector('.dk, .blc-doccheck')) return;
     var hs = [].filter.call(d.querySelectorAll('.bl-page h2, .bl-page h3'), function (h) { return (h.hasAttribute('data-docs') || /document|requirement|what you need|checklist|paperwork/i.test(h.textContent)) && !h.closest('header,footer,.fvc,.v2-guide .v2-gl,.dk,.kt-faq,.blc-acc,.rv-sec,.mm2'); });
     for (var i = 0; i < hs.length; i++) {
       var h = hs[i], n = h.nextElementSibling, k = 0, ul = null;
@@ -232,7 +232,7 @@
     var KEY = 'dk:' + P, saved = []; try { saved = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {}
     var box = d.createElement('div'); box.className = 'dk';
     box.innerHTML = '<div class="dk-top"><div><span class="dk-k">Document checklist</span><b class="dk-t">Tick what you already have</b></div><div class="dk-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle class="dk-p" cx="18" cy="18" r="15.5"/></svg><span class="dk-n">0/' + items.length + '</span></div></div>' +
-      '<p class="dk-sum"><b class="dk-c">0 of ' + items.length + '</b> ready</p><div class="dk-bar"><i></i></div><ul class="dk-l">' +
+      '<p class="dk-sum"><b class="dk-c">0/' + items.length + '</b> <span>documents ready</span></p><div class="dk-bar"><i></i></div><ul class="dk-l">' +
       items.map(function (t, i) { return '<li><button type="button" class="dk-i" data-i="' + i + '" aria-pressed="false"><span class="dk-x"></span><span class="dk-tx">' + esc(t) + '</span></button></li>'; }).join('') +
       '</ul><p class="dk-note">Certificates issued abroad usually need attestation in the issuing country and by the UAE Ministry of Foreign Affairs.</p>' +
       '<div class="dk-act"><a class="dk-wa" target="_blank" rel="noopener" href="#">Send my checklist on WhatsApp</a><button type="button" class="dk-rs">Clear</button></div>';
@@ -243,7 +243,7 @@
     var bs = [].slice.call(box.querySelectorAll('.dk-i'));
     function upd() {
       var on = bs.filter(function (b) { return b.classList.contains('on'); }).length, n = bs.length;
-      box.querySelector('.dk-c').textContent = on + ' of ' + n; box.querySelector('.dk-n').textContent = on + '/' + n;
+      box.querySelector('.dk-c').textContent = on + '/' + n; box.querySelector('.dk-n').textContent = on + '/' + n;
       box.querySelector('.dk-bar i').style.width = (on / n * 100) + '%';
       box.querySelector('.dk-p').style.strokeDashoffset = (97.4 - 97.4 * on / n).toFixed(1);
       box.classList.toggle('dk-done', on === n);
