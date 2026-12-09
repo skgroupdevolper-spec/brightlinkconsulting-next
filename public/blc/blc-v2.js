@@ -790,10 +790,29 @@
       var r = tl.getBoundingClientRect(), mark = innerHeight * 0.55, items = [].slice.call(tl.querySelectorAll('.tl-item'));
       var p = Math.max(0, Math.min(1, (mark - r.top) / Math.max(1, r.height)));
       tl.querySelector('.tl-fill').style.transform = 'scaleY(' + p + ')';
-      items.forEach(function (it, ix) { var q = it.querySelector('.tl-n').getBoundingClientRect(), c = q.top + q.height / 2, ib = it.getBoundingClientRect(); it.classList.toggle('done', c < mark - 60); it.classList.toggle('on', c >= mark - 60 && c < mark + 80); it.style.setProperty('--tp', Math.max(0, Math.min(1, (mark - ib.top) / Math.max(1, ib.height))) * 100 + '%'); if (c < mark + 80) { var sn = tl.closest('.v2-split'); sn = sn && sn.querySelector('.v2-sln'); if (sn) sn.textContent = (ix < 9 ? '0' : '') + (ix + 1); } });
+      items.forEach(function (it, ix) { var q = it.querySelector('.tl-n').getBoundingClientRect(), c = q.top + q.height / 2, ib = it.getBoundingClientRect(); it.classList.toggle('done', c < mark - 60); it.classList.toggle('on', c >= mark - 60 && c < mark + 80); it.style.setProperty('--tp', Math.max(0, Math.min(1, (mark - ib.top) / Math.max(1, ib.height))) * 100 + '%'); });
     });
   }
-  var tq = 0; addEventListener('scroll', function () { if (!tq) tq = requestAnimationFrame(function () { tq = 0; tlUpd(); }); }, { passive: true });
+  /* the big "01 of N steps" counter beside a process follows whatever step widget sits next to it (list, road, metro, tabs, phases) */
+  var splits = [].slice.call(page.querySelectorAll('.v2-split'));
+  function slmUpd() {
+    splits.forEach(function (sp) {
+      var sn = sp.querySelector('.v2-sln'), R = sp.querySelector('.v2-sr'); if (!sn || !R) return;
+      var sets = [['.rtl-card', 'now'], ['.ph-dot', 'on'], ['.kt-tab', 'on'], ['.tl-item', 'on']], k = -1, n = 0;
+      for (var s = 0; s < sets.length && k < 0; s++) {
+        var it = [].filter.call(R.querySelectorAll(sets[s][0]), function (x) { return x.offsetParent; }); if (!it.length) continue;
+        n = it.length; it.forEach(function (x, i) { if (x.classList.contains(sets[s][1])) k = i; });
+        if (k < 0 && sets[s][0] === '.tl-item') it.forEach(function (x, i) { if (x.classList.contains('done')) k = i; });
+        if (k < 0) { var r = R.getBoundingClientRect(); k = r.bottom < innerHeight * .5 ? n - 1 : 0; }
+      }
+      if (k < 0) return;
+      var txt = (k < 9 ? '0' : '') + (k + 1); if (sn.textContent !== txt) { sn.textContent = txt; sn.classList.remove('v2-tick'); void sn.offsetWidth; sn.classList.add('v2-tick'); }
+      var lab = sn.nextElementSibling; if (lab && n && lab.tagName === 'SPAN' && /\d+/.test(lab.textContent)) lab.textContent = lab.textContent.replace(/\d+/, n);
+    });
+  }
+  var tq = 0; addEventListener('scroll', function () { if (!tq) tq = requestAnimationFrame(function () { tq = 0; tlUpd(); slmUpd(); }); }, { passive: true });
+  [].forEach.call(page.querySelectorAll('.v2-sr'), function (R) { R.addEventListener('click', function () { setTimeout(slmUpd, 60); }); });
+  setTimeout(slmUpd, 400);
   addEventListener('resize', tlUpd); tlUpd();
 
   if (!RM) {

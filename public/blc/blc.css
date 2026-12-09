@@ -7168,3 +7168,14 @@ html[dir=rtl] body .rtree>.rt-box :is(h3,h4,p,small){text-align:center!important
  html body .sh-hero::after{opacity:.25!important}
  html body .sh-hero .blc-crumbs,html body .sh-hero h1,html body .sh-hero p{position:relative;z-index:2}
 }
+.v2-sln.v2-tick{animation:v2Tick .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes v2Tick{from{transform:translateY(10px);opacity:.3}to{transform:none;opacity:1}}
+/* words and boxes are always fully shown: no waiting for text while scrolling (phones and desktop, every language) */
+html body .blc-anim,html body .blc-anim:not(.blc-in),html body .v2-rv,html body .v2-rv.v2-fly,html body .m3,html body .bl-rv,html body .wr,html body .mw,html body .blc-sec li.blc-anim:before{opacity:1!important;filter:none!important;transform:none!important;clip-path:none!important;transition:none!important;animation:none!important}
+html body .blc-sec p.blc-anim mark{background-size:100% 100%!important}
+/* Google rating marks */
+.has-g{display:inline-flex!important;align-items:center;gap:6px;flex-wrap:wrap}
+.has-g>svg.g-ico{flex:none;width:16px;height:16px}
+footer .ft-g{display:inline-flex;align-items:center;gap:8px;margin:18px auto 6px;padding:9px 16px;border-radius:999px;background:#fff;color:#141012!important;text-decoration:none!important;font-size:14px;box-shadow:0 8px 24px -14px rgba(0,0,0,.4);width:max-content;max-width:100%}
+footer .ft-g b{font-size:15px}footer .ft-g i{color:#FBBC05;font-style:normal;letter-spacing:1px}footer .ft-g span{color:#5b5154}
+footer .ft-g svg{width:18px;height:18px}

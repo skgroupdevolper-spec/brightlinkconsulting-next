@@ -163,3 +163,8 @@ html.fvc-modal-open,html.fvc-modal-open body{overflow:hidden}
 @media (max-width:640px){.fvc-modal{padding:0;align-items:flex-end}.fvc-mbox{width:100%;max-height:92vh;border-radius:18px 18px 0 0;overflow:hidden}.fvc-mbox .fvc-badge{display:none}}
 @keyframes fvcFade{from{opacity:0}to{opacity:1}}
 @keyframes fvcUp{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+/* calculators inside the page never trap the scroll wheel or the finger: they grow with their content and the page keeps scrolling */
+.fvc-hero .fvc-body,.fvc-sec .fvc-body{max-height:none!important;overflow:visible!important;overscroll-behavior:auto!important}
+.fvc-modal .fvc-body{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+/* the side panel scrolls as one piece on phones, header included */
+@media (max-width:760px){.w-calc .wc-fvc{overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.w-calc .fvc-dockcalc .fvc-body{flex:none!important;overflow:visible!important}}

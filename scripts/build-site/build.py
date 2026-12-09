@@ -1000,7 +1000,7 @@ def showcase(html, path):
     # floating badges on the first picture that sits beside text
     html = re.sub(r'(<div class="blc-col"><figure class="blc-fig)(">.*?)(</figure>)',
                   lambda m: m.group(1) + ' blc-fig-badges' + m.group(2) +
-                  '<span class="fb fb1"><i>★</i><span><b>Rated 4.9 / 5</b><small>Google reviews</small></span></span>'
+                  '<span class="fb fb1"><i>★</i><span><b>Rated 4.8 / 5</b><small>45 Google reviews</small></span></span>'
                   '<span class="fb fb2"><i>✓</i><span><b>DET licensed</b><small>Licence no. 1053387</small></span></span>' + m.group(3),
                   html, count=1, flags=re.S)
     def kids(start):
@@ -1891,7 +1891,15 @@ def only_needed_scripts(html):
     return html
 
 
+GICON = '<svg class="g-ico" viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2.1 5-4.4 6.6v5.5h7.1c4.2-3.9 6.6-9.6 6.6-16.1z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7A22 22 0 0 0 24 46z"/><path fill="#FBBC05" d="M11.8 28.2a13 13 0 0 1 0-8.4v-5.7H4.5a22 22 0 0 0 0 19.8z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3A22 22 0 0 0 4.5 14.1l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>'
+def google_badges(html):
+    # the hero rating pill shows the real Google mark instead of a red star
+    return re.sub(r'<span style="position: relative; width: 22px; height: 22px; border-radius: 50%; background: #EB2433;[^"]*">(?:(?!</span></span>).)*</span></span>(\s*4\.8 on Google)',
+                  lambda m: '<span style="display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #eee">' + GICON + '</span>' + m.group(1), html, flags=re.S)
+
+
 def new_header(html):
+    html = google_badges(html)
     """the header keeps its design; only its menu changes to the client's menu handoff (desktop links, drop-down and phone menu)"""
     import nav2
     out, i = [], 0

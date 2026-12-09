@@ -146,3 +146,66 @@
   addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(sweep); }, { passive: true });
   addEventListener('load', function () { setTimeout(sweep, 300); });
 })();
+/* phone menu sections and footer dropdowns stay the way the visitor left them, even when the page redraws itself (scroll, clock) */
+(function () {
+  var d = document, st = { mob: undefined, foot: undefined }, busy = false, pending = 0;
+  function key(el, sel) { var x = el && el.querySelector(sel); return x ? x.textContent.replace(/\s+/g, ' ').trim() : ''; }
+  function read() {
+    var m = d.querySelector('.mob-dd.open'); st.mob = m ? key(m, 'a') : null;
+    var f = d.querySelector('.bl-fall-dd[open]'); st.foot = f ? key(f, 'summary') : null;
+  }
+  function apply() {
+    if (pending) return;
+    busy = true;
+    if (st.mob !== undefined) [].forEach.call(d.querySelectorAll('.mob-dd'), function (x) {
+      var want = st.mob !== null && key(x, 'a') === st.mob;
+      if (x.classList.contains('open') !== want) { x.classList.toggle('open', want); var t = x.querySelector('.mob-tg'); if (t) t.setAttribute('aria-expanded', want ? 'true' : 'false'); }
+    });
+    if (st.foot !== undefined) [].forEach.call(d.querySelectorAll('.bl-fall-dd'), function (x) {
+      var want = st.foot !== null && key(x, 'summary') === st.foot;
+      if (x.open !== want) x.open = want;
+    });
+    setTimeout(function () { busy = false; }, 0);
+  }
+  /* only a visitor's tap changes what is open */
+  d.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.mob-tg, .bl-fall-dd > summary, header [aria-label*="menu" i], .bl-burger');
+    if (!t) return;
+    pending++;
+    setTimeout(function () { read(); pending--; }, 120);
+  }, true);
+  var q = 0;
+  new MutationObserver(function () {
+    if (busy || pending || q) return;
+    q = requestAnimationFrame(function () { q = 0; apply(); });
+  }).observe(d.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'open'] });
+})();
+/* every Google rating on the site carries the real Google "G", and the footer shows the live rating with a link to the reviews */
+(function () {
+  var d = document;
+  var G = '<svg class="g-ico" viewBox="0 0 48 48" width="16" height="16" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.7-2.1 5-4.4 6.6v5.5h7.1c4.2-3.9 6.6-9.6 6.6-16.1z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-7.1-5.5c-2 1.3-4.5 2.1-7.4 2.1-5.7 0-10.5-3.8-12.2-9H4.5v5.7A22 22 0 0 0 24 46z"/><path fill="#FBBC05" d="M11.8 28.2a13 13 0 0 1 0-8.4v-5.7H4.5a22 22 0 0 0 0 19.8z"/><path fill="#EA4335" d="M24 10.8c3.2 0 6.1 1.1 8.4 3.3l6.3-6.3A22 22 0 0 0 4.5 14.1l7.3 5.7c1.7-5.2 6.5-9 12.2-9z"/></svg>';
+  function mark() {
+    [].forEach.call(d.querySelectorAll('span,a,p,small,div,li,b'), function (el) {
+      if (el.querySelector('svg.g-ico') || el.closest('svg,script,.rv-sec .rv-badge,.mm-trust,.ft-g,.has-g')) return;
+      var own = [].filter.call(el.childNodes, function (n) { return n.nodeType === 3; }).map(function (n) { return n.textContent; }).join(' ');
+      var tx = el.textContent.replace(/\s+/g, ' ').trim();
+      if (!/Google/i.test(own) || !/\d\.\d/.test(tx) || tx.length > 90) return;
+      var f0 = el.firstElementChild; if (f0 && f0.tagName === 'SPAN' && f0.querySelector('path[d^="m12 2.8"]')) f0.remove();
+      if (el.querySelector('svg') && /google/i.test(el.innerHTML.slice(0, 600)) && el.querySelector('path[fill="#4285F4"]')) return;
+      el.insertAdjacentHTML('afterbegin', G); el.classList.add('has-g');
+    });
+  }
+  function foot() {
+    var R = window.BL_REVIEWS; var f = d.querySelector('footer'); if (!f || f.querySelector('.ft-g')) return;
+    var rating = R ? R.rating : 4.8, count = R ? R.count : 45, url = R ? R.url : 'https://www.google.com/maps/search/Brightlink+Management+Consultancy';
+    var a = d.createElement('a'); a.className = 'ft-g'; a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    a.innerHTML = G + '<b>' + rating.toFixed(1) + '</b><i>★★★★★</i><span>' + count + ' Google reviews</span>';
+    var host = f.querySelector('.nv-pol, .bl-policy, [class*=policy]') || f.lastElementChild; host.parentNode.insertBefore(a, host);
+  }
+  function go() { mark(); foot(); }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', go); else go();
+  addEventListener('load', function () { setTimeout(go, 600); setTimeout(mark, 2500); });
+  /* pages that redraw themselves get the marks back */
+  var mt = 0, last = 0;
+  new MutationObserver(function () { if (mt) return; mt = setTimeout(function () { mt = 0; if (Date.now() - last < 800) return; last = Date.now(); mark(); }, 300); }).observe(d.body || d.documentElement, { childList: true, subtree: true });
+})();
