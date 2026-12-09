@@ -8121,3 +8121,12 @@ html body .tb-in>div:first-child>a.bl-hide-sm[href^="mailto"]:not(#_):hover{back
 #consult h2 em{font-style:normal;color:#EB2433}
 @media (max-width:980px){.io-em-g{grid-template-columns:repeat(2,minmax(0,1fr))}.io-res{grid-template-columns:1fr}.io-panel{grid-template-columns:1fr}}
 @media (max-width:600px){.io-em-g{grid-template-columns:1fr}}
+/* articles list: grid stays in the page column on every screen, no motion on the cards */
+html body.blc .blc-cards-s .blc-post-grid.blc-post-tiles:not(#a):not(#b){width:auto!important;max-width:1240px!important;margin-left:auto!important;margin-right:auto!important;padding-left:0!important;padding-right:0!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:22px!important;box-sizing:border-box}
+@media (max-width:1320px){html body.blc .blc-cards-s .blc-post-grid.blc-post-tiles:not(#a):not(#b){margin-left:clamp(20px,4vw,48px)!important;margin-right:clamp(20px,4vw,48px)!important}}
+@media (max-width:980px){html body.blc .blc-cards-s .blc-post-grid.blc-post-tiles:not(#a):not(#b){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (max-width:620px){html body.blc .blc-cards-s .blc-post-grid.blc-post-tiles:not(#a):not(#b){grid-template-columns:1fr!important;margin-left:16px!important;margin-right:16px!important}}
+html body.blc .blc-post-grid .blc-post-card:not(#a),html body.blc .blc-post-grid .blc-post-card:not(#a) *{animation:none!important;transition:none!important}
+html body.blc .blc-post-grid .blc-post-card:not(#a){opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important;visibility:visible!important}
+html body.blc .blc-post-grid .blc-post-card:not(#a):hover{transform:none!important}
+html body.blc .blc-post-grid .blc-post-card:not(#a) img{transform:none!important}
