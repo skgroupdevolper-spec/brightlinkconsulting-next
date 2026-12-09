@@ -7396,3 +7396,12 @@ html body .cn-dots i.on{background:#fff!important;transform:scale(1.5);box-shado
 @media (prefers-reduced-motion:reduce){.abx-cube,.abx-track,.abx-holo{animation:none}}
 /* phones: the countdown ring's labels stay inside the screen */
 @media (max-width:600px){html body .v2-ring{max-width:250px;margin-left:auto;margin-right:auto}html body .v2-ring .d0{left:-6%!important}html body .v2-ring .d1{right:-6%!important}html body .v2-ring .rg-dots em{font-size:11.5px;padding:6px 10px}}
+/* page progress rail: hidden over the footer, near the top, and on screens too narrow to keep it clear of the text */
+html body .tc.v2-rail{transition:opacity .25s,transform .25s}
+html body .tc.v2-rail.rr-hide{opacity:0!important;pointer-events:none!important;transform:translateX(-24px)!important}
+@media (max-width:1279px){html body .tc.v2-rail.tc-float{display:none!important}}
+/* footer: the logo always fits its own column */
+html body .nv-fgrid .bl-fbrand{min-width:0}
+html body .nv-fgrid .bl-fbrand .blc-logo{max-width:100%!important;box-sizing:border-box}
+html body .nv-fgrid .bl-fbrand .blc-logo img{max-width:100%!important;height:auto!important;width:auto}
+@media (min-width:1101px){html body .bl-fgrid.nv-fgrid{grid-template-columns:minmax(240px,1.35fr) repeat(5,minmax(0,1fr))!important;column-gap:28px!important}}

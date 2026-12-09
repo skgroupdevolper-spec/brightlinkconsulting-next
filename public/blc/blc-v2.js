@@ -688,6 +688,8 @@
         var li = lis[i]; li.style.setProperty('--rp', (pr * 100).toFixed(1)); li.classList.toggle('done', pr >= .999); if (pr > 0 && pr < .999) cur = i;
       });
       lis.forEach(function (li, i) { li.classList.toggle('on', i === cur); });
+      /* the rail steps aside over the footer and at the very top, so it never covers the logo or text */
+      var ft = d.querySelector('footer'); rail.classList.toggle('rr-hide', !!(ft && ft.getBoundingClientRect().top < vh * .92) || scrollY < vh * .4);
     }
     var rq = 0; addEventListener('scroll', function () { if (!rq) rq = requestAnimationFrame(function () { rq = 0; upd(); }); }, { passive: true }); upd();
     rail.addEventListener('click', function (e) { var a = e.target.closest('a'); if (!a) return; e.preventDefault(); e.stopPropagation(); var t = d.getElementById(a.getAttribute('href').slice(1)); if (t) scrollTo({ top: t.getBoundingClientRect().top + scrollY - 90, behavior: 'smooth' }); }, true);
