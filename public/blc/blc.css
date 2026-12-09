@@ -7699,3 +7699,17 @@ html[lang=ur] body .bl-nav>.bl-dd>a{font-size:15.5px!important;letter-spacing:0!
 @media (prefers-reduced-motion:reduce){.lga-stack,.lga-badge,.lga-pin{animation:none}}
 [dir=rtl] .lg-art{right:auto;left:max(4vw,calc((100vw - 1240px) / 2));transform:scaleX(-1)}
 [dir=rtl] .lga-badge svg{transform:scaleX(-1)}
+/* phones: the 3D library has room for the shelf, the controls and the opened book */
+@media (max-width:760px){
+ html body [data-3d="shelf"]{height:clamp(660px,calc(100svh - 70px),800px)!important}
+ html body .lib-head strong{font-size:19px!important;line-height:1.2!important;max-width:230px}
+ html body .lib-head .lib-k{font-size:10px!important}
+ html body .lib-ui{bottom:calc(84px + env(safe-area-inset-bottom))!important;left:14px!important;right:14px!important}
+ html body .lib-title{font-size:28px!important}
+ html body .lib-note{font-size:13.5px!important}
+ html body .lib-actions{display:flex!important;align-items:center;gap:8px;flex-wrap:nowrap}
+ html body .lib-actions .lib-open{white-space:nowrap;padding:10px 16px!important;font-size:12px!important}
+ html body .lib-detail{bottom:calc(84px + env(safe-area-inset-bottom))!important;max-height:40%!important;padding:14px 16px!important;font-size:13.5px}
+ html body .lib-detail h3,html body .lib-detail .lib-dtitle{font-size:22px!important}
+ html body .lib.is-detail .lib-head{opacity:0}
+}
