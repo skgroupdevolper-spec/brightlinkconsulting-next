@@ -7609,3 +7609,13 @@ html body .lg-note::before{content:"";flex:none;width:20px;height:20px;margin-to
 /* chips on top of photos: solid and readable */
 html body .stk-chip{background:#fff!important;border:1.5px solid rgba(235,36,51,.35)!important;color:#141012!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 12px 26px -12px rgba(60,10,20,.55);display:inline-flex;align-items:center;gap:7px;text-shadow:none!important}
 html body .stk-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:#EB2433;flex:none}
+/* about: review drum - arrows and dots */
+.cy-nav{display:flex;align-items:center;justify-content:center;gap:18px;margin:22px auto 0;position:relative;z-index:3}
+.cy-arr{appearance:none;width:46px;height:46px;border-radius:50%;border:1.5px solid #f1c6cc;background:#fff;color:#141012;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 22px -14px rgba(160,20,35,.5);transition:background .2s,color .2s,border-color .2s,transform .2s}
+.cy-arr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.cy-arr:hover{background:#EB2433;border-color:#EB2433;color:#fff;transform:translateY(-2px)}
+.cy-dots{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:60vw}
+.cy-dot{appearance:none;width:9px;height:9px;padding:0;border-radius:999px;border:0;background:#efcfd4;cursor:pointer;transition:width .3s,background .3s}
+.cy-dot:hover{background:#f19aa4}
+.cy-dot.on{width:28px;background:#EB2433}
+[dir=rtl] .cy-arr svg{transform:scaleX(-1)}

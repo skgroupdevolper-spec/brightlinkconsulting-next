@@ -91,19 +91,33 @@
   function mountCyl(host) {
     const N = REVIEWS.length, step = 360 / N; // duplicate for a fuller drum
     host.innerHTML = `<div class="cy" tabindex="0" aria-label="Client reviews"><div class="cy-drum">${Array.from({ length: N }, (_, i) => { const [n, w, q] = REVIEWS[i % REVIEWS.length]; return `<figure class="cy-card"><div class="cy-top"><span class="cy-av">${esc(n[0])}</span><span><b>${esc(n)}</b><small>${esc(w)}</small></span><span class="cy-g">G</span></div><div class="cy-stars">${STAR.repeat(5)}</div><blockquote>“${esc(q)}”</blockquote></figure>`; }).join('')}</div>
-      <div class="cy-fade l"></div><div class="cy-fade r"></div></div>`;
+      <div class="cy-fade l"></div><div class="cy-fade r"></div></div>
+      <div class="cy-nav"><button type="button" class="cy-arr cy-prev" aria-label="Previous review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="cy-dots" role="tablist" aria-label="Choose a review">${Array.from({ length: N }, (_, i) => `<button type="button" class="cy-dot" role="tab" aria-label="Review ${i + 1}"></button>`).join('')}</div>
+      <button type="button" class="cy-arr cy-next" aria-label="Next review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>`;
     const cy = host.querySelector('.cy'), drum = host.querySelector('.cy-drum'), cards = [...host.querySelectorAll('.cy-card')];
+    const dots = [...host.querySelectorAll('.cy-dot')];
     let R = 900, rot = 0, tgt = 0, idle = 0, vel = 0, drag = null, raf = 0, last = performance.now(), visible = false, disposed = false, cw = 340;
     function size() { cw = Math.min(360, cy.clientWidth * 0.78); R = Math.round((cw / 2 + 14) / Math.tan(Math.PI / N)); cy.style.setProperty('--cw', cw + 'px'); cards.forEach((c, i) => { c.style.transform = `rotateY(${i * step}deg) translateZ(${R}px)`; }); }
     cy.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, r: rot, lx: e.clientX, lt: performance.now() }; vel = 0; });
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
     function mv(e) { if (!drag) return; rot = drag.r + (e.clientX - drag.x) * 0.12; const n = performance.now(); vel = (e.clientX - drag.lx) * 0.12 / Math.max(1, n - drag.lt) * 1000; drag.lx = e.clientX; drag.lt = n; }
     function up() { if (!drag) return; drag = null; tgt = Math.round((rot + vel * 0.25) / step) * step; idle = 0; }
+    /* arrows, dots and arrow keys: go to the previous / next review or straight to one */
+    function wake() { idle = 0; if (!raf && visible) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+    function go(d) { tgt = Math.round(tgt / step) * step - d * step; wake(); }
+    function goTo(i) { let t = -i * step; while (t - tgt > 180) t -= 360; while (tgt - t > 180) t += 360; tgt = t; wake(); }
+    host.querySelector('.cy-prev').addEventListener('click', () => go(-1));
+    host.querySelector('.cy-next').addEventListener('click', () => go(1));
+    dots.forEach((b, i) => b.addEventListener('click', () => goTo(i)));
+    cy.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } });
+    let lastOn = -1;
     function loop(now) {
       raf = 0; if (disposed) return; const dt = Math.min(0.05, (now - last) / 1000); last = now;
       if (!drag) { idle += dt; if (!RM() && idle > 4) { idle = 0; tgt -= step; } rot += (tgt - rot) * Math.min(1, dt * 5); }
       drum.style.transform = `translateZ(${-R}px) rotateY(${rot}deg)`;
       cards.forEach((c, i) => { const a = ((i * step + rot) % 360 + 540) % 360 - 180; const k = Math.cos(a * Math.PI / 180); const vis = Math.abs(a) < 50; c.style.visibility = vis ? 'visible' : 'hidden'; c.style.opacity = vis ? clamp((k - 0.64) / 0.3, 0, 1).toFixed(3) : 0; c.classList.toggle('on', Math.abs(a) < step / 2); });
+      const cur = ((Math.round(-tgt / step) % N) + N) % N; if (cur !== lastOn) { lastOn = cur; dots.forEach((b, i) => { b.classList.toggle('on', i === cur); b.setAttribute('aria-selected', i === cur ? 'true' : 'false'); }); }
       if (visible) raf = requestAnimationFrame(loop);
     }
     const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }, { threshold: 0.1 }); io.observe(cy);
