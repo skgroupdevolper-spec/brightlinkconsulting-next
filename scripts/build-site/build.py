@@ -1624,7 +1624,7 @@ FOOT_REF = (
     '<h2>Grow together with our B2B Referral Program</h2>'
     '<p>Refer clients who need business setup, Golden Visa, residency, corporate tax, PRO or corporate services through our structured B2B and corporate referral program, '
     'and benefit from a transparent referral structure and long-term collaboration.</p>'
-    '<a class="bl-fref-btn" href="/referral-program/"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<a class="bl-fref-btn" href="/referral/"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
     '<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/>'
     '<path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/></svg>Become a Referral Partner <span aria-hidden="true">→</span></a>'
     '</div></div>'
@@ -2348,9 +2348,9 @@ def referral_links():
     for f in glob.glob(os.path.join(EN, '**', 'index.html'), recursive=True):
         orig = open(f).read()
         html = fix_dead_links(orig)
-        new = re.sub(r'href="/contact-us/"((?:(?!>).)*>)(\s*Referral programme)', r'href="/referral-program/"\1\2', html)
-        new = re.sub(r'href="https://wa\.me/971566556645"((?:(?!>).)*>)(\s*Become a referral partner)', r'href="/referral-program/"\1\2', new)
-        new = new.replace('href="/referral-program/" target="_blank" rel="noopener"', 'href="/referral-program/"')
+        new = re.sub(r'href="/contact-us/"((?:(?!>).)*>)(\s*Referral programme)', r'href="/referral/"\1\2', html)
+        new = re.sub(r'href="https://wa\.me/971566556645"((?:(?!>).)*>)(\s*Become a referral partner)', r'href="/referral/"\1\2', new)
+        new = new.replace('href="/referral/" target="_blank" rel="noopener"', 'href="/referral/"')
         # enquiry links become Apply now (into the application); the new advisor photo gets a fresh cache key
         new = re.sub(r'href="/contact-us/"((?:(?!>).)*>)\s*(?:Enquire now|Send an enquiry|Send Enquiry|Make an enquiry)\s*(→?)\s*</a>', lambda m: 'href="/portal/apply"' + m.group(1) + 'Apply now ' + (m.group(2) or '') + '</a>', new)
         new = new.replace('/blc/img/f3ca67e06882.jpg"', '/blc/img/f3ca67e06882.jpg?v=red"').replace("/blc/img/f3ca67e06882.jpg'", "/blc/img/f3ca67e06882.jpg?v=red'").replace('/blc/img/f3ca67e06882.jpg)', '/blc/img/f3ca67e06882.jpg?v=red)')
