@@ -3,7 +3,7 @@
 (function () {
   var d = document, b = d.body;
   if (!b || !b.classList.contains('blc-content') || !b.classList.contains('pv')) return;
-  if (d.getElementById('rf-reg')) return; /* referral page has its own flow */
+  if (d.getElementById('rf-reg') || d.getElementById('nb-cards')) return; /* referral page has its own flow */
   var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var path = location.pathname.replace(/^\/[a-z]{2}(?=\/)/, '');
   var slug = path.replace(/\/+$/, '').split('/').pop() || 'general';

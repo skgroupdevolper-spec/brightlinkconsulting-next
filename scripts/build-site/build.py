@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '332'
+ASSETS_V = '333'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -33,11 +33,12 @@ posts = json.load(open(os.path.join(WP, 'posts.json')))
 from custom_pages import PAGES as CUSTOM_PAGES
 from handoff_pages import PAGES as HANDOFF_PAGES
 import referral_page
+import neighbourhoods
 import hero3d
 import invest_page
 import why_dubai
 import invest_options
-CUSTOM_PAGES = CUSTOM_PAGES + HANDOFF_PAGES + [referral_page.PAGE]
+CUSTOM_PAGES = CUSTOM_PAGES + HANDOFF_PAGES + [referral_page.PAGE, neighbourhoods.PAGE]
 from glossary_data import TERMS as GLOSSARY, CATS as GLOSSARY_CATS
 from custom_posts import POSTS as CUSTOM_POSTS
 for _c in CUSTOM_POSTS:
@@ -977,7 +978,7 @@ def tidy_boxes(html, path=''):
     # text-only sections: one centred reading column
     def narrow(m):
         body = m.group(2)
-        if re.search(r'blc-cols|blc-cards|blc-fig|<img|<iframe|<table|blc-edit-g|blc-steps|blc-vsteps|blc-dgrid|blc-flow|class="ill"|blc-office|blc-gs|gs-|sm-|blc-accs', body) or 'rf-sec' in m.group(1):
+        if re.search(r'blc-cols|blc-cards|blc-fig|<img|<iframe|<table|blc-edit-g|blc-steps|blc-vsteps|blc-dgrid|blc-flow|class="ill"|blc-office|blc-gs|gs-|sm-|blc-accs', body) or 'rf-sec' in m.group(1) or 'wd-sec' in m.group(1):
             return m.group(0)
         if len(plain(body)) < 220:
             return m.group(0)
@@ -1276,7 +1277,7 @@ def text_side(html, path):
     n = [0]
     def fix(m):
         sec = m.group(0)
-        if re.search(r'<figure|blc-cards|<table|<iframe|blc-cols|blc-steps|blc-doccheck|blc-accs|blc-ill|blc-office|blc-gband|<form|blc-vsteps|blc-deck|blc-stack|blc-showcase|rf-sec', sec):
+        if re.search(r'<figure|blc-cards|<table|<iframe|blc-cols|blc-steps|blc-doccheck|blc-accs|blc-ill|blc-office|blc-gband|<form|blc-vsteps|blc-deck|blc-stack|blc-showcase|rf-sec|wd-sec', sec):
             return sec
         if len(plain(sec)) < 650 or sec.count('<p') < 2:
             return sec
@@ -2291,6 +2292,12 @@ def write(path, html):
             html = html.replace('</body>', invest_options.SCRIPT + '</body>', 1)
     # founder photo is served from this site, not from another domain
     html = html.replace('https://propertyvisadubai.com/blc/img/ceo-bilal.webp', '/blc/img/ceo-bilal.webp')
+    # dubai neighbourhoods: hero buttons and page script
+    if path.strip('/') == 'dubai-neighbourhoods' and 'nb-cards' in html and 'nb-script' not in html:
+        html = re.sub(r'<a class="blc-btn" href="/portal/apply[^"]*">Apply online</a><a class="blc-btn blc-btn-2" href="https://wa\.me/971566556645" target="_blank" rel="noopener">WhatsApp an advisor</a>',
+                      '<a class="blc-btn" href="#nb-explore">Explore neighbourhoods ↓</a><a class="blc-btn blc-btn-2" href="#consult">Plan your relocation</a>', html)
+        html = re.sub(r'(<h1 class="blc-h1"[^>]*>)[^<]*(</h1>)', r'\1Find your place in <em>Dubai.</em>\2', html, count=2)
+        html = html.replace('</body>', neighbourhoods.SCRIPT.replace('<script>', '<script id="nb-script">', 1) + '</body>', 1)
     # travel guide: notice before leaving for an official government portal
     if path.strip('/') == 'dubai-travel-guide' and 'blc-portal.js' not in html:
         html = html.replace('</body>', '<script src="/blc/blc-portal.js?v=%s" defer></script></body>' % ASSETS_V, 1)
@@ -2851,7 +2858,7 @@ def custom_block(b, i):
         return ('<section class="blc-sec df-sec" style="background:%s"><div class="blc-wrap"><div class="df-head"><h2>%s</h2><p>Pick the taxes you are registered for. Tick what you already have, so you can see what is missing.</p></div>'
                 '<div class="df-box"><div class="df-tabs" role="group" aria-label="Taxes">%s</div><div class="df-prog"><b class="df-n">0</b> of <b class="df-all">0</b> ready<i><u></u></i></div><ul class="df-list">%s</ul></div></div></section>') % (bg, esc(h), tabs, lis)
     if kind == 'raw':
-        return referral_page.blocks()
+        return neighbourhoods.body() if b[1] == 'nb' else referral_page.blocks()
     if kind == 'faq':
         _, qa = b
         inner = ''.join('<details class="blc-acc"><summary>%s</summary><div class="blc-acc-b"><p>%s</p></div></details>' % (esc(q), esc(a)) for q, a in qa)
