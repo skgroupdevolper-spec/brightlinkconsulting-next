@@ -168,3 +168,14 @@ html.fvc-modal-open,html.fvc-modal-open body{overflow:hidden}
 .fvc-modal .fvc-body{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 /* the side panel scrolls as one piece on phones, header included */
 @media (max-width:760px){.w-calc .wc-fvc{overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.w-calc .fvc-dockcalc .fvc-body{flex:none!important;overflow:visible!important}}
+/* result actions: one calm row of equal buttons, none pre-tinted; colour only on hover or tap */
+.fvc .fvc-acts2{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.fvc .fvc-acts2 .fvc-b,.fvc .fvc-acts2 .fvc-b.ed{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 6px;border-radius:12px;border:1px solid #ece1e3;background:#fff;color:#3b3336;font-weight:600;font-size:13.5px;white-space:nowrap;box-shadow:none;transition:border-color .15s,color .15s,background .15s}
+.fvc .fvc-acts2 .fvc-b:focus{outline:none}
+.fvc .fvc-acts2 .fvc-b:focus-visible{outline:2px solid #EB2433;outline-offset:2px}
+@media (hover:hover){.fvc .fvc-acts2 .fvc-b:hover{border-color:#f3a2a9;color:#C4121F;background:#fff}}
+.fvc .fvc-acts2 .fvc-b:active{background:#fff5f6}
+.fvc .fvc-wa{box-shadow:0 10px 22px -14px rgba(31,168,85,.7)!important}
+@media (max-width:520px){.fvc .fvc-acts2{grid-template-columns:repeat(3,minmax(0,1fr))}.fvc .fvc-acts2 .fvc-b{font-size:13px}}
+html[dir=rtl] .fvc .fvc-acts2 .fvc-b{flex-direction:row-reverse}
+@media (max-width:520px){.fvc .fvc-acts2{display:flex!important;flex-wrap:wrap;justify-content:center}.fvc .fvc-acts2 .fvc-b,.fvc .fvc-acts2 .fvc-b.ed{flex:0 0 calc(33.333% - 6px)}}
