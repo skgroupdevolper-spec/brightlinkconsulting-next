@@ -191,6 +191,8 @@
 
   /* ---------- Hero headline: red & charcoal particles stream in and gather into the words, then keep glinting ---------- */
   function heroParticles(hero) {
+    /* the headline is shown at once (no particle assembly): faster first view and no waiting for words */
+    if (true) return () => {};
     const h1 = hero.querySelector('h1'); if (!h1 || h1.__hpx) return () => {};
     h1.__hpx = 1;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};

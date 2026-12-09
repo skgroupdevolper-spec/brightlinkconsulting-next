@@ -566,13 +566,14 @@
     cards.forEach(function (c) { if (!c.querySelector('.blc-deck-ok')) { var s = d.createElement('span'); s.className = 'blc-deck-ok'; s.textContent = '✓ We handle this'; c.appendChild(s); } });
     function lay() {
       var sw = stage.clientWidth || Math.min(innerWidth, 1200), cw = (cards[0] && cards[0].offsetWidth) || 300, room = Math.max(0, (sw - cw * 1.04) / 2), step = Math.max(18, Math.min(150, room / 2)), rot = step < 60 ? 4 : 7, H = 0;
+      var hs = cards.map(function (c) { return c.offsetHeight; }); /* measured once, before any card moves */
       cards.forEach(function (c, i) {
         var o = i - at; if (o > n / 2) o -= n; if (o < -n / 2) o += n;
         var a = Math.abs(o);
         c.style.setProperty('transform', 'translateX(' + (o * step) + 'px) translateY(' + (a * 22) + 'px) rotate(' + (o * rot) + 'deg) scale(' + (1 - a * .07) + ')', 'important'); c.classList.remove('blc-anim');
         c.style.zIndex = 20 - a; c.style.setProperty('opacity', a > 2 ? '0' : '1', 'important'); c.style.pointerEvents = a > 2 ? 'none' : 'auto';
         c.classList.toggle('is-front', o === 0); c.setAttribute('aria-hidden', o === 0 ? 'false' : 'true');
-        H = Math.max(H, c.offsetHeight);
+        H = Math.max(H, hs[i]);
       });
       if (H > 0) stage.style.setProperty('--dh', (H + 70) + 'px');
     }
