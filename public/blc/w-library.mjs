@@ -200,7 +200,7 @@ export function mountShelf(host) {
   function pageTextures(s) {
     const ink = '#0b0607', accent = s.color === '#F2EBE3' || luminance(s.color) > 0.7 ? '#C4121F' : s.color;
     const pages = [];
-    const make = (idx, draw) => { const [c, g] = canvasOf(1536, 2304); g.scale(3, 3); paperBase(g, 512, 768, idx * 31 + s.title.length); g.fillStyle = ink; g.strokeStyle = ink;
+    const PS = isNarrow() ? 2 : 3; /* phones: lighter page images, so the GPU never runs out */ const make = (idx, draw) => { const [c, g] = canvasOf(512 * PS, 768 * PS); g.scale(PS, PS); paperBase(g, 512, 768, idx * 31 + s.title.length); g.fillStyle = ink; g.strokeStyle = ink;
       g.globalAlpha = 1; g.font = `800 13px ${SANS}`; g.textAlign = 'left'; g.fillText(`BRIGHTLINK · VOL. ${s.roman}`, 44, 44); g.textAlign = 'right'; g.fillText(pad(idx + 1), 468, 44); g.textAlign = 'left'; g.fillRect(44, 58, 424, 1); g.fillRect(44, 724, 424, 1); g.globalAlpha = 1;
       draw(g); pages.push(tex(c)); };
     const T = (g, t, x, y, w, size, lh, lines, wt = 700) => { g.font = `${wt} ${size}px ${SANS}`; return wrapText(g, t, x, y, w, lh, lines); };
