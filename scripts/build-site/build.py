@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '325'
+ASSETS_V = '326'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1879,8 +1879,8 @@ def only_needed_scripts(html):
     for name, kinds in need.items():
         if not used & kinds:
             html = re.sub(r'<script[^>]*src="/blc/%s\?v=[^"]*"[^>]*></script>\n?' % re.escape(name), '', html)
-    if 'shelf' in used:
-        # phones get the light library (no 3D download); wider screens load the 3D shelf
+    if False and 'shelf' in used:
+        # (off) phones used to get a light list instead of the 3D book; now every screen gets the same 3D book
         html = re.sub(r'<script type="module" src="/blc/w-library\.mjs\?v=([^"]*)"></script>',
                       lambda m: '<script src="/blc/w-library-m.js?v=%s"></script><script>if(innerWidth>760){var s=document.createElement("script");s.type="module";s.src="/blc/w-library.mjs?v=%s";document.head.appendChild(s)}</script>' % (m.group(1), m.group(1)), html)
     if not used & {'globe', 'heroglobe', 'shelf'}:

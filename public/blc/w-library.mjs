@@ -92,7 +92,7 @@ function wrapText(ctx, text, x, y, maxW, lh, maxLines = 8) {
 
 export function mountShelf(host) {
   // phones: a light, readable list of volumes (no 3D) that opens each one in place
-  if (window.innerWidth <= 760) return mountShelfMobile(host);
+  /* the same 3D book on every screen (phones included) */
   const isNarrow = () => host.clientWidth < 820;
   host.innerHTML = `
   <div class="lib" style="--lib-bg1:${SERVICES[0].bg1};--lib-bg2:${SERVICES[0].bg2}">
