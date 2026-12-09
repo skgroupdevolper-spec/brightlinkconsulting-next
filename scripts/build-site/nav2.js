@@ -19,7 +19,8 @@
     [].forEach.call(panel.querySelectorAll('.mm-fts[data-feat]'), function (f) { f.hidden = f.getAttribute('data-feat') !== k; });
     panel.setAttribute('data-active', k);
   }
-  var holdT;
+  var holdT, swT, swDd = null, lastY = 0;
+  d.addEventListener('mousemove', function (e) { if (!swDd) lastY = e.clientY; }, { passive: true, capture: true });
   /* the menus listed inside the panel switch the featured tiles too */
   if (panel) panel.addEventListener('pointerover', function (e) {
     var b = e.target.closest && e.target.closest('.mm-tab'); if (!b) return;
@@ -27,13 +28,30 @@
     [].forEach.call(panel.querySelectorAll('.mm-fts[data-feat]'), function (f) { f.hidden = f.getAttribute('data-feat') !== k; });
   });
   [].forEach.call(d.querySelectorAll('header .bl-nav.nv2 .nv-dd'), function (dd) {
-    dd.addEventListener('mouseenter', function () {
-      clearTimeout(holdT);
+    function act() {
       [].forEach.call(d.querySelectorAll('header .nv-dd.nv-hold'), function (x) { if (x !== dd) x.classList.remove('nv-hold'); });
       show(dd); dd.classList.add('nv-hold');
+    }
+    /* hover intent: while a menu is open, passing over a neighbouring menu word on the way down to the panel does not switch it;
+       the other menu opens only if the cursor rests on it for a moment */
+    dd.addEventListener('mouseenter', function () {
+      clearTimeout(holdT); clearTimeout(swT);
+      var open = d.querySelector('header .nv-dd.nv-hold');
+      if (!open || open === dd) { act(); return; }
+      dd.__fast = 0; swDd = dd; swT = setTimeout(function () { swDd = null; act(); }, 260);
+    });
+    /* the panel sits under the whole menu row, so any downward movement is heading for it: keep waiting; a pause or sideways/upward movement opens this menu */
+    dd.addEventListener('mousemove', function (e) {
+      if (swDd !== dd) return;
+      var dy = e.clientY - lastY; lastY = e.clientY;
+      if (dy > 0) { clearTimeout(swT); swT = setTimeout(function () { swDd = null; act(); }, 260); }
+      else if (!dd.__fast) { dd.__fast = 1; clearTimeout(swT); swT = setTimeout(function () { swDd = null; act(); }, 90); } /* moving along the row: the user is choosing this menu */
     });
     /* the panel stays open for a moment after the cursor leaves, so it can travel from the menu word to the panel */
-    dd.addEventListener('mouseleave', function () { clearTimeout(holdT); holdT = setTimeout(function () { dd.classList.remove('nv-hold'); }, 450); });
+    dd.addEventListener('mouseleave', function () {
+      if (swDd === dd) { clearTimeout(swT); swDd = null; }
+      clearTimeout(holdT); holdT = setTimeout(function () { dd.classList.remove('nv-hold'); }, 450);
+    });
     dd.addEventListener('focusin', function (e) { if (!panel || !panel.contains(e.target)) show(dd); });
   });
 

@@ -7520,3 +7520,6 @@ html body .rtree>.rt-box{opacity:1!important;transform:none!important;transition
 .cc-lbl-w{fill:#4f8fb7}.cc-area{fill:#8b7d82;font-size:7px}
 .ctx-routes .rt{stroke-width:4}
 .ctx-routes .rt.on{stroke-width:5}
+/* menu: only the open menu keeps the invisible bridge down to its panel (all of them overlapped, so the last menu always won) */
+header .bl-nav.nv2 .nv-dd::after{pointer-events:none}
+header .bl-nav.nv2 .nv-dd.nv-hold::after{pointer-events:auto}
