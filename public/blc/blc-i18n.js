@@ -4,7 +4,7 @@
   var d = document, lang = (d.documentElement.lang || 'en').toLowerCase().split('-')[0];
   var m = location.pathname.match(/^\/([a-z]{2})(?=\/)/); if (m) lang = m[1];
   if (lang === 'en' || !m) return;
-  var ROOTS = '.dk,.ft-g,.fvc,.fvc-sec,.pr-home,.sh-hero,.gtree,.v2,.sv-tool,.bk-sec,.ct-sec,.vt-sec,.pr-sec,.pk-sit,.gv-sec,.ml-sec,.pl-sec,.fz-sec,.kt-band,.kt-faq,.kt-steps,.kt-choose,.kt-total,.kt-ready,.rv-sec,.tc,.tl-list,.rt-bar,.rt-meter,.df-box,.pk-grid,.ck-card,.cw-grid,.kt-next,.ask-strip,.kt-svcfaq,.bl-ck';
+  var ROOTS = '.dk,.ft-g,.fvc,.fvc-sec,.pr-home,.sh-hero,.gtree,.v2,.sv-tool,.bk-sec,.ct-sec,.vt-sec,.pr-sec,.pk-sit,.gv-sec,.ml-sec,.pl-sec,.fz-sec,.kt-band,.kt-faq,.kt-steps,.kt-choose,.kt-total,.kt-ready,.rv-sec,.tc,.tl-list,.rt-bar,.rt-meter,.df-box,.pk-grid,.ck-card,.cw-grid,.kt-next,.ask-strip,.kt-svcfaq,.bl-ck,.hfq,.cfq';
   var KEY = 'blc-i18n-' + lang, cache = {};
   try { cache = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
   var done = typeof WeakSet !== 'undefined' ? new WeakSet() : null, outs = {};
