@@ -234,3 +234,55 @@
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { setTimeout(go, 400); }); else setTimeout(go, 400);
   addEventListener('load', function () { setTimeout(go, 1200); });
 })();
+/* contact page: the rider drives along the road as you scroll and each step lights up; the map draws the route for the way you choose */
+(function () {
+  var d = document;
+  function go() {
+    [].forEach.call(d.querySelectorAll('.ctx-home'), function (sec) {
+      if (sec.__ctx || !sec.offsetParent) return; sec.__ctx = 1;
+      var flow = sec.querySelector('.ctx-flow'), st = [].slice.call(sec.querySelectorAll('.ctx-st')), raf = 0, tm = 0;
+      function upd() {
+        raf = 0; var r = flow.getBoundingClientRect(), H = innerHeight;
+        var p = Math.max(0, Math.min(1, (H * .75 - r.top) / Math.max(1, r.height)));
+        flow.style.setProperty('--p', p.toFixed(3));
+        var k = Math.min(st.length - 1, Math.floor(p * st.length + .2));
+        st.forEach(function (x, i) { x.classList.toggle('on', p > 0 && i <= k); });
+        sec.classList.add('ctx-run'); clearTimeout(tm); tm = setTimeout(function () { sec.classList.remove('ctx-run'); }, 220);
+      }
+      addEventListener('scroll', function () { var r = sec.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
+      upd();
+    });
+    [].forEach.call(d.querySelectorAll('.ctx-here'), function (sec) {
+      if (sec.__ctx) return; sec.__ctx = 1;
+      function pick(r) {
+        [].forEach.call(sec.querySelectorAll('.ctx-way'), function (b) { b.classList.toggle('on', b.dataset.r === r); });
+        [].forEach.call(sec.querySelectorAll('.rt'), function (p) { p.classList.remove('on'); });
+        var rt = sec.querySelector('.rt-' + r); if (rt) { void rt.getBoundingClientRect(); rt.classList.add('on'); }
+        [].forEach.call(sec.querySelectorAll('.ctx-dot'), function (p) { p.classList.toggle('on', p.classList.contains('d-' + r)); });
+      }
+      sec.addEventListener('click', function (e) { var b = e.target.closest('.ctx-way'); if (b) pick(b.dataset.r); });
+      pick('metro');
+    });
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', go); else go();
+  addEventListener('load', function () { setTimeout(go, 500); });
+  var mo = 0; new MutationObserver(function () { if (mo) return; mo = setTimeout(function () { mo = 0; if (d.querySelector('.ctx-home:not(.__x)')) go(); }, 600); }).observe(d.body || d.documentElement, { childList: true, subtree: true });
+})();
+/* glossary: search and filters stay in a sticky column on the left, the terms fill the right; the extra help card is not needed here */
+(function () {
+  var d = document; function go() {
+    var bar = d.querySelector('.gs .gs-bar'); if (!bar || d.querySelector('.gs-layout')) return;
+    var wrap = bar.parentElement, sec = bar.closest('section');
+    [].forEach.call(sec.querySelectorAll('aside.blc-side'), function (a) { a.remove(); });
+    var lay = d.createElement('div'); lay.className = 'gs-layout';
+    var L = d.createElement('div'); L.className = 'gs-left'; var R = d.createElement('div'); R.className = 'gs-right';
+    var pop = wrap.querySelector(':scope > .gs-pop');
+    wrap.insertBefore(lay, wrap.firstChild);
+    var kids = [].slice.call(wrap.children).filter(function (c) { return c !== lay; });
+    kids.forEach(function (c) { if (c === bar || c === pop) L.appendChild(c); else R.appendChild(c); });
+    if (pop) L.insertBefore(bar, pop);
+    lay.appendChild(L); lay.appendChild(R);
+    sec.classList.add('gs-split');
+  }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', go); else go();
+})();

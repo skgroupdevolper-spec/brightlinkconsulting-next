@@ -285,6 +285,7 @@
       '<span class="blc-dock-sep"></span>' +
       '<a class="blc-dock-btn is-wa" data-tip="WhatsApp us" href="https://wa.me/971566556645" target="_blank" rel="noopener" aria-label="WhatsApp us">' + I.wa + '</a>' +
       '<button type="button" class="blc-dock-btn is-chat" data-tip="Ask an advisor" aria-label="Ask an advisor"><span class="blc-ava"><img src="/wp-content/uploads/2026/09/cropped-brightlink-consulting-web-icon-192x192.png" alt="" width="30" height="30"></span><span class="blc-dock-live"></span><span class="blc-ava-hi" aria-hidden="true">Hi! Need help?</span></button>' +
+      '<button type="button" class="blc-dock-btn nv-search-btn is-search" data-tip="Search the site" aria-label="Search the site"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>' +
       '<a class="blc-dock-btn" data-tip="Rate us on Google" href="https://g.page/r/CdQ9UxY-AOkxEAE/review" target="_blank" rel="noopener" aria-label="Rate us on Google">' + I.star + '</a>' +
       '<a class="blc-dock-btn" data-tip="Client portal" href="/portal" aria-label="Client portal">' + I.user + '</a>' +
       '';

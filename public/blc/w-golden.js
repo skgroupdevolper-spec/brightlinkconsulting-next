@@ -62,7 +62,8 @@
       back.style.transform = `translateY(${(1 - p) * 30}px) scale(${1 + p * 0.08})`; front.style.transform = `translateY(${(1 - p) * 10}px) scale(${1 + p * 0.18})`;
       plane.style.transform = `translate(${lerp(-15, 115, (p * 1.6) % 1)}vw, ${lerp(30, 8, (p * 1.6) % 1)}vh) rotate(${70}deg)`; plane.style.opacity = p < 0.78 ? 0.9 : 0;
       chs.forEach((c, i) => { const d = f - i, a = clamp(1 - Math.abs(d) * 1.8, 0, 1); c.style.opacity = a.toFixed(3); c.style.transform = `translateY(${(-d * 40).toFixed(1)}px)`; c.style.pointerEvents = a > 0.6 ? 'auto' : 'none'; });
-      dots.forEach((d, i) => d.classList.toggle('on', Math.round(f) === i));
+      dots.forEach((d, i) => { d.classList.toggle('on', Math.round(f) === i); d.classList.toggle('done', i < Math.round(f)); });
+      if (dots[0]) dots[0].parentNode.style.setProperty('--p', p.toFixed(3));
       const cp = clamp((p - 0.7) / 0.25, 0, 1), e = 1 - Math.pow(1 - cp, 3);
       cwrap.style.opacity = e.toFixed(3);
       card.style.transform = `translateY(${(1 - e) * 120}px) rotateX(${(1 - e) * 50 + my * -12}deg) rotateY(${(1 - e) * -30 + mx * 16 + Math.sin(p * 10) * (1 - e) * 10}deg) rotateZ(${(1 - e) * -8}deg)`;

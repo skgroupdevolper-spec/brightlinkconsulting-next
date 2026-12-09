@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '305'
+ASSETS_V = '306'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1900,6 +1900,20 @@ def google_badges(html):
                   lambda m: '<span style="display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #eee">' + GICON + '</span>' + m.group(1), html, flags=re.S)
 
 
+GV_CAT = {'Property investors': '/golden-visa/property-golden-visa/', 'Entrepreneurs': '/golden-visa-uae-for-entrepreneurs/', 'Public investors': '/golden-visa-for-investor-in-public-investments/',
+          'Skilled professionals': '/uae-golden-visa-for-skilled-professionals/', 'Creative &amp; cultural talent': '/uae-cultural-creative-visa/', 'Outstanding students': '/golden-visa-for-outstanding-students-and-graduates/',
+          'Scientists &amp; researchers': '/golden-visa-uae-for-scientists-and-researchers/', 'Humanitarian pioneers': '/golden-visa-uae-for-humanitarian-pioneers/', 'Frontline heroes': '/golden-visa-uae-for-frontline-heroes/', 'Dependents': '/uae-golden-visa-for-dependents/'}
+def gv_category_links(html):
+    # the Golden Visa category tiles open their own pages
+    def rep(m):
+        url = GV_CAT.get(m.group(3).strip())
+        if not url:
+            return m.group(0)
+        return '<a class="bl-card bl-rv gv-cat" href="%s" style="%s">%s<span class="gv-cat-t">%s</span><span class="gv-cat-go" aria-hidden="true">&rarr;</span></a>' % (url, m.group(1), m.group(2), m.group(3))
+    html = re.sub(r'<div class="bl-card bl-rv" style="(display: flex; gap: 12px; align-items: center; padding: 18px;[^"]*)">(<span style="width: 40px; height: 40px;[^"]*">\d+</span>)([^<]+)</div>', rep, html)
+    return re.sub(r'<div class="bl-card bl-rv" style="(display: flex; gap: 12px; align-items: center; padding: 18px;[^"]*)">(<span style="width: 40px; height: 40px;[^"]*">\{\{ g\.n \}\}</span>)\{\{ g\.t \}\}</div>', lambda m: '<a class="bl-card bl-rv gv-cat" href="{{ g.u }}" style="%s">%s<span class="gv-cat-t">{{ g.t }}</span><span class="gv-cat-go" aria-hidden="true">&rarr;</span></a>' % (m.group(1), m.group(2)), html)
+
+
 def mark_docs(html):
     # document-list headings are marked so the checklist also works once a page is translated
     return re.sub(r'<h([23])((?:(?!data-docs)[^>])*)>((?:(?!</h[23]>).){0,120}?(?:[Dd]ocument|[Rr]equirement|[Ww]hat [Yy]ou [Nn]eed|[Cc]hecklist|[Pp]aperwork)(?:(?!</h[23]>).){0,120}?)</h\1>',
@@ -1909,6 +1923,7 @@ def mark_docs(html):
 def new_header(html):
     html = google_badges(html)
     html = mark_docs(html)
+    html = gv_category_links(html)
     """the header keeps its design; only its menu changes to the client's menu handoff (desktop links, drop-down and phone menu)"""
     import nav2
     out, i = [], 0
@@ -1958,6 +1973,33 @@ def write_nav_js():
     base = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public', 'blc')
     js = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nav2.js')).read()
     open(os.path.join(base, 'blc-nav.js'), 'w').write('window.BL_NAV=' + nav2.data_json() + ';\n' + js)
+
+
+CONTACT_EXTRA = """<section class="ctx-sec ctx-home" aria-label="Complete your visa process from home"><div class="ctx-wrap">
+<p class="ctx-k">From home, start to finish</p><h2 class="ctx-h">Complete Your Visa Process <em>From Home</em></h2>
+<p class="ctx-lead">Most customers complete the entire process from home. We manage the application online, and if an original document is required, our rider collects it from your doorstep and returns it once the process is complete.</p>
+<div class="ctx-flow"><div class="ctx-road" aria-hidden="true"><span class="ctx-lane"></span><span class="ctx-done"></span>
+<span class="ctx-bike"><span class="ctx-box3"><i class="f1"></i><i class="f2"></i><i class="f3"></i></span><svg viewBox="0 0 64 40"><circle class="w" cx="14" cy="30" r="8"/><circle class="w" cx="50" cy="30" r="8"/><path class="fr" d="M14 30 26 14h14l10 16M26 14l-4-6h-6M40 14l4-6"/><circle class="hb" cx="14" cy="30" r="2"/><circle class="hb" cx="50" cy="30" r="2"/></svg></span></div>
+<ol class="ctx-steps">
+<li class="ctx-st"><span class="ctx-ic ic-a"><svg viewBox="0 0 24 24"><path d="M4 13v-1a8 8 0 0 1 16 0v1M4 13a2 2 0 0 0 2 2h1v-5H6a2 2 0 0 0-2 2zm16 0a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2zM17 15v1a3 3 0 0 1-3 3h-2"/></svg></span><small>Step 01</small><b>100% online</b><p>Apply, share documents and get every update over WhatsApp, Zoom or a quick call. The whole visa process is handled digitally — no need to visit the office.</p></li>
+<li class="ctx-st"><span class="ctx-ic ic-b"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M5.5 17 9 10h6l3.5 7M9 10 8 7H6M15 10l1.5-3H19"/></svg></span><small>Step 02</small><b>We collect from you</b><p>Need to hand over originals? Our bike rider comes to your home or office to pick them up, at a time that suits you.</p></li>
+<li class="ctx-st"><span class="ctx-ic ic-c"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></svg></span><small>Step 03</small><b>We deliver back</b><p>Once everything is processed, we return your originals and visas right to your door — you never have to chase paperwork.</p></li>
+</ol></div>
+<p class="ctx-note">Visiting the office is optional — you are always welcome at Crystal Tower, Business Bay.</p>
+</div></section>
+<section class="ctx-sec ctx-here" aria-label="Getting here"><div class="ctx-wrap ctx-grid">
+<div class="ctx-map" aria-hidden="true"><div class="ctx-plane"><span class="ctx-grid-l"></span>
+<svg class="ctx-routes" viewBox="0 0 400 300"><path class="rt rt-metro" d="M30 250 C 110 230, 140 170, 200 160 S 300 120, 300 95"/><path class="rt rt-car" d="M370 260 C 330 220, 340 170, 320 140 S 305 110, 300 95"/><path class="rt rt-taxi" d="M40 60 C 120 70, 200 60, 240 80 S 290 90, 300 95"/></svg>
+<span class="ctx-tower"><i></i><i></i><i></i><b>Crystal Tower</b></span>
+<span class="ctx-dot d-metro">M</span><span class="ctx-dot d-car">P</span><span class="ctx-dot d-taxi">T</span></div></div>
+<div><p class="ctx-k">Visit our office</p><h2 class="ctx-h">Getting <em>here</em></h2>
+<p class="ctx-lead">Office M08-27, M1 Floor, Crystal Tower, Business Bay, Dubai. Tap a way to travel to see the route.</p>
+<div class="ctx-ways">
+<button type="button" class="ctx-way on" data-r="metro"><span class="ctx-ic ic-a"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l-2-4M15 21l2-4"/><circle cx="9" cy="14" r=".8"/><circle cx="15" cy="14" r=".8"/></svg></span><span><b>By Metro</b><small>From Business Bay Metro, take the F14 bus towards Bay Square, get off near Empire Heights or Bay Square, and walk 2–3 minutes to Crystal Tower.</small></span></button>
+<button type="button" class="ctx-way" data-r="car"><span class="ctx-ic ic-b"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/></svg></span><span><b>By Car</b><small>Free, dedicated visitor parking is available at Crystal Tower, so there's no hassle searching for a space.</small></span></button>
+<button type="button" class="ctx-way" data-r="taxi"><span class="ctx-ic ic-c"><svg viewBox="0 0 24 24"><path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3zM9 6V4h6v2"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/></svg></span><span><b>Taxi, Uber &amp; Careem</b><small>We're saved in all of them — just set your destination to Brightlink Management Consultancy and your driver will bring you right to the door.</small></span></button>
+</div><a class="ctx-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Brightlink+Management+Consultancy+Crystal+Tower+Business+Bay+Dubai">Get live directions</a></div>
+</div></section>"""
 
 
 def write(path, html):
@@ -2052,6 +2094,8 @@ def write(path, html):
     html = only_needed_scripts(html)
     for _ in range(6):
         html = re.sub(r'<mark>(\s*)<mark>((?:(?!<mark>).)*?)</mark>(\s*)</mark>', r'<mark>\1\2\3</mark>', html, flags=re.S)
+    if path.strip('/') == 'contact-us' and 'ctx-home' not in html:
+        html = html.replace('<section class="rv-sec rv-static"', CONTACT_EXTRA + '<section class="rv-sec rv-static"')
     html = new_header(html)
     d = os.path.join(EN, path.strip('/'))
     os.makedirs(d, exist_ok=True)
