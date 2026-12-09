@@ -8236,3 +8236,10 @@ html body .tsw-nodes button.on:not(#a),html body .tsw-nodes button.on:not(#a) *{
 .vg-res a{padding:16px;border-radius:16px;background:#fff;border:1.5px solid #f0e3e5;color:#141012!important;font-weight:700;text-decoration:none!important;background-image:none!important}
 .vg-res a:hover{border-color:#EB2433;color:#C4121F!important}
 @media (max-width:900px){.vg-res{grid-template-columns:1fr 1fr}}@media (max-width:520px){.vg-res{grid-template-columns:1fr}}
+/* driving licence */
+.dl-big{display:block;font:800 30px Geist,sans-serif;color:#EB2433;margin:4px 0 8px}
+.dl-ch ol{margin:6px 0 0;padding-left:20px;color:#4b4245;font-size:14.5px;line-height:1.6;display:flex;flex-direction:column;gap:6px}
+.wd-sec .dl-ch li::before{display:none!important}
+.dl-bud{grid-template-columns:1fr}
+#dl-prep h2{margin:8px 0 14px}#dl-prep h2 em{font-style:normal;color:#EB2433}
+.wd-tw tr[hidden]{display:none}

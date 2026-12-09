@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '334'
+ASSETS_V = '335'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -36,12 +36,13 @@ import referral_page
 import neighbourhoods
 import living_pages
 import visa_guide
+import driving
 import hero3d
 import invest_page
 import why_dubai
 import invest_options
 import invest_uae
-CUSTOM_PAGES = CUSTOM_PAGES + HANDOFF_PAGES + [referral_page.PAGE, neighbourhoods.PAGE, living_pages.TRANSPORT_PAGE, living_pages.APPS_PAGE, living_pages.PRACTICAL_PAGE, living_pages.STAY_PAGE, visa_guide.PAGE]
+CUSTOM_PAGES = CUSTOM_PAGES + HANDOFF_PAGES + [referral_page.PAGE, neighbourhoods.PAGE, living_pages.TRANSPORT_PAGE, living_pages.APPS_PAGE, living_pages.PRACTICAL_PAGE, living_pages.STAY_PAGE, visa_guide.PAGE, driving.PAGE]
 from glossary_data import TERMS as GLOSSARY, CATS as GLOSSARY_CATS
 from custom_posts import POSTS as CUSTOM_POSTS
 for _c in CUSTOM_POSTS:
@@ -2314,6 +2315,7 @@ def write(path, html):
            'useful-uae-apps': (living_pages.apps, 'ap-grid', '#ap-dir', 'Explore useful apps ↓', 'Your UAE life. <em>One tap away.</em>'),
            'practical-information-dubai': (living_pages.practical, 'pi-grid', '#pi-explore', 'Explore essentials ↓', 'Arrive prepared. <em>Live confidently.</em>'),
            'uae-visa-guide': (lambda: ('', visa_guide.SCRIPT), 'vg-c', '#vg-check', 'Find your visa pathway ↓', 'Your journey <em>starts here.</em>'),
+           'uae-driving-licence': (lambda: ('', driving.SCRIPT), 'dl-go', '#eligibility', 'Check my pathway ↓', 'UAE Driving Licence: <em>roads &amp; driving</em>'),
            'places-to-stay-dubai': (living_pages.stay, 'st-grid', '#st-explore', 'Explore accommodation ↓', 'Find your perfect <em>Dubai stay.</em>')}
     if path.strip('/') in _lv and 'lv-done' not in html:
         _fn, _id, _anc, _btn, _h1 = _lv[path.strip('/')]
@@ -2888,7 +2890,7 @@ def custom_block(b, i):
         return ('<section class="blc-sec df-sec" style="background:%s"><div class="blc-wrap"><div class="df-head"><h2>%s</h2><p>Pick the taxes you are registered for. Tick what you already have, so you can see what is missing.</p></div>'
                 '<div class="df-box"><div class="df-tabs" role="group" aria-label="Taxes">%s</div><div class="df-prog"><b class="df-n">0</b> of <b class="df-all">0</b> ready<i><u></u></i></div><ul class="df-list">%s</ul></div></div></section>') % (bg, esc(h), tabs, lis)
     if kind == 'raw':
-        return {'nb': neighbourhoods.body, 'tr': lambda: living_pages.transport()[0], 'ap': lambda: living_pages.apps()[0], 'pi': lambda: living_pages.practical()[0], 'st': lambda: living_pages.stay()[0], 'vg': visa_guide.body}.get(b[1], referral_page.blocks)()
+        return {'nb': neighbourhoods.body, 'tr': lambda: living_pages.transport()[0], 'ap': lambda: living_pages.apps()[0], 'pi': lambda: living_pages.practical()[0], 'st': lambda: living_pages.stay()[0], 'vg': visa_guide.body, 'dl': driving.body}.get(b[1], referral_page.blocks)()
     if kind == 'faq':
         _, qa = b
         inner = ''.join('<details class="blc-acc"><summary>%s</summary><div class="blc-acc-b"><p>%s</p></div></details>' % (esc(q), esc(a)) for q, a in qa)

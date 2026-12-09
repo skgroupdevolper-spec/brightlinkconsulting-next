@@ -3,7 +3,7 @@
 (function () {
   var d = document, b = d.body;
   if (!b || !b.classList.contains('blc-content') || !b.classList.contains('pv')) return;
-  if (d.getElementById('rf-reg') || d.getElementById('nb-cards') || d.getElementById('tr-cards') || d.getElementById('ap-grid') || d.getElementById('pi-grid') || d.getElementById('st-grid') || d.getElementById('vg-c')) return; /* referral page has its own flow */
+  if (d.getElementById('rf-reg') || d.getElementById('nb-cards') || d.getElementById('tr-cards') || d.getElementById('ap-grid') || d.getElementById('pi-grid') || d.getElementById('st-grid') || d.getElementById('vg-c') || d.getElementById('dl-go')) return; /* referral page has its own flow */
   var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var path = location.pathname.replace(/^\/[a-z]{2}(?=\/)/, '');
   var slug = path.replace(/\/+$/, '').split('/').pop() || 'general';

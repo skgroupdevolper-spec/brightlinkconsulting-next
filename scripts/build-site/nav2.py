@@ -75,7 +75,7 @@ MENUS = [
                               ('Property Transfer & Registration', '/services/dld-trustee-services/'), ('Gift Transfer', '/gift-hiba-transfer-dubai/'),
                               ('Mortgage Registration & Release', '/services/mortgage-registration-release/'), ('Bank NOC Assistance', '/bank-noc-for-dubai-golden-visa/')]),
         ('Live & Work', [('Live & Work in Dubai Guide', '/live-and-work-in-dubai/'), ('Visa Guide', '/uae-visa-guide/'), ('Personal Bank Account Assistance', '/services/bank-account-opening-in-uae/'),
-                         ('Dubai Neighbourhoods', '/dubai-neighbourhoods/'), ('Roads & Driving', '/uae-driving-license-with-golden-visa-uae/'),
+                         ('Dubai Neighbourhoods', '/dubai-neighbourhoods/'), ('UAE Driving License', '/uae-driving-licence/'),
                          ('Public Transport', '/public-transport-dubai/'), ('Useful UAE Apps', '/useful-uae-apps/'),
                          ('Work Remotely', '/services/virtual-work-visa-uae/'), ('Practical Information', '/practical-information-dubai/'),
                          ('Accommodation', '/places-to-stay-dubai/')]),
