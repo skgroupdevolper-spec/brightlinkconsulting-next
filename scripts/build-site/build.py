@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '337'
+ASSETS_V = '338'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -43,6 +43,7 @@ import why_dubai
 import invest_options
 import invest_uae
 import live_work
+import key_points
 CUSTOM_PAGES = CUSTOM_PAGES + HANDOFF_PAGES + [referral_page.PAGE, referral_page.DASH_PAGE, neighbourhoods.PAGE, living_pages.TRANSPORT_PAGE, living_pages.APPS_PAGE, living_pages.PRACTICAL_PAGE, living_pages.STAY_PAGE, visa_guide.PAGE, driving.PAGE]
 from glossary_data import TERMS as GLOSSARY, CATS as GLOSSARY_CATS
 from custom_posts import POSTS as CUSTOM_POSTS
@@ -2313,6 +2314,12 @@ def write(path, html):
             html = html[:_a] + invest_uae.body() + html[_b:]
         html = re.sub(r'<script type="application/ld\+json">\{"@context":"https://schema.org","@type":"FAQPage".*?</script>',
                       lambda m: '<script type="application/ld+json">' + invest_page.faq_ld() + '</script>', html, count=1, flags=re.S)
+    # service pages: highlighted key points (from the page's own answers) right after the hero
+    if re.match(r'^services/[^/]+$', path.strip('/')) and 'id="key-points"' not in html:
+        _a = html.find('<section class="blc-sec" data-n="01"')
+        _kp = key_points.build(html) if _a > 0 else ''
+        if _kp:
+            html = html[:_a] + _kp + html[_a:]
     # live and work in Dubai: relocation guide
     if path.strip('/') == 'live-and-work-in-dubai' and 'lw-arts' not in html:
         _a = html.find('<section class="blc-sec" data-n="01"')

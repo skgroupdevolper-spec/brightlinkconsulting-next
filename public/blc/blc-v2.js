@@ -374,7 +374,7 @@
   var kids = [].slice.call(page.children), TOOLS = '.sv-need,.sv-exp,.bk-sec,.ct-sec,.vt-sec,.pr-sec,.pk-sit,.gv-sec,.ml-sec,.pl-sec,.fz-sec,.kt-band';
   var tools = [], process = [], quote = [], faq = [], reviews = [], cta = [], tail = [], guide = [];
   kids.forEach(function (c) {
-    if (c === hero || c.matches('.tc-inline-sec')) return;
+    if (c === hero || c.matches('.tc-inline-sec,.kp-sec')) return;
     if (c.matches(TOOLS)) tools.push(c);
     else if (c.matches('.sv-quote')) quote.push(c);
     else if (c.matches('.rv-sec')) reviews.push(c);
@@ -550,7 +550,7 @@
     var nx = first.nextElementSibling; if (nx && nx.tagName === 'P' && nx.textContent.length < 400) nx.classList.add('v2-op');
     [].forEach.call(f.querySelectorAll(':scope > h4, :scope > h5, :scope > p > strong:only-child'), function (h) { if (h.textContent.trim().length < 60 && /:\s*$|^step\s*\d/i.test(h.textContent.trim())) (h.tagName === 'STRONG' ? h.parentNode : h).classList.add('v2-sub'); });
   });
-  var order = [hero].concat(kids.filter(function (c) { return c.matches && c.matches('.tc-inline-sec'); }), TOP, mid, faq, reviews, cta, tail);
+  var order = [hero].concat(kids.filter(function (c) { return c.matches && c.matches('.tc-inline-sec,.kp-sec'); }), TOP, mid, faq, reviews, cta, tail);
   order.forEach(function (n) { page.appendChild(n); });
   b.classList.add('v2-on'); d.documentElement.classList.remove('v2-wait');
   (function () {
