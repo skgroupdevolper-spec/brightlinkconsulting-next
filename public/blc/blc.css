@@ -7405,3 +7405,29 @@ html body .nv-fgrid .bl-fbrand{min-width:0}
 html body .nv-fgrid .bl-fbrand .blc-logo{max-width:100%!important;box-sizing:border-box}
 html body .nv-fgrid .bl-fbrand .blc-logo img{max-width:100%!important;height:auto!important;width:auto}
 @media (min-width:1101px){html body .bl-fgrid.nv-fgrid{grid-template-columns:minmax(240px,1.35fr) repeat(5,minmax(0,1fr))!important;column-gap:28px!important}}
+/* "how it works" strip: a real timeline — the line fills from step 1 to step 3 */
+html body .sc-strip .sc-head{max-width:1180px;margin:0 auto 22px;padding:0 4vw;text-align:center}
+html body .sc-strip .sc-head h2{margin:6px 0 0;font-size:clamp(26px,3.4vw,40px);line-height:1.1}
+html body .sc-strip .sc-head h2 em{font-style:normal;color:#EB2433}
+html body .sc-strip .sc-in{position:relative}
+html body .sc-strip .sc-line{position:absolute;left:8%;right:8%;top:-14px;height:4px;border-radius:4px;background:#f1dfe2;z-index:0}
+html body .sc-strip .sc-line i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;background:linear-gradient(90deg,#ff5a67,#EB2433);transition:width 1.6s cubic-bezier(.3,.8,.3,1)}
+html body .sc-strip.sc-seen .sc-line i{width:100%}
+html body .sc-strip .sc-card{position:relative}
+html body .sc-strip .sc-card::before{content:"";position:absolute;left:50%;top:-20px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;border:4px solid #f1dfe2;z-index:1;transition:border-color .3s;transition-delay:var(--d,0ms)}
+html body .sc-strip.sc-seen .sc-card::before{border-color:#EB2433}
+@media (max-width:760px){
+ html body .sc-strip .sc-line{left:22px;right:auto;top:0;bottom:0;width:4px;height:auto}
+ html body .sc-strip .sc-line i{width:100%!important;height:0;transition:height 1.6s cubic-bezier(.3,.8,.3,1)}
+ html body .sc-strip.sc-seen .sc-line i{height:100%}
+ html body .sc-strip .sc-in{padding-left:44px!important}
+ html body .sc-strip .sc-card::before{left:-30px;top:18px;margin-left:0}
+}
+/* the page progress rail starts below the floating header */
+html body .tc.v2-rail.tc-float{top:118px!important;max-height:calc(100vh - 150px)!important;transform:translateX(-14px)!important}
+html body .tc.v2-rail.tc-float.show{transform:none!important}
+html body .tc.v2-rail.tc-float.show.rr-hide{transform:translateX(-24px)!important}
+/* wide blocks stay inside their section (a centring shift could push a column off the screen) */
+html body.pv-2 .blc-sec:not(.blc-ctasec)>.blc-wrap:has(>h2)>:is(.blc-cards,.blc-dgrid,.blc-steps-grid,.blc-cols){width:auto!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;transform:none!important}
+/* decorative folio labels end with "…" instead of being cut */
+.bl-page [class*=folio] span,.bl-page .fo-lbl{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}

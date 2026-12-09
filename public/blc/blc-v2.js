@@ -1139,9 +1139,11 @@ if (document.readyState === 'complete') setTimeout(wsRun, 1200); else addEventLi
   };
   var third = /golden-visa|visa|residen|family|spouse/.test(p) ? 'stamp' : /business|company|licen|setup|formation|free-zone|mainland/.test(p) ? 'shop' : '';
   if (!third) return; /* only on visa and business service pages */
+  /* only where the page has no process of its own: one clear "how it works" timeline, never two */
+  if (page.querySelector('.tl-list,.kt-steps,.rtl,.blc-steps,.blc-vsteps,.v2-split,.tl-ph,.ph-rail,.v2-jr')) return;
   var order = ['call', 'ride', third]; /* step by step: talk to us, we move the file, you receive it */
   var sec = document.createElement('section'); sec.className = 'sc-strip sc-k' + (h % 3);
-  sec.innerHTML = '<div class="sc-in">' + order.map(function (k, i) { var x = S[k]; return '<article class="sc-card sc-' + k + '" style="--d:' + (i * 260) + 'ms"><span class="sc-stepn">Step ' + (i + 1) + '</span><div class="sc-pic" aria-hidden="true">' + x.svg + '</div><h3>' + x.t + '</h3><p>' + x.d + '</p></article>'; }).join('') + '</div>';
+  sec.innerHTML = '<div class="sc-head"><p class="v2-k">How it works</p><h2>Three steps, <em>start to finish</em></h2></div><div class="sc-in"><span class="sc-line" aria-hidden="true"><i></i></span>' + order.map(function (k, i) { var x = S[k]; return '<article class="sc-card sc-' + k + '" style="--d:' + (i * 260) + 'ms"><span class="sc-stepn">Step ' + (i + 1) + '</span><div class="sc-pic" aria-hidden="true">' + x.svg + '</div><h3>' + x.t + '</h3><p>' + x.d + '</p></article>'; }).join('') + '</div>';
   stats.parentNode.insertBefore(sec, stats.nextSibling);
   if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('sc-play', e.isIntersecting); if (e.isIntersecting) e.target.classList.add('sc-seen'); }); }, { threshold: .25 }); io.observe(sec); } else sec.classList.add('sc-play', 'sc-seen');
 })();
