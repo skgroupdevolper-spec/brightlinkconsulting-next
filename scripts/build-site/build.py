@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '331'
+ASSETS_V = '332'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -32,7 +32,11 @@ pages = json.load(open(os.path.join(WP, 'pages.json')))
 posts = json.load(open(os.path.join(WP, 'posts.json')))
 from custom_pages import PAGES as CUSTOM_PAGES
 from handoff_pages import PAGES as HANDOFF_PAGES
-CUSTOM_PAGES = CUSTOM_PAGES + HANDOFF_PAGES
+import referral_page
+import hero3d
+import invest_page
+import why_dubai
+CUSTOM_PAGES = CUSTOM_PAGES + HANDOFF_PAGES + [referral_page.PAGE]
 from glossary_data import TERMS as GLOSSARY, CATS as GLOSSARY_CATS
 from custom_posts import POSTS as CUSTOM_POSTS
 for _c in CUSTOM_POSTS:
@@ -972,7 +976,7 @@ def tidy_boxes(html, path=''):
     # text-only sections: one centred reading column
     def narrow(m):
         body = m.group(2)
-        if re.search(r'blc-cols|blc-cards|blc-fig|<img|<iframe|<table|blc-edit-g|blc-steps|blc-vsteps|blc-dgrid|blc-flow|class="ill"|blc-office|blc-gs|gs-|sm-|blc-accs', body):
+        if re.search(r'blc-cols|blc-cards|blc-fig|<img|<iframe|<table|blc-edit-g|blc-steps|blc-vsteps|blc-dgrid|blc-flow|class="ill"|blc-office|blc-gs|gs-|sm-|blc-accs', body) or 'rf-sec' in m.group(1):
             return m.group(0)
         if len(plain(body)) < 220:
             return m.group(0)
@@ -1271,7 +1275,7 @@ def text_side(html, path):
     n = [0]
     def fix(m):
         sec = m.group(0)
-        if re.search(r'<figure|blc-cards|<table|<iframe|blc-cols|blc-steps|blc-doccheck|blc-accs|blc-ill|blc-office|blc-gband|<form|blc-vsteps|blc-deck|blc-stack|blc-showcase', sec):
+        if re.search(r'<figure|blc-cards|<table|<iframe|blc-cols|blc-steps|blc-doccheck|blc-accs|blc-ill|blc-office|blc-gband|<form|blc-vsteps|blc-deck|blc-stack|blc-showcase|rf-sec', sec):
             return sec
         if len(plain(sec)) < 650 or sec.count('<p') < 2:
             return sec
@@ -2193,6 +2197,89 @@ def write(path, html):
                 '<div class="lga-sheet s1"><b class="lga-head"></b><i class="lga-l w1"></i><i class="lga-l w2"></i><i class="lga-l w3"></i><i class="lga-l w1"></i><i class="lga-l w4"></i><i class="lga-l w2"></i>'
                 '<span class="lga-seal">%s</span><i class="lga-sign"></i></div></div><div class="lga-badge">%s</div><i class="lga-pin"></i></div>') % (_ic(22), _ic(46))
         html = html.replace('<section class="lg-hero"><div class="lg-in">', '<section class="lg-hero">' + _art + '<div class="lg-in">')
+    # our ventures: a proper heading and four venture cards instead of the red link line
+    if path.strip('/') == 'our-ventures':
+        _ven = [('#br', 'Brightlink Premium Properties', 'Real estate · Dubai', 'M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6'),
+                ('#pm', 'Brightlink Management Consultancy', 'Business & residency services · Dubai', 'M4 7h16v13H4zM9 7V4h6v3M4 12h16'),
+                ('#va', 'Brightlink Education & Immigration Consultants', 'Study & immigration · Pakistan', 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5'),
+                ('#lb', 'Brightlink Travel & Tours', 'Travel · Pakistan', 'M10.5 21 13 14l7-2.5c1-.4 1-1.6 0-2L5 4c-1-.4-2 .6-1.6 1.6l5.5 15c.4 1 1.6 1 2 0Z')]
+        _cards = ''.join('<a class="ven-card" href="%s"><span class="ven-ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="%s"/></svg></span><b>%s</b><small>%s</small><i aria-hidden="true">→</i></a>' % (h, ic, H.escape(t), H.escape(sub)) for h, t, sub, ic in _ven)
+        html = re.sub(r'<div class="blc-wrap"><p><strong><a href="#br">Brightlink Premium Properties</a></strong>.*?</p></div>',
+                      lambda m: '<div class="blc-wrap"><span class="blc-kicker">The Brightlink group</span><h2>Our Ventures</h2><div class="ven-grid">' + _cards + '</div></div>', html, count=2, flags=re.S)
+    # Google reviews always sit at the end of the page, just before the closing call-to-action and the footer
+    if 'dc-template' not in html:
+        _ri = html.find('<section class="rv-sec rv-static"')
+        _ci = html.rfind('<section class="blc-cta-s"')
+        if _ri >= 0 and _ci > _ri:
+            _d, _k = 0, _ri
+            for _m in re.finditer(r'<(/?)section\b', html[_ri:]):
+                _d += -1 if _m.group(1) else 1
+                if _d == 0: _k = _ri + _m.end() + html[_ri + _m.end():].find('>') + 1; break
+            _rv = html[_ri:_k]
+            if html[_k:_ci].strip():
+                html = html[:_ri] + html[_k:]
+                _ci = html.rfind('<section class="blc-cta-s"')
+                html = html[:_ci] + _rv + html[_ci:]
+    # success stories: every Google review in a grid
+    if path.strip('/') == 'success-stories' and 'ss-grid' not in html:
+        _it, _rt, _ct, _url = _reviews_data()
+        _e = lambda t: H.escape(t, quote=True)
+        _ini = lambda n: (''.join(w[0] for w in re.sub(r'[^\w ]', '', n).split()[:2]) or '*').upper()
+        _cat = lambda x: 'golden' if re.search(r'golden', x['s'] + x['t'], re.I) else 'family' if re.search(r'famil|wife|child|spouse|parent', x['s'] + x['t'], re.I) else 'business'
+        _hues = ['#EB2433', '#141012', '#B30F1C', '#6B2A33', '#D9475A']
+        _cards = ''.join(('<article class="ss-card" data-c="%s"><header><span class="ss-av" style="--h:%s">%s</span><span class="ss-who"><b>%s</b><small>%s</small></span><span class="ss-g" aria-hidden="true">%s</span></header>'
+                          '<div class="ss-st" aria-label="5 out of 5 stars">%s</div><p>%s</p><footer><span class="ss-tag">%s</span><span class="ss-ok">✓ Verified Google review</span></footer></article>') % (
+            _cat(x), _hues[i % len(_hues)], _e(_ini(x['n'])), _e(x['n']), _e(x['w']), G_SVG, STAR_SVG * 5, _e(x['t']), _e(x['s'])) for i, x in enumerate(_it))
+        _f = ''.join('<button type="button" class="ss-f%s" data-f="%s">%s</button>' % (' on' if k == 'all' else '', k, t) for k, t in [('all', 'All reviews'), ('golden', 'Golden Visa'), ('family', 'Family visas'), ('business', 'Business & PRO')])
+        _sec = ('<section class="blc-sec ss-sec" id="ss-reviews" data-mounted="1" style="background:#FAF7F5"><div class="blc-wrap"><div class="ss-head"><div><span class="blc-kicker">Google reviews</span><h2>Every review, in our clients&#39; words</h2>'
+                '<p>%s reviews on Google with an average of %s out of 5. Here are the ones our clients wrote in full.</p></div><a class="ss-all" href="%s" target="_blank" rel="noopener">%s Read them on Google</a></div>'
+                '<div class="ss-fl" role="group" aria-label="Filter reviews">%s</div><div class="ss-grid">%s</div></div></section>') % (_ct, _rt, _e(_url), G_SVG, _f, _cards)
+        html = re.sub(r'(<section class="blc-sec" data-n="02")', lambda m: _sec + m.group(1), html, count=1)
+        html = html.replace('</body>', '<script>document.addEventListener("click",function(e){var b=e.target.closest(".ss-f");if(!b)return;document.querySelectorAll(".ss-f").forEach(function(x){x.classList.toggle("on",x===b)});document.querySelectorAll(".ss-card").forEach(function(c){c.hidden=!(b.dataset.f==="all"||c.dataset.c===b.dataset.f)})});</script></body>', 1)
+    # visa validity: the days-left checker, WhatsApp check, rules, portals, status words and FAQ
+    if path.strip('/') == 'check-visa-validity' and 'vv-tool' not in html:
+        import visa_tool
+        html = html.replace('<section class="lg-main">', visa_tool.tool_html() + '<section class="lg-main">', 1)
+        html = html.replace('</body>', visa_tool.SCRIPT + '</body>', 1)
+    # referral programme: hero buttons point to the form and the dashboard; page script
+    if path.strip('/') == 'referral' and 'rf-reg' in html and 'rf-script' not in html:
+        html = re.sub(r'<a class="blc-btn" href="/portal/apply[^"]*">Apply online</a><a class="blc-btn blc-btn-2" href="https://wa\.me/971566556645" target="_blank" rel="noopener">WhatsApp an advisor</a>',
+                      '<a class="blc-btn" href="#register">Become a referral partner</a><a class="blc-btn blc-btn-2" href="#dashboard">See the partner dashboard</a>', html)
+        html = html.replace('</body>', referral_page.SCRIPT.replace('<script>', '<script id="rf-script">', 1) + '</body>', 1)
+    # content-page heroes: text on the left, the page's own 3D object on the right
+    _bm = re.search(r'<body[^>]*class="([^"]*)"', html)
+    if (_bm and not re.search(r'class="[^"]*(?<![\w-])blc-article(?=[\s"])', html) and path.strip('/') not in ('', 'about-us', 'contact-us', 'services', 'articles', 'golden-visa', 'services/visa-services')
+            and 'class="hx blc-hero' in html and 'class="h3d' not in html):
+        _obj = hero3d.hero3d(path)
+        html, _n3 = re.subn(r'<section class="hx blc-hero([^"]*)"((?:(?!>).)*)>', lambda m: '<section class="hx blc-hero%s h3-on"%s>' % (m.group(1), m.group(2)) + _obj, html, count=2)
+        if _n3:
+            html = html.replace('</body>', '<script src="/blc/blc-hero3d.js?v=%s" defer></script></body>' % ASSETS_V, 1)
+    # how to invest: journey cards instead of the plain list, investor FAQs instead of the copied mainland FAQ
+    if path.strip('/') == 'how-to-invest-in-uae' and 'iv-grid' not in html:
+        html = re.sub(r'<section class="blc-sec" data-n="01" id="blc-main"[^>]*><div class="blc-wrap"><div class="blc-cols blc-cols-2"><div class="blc-col"><h3 class="blc-subhead">How to Invest</h3>.*?</section>',
+                      lambda m: invest_page.journey(), html, count=1, flags=re.S)
+        html = re.sub(r'(<h2 id="frequently-asked-questions">Frequently Asked Questions</h2><div class="blc-accs">).*?(</div></div></section>)',
+                      lambda m: m.group(1) + invest_page.faq_html() + m.group(2), html, count=2, flags=re.S)
+        html = re.sub(r'<script type="application/ld\+json">\{"@context":"https://schema.org","@type":"FAQPage".*?</script>',
+                      lambda m: '<script type="application/ld+json">' + invest_page.faq_ld() + '</script>', html, count=1, flags=re.S)
+    # calculators: branded PDF estimate
+    if 'gv-calc.js' in html and 'blc-receipt.js' not in html:
+        html = html.replace('</body>', '<script src="/blc/blc-receipt.js?v=%s" defer></script></body>' % ASSETS_V, 1)
+    # why dubai: the featured page (client brief) in the site theme; hero keeps the 3D object on the right
+    if path.strip('/') == 'why-dubai' and 'wd-stats' not in html:
+        html = re.sub(r'(<h1 class="blc-h1"[^>]*>)Why Dubai(</h1>)', r'\1Invest in Dubai. <em>Build your future.</em>\2', html, count=2)
+        html = html.replace('<p>Dubai combines a central location, simple company setup and long-term residency options. Here is what draws founders, investors and families.</p>',
+                            '<p>A global business destination, a connected investment market and a place to call home. Discover how Brightlink can help you turn your UAE ambitions into reality.</p>')
+        html = re.sub(r'<a class="blc-btn" href="/portal/apply\?service=why-dubai">Apply online</a><a class="blc-btn blc-btn-2" href="https://wa\.me/971566556645" target="_blank" rel="noopener">WhatsApp an advisor</a>',
+                      '<a class="blc-btn" href="#consult">Plan your investment →</a><a class="blc-btn blc-btn-2" href="#advantages">Discover Dubai</a>', html)
+        _a = html.find('<section class="blc-sec" data-n="01"')
+        _b = html.find('<section class="blc-dir blc-rel">')
+        if _a > 0 and _b > _a:
+            html = html[:_a] + why_dubai.body() + html[_b:]
+            html = html.replace('</body>', why_dubai.SCRIPT + '</body>', 1)
+    # travel guide: notice before leaving for an official government portal
+    if path.strip('/') == 'dubai-travel-guide' and 'blc-portal.js' not in html:
+        html = html.replace('</body>', '<script src="/blc/blc-portal.js?v=%s" defer></script></body>' % ASSETS_V, 1)
     # previous / next page at the end of the company and policy pages
     _PG = [('about-us', 'About Us'), ('contact-us', 'Contact Us'), ('privacy-policy', 'Privacy Policy'), ('terms-and-conditions', 'Terms and Conditions'), ('refund-policy', 'Refund Policy'), ('disclaimer', 'Disclaimer'), ('accessibility', 'Accessibility')]
     _slug = path.strip('/')
@@ -2207,6 +2294,8 @@ def write(path, html):
     if path.strip('/') == '':
         html, _nf = home_faq(html)
         if _nf != 2: print('WARN home faq blocks', _nf)
+    # top bar phone: a call icon in front of the number
+    html = html.replace('<a href="tel:+971566556645" class="bl-flink" style="font-weight: 800">+971 56 655 6645</a>', '<a href="tel:+971566556645" class="bl-flink tb-call" style="font-weight: 800"><span class="tb-call-ic"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg></span>+971 56 655 6645</a>')
     # speed: the small mono font loads without holding back the first paint (text shows at once, then swaps)
     html = html.replace('<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">', '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet" media="print" onload="this.media=\'all\'"><noscript><link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"></noscript>', 1)
     # speed: page-type classes on <body> instead of body:has(...) rules, which re-check the whole page on every change
@@ -2747,6 +2836,8 @@ def custom_block(b, i):
         lis = ''.join('<li data-t="%s"%s><label><input type="checkbox"><span></span>%s</label><small>%s</small></li>' % (g[0], '', esc(x), esc(g[1])) for k, g in enumerate(groups) for x in g[2])
         return ('<section class="blc-sec df-sec" style="background:%s"><div class="blc-wrap"><div class="df-head"><h2>%s</h2><p>Pick the taxes you are registered for. Tick what you already have, so you can see what is missing.</p></div>'
                 '<div class="df-box"><div class="df-tabs" role="group" aria-label="Taxes">%s</div><div class="df-prog"><b class="df-n">0</b> of <b class="df-all">0</b> ready<i><u></u></i></div><ul class="df-list">%s</ul></div></div></section>') % (bg, esc(h), tabs, lis)
+    if kind == 'raw':
+        return referral_page.blocks()
     if kind == 'faq':
         _, qa = b
         inner = ''.join('<details class="blc-acc"><summary>%s</summary><div class="blc-acc-b"><p>%s</p></div></details>' % (esc(q), esc(a)) for q, a in qa)

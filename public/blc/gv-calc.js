@@ -96,7 +96,7 @@
       '<div class="gv-bar">' + bar.map(function (b) { return '<i style="width:' + (cats[b[0]] / total * 100).toFixed(2) + '%;background:' + b[2] + '" title="' + b[1] + '"></i>'; }).join('') + '</div>' +
       '<ul class="gv-leg">' + bar.map(function (b) { return '<li><i style="background:' + b[2] + '"></i>' + b[1] + '<b>' + fmt(cats[b[0]]) + '</b></li>'; }).join('') + '</ul>' +
       '<div class="gv-people">' + ps.map(function (p) { return '<details><summary><span>' + esc(p.who) + '</span><b>' + fmt(p.total) + '</b></summary><ul>' + p.lines.map(function (x) { return '<li><span>' + x.l + '</span><b>' + fmt(x.a) + '</b></li>'; }).join('') + '</ul></details>'; }).join('') + '</div>' +
-      '<div class="gv-acts"><a class="gv-apply" href="/portal/apply?service=golden-visa">Apply with this plan</a><a class="gv-wa" target="_blank" rel="noopener" href="' + waLink(ps, total) + '">Send on WhatsApp</a><button type="button" class="gv-print">Print / save PDF</button></div>' +
+      '<div class="gv-acts"><a class="gv-apply" href="/portal/apply?service=golden-visa">Apply with this plan</a><a class="gv-wa" target="_blank" rel="noopener" href="' + waLink(ps, total) + '">Send on WhatsApp</a><button type="button" class="gv-print">Download PDF</button></div>' +
       '<p class="gv-note">Government fees as published, last checked 7 October 2026. Fees can change. Brightlink\'s service fee is quoted separately, and your advisor confirms the final amount before you pay.</p>' +
       '</aside></div>';
   }
@@ -132,7 +132,17 @@
     else if (b.dataset.inc) st[b.dataset.inc] = Math.min(8, st[b.dataset.inc] + 1);
     else if (b.dataset.dec) st[b.dataset.dec] = Math.max(0, st[b.dataset.dec] - 1);
     else if (b.dataset.cur) st.cur = b.dataset.cur;
-    else if (b.classList.contains('gv-print')) { window.print(); return; }
+    else if (b.classList.contains('gv-print')) {
+      var ps = people(), total = ps.reduce(function (s, p) { return s + p.total; }, 0), r = ROUTES.filter(function (x) { return x.id === st.route; })[0];
+      if (!window.BLReceipt) { window.print(); return; }
+      window.BLReceipt({ title: 'UAE Golden Visa: ' + r.t, lead: 'Estimated government fees for your Golden Visa plan.',
+        summary: [r.t].concat(st.route === 'property' ? ['Property value ' + fmt(st.value)] : []).concat(st.route === 'salary' ? ['Salary ' + fmt(st.salary) + ' a month'] : [])
+          .concat([ps.filter(function (p) { return p.who !== 'Family file'; }).length + ' person(s)', st.inside ? 'Inside the UAE' : 'Outside the UAE']).concat(st.vip ? ['VIP medical'] : []),
+        groups: ps.map(function (p) { return { title: p.who, total: fmt(p.total), lines: p.lines.map(function (x) { return { name: x.l, text: fmt(x.a) }; }) }; }),
+        totalLabel: 'Estimated government fees', totalText: fmt(total),
+        notes: ['Government fees as published, last checked 7 October 2026.', 'Your advisor confirms your eligibility and the final amount before you pay.'] });
+      return;
+    }
     else return;
     render();
   });

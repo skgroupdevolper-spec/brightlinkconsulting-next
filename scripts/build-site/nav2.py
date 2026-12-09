@@ -199,6 +199,6 @@ SEARCH_SVG = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"
 
 def topbar_util_html():
     """the dark top bar: Search, the utility links and the Book a Consultation button"""
-    links = ''.join('<a class="bl-flink tb-u" href="%s">%s</a>' % (E(h), E(t)) for t, h in UTIL)
-    return ('<span class="tb-utils"><button type="button" class="nv-search-btn tb-u">%s<span>Search</span></button>%s</span>'
-            '<a class="tb-book" href="%s">%s</a>') % (SEARCH_SVG, links, E(BOOK[1]), E(BOOK[0]))
+    # top bar: only the Track Application button (search, visa validity and contact links removed); the phone gets a call icon in build.py
+    return '<a class="tb-book" href="/portal/">Track Application</a>'
+
