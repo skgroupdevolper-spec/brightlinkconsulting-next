@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '297'
+ASSETS_V = '298'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1153,12 +1153,13 @@ def footer_extras(html):
         from icons import svg as isvg
         cols = []
         import nav2
-        for (label, _h, groups, _c), ic in zip(nav2.MENUS[:4], ['building', 'passport', 'document', 'receipt']):
-            tab = (None, label, ic)
-            links = [(t, u, '') for _g, items in groups for t, u in items if u.startswith('/')]
-            cols.append('<div class="bl-fall-col"><h3><span class="bl-fall-ic">%s</span>%s</h3><ul>%s</ul></div>' % (
-                isvg(tab[2], 16), H.escape(tab[1]),
-                ''.join('<li><a class="bl-flink" href="%s">%s</a></li>' % (H.escape(l[1]), H.escape(l[0])) for l in links)))
+        chev = '<svg class="bl-fall-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
+        for (label, href, groups, _c), ic in zip(nav2.MENUS, ['building', 'passport', 'document', 'receipt', 'chart', 'plane', 'star']):
+            n = sum(len(items) for _g, items in groups)
+            body = ''.join('<p class="bl-fall-gh">%s</p><ul>%s</ul>' % (H.escape(g), ''.join(
+                '<li><a class="bl-flink" href="%s"%s>%s</a></li>' % (H.escape(u), ' target="_blank" rel="noopener"' if u.startswith('http') else '', H.escape(t)) for t, u in items)) for g, items in groups)
+            cols.append('<details class="bl-fall-col bl-fall-dd"><summary><span class="bl-fall-ic">%s</span><span class="bl-fall-t">%s</span><i>%d</i>%s</summary>'
+                        '<div class="bl-fall-body">%s<a class="bl-fall-all" href="%s">View all %s →</a></div></details>' % (isvg(ic, 16), H.escape(label), n, chev, body, H.escape(href), H.escape(label)))
         g = ('<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>'
              '<path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>'
              '<path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2A12 12 0 0 1 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>'
@@ -2879,6 +2880,71 @@ def build_resources():
     write(path, page_html(path, meta, top + body + CTA))
 
 
+VD = 'https://www.visitdubai.com/en'
+TRAVEL = [
+    ('Explore Dubai', 'map-pin', [('About Dubai', '/explore-dubai/about-dubai'), ('Interactive Map', '/explore-dubai/dubai-interactive-map'), ('Neighbourhoods', '/explore-dubai/dubai-neighbourhoods'),
+                                  ('Local Culture', '/explore-dubai/local-culture-and-heritage'), ('Weddings & Celebrations', '/explore-dubai/weddings-in-dubai'),
+                                  ('Hatta', '/beyond-dubai/nature-adventures-in-hatta'), ('Al Marmoom', '/beyond-dubai/bedouin-experience-in-al-marmoom')]),
+    ('Things to Do', 'sparkle', [('Arts & Culture', '/things-to-do/arts-and-culture'), ('Experiences', '/things-to-do/experiences'), ('Food & Drink', '/things-to-do/eat-and-drink'),
+                                 ('New & Trending', '/things-to-do/new-and-trending'), ('Shopping', '/things-to-do/shopping'), ('Attractions', '/things-to-do/dubai-attractions'),
+                                 ('Wellness', '/things-to-do/wellness-in-dubai'), ('Itineraries', '/things-to-do/itineraries')]),
+    ('Plan Your Trip', 'plane', [('Visa Guide', '/plan-your-trip/visa-information'), ('Travel Essentials', '/plan-your-trip/practical-information'), ('Flights', '/plan-your-trip/book-your-flight'),
+                                 ('Accommodation', '/plan-your-trip/places-to-stay'), ('Getting to Dubai', '/plan-your-trip/getting-to-dubai'), ('Getting Around', '/plan-your-trip/getting-around-dubai'),
+                                 ('Safety', '/plan-your-trip/safety-in-dubai'), ('Weather', '/plan-your-trip/weather-in-dubai'), ('Currency', '/plan-your-trip/currency'),
+                                 ('Accessibility', '/plan-your-trip/travel-accessibility'), ('Attraction Passes', '/plan-your-trip/dubai-pass'), ('Dubai Apps', '/plan-your-trip/dubai-apps')]),
+]
+
+
+def build_travel_guide():
+    """/dubai-travel-guide/: one landing page for Explore Dubai, Things to Do and Plan Your Trip (menu handoff), linking to the official tourism guide"""
+    path = '/dubai-travel-guide/'
+    ic = svg
+    sec = lambda k, t, inner, bg='#fff': '<section class="rs-sec" style="background:%s"><div class="rs-wrap"><span class="rs-k">%s</span><span class="rs-h" role="heading" aria-level="2">%s</span>%s</div></section>' % (bg, esc(k), t, inner)
+    lead = '<div class="blc-hero-lead"><p>Everything a visitor or new resident looks up first: places, things to do and the practical side of a trip. Each topic opens the official Dubai tourism guide; visas and residency are handled by our team.</p></div>'
+    top = hero('Dubai <em>travel guide</em>', lead, [('Home', '/'), ('Resources', '/resources/'), ('Dubai Travel Guide', path)])
+    body = ''
+    for i, (title, icn, items) in enumerate(TRAVEL):
+        body += sec(title, esc(title), '<div class="rs-portals">%s</div>' % ''.join(
+            '<a class="rs-portal" href="%s%s" target="_blank" rel="noopener"><span class="rs-t">%s</span><span class="rs-x">Official guide · visitdubai.com ↗</span></a>' % (VD, h, esc(t)) for t, h in items), '#faf6f5' if i % 2 else '#fff')
+    card = lambda i, t, x, h: '<a class="rs-card" href="%s"%s><span class="rs-ic">%s</span><span class="rs-t">%s</span><span class="rs-x">%s</span><span class="rs-go">%s</span></a>' % (attr(h), ' target="_blank" rel="noopener"' if h.startswith('http') else '', ic(i, 20), esc(t), esc(x), ic('arrow', 16))
+    body += sec('Visas for your trip', 'Arrive with the right visa', '<div class="rs-grid rs-3">%s</div><div class="rs-fine">Topic links open Visit Dubai, the official tourism website of Dubai\'s Department of Economy and Tourism. Brightlink is not affiliated with it.</div>' % ''.join(card(*t) for t in [
+        ('passport', 'UAE Tourist Visa', 'Which visit visa fits your stay and how to apply with us.', '/services/tourist-visa-uae/'),
+        ('plane', 'Tourist and transit visas online', '30 and 60-day tourist visas and 48 or 96-hour transit visas on our partner portal.', 'https://dubaivisaportal.ae/visa-types'),
+        ('crown', 'Staying longer?', 'Residence, Golden Visa and family visas for people moving to Dubai.', '/services/visa-services/')]))
+    meta = {'title': 'Dubai Travel Guide: Places, Things to Do & Trip Planning | Brightlink', 'description': 'Explore Dubai, things to do and practical trip planning in one place, with links to the official Dubai tourism guide and help with your UAE visa.'}
+    write(path, page_html(path, meta, top + body + CTA))
+
+
+INDUSTRIES = [
+    ('building', 'Construction & Real Estate', 'Contracting, property development, brokerage and facilities management, from mainland licences with the right approvals to RERA broker registration.', '/business-setup/mainland-company-formation-in-uae/'),
+    ('factory', 'Manufacturing', 'Industrial licences in mainland industrial areas or free zones, with land, warehousing and customs set up around production.', '/business-setup/dubai-industrial-areas/'),
+    ('bolt', 'Energy & Cleantech', 'Renewable energy, sustainability services and engineering consultancies, usually on professional or industrial licences.', '/business-setup/'),
+    ('coins', 'Finance & Wealth', 'Advisory, family office and holding structures, with regulated activities licensed through DIFC, ADGM or the Central Bank where required.', '/establishing-a-foundation-in-the-uae-a-strategic-move-for-wealth-protection/'),
+    ('heart', 'Food & Agriculture', 'Restaurants, food trading and agritech, with the municipality and food safety approvals each activity needs.', '/business-setup/'),
+    ('cart', 'Retail & E-commerce', 'Shops, online stores and e-trader licences, plus the payment, customs and VAT setup that selling needs.', '/how-to-start-an-e-commerce-license-in-dubai/'),
+    ('lightbulb', 'Technology & ICT', 'Software, IT services and startups, often in free zones with full foreign ownership and flexible desks.', '/business-setup/free-zone-company-formation/'),
+    ('globe', 'Trade & Logistics', 'General trading, import and export, freight and warehousing, with customs codes and free zone or mainland routes.', '/how-to-start-a-logistics-company-in-dubai-complete-2025-guide/'),
+    ('medical', 'Healthcare & Pharmaceuticals', 'Clinics, medical trading and pharmacies, licensed together with the health authority of the emirate.', '/business-setup/'),
+    ('palette', 'Design, Media & Entertainment', 'Creative agencies, production companies and content creators, including media free zones and creative visas.', '/guiding-film-industry-success-how-brightlink-consulting-supports-media-production-companies-in-2025/'),
+]
+
+
+def build_industries():
+    """/industries/: one landing page with a card for each sector (menu handoff, Invest & Relocate)"""
+    path = '/industries/'
+    sec = lambda k, t, inner, bg='#fff': '<section class="rs-sec" style="background:%s"><div class="rs-wrap"><span class="rs-k">%s</span><span class="rs-h" role="heading" aria-level="2">%s</span>%s</div></section>' % (bg, esc(k), t, inner)
+    card = lambda i, t, x, h: '<a class="rs-card" href="%s"><span class="rs-ic">%s</span><span class="rs-t">%s</span><span class="rs-x">%s</span><span class="rs-go">%s</span></a>' % (attr(h), svg(i, 20), esc(t), esc(x), svg('arrow', 16))
+    lead = '<div class="blc-hero-lead"><p>Every sector has its own licence, approvals and best place to set up. Pick yours to see how we usually structure a company in it.</p></div>'
+    top = hero('Industries we <em>set up</em>', lead, [('Home', '/'), ('Invest in the UAE', '/invest-in-uae/'), ('Industries', path)])
+    body = sec('Sectors', 'Choose your industry', '<div class="rs-grid rs-3">%s</div>' % ''.join(card(*x) for x in INDUSTRIES))
+    body += sec('Next step', 'Not sure which licence your activity needs?', '<div class="rs-grid rs-3">%s</div>' % ''.join(card(*x) for x in [
+        ('calculator', 'Business Setup Cost Calculator', 'See the licence, visas and add-ons for your activity in one minute.', '/business-setup-cost-calculator-dubai/'),
+        ('scale', 'Mainland or free zone?', 'How the two routes compare for ownership, trading area and cost.', '/dubai-mainland-vs-free-zone-company-setup-in-2025/'),
+        ('chat', 'Talk to an advisor', 'Tell us your activity and we confirm the licence and approvals in writing.', '/contact-us/')]), '#faf6f5')
+    meta = {'title': 'Industries: Company Setup by Sector in the UAE | Brightlink', 'description': 'Company setup in the UAE by industry: construction, manufacturing, energy, finance, food, retail, technology, logistics, healthcare and media.'}
+    write(path, page_html(path, meta, top + body + CTA))
+
+
 def main():
     if os.path.isdir(EN):
         shutil.rmtree(EN)
@@ -2898,6 +2964,8 @@ def main():
     build_legal()
     build_legal_pages()
     build_resources()
+    build_travel_guide()
+    build_industries()
     build_sitemap_page()
     n += 2
     for p in posts:

@@ -62,7 +62,7 @@ MENUS = [
         ('Intellectual Property', [('Trademark Registration', '/services/trademark-registration-in-uae/'), ('Copyright & Patent Registration', '/services/intellectual-property-uae/')]),
     ], ('Tax deadlines', 'VAT and corporate tax, handled', 'Registration, returns and FTA audits prepared and filed for you on EmaraTax.', 'Talk to a tax advisor', '/services/tax-and-vat-consultancy/')),
     ('Invest & Relocate', '/invest-in-uae/', [
-        ('Invest in the UAE', [('Why Invest in the UAE', '/invest-in-uae/'), ('How to Invest', '/how-to-invest-in-uae/'),
+        ('Invest in the UAE', [('Why Invest in the UAE', '/invest-in-uae/'), ('How to Invest', '/how-to-invest-in-uae/'), ('Industries', '/industries/'),
                                ('Thriving Business Sectors', '/the-top-business-sectors-thriving-in-the-uae-opportunities-for-entrepreneurs/'),
                                ('Best Time to Invest in Dubai Property', '/best-time-to-invest-in-dubai-property-for-residency/')]),
         ('Property Support', [('Property Valuation', '/property-valuation-golden-visa-uae/'), ('Gift (Hiba) Transfer', '/gift-hiba-transfer-dubai/'), ('Bank NOC Assistance', '/bank-noc-for-dubai-golden-visa/'),
@@ -82,6 +82,7 @@ MENUS = [
         ('Learn', [('Blog', '/articles/'), ('FAQs', '/faq/'), ('Glossary', '/glossary/')]),
         ('Tools', [('Visa Cost Calculator', '/golden-visa-cost-calculator/'), ('Business Setup Cost Calculator', '/business-setup-cost-calculator-dubai/'),
                    ('Golden Visa Eligibility Check', '/check-uae-golden-visa-eligibility-online/'), ('Check Visa Validity', '/check-visa-validity/'), ('Track Application', '/portal/')]),
+        ('Explore Dubai', [('Dubai Travel Guide', '/dubai-travel-guide/'), ('Things to Do', '/dubai-travel-guide/'), ('Plan Your Trip', '/dubai-travel-guide/')]),
         ('Company', [('About Us', '/about-us/'), ('Our Team', '/our-team/'), ('Our Ventures', '/our-ventures/'), ('Referral Program', '/referral-program/'), ('Contact Us', '/contact-us/')]),
     ], ('Guides', 'Read before you apply', 'Plain-English guides on visas, company setup and tax, updated for 2026.', 'Browse the blog', '/articles/')),
 ]
@@ -96,7 +97,7 @@ FOOTER = [
                           ('Property Investor Visa', '/golden-visa/property-investor-visa/'), ('Employment Visa', '/services/employment-visas/'),
                           ('Attestation', '/services/legalization-and-attestation-services/'), ('Corporate Tax & VAT', '/services/tax-and-vat-consultancy/')]),
     ('Quick Links', [('All Services', '/services/'), ('Check Visa Validity', '/check-visa-validity/'), ('Track Application', '/portal/'), ('FAQs', '/faq/'), ('Blog', '/articles/'), ('Glossary', '/glossary/')]),
-    ('Travel & Relocation', [('UAE Tourist Visas', '/services/tourist-visa-uae/'), ('Saudi Visas', KSA + '/visa/one-year-multiple'), ('Live & Work', '/services/uae-residence-visa/'), ('Invest in the UAE', '/invest-in-uae/')]),
+    ('Travel & Relocation', [('UAE Tourist Visas', '/services/tourist-visa-uae/'), ('Saudi Visas', KSA + '/visa/one-year-multiple'), ('Live & Work', '/services/uae-residence-visa/'), ('Invest in the UAE', '/invest-in-uae/'), ('Dubai Travel Guide', '/dubai-travel-guide/')]),
 ]
 POLICY = [('Privacy Policy', '/privacy-policy/'), ('Terms of Service', '/terms-and-conditions/'), ('Disclaimer', '/disclaimer/'), ('Refund Policy', '/refund-policy/'), ('Accessibility', '/accessibility/'), ('Sitemap', '/sitemap/')]
 

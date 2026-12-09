@@ -16,10 +16,24 @@
     var k = 'm' + dd.getAttribute('data-m');
     [].forEach.call(panel.querySelectorAll('.mm-tab'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === k); });
     [].forEach.call(panel.querySelectorAll('.mm-pane'), function (p) { p.classList.toggle('on', p.getAttribute('data-pane') === k); });
+    [].forEach.call(panel.querySelectorAll('.mm-fts[data-feat]'), function (f) { f.hidden = f.getAttribute('data-feat') !== k; });
     panel.setAttribute('data-active', k);
   }
+  var holdT;
+  /* the menus listed inside the panel switch the featured tiles too */
+  if (panel) panel.addEventListener('pointerover', function (e) {
+    var b = e.target.closest && e.target.closest('.mm-tab'); if (!b) return;
+    var k = b.getAttribute('data-tab');
+    [].forEach.call(panel.querySelectorAll('.mm-fts[data-feat]'), function (f) { f.hidden = f.getAttribute('data-feat') !== k; });
+  });
   [].forEach.call(d.querySelectorAll('header .bl-nav.nv2 .nv-dd'), function (dd) {
-    dd.addEventListener('mouseenter', function () { show(dd); });
+    dd.addEventListener('mouseenter', function () {
+      clearTimeout(holdT);
+      [].forEach.call(d.querySelectorAll('header .nv-dd.nv-hold'), function (x) { if (x !== dd) x.classList.remove('nv-hold'); });
+      show(dd); dd.classList.add('nv-hold');
+    });
+    /* the panel stays open for a moment after the cursor leaves, so it can travel from the menu word to the panel */
+    dd.addEventListener('mouseleave', function () { clearTimeout(holdT); holdT = setTimeout(function () { dd.classList.remove('nv-hold'); }, 450); });
     dd.addEventListener('focusin', function (e) { if (!panel || !panel.contains(e.target)) show(dd); });
   });
 
@@ -35,6 +49,29 @@
     var done = function () { var t = a.textContent; a.textContent = 'Link copied'; setTimeout(function () { a.textContent = t; }, 1500); };
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, done); else done();
   });
+
+  /* footer services: one drop-down open at a time */
+  d.addEventListener('toggle', function (e) {
+    var t = e.target; if (!t.classList || !t.classList.contains('bl-fall-dd') || !t.open) return;
+    [].forEach.call(d.querySelectorAll('.bl-fall-dd[open]'), function (x) { if (x !== t) x.open = false; });
+  }, true);
+
+  /* right-to-left languages (Arabic, Urdu, Persian): text that a style pins to the left reads from the right instead; centred text stays centred */
+  if ((d.documentElement.getAttribute('dir') || '').toLowerCase() === 'rtl') {
+    var SEL = 'p,h1,h2,h3,h4,h5,h6,li,dt,dd,label,small,blockquote,td,th,figcaption,summary';
+    var fixRtl = function (root) {
+      [].forEach.call((root || d.body).querySelectorAll(SEL), function (e) {
+        if (e.closest('svg,code,pre,.notranslate[dir=ltr],input,textarea')) return;
+        var ta = getComputedStyle(e).textAlign;
+        if (ta === 'left' || ta === '-webkit-left') e.style.setProperty('text-align', 'right', 'important');
+      });
+    };
+    var rtlT = 0; var rtlRun = function () { if (rtlT) return; rtlT = setTimeout(function () { rtlT = 0; fixRtl(); }, 250); };
+    if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', rtlRun); else rtlRun();
+    addEventListener('load', rtlRun);
+    setInterval(rtlRun, 2000);
+    if ('MutationObserver' in window) new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length || ms[i].type === 'attributes') { rtlRun(); break; } }).observe(d.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+  }
 
   /* search */
   var so, idx = null;
