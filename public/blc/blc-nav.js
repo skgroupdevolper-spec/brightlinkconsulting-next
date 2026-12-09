@@ -244,14 +244,15 @@ window.BL_NAV={"menus": [{"t": "Business Setup", "h": "/business-setup/", "g": [
     var bs = [].slice.call(box.querySelectorAll('.dk-i'));
     function upd() {
       var on = bs.filter(function (b) { return b.classList.contains('on'); }).length, n = bs.length;
-      box.querySelector('.dk-c').textContent = on + '/' + n; box.querySelector('.dk-n').textContent = on + '/' + n;
-      box.querySelector('.dk-bar i').style.width = (on / n * 100) + '%';
-      box.querySelector('.dk-p').style.strokeDashoffset = (97.4 - 97.4 * on / n).toFixed(1);
+      function q(sel) { return box.querySelector(sel) || {}; }
+      q('.dk-c').textContent = on + '/' + n; q('.dk-n').textContent = on + '/' + n;
+      (q('.dk-bar i').style || {}).width = (on / n * 100) + '%';
+      (q('.dk-p').style || {}).strokeDashoffset = (97.4 - 97.4 * on / n).toFixed(1);
       box.classList.toggle('dk-done', on === n);
       var miss = bs.filter(function (b) { return !b.classList.contains('on'); }).map(function (b) { return '- ' + b.textContent; });
       var title = (d.querySelector('h1') || {}).textContent || 'my application';
       var msg = 'Hi Brightlink, my checklist for ' + title.replace(/\s+/g, ' ').trim() + ': ' + on + ' of ' + n + ' documents ready.' + (miss.length ? '\nStill missing:\n' + miss.join('\n') : '\nEverything is ready.') + '\nCan you check my file?';
-      box.querySelector('.dk-wa').href = 'https://wa.me/971566556645?text=' + encodeURIComponent(msg);
+      q('.dk-wa').href = 'https://wa.me/971566556645?text=' + encodeURIComponent(msg);
       try { localStorage.setItem(KEY, JSON.stringify(bs.map(function (b) { return b.classList.contains('on') ? 1 : 0; }))); } catch (e) {}
     }
     bs.forEach(function (b, i) { if (saved[i]) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); } b.addEventListener('click', function () { var v = !b.classList.contains('on'); b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); upd(); }); });
