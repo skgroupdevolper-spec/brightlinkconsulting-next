@@ -90,3 +90,14 @@
   window.__mount3d.lang = mountLang;
   if (window.__scan3d) window.__scan3d();
 })();
+
+/* FAQs and other accordions: opening one closes the others in the same list */
+(function () {
+  if (window.__blAcc) return; window.__blAcc = 1;
+  document.addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (!d || d.tagName !== 'DETAILS' || !d.open || d.classList.contains('lg-toc') || d.hasAttribute('data-multi')) return;
+    var p = d.parentElement; if (!p) return;
+    [].forEach.call(p.children, function (x) { if (x !== d && x.tagName === 'DETAILS' && x.open && !x.classList.contains('lg-toc')) x.open = false; });
+  }, true);
+})();

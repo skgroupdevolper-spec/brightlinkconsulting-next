@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '340'
+ASSETS_V = '341'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -2255,7 +2255,7 @@ def write(path, html):
         _dash = path.strip('/') == 'referral/dashboard'
         html = re.sub(r'<a class="blc-btn" href="/portal/apply[^"]*">Apply online</a><a class="blc-btn blc-btn-2" href="https://wa\.me/971566556645" target="_blank" rel="noopener">WhatsApp an advisor</a>',
                       ('<a class="blc-btn" href="#dashboard">Open my dashboard ↓</a><a class="blc-btn blc-btn-2" href="/referral/">Referral programme</a>' if _dash else
-                       '<a class="blc-btn" href="#register">Become a referral partner ↓</a><a class="blc-btn blc-btn-2" href="#register" data-t="login">Partner login</a>'), html)
+                       '<a class="blc-btn" href="#register">Become a referral partner ↓</a><a class="blc-btn blc-btn-2 rf-dash-link" href="/referral/dashboard/">Partner login</a>'), html)
         html = html.replace('</body>', referral_page.SCRIPT.replace('<script>', '<script id="rf-script">', 1) + '</body>', 1)
     # content-page heroes: text on the left, the page's own 3D object on the right
     _bm = re.search(r'<body[^>]*class="([^"]*)"', html)
@@ -2375,6 +2375,7 @@ def write(path, html):
     html = new_header(html)
     d = os.path.join(EN, path.strip('/'))
     os.makedirs(d, exist_ok=True)
+    html_port.V = ASSETS_V
     html = html_port.apply(path, html)
     if path.strip('/') == 'referral/dashboard':
         html = referral_page.standalone(html, ASSETS_V)

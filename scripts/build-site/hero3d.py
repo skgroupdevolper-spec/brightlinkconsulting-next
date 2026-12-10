@@ -315,6 +315,176 @@ def o_chip():
     return s
 
 
+# ------------------------------------------------------------------ small props: each page gets its own pair, picked from its topic
+def _at(f, dx, dy):
+    return lambda: f(dx, dy)
+
+
+def p_cap(x, y):
+    return (box(x - 2, y - 2, 0, 4, 4, 1.4, DARK) + poly([(x - 4, y, 2.2), (x, y - 4, 2.2), (x + 4, y, 2.2), (x, y + 4, 2.2)], '#2a2226')
+            + poly([(x - 4, y, 2.2), (x, y + 4, 2.2), (x, y + 4, 1.8), (x - 4, y, 1.8)], '#141012') + box(x + 2.6, y - .2, .6, .4, .4, 1.6, GOLD))
+
+
+def p_trophy(x, y):
+    return box(x - 2, y - 2, 0, 4, 4, 1.2, DARK) + box(x - .6, y - .6, 1.2, 1.2, 1.2, 2.4, GOLD) + cyl(x, y, 3.6, 2.4, 2.8, GOLD) + cyl(x, y, 6.4, 2.4, .1, ('#fff3c4', '#e7b84c', '#b07d18'))
+
+
+def p_palette(x, y):
+    return cyl(x, y, 0, 3.6, .7, CREAM) + ''.join(cyl(x + a, y + b, .7, .7, .3, c) for a, b, c in [(-1.6, -1, RED), (.4, -2, GOLD), (1.8, -.2, NAVY), (-.4, 1.6, GREEN)]) + box(x + 2, y + 2, .7, .5, .5, 4, DARK)
+
+
+def p_flask(x, y):
+    return cyl(x, y, 0, 2.6, 2.6, ('#bff3d6', '#5fd394', '#1c9c5a')) + box(x - .7, y - .7, 2.6, 1.4, 1.4, 2.6, WHITE) + cyl(x, y, 5.2, 1.1, .4, GREY)
+
+
+def p_bulb(x, y):
+    cx, cy = P(x, y, 5)
+    return (box(x - 1, y - 1, 0, 2, 2, 2.2, GREY) + '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#ffe08f"/><circle cx="%.1f" cy="%.1f" r="%.1f" fill="#fff6cf" opacity=".8"/>' % (cx, cy, 3.1 * S, cx - 6, cy - 7, 1.1 * S)
+            + '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="none" stroke="#e7b84c" stroke-width="2" opacity=".5"/>' % (cx, cy, 4.2 * S))
+
+
+def p_heart(x, y):
+    cx, cy = P(x, y, 4.5)
+    return box(x - 2, y - 2, 0, 4, 4, 1.2, CREAM) + '<path d="M%.1f %.1f c-6 -14 -26 -10 -26 4 c0 12 18 20 26 28 c8 -8 26 -16 26 -28 c0 -14 -20 -18 -26 -4z" fill="#EB2433"/><path d="M%.1f %.1f c-4 -6 -12 -5 -14 1" stroke="#ffb3b9" stroke-width="3" fill="none" stroke-linecap="round"/>' % (cx, cy, cx - 8, cy - 4)
+
+
+def p_camera(x, y):
+    return box(x - 3, y - 2, 0, 6, 4, 3.6, DARK) + cyl(x + 3.2, y, 1.8, 1.4, .1, ('#6aa0ff', '#22355a', '#13203a')) + box(x - 2.4, y - 1.4, 3.6, 1.6, 1.2, .8, RED)
+
+
+def p_coins(x, y):
+    return coins(x, y, 0, 4)
+
+
+def p_house(x, y):
+    return box(x - 3, y - 3, 0, 6, 6, 3.6, WHITE) + poly([(x - 3, y + 3, 3.6), (x + 3, y + 3, 3.6), (x + 3, y + 3, 3.6), (x, y, 6.4)], '#c41623') + poly([(x + 3, y - 3, 3.6), (x + 3, y + 3, 3.6), (x, y, 6.4)], '#9E0C17') + poly([(x - 3, y - 3, 3.6), (x - 3, y + 3, 3.6), (x, y, 6.4)], '#EB2433')
+
+
+def p_laptop(x, y):
+    return box(x - 3.4, y - 2.4, 0, 6.8, 4.8, .5, GREY) + poly([(x - 3.4, y - 2.4, .5), (x + 3.4, y - 2.4, .5), (x + 3.4, y - 2.4, 5), (x - 3.4, y - 2.4, 5)], '#22355a') + poly([(x - 2.9, y - 2.3, 1), (x + 2.9, y - 2.3, 1), (x + 2.9, y - 2.3, 4.5), (x - 2.9, y - 2.3, 4.5)], '#6f9bff')
+
+
+def p_megaphone(x, y):
+    return box(x - 1, y - 1, 0, 2, 2, 2.4, DARK) + poly([(x - 1.2, y, 2.6), (x + 3.4, y - 2.4, 5.8), (x + 3.4, y + 2.4, 1.2)], '#EB2433') + poly([(x - 1.2, y, 2.6), (x + 3.4, y - 2.4, 5.8), (x + 3.4, y - 2.4, 1.2)], '#9E0C17')
+
+
+def p_stamp(x, y):
+    return box(x - 3, y - 3, 0, 6, 6, 1, CREAM) + cyl(x, y, 1, 1.4, 2.6, DARK) + cyl(x, y, 3.6, 2, 1.2, RED)
+
+
+def p_gear(x, y):
+    return ''.join(box(x - .7 + 2.6 * math.cos(a), y - .7 + 2.6 * math.sin(a), 0, 1.4, 1.4, 1.6, GREY) for a in [k * math.pi / 3 for k in range(6)]) + cyl(x, y, 0, 2.4, 1.6, GREY) + cyl(x, y, 1.6, .9, .1, DARK)
+
+
+def p_anchor(x, y):
+    return cyl(x, y, 0, 3.4, .5, ('#bfe3ff', '#6aa0ff', '#22355a')) + box(x - .4, y - .4, .5, .8, .8, 5.4, NAVY) + box(x - 2, y - .4, 4.4, 4, .8, .7, NAVY) + cyl(x, y, 5.9, .9, .5, GOLD)
+
+
+def p_plane(x, y):
+    return (box(x - 4, y - .6, 3, 8, 1.2, 1.2, WHITE) + poly([(x - 1, y - .6, 3.6), (x + 1.2, y - .6, 3.6), (x + .4, y - 5, 3.6)], '#EB2433')
+            + poly([(x - 1, y + .6, 3.6), (x + 1.2, y + .6, 3.6), (x + .4, y + 5, 3.6)], '#c41623') + box(x - 4, y - .3, 4.2, 1, .6, 1.4, RED) + cyl(x, y, 0, 1.6, .3, GREY))
+
+
+def p_calendar(x, y):
+    return box(x - 3, y - 3, 0, 6, 6, 1, WHITE) + box(x - 3, y - 3, 1, 6, 6, .9, RED) + box(x - 1.6, y - 1.6, 1.9, .5, .5, 1, DARK) + box(x + 1.1, y - 1.6, 1.9, .5, .5, 1, DARK)
+
+
+def p_key(x, y):
+    return cyl(x - 2, y, 0, 1.8, .7, GOLD) + box(x - .4, y - .4, 0, 4.6, .8, .7, GOLD) + box(x + 3.4, y + .2, 0, .7, 1.2, .7, GOLD)
+
+
+def p_shield(x, y):
+    a, b, c = P(x - 3, y, 6), P(x + 3, y, 6), P(x, y, 0)
+    return box(x - 2, y - 2, 0, 4, 4, .8, CREAM) + '<path d="M%.1f %.1f L%.1f %.1f L%.1f %.1f Q%.1f %.1f %.1f %.1f Z" fill="#1c9c5a"/>' % (a[0], a[1], b[0], b[1], b[0], b[1] + 20, (a[0] + b[0]) / 2, c[1] + 4, a[0], a[1] + 20) + text('✓', (a[0] + b[0]) / 2, a[1] + 26, 22, '#fff', 800, 'middle')
+
+
+def p_docs(x, y):
+    return box(x - 3, y - 2, 0, 6, 4, .4, WHITE) + box(x - 2.6, y - 2.4, .4, 6, 4, .4, CREAM) + box(x - 2.2, y - 2.8, .8, 6, 4, .4, WHITE) + box(x + 1.4, y - 2, 1.2, 1.6, 1.6, .3, RED)
+
+
+def p_globe(x, y):
+    cx, cy = P(x, y, 4)
+    return box(x - 1, y - 1, 0, 2, 2, 1.2, DARK) + '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="url(#h3sphere)"/><ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="none" stroke="#fff" stroke-opacity=".5"/><circle cx="%.1f" cy="%.1f" r="%.1f" fill="url(#h3shine)"/>' % (cx, cy, 2.8 * S, cx, cy, 2.8 * S, 1.1 * S, cx, cy, 2.8 * S)
+
+
+def p_brief(x, y):
+    return box(x - 3, y - 2, 0, 6, 4, 4, DARK) + box(x - 1.2, y - 1.2, 4, 2.4, 2.4, .8, ('#4a3d42', '#2a2226', '#141012')) + box(x - 3, y - 2.1, 1.8, 6, .1, .5, GOLD)
+
+
+def p_people(x, y):
+    out = ''
+    for (a, b, col) in [(-2.2, 0, RED), (2.2, 0, NAVY), (0, 2.4, GOLD)]:
+        out += cyl(x + a, y + b, 0, 1.3, 2.6, col)
+        cx, cy = P(x + a, y + b, 3.9)
+        out += '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>' % (cx, cy, 1.0 * S, col[0])
+    return out
+
+
+def p_chart(x, y):
+    return box(x - 3.4, y - 2, 0, 1.8, 1.8, 2, CREAM) + box(x - 1, y - 2, 0, 1.8, 1.8, 3.6, GOLD) + box(x + 1.4, y - 2, 0, 1.8, 1.8, 5.6, RED)
+
+
+def p_clock(x, y):
+    cx, cy = P(x, y, 3.6)
+    return box(x - 1, y - 1, 0, 2, 2, 1, GREY) + '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#fff" stroke="#EB2433" stroke-width="5"/><path d="M%.1f %.1f V%.1f H%.1f" stroke="#2a2226" stroke-width="3" fill="none" stroke-linecap="round"/>' % (cx, cy, 2.6 * S, cx, cy, cy - 14, cx + 10)
+
+
+def p_idcard(x, y):
+    return box(x - 3.4, y - 2.2, 0, 6.8, 4.4, .5, WHITE) + box(x - 2.8, y - 1.6, .5, 2.2, 2.2, .3, RED) + box(x + .2, y - 1.4, .5, 2.6, .5, .2, GREY) + box(x + .2, y, .5, 2.2, .5, .2, GREY)
+
+
+PROPS = {'cap': p_cap, 'trophy': p_trophy, 'palette': p_palette, 'flask': p_flask, 'bulb': p_bulb, 'heart': p_heart, 'camera': p_camera, 'coins': p_coins,
+         'house': p_house, 'laptop': p_laptop, 'megaphone': p_megaphone, 'stamp': p_stamp, 'gear': p_gear, 'anchor': p_anchor, 'plane': p_plane,
+         'calendar': p_calendar, 'key': p_key, 'shield': p_shield, 'docs': p_docs, 'globe': p_globe, 'brief': p_brief, 'people': p_people,
+         'chart': p_chart, 'clock': p_clock, 'idcard': p_idcard}
+TOPIC = [  # (pattern, prop) - a page collects the props of every topic it matches, in this order
+    (r'student|graduat|universit|educat|school', 'cap'), (r'athlet|sport|outstanding|top-grad|award', 'trophy'), (r'artist|design|creative|cultural|palette', 'palette'),
+    (r'scien|research|medical|health|lab', 'flask'), (r'innovat|invent|entrepreneur|idea|startup', 'bulb'),
+    (r'humanitar|frontline|newborn|famil|dependent|parent|child|spouse|maid|domestic', 'heart'), (r'influencer|content|podcast|photo', 'camera'),
+    (r'invest|fund|deposit|tax|cost|fee|salary|bank|financ|price', 'coins'), (r'propert|real-estate|freehold|mortgage|dld|ejari|hiba|valuation', 'house'),
+    (r'website|virtual|digital|remote|freelanc|tech|online|e-trader', 'laptop'), (r'marketing|media|advert', 'megaphone'),
+    (r'attest|pro-|government|approval|amer|notar|mofa|embassy|stamp|legaliz', 'stamp'), (r'industr|manufactur|amendment|factory', 'gear'),
+    (r'offshore|ras-al-khaimah|rak-golden|marit|seaport', 'anchor'), (r'travel|tourist|transit|entry|flight|visit|saudi|outpass', 'plane'),
+    (r'renew|expir|validity|retire|deadline|calendar', 'calendar'), (r'licen|ownership|trustee|title', 'key'), (r'complian|aml|ubo|esr|insurance|audit|protect', 'shield'),
+    (r'document|contract|legal|translat|certificate|degree|moa', 'docs'), (r'foreign|international|nationalit|abroad|global|why', 'globe'),
+    (r'job|employ|labor|labour|work|career|hr-|corporate|company|business', 'brief'), (r'team|partner|sponsor|referral|local-|investor-and', 'people'),
+    (r'account|vat|ctax|corporate-tax|chart|growth', 'chart'), (r'process|fast|time|instant|quick|status', 'clock'), (r'emirates-id|establishment-card|biometric|id-', 'idcard'),
+]
+BASE_PROP = {'gold': 'trophy', 'passport': 'plane', 'brief': 'brief', 'doc': 'stamp', 'chart': 'coins', 'house': 'key', 'globe': 'plane', 'shield': 'docs',
+             'scales': 'docs', 'id': 'calendar', 'tower': 'key', 'bank': 'coins', 'calc': 'coins', 'team': 'people', 'book': 'docs', 'gift': 'people'}
+
+
+def props_for(path, kind):
+    import hashlib
+    p = path.lower()
+    picked = []
+    for rx, pr in TOPIC:
+        if re.search(rx, p) and pr not in picked:
+            picked.append(pr)
+    h = int(hashlib.md5(p.encode()).hexdigest(), 16)
+    topical = bool(picked)
+    same = {'house': 'house', 'chart': 'chart', 'shield': 'shield', 'doc': 'docs', 'globe': 'globe', 'brief': 'brief', 'id': 'idcard', 'calc': 'coins', 'bank': 'coins'}.get(kind)
+    if same in picked and len(picked) > 1:
+        picked.remove(same)
+        picked.append(same)
+    pool = [k for k in PROPS if k not in picked]
+    while len(picked) < 2:
+        k = pool[h % len(pool)]
+        pool.remove(k)
+        picked.append(k)
+        h //= 7
+    if len(picked) > 2:  # the most specific two: first match, and one more chosen by the page
+        picked = [picked[0], picked[1 + h % (len(picked) - 1)]]
+    return picked, topical
+
+
+def short_title(path):
+    w = [x for x in path.strip('/').split('/')[-1].split('-') if x and x not in ('uae', 'dubai', 'in', 'the', 'for', 'and', 'of', 'a', 'to', 'your', 'how', 'services', 'service', 'guide', 'complete', '2025', '2026', 'what', 'is', 'you', 'need', 'know', 'everything', 'about', 'with', 'on', 'can', 'i')]
+    t = ' '.join(w[:3]).replace('golden visa', 'Golden Visa')
+    t = t[:1].upper() + t[1:]
+    return t[:26] if t else 'Brightlink'
+
+
 OBJECTS = {'calc': o_calc, 'gold': o_gold, 'passport': o_passport, 'globe': o_globe, 'tower': o_tower, 'book': o_book, 'bank': o_bank,
            'doc': o_doc, 'scales': o_scales, 'house': o_house, 'chart': o_chart, 'id': o_id, 'shield': o_shield, 'brief': o_brief,
            'team': o_team, 'gift': o_gift, 'hub': o_hub, 'cargo': o_cargo, 'factory': o_factory, 'skyscraper': o_skyscraper, 'cpu': o_chip}
@@ -364,7 +534,12 @@ ICON = {'tick': '<path d="M5 12.5l4.5 4.5L19 7.5"/>', 'star': '<path d="m12 3.5 
 
 def hero3d(path):
     k = kind_for(path)
-    body = OBJECTS[k]()
+    pr, topical = props_for(path, k)
+    sc = lambda svg, f, dx, dy, cls: '<g class="%s" transform="translate(%.1f %.1f) scale(%.2f) translate(-260 -250)">%s</g>' % (cls, 260 + dx, 250 + dy, f, svg)
+    if topical:  # the page's own topic is the main object; the service family sits beside it
+        body = (sc(OBJECTS[k](), .40, -150, 66, 'h3-prop h3-pa') + sc(PROPS[pr[0]](0, 0), 2.5, 0, 34, 'h3-main') + sc(PROPS[pr[1]](0, 0), 1.45, 156, 66, 'h3-prop h3-pb'))
+    else:
+        body = OBJECTS[k]() + sc(PROPS[pr[0]](0, 0), 1.3, -170, 70, 'h3-prop h3-pa') + sc(PROPS[pr[1]](0, 0), 1.3, 170, 70, 'h3-prop h3-pb')
     svg = ('<svg class="h3-svg" viewBox="0 -64 520 504" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>'
            '<radialGradient id="h3g"><stop offset="0" stop-color="#EB2433" stop-opacity=".30"/><stop offset=".6" stop-color="#EB2433" stop-opacity=".08"/><stop offset="1" stop-color="#EB2433" stop-opacity="0"/></radialGradient>'
            '<radialGradient id="h3sphere" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8c95"/><stop offset=".5" stop-color="#EB2433"/><stop offset="1" stop-color="#6e0610"/></radialGradient>'
@@ -372,7 +547,7 @@ def hero3d(path):
            '<filter id="h3sh" x="-20%%" y="-20%%" width="140%%" height="150%%"><feDropShadow dx="0" dy="18" stdDeviation="14" flood-color="#5a0a12" flood-opacity=".28"/></filter></defs>'
            '<g class="h3-plat">%s</g><g class="h3-obj" filter="url(#h3sh)">%s</g></svg>') % (platform(), body)
     chips = ''.join('<span class="h3-chip h3-c%d"><i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg></i>%s</span>' % (
-        i, ICON.get(ic, '') if ic != 'AED' else '', ('<b>AED</b>' if ic == 'AED' else '') + label) for i, (ic, label) in enumerate(FLOAT.get(k, [])))
+        i, ICON.get(ic, '') if ic != 'AED' else '', ('<b>AED</b>' if ic == 'AED' else '') + label) for i, (ic, label) in enumerate(([(FLOAT.get(k, [('tick', '')])[0][0], short_title(path))] + FLOAT.get(k, [])[1:]) if short_title(path) != 'Brightlink' else FLOAT.get(k, [])))
     return '<div class="h3d h3-%s" aria-hidden="true"><div class="h3-stage"><div class="h3-tilt">%s</div>%s<i class="h3-spark s1"></i><i class="h3-spark s2"></i><i class="h3-spark s3"></i></div></div>' % (k, svg, chips)
 
 

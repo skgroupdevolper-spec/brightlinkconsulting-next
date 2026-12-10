@@ -45,6 +45,7 @@ def _element(s, start):
 
 
 _cache = {}
+V = '0'
 
 
 def parse(key):
@@ -129,5 +130,5 @@ def apply(path, html):
         if li > 0:
             new_hero = new_hero[:li + 4] + btns + new_hero[li + 4:]
     html = html[:hs] + new_hero + p['body'] + html[min(ends):]
-    html = html.replace('</body>', p['js'] + '</body>', 1)
+    html = html.replace('</body>', p['js'] + '<script src="/blc/blc-hp.js?v=%s" defer></script></body>' % V, 1)
     return html

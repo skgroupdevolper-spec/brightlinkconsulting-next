@@ -124,7 +124,7 @@ def blocks():
         '<ul class="rf-life">%s</ul></div></div></section>'
         '<section class="blc-sec rf-sec rf-alt" id="faq"><div class="blc-wrap rf-2 rf-faq"><div><span class="blc-kicker">Your questions, answered</span><h2>Frequently asked questions</h2><div class="blc-accs">%s</div></div>'
         '<div class="rf-side"><div class="rf-login" id="partner-login"><span class="rf-ic">%s</span><h3>Existing partner?</h3><p>Log in to your partner dashboard to track referrals, rewards and your partner code.</p>'
-        '<a class="rf-btn" href="#register" data-t="login">Partner login</a></div>'
+        '<a class="rf-btn" href="/referral/dashboard/">Partner login</a></div>'
         '<div class="rf-contact"><h3>Talk to our partnership team</h3><a href="%s?text=%s" target="_blank" rel="noopener">%s WhatsApp +971 56 655 6645</a><a href="mailto:info@brightlinkconsulting.ae">%s info@brightlinkconsulting.ae</a>'
         '<span>%s Office M08-27, Crystal Tower, Business Bay, Dubai</span></div></div></div></section>'
     ) % (why, who, svc, steps, rew, faq, ic('M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3'),
@@ -207,7 +207,7 @@ if(reg){
   if(!q('input[name=consent]',reg).checked){err(reg,'Please accept the consent to continue.');return}err(reg,'');busy(reg,true);
   var d={action:'register',ptype:q('input[name=ptype]:checked',reg).value,services:sv,consent:true};['first','last','email','phone','password','country','city','company','website','designation','licence','profession','volume','comm','source','notes'].forEach(function(n){d[n]=v(n)});
   api(d).then(function(){location.href=dash}).catch(function(x){err(reg,x.message);busy(reg,false)})});
- api().then(function(d){if(d.signedIn){q('.rf-signed').hidden=false;qa('.rf-pane').forEach(function(p){p.hidden=true});q('.rf-tabs').hidden=true}}).catch(function(){});
+ api().then(function(d){if(d.signedIn){location.replace(dash);return;q('.rf-signed').hidden=false;qa('.rf-pane').forEach(function(p){p.hidden=true});q('.rf-tabs').hidden=true}}).catch(function(){});
 }
 var rd=q('.rd');if(!rd)return;
 var esc=function(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML};
@@ -235,7 +235,7 @@ qa('.rd-nav[data-p]').forEach(function(b){b.addEventListener('click',function(){
 function copy(t){var s=q('.rd-cst');function ok(){s.textContent='Copied';setTimeout(function(){s.textContent=''},1800)}if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,function(){s.textContent='Please copy it manually: '+t});else s.textContent='Please copy it manually: '+t}
 q('.rd-copy:not(.rd-copyl)').addEventListener('click',function(){me&&copy(me.partner.code)});
 q('.rd-copyl').addEventListener('click',function(){me&&copy('https://wa.me/971566556645?text='+encodeURIComponent('Hello Brightlink, I was referred by partner code '+me.partner.code+'.'))});
-q('.rd-out').addEventListener('click',function(){api({action:'logout'}).finally(function(){location.href=B+'/referral/'})});
+q('.rd-out').addEventListener('click',function(){api({action:'logout'}).finally(function(){location.replace(B+'/referral/dashboard/')})});
 var nf=q('.rd-new');nf.addEventListener('submit',function(ev){ev.preventDefault();q('.rd-ok',nf).hidden=true;var b=check(nf);if(b){err(nf,'Please fill in the required fields marked *.');b.focus();return}
  if(!q('input[name=ok]',nf).checked){err(nf,'Please confirm the client has agreed.');return}err(nf,'');busy(nf,true);var d={action:'refer',ok:true};['cname','cphone','cemail','cnat','cloc','csvc','req'].forEach(function(n){d[n]=(q('[name='+n+']',nf).value||'').trim()});
  api(d).then(function(){nf.reset();q('.rd-ok',nf).hidden=false;busy(nf,false);load()}).catch(function(x){err(nf,x.message);busy(nf,false)})});
