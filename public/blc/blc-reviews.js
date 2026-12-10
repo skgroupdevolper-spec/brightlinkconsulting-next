@@ -1,6 +1,6 @@
 /* Real Google reviews: rating card, name tabs and a large quote that changes on its own (pauses on hover). */
 (function () {
-  var d = document, R = window.BL_REVIEWS; if (!R || !d.body) return;
+  var d = document, R0 = window.BL_REVIEWS; if (!R0 || !d.body) return; var R = { rating: R0.rating, count: R0.count, url: R0.url, items: R0.items.filter(function (x) { return !x.ns; }) };
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var STAR = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#f5b301" d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
   var stars = function (n) { return '<span class="rv-st" aria-label="' + n + ' out of 5 stars">' + Array(n + 1).join(STAR) + '</span>'; };

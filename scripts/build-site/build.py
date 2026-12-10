@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '341'
+ASSETS_V = '342'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1784,6 +1784,7 @@ G_SVG = '<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><pat
 
 def reviews_section(path):
     items, rating, count, url = _reviews_data()
+    items = [x for x in items if not x.get('ns')]
     p = path.lower()
     topic = re.compile(r'famil|wife|visa', re.I) if re.search(r'famil|depend|spouse|child|parent|newborn', p) else re.compile(r'golden', re.I) if 'golden' in p else re.compile(r'pro|paper|business', re.I) if re.search(r'business|company|licen|pro|setup', p) else None
     if topic:
@@ -2236,13 +2237,16 @@ def write(path, html):
         _ini = lambda n: (''.join(w[0] for w in re.sub(r'[^\w ]', '', n).split()[:2]) or '*').upper()
         _cat = lambda x: 'golden' if re.search(r'golden', x['s'] + x['t'], re.I) else 'family' if re.search(r'famil|wife|child|spouse|parent', x['s'] + x['t'], re.I) else 'business'
         _hues = ['#EB2433', '#141012', '#B30F1C', '#6B2A33', '#D9475A']
+        _rsrc = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public', 'blc', 'reviews.js'), encoding='utf-8').read()
+        _rn = json.loads(re.search(r'rated: (\[.*?\]),', _rsrc).group(1)) if 'rated:' in _rsrc else []
+        _rated = ('<div class="ss-rated"><b>Also rated us on Google without a written comment</b><div>%s</div></div>' % ''.join('<span><i>%s</i>%s</span>' % (_e(_ini(n)), _e(n)) for n in _rn)) if _rn else ''
         _cards = ''.join(('<article class="ss-card" data-c="%s"><header><span class="ss-av" style="--h:%s">%s</span><span class="ss-who"><b>%s</b><small>%s</small></span><span class="ss-g" aria-hidden="true">%s</span></header>'
-                          '<div class="ss-st" aria-label="5 out of 5 stars">%s</div><p>%s</p><footer><span class="ss-tag">%s</span><span class="ss-ok">✓ Verified Google review</span></footer></article>') % (
-            _cat(x), _hues[i % len(_hues)], _e(_ini(x['n'])), _e(x['n']), _e(x['w']), G_SVG, STAR_SVG * 5, _e(x['t']), _e(x['s'])) for i, x in enumerate(_it))
+                          '%s<p>%s</p><footer><span class="ss-tag">%s</span><span class="ss-ok">✓ Verified Google review</span></footer></article>') % (
+            _cat(x), _hues[i % len(_hues)], _e(_ini(x['n'])), _e(x['n']), _e(x['w']), G_SVG, ('' if x.get('ns') else '<div class="ss-st" aria-label="5 out of 5 stars">%s</div>' % (STAR_SVG * 5)), _e(x['t']), _e(x['s'])) for i, x in enumerate(_it))
         _f = ''.join('<button type="button" class="ss-f%s" data-f="%s">%s</button>' % (' on' if k == 'all' else '', k, t) for k, t in [('all', 'All reviews'), ('golden', 'Golden Visa'), ('family', 'Family visas'), ('business', 'Business & PRO')])
         _sec = ('<section class="blc-sec ss-sec" id="ss-reviews" data-mounted="1" style="background:#FAF7F5"><div class="blc-wrap"><div class="ss-head"><div><span class="blc-kicker">Google reviews</span><h2>Every review, in our clients&#39; words</h2>'
                 '<p>%s reviews on Google with an average of %s out of 5. Here are the ones our clients wrote in full.</p></div><a class="ss-all" href="%s" target="_blank" rel="noopener">%s Read them on Google</a></div>'
-                '<div class="ss-fl" role="group" aria-label="Filter reviews">%s</div><div class="ss-grid">%s</div></div></section>') % (_ct, _rt, _e(_url), G_SVG, _f, _cards)
+                '<div class="ss-fl" role="group" aria-label="Filter reviews">%s</div><div class="ss-grid">%s</div>%s</div></section>') % (_ct, _rt, _e(_url), G_SVG, _f, _cards, _rated)
         html = re.sub(r'(<section class="blc-sec" data-n="02")', lambda m: _sec + m.group(1), html, count=1)
         html = html.replace('</body>', '<script>document.addEventListener("click",function(e){var b=e.target.closest(".ss-f");if(!b)return;document.querySelectorAll(".ss-f").forEach(function(x){x.classList.toggle("on",x===b)});document.querySelectorAll(".ss-card").forEach(function(c){c.hidden=!(b.dataset.f==="all"||c.dataset.c===b.dataset.f)})});</script></body>', 1)
     # visa validity: the days-left checker, WhatsApp check, rules, portals, status words and FAQ

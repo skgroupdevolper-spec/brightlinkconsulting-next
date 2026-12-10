@@ -101,3 +101,33 @@
     [].forEach.call(p.children, function (x) { if (x !== d && x.tagName === 'DETAILS' && x.open && !x.classList.contains('lg-toc')) x.open = false; });
   }, true);
 })();
+
+/* Two-column sections: when one column is much shorter (a heading, an intro, a summary card or a calculator result),
+   it stays in view while the long column scrolls past. Desktop only. */
+(function () {
+  if (window.__blStk) return; window.__blStk = 1;
+  var SKIP = 'header,footer,nav,.blc-hero,.hx,.sh-hero,.rv-sec,.blc-cta-s,.hp-tree,.rdp-top,.mm,.dk,.ft-g,[data-nostick]';
+  function vis(e) { var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).position !== 'absolute' && getComputedStyle(e).position !== 'fixed'; }
+  function run() {
+    var wide = innerWidth >= 1024;
+    [].forEach.call(document.querySelectorAll('.bl-stk'), function (e) { e.classList.remove('bl-stk'); e.parentElement && e.parentElement.classList.remove('bl-stk-p'); });
+    if (!wide) return;
+    var box = document.querySelector('main,#dc-root') || document.body;
+    [].forEach.call(box.querySelectorAll('div,section,form'), function (p) {
+      if (p.closest(SKIP)) return;
+      var cs = getComputedStyle(p); if (cs.display !== 'grid' && cs.display !== 'flex') return;
+      if (cs.display === 'flex' && cs.flexDirection.indexOf('column') === 0) return;
+      var k = [].filter.call(p.children, vis); if (k.length !== 2) return;
+      var a = k[0].getBoundingClientRect(), b = k[1].getBoundingClientRect();
+      if (Math.abs(a.top - b.top) > 40 || a.right > b.left + 10) return;               /* side by side only */
+      if (a.width < 220 || b.width < 220) return;
+      var s = a.height < b.height ? k[0] : k[1], l = s === k[0] ? b : a, sh = Math.min(a.height, b.height);
+      if (l.height < 700 || sh > l.height * 0.62 || sh > innerHeight - 140) return;      /* worth it, and it fits on screen */
+      if (s.querySelector('.bl-stk') || s.closest('.bl-stk')) return;
+      p.classList.add('bl-stk-p'); s.classList.add('bl-stk');
+    });
+  }
+  var t; function later() { clearTimeout(t); t = setTimeout(run, 400); }
+  if (document.readyState === 'complete') setTimeout(run, 1200); else addEventListener('load', function () { setTimeout(run, 1200); });
+  addEventListener('resize', later);
+})();
