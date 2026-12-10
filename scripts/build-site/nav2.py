@@ -55,7 +55,7 @@ MENUS = [
         ('Government Transactions', [('Document Clearing & PRO Services', '/services/document-clearance-and-government-liaison/'), ('PRO Services in Dubai', '/services/pro-services-in-dubai/'),
                                      ('Amer Transaction Assistance', '/services/amer-transaction-assistance/'), ('Government Approvals', '/services/government-approvals/'),
                                      ('Economy & Free Zone PRO Support', '/services/dubai-economy-and-free-zone-pro-support/')]),
-    ], ('Attestation', 'Documents ready for the UAE', 'From your home country to MOFA, checked first and collected from your door.', 'Get my documents attested', '/services/embassy-and-mofa-attestation-uae/')),
+    ], ('Attestation', 'Documents ready for the UAE', 'From your home country to MOFA, checked first and collected from your door.', 'Documents attested', '/services/embassy-and-mofa-attestation-uae/')),
     ('Tax, Audit & Compliance', '/services/tax-and-vat-consultancy/', [
         ('Corporate Tax & VAT', [('Corporate Tax Registration', '/services/corporate-tax-registration-in-uae/'), ('Corporate Tax Returns', '/services/corporate-tax-registration-in-uae/'),
                                  ('Tax Advisory', '/services/tax-and-vat-consultancy/'), ('VAT Registration', '/services/vat-registration-de-registration-uae/'), ('VAT Returns', '/services/vat-return-filing-uae/'),
