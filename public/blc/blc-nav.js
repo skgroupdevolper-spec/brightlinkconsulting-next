@@ -19,6 +19,15 @@ window.BL_NAV={"menus": [{"t": "Business Setup", "h": "/business-setup/", "g": [
     [].forEach.call(panel.querySelectorAll('.mm-pane'), function (p) { p.classList.toggle('on', p.getAttribute('data-pane') === k); });
     [].forEach.call(panel.querySelectorAll('.mm-fts[data-feat]'), function (f) { f.hidden = f.getAttribute('data-feat') !== k; });
     panel.setAttribute('data-active', k);
+    mark(null);
+  }
+  /* the header word of the menu shown in the panel is the active one (also when a menu inside the panel is chosen) */
+  function mark(k) {
+    [].forEach.call(d.querySelectorAll('header .bl-nav.nv2 .nv-dd'), function (x) {
+      var cur = !!k && 'm' + x.getAttribute('data-m') === k;
+      x.classList.toggle('nv-cur', cur);
+      x.classList.toggle('nv-mute', !!k && !cur && panel && x === panel.parentNode);
+    });
   }
   var holdT, swT, swDd = null, lastY = 0;
   d.addEventListener('mousemove', function (e) { if (!swDd) lastY = e.clientY; }, { passive: true, capture: true });
@@ -27,6 +36,7 @@ window.BL_NAV={"menus": [{"t": "Business Setup", "h": "/business-setup/", "g": [
     var b = e.target.closest && e.target.closest('.mm-tab'); if (!b) return;
     var k = b.getAttribute('data-tab');
     [].forEach.call(panel.querySelectorAll('.mm-fts[data-feat]'), function (f) { f.hidden = f.getAttribute('data-feat') !== k; });
+    mark(panel.parentNode && 'm' + panel.parentNode.getAttribute('data-m') === k ? null : k);
   });
   [].forEach.call(d.querySelectorAll('header .bl-nav.nv2 .nv-dd'), function (dd) {
     function act() {
@@ -51,7 +61,7 @@ window.BL_NAV={"menus": [{"t": "Business Setup", "h": "/business-setup/", "g": [
     /* the panel stays open for a moment after the cursor leaves, so it can travel from the menu word to the panel */
     dd.addEventListener('mouseleave', function () {
       if (swDd === dd) { clearTimeout(swT); swDd = null; }
-      clearTimeout(holdT); holdT = setTimeout(function () { dd.classList.remove('nv-hold'); }, 200);
+      clearTimeout(holdT); holdT = setTimeout(function () { dd.classList.remove('nv-hold'); mark(null); }, 200);
     });
     dd.addEventListener('focusin', function (e) { if (!panel || !panel.contains(e.target)) show(dd); });
   });

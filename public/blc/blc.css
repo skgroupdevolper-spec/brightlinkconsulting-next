@@ -8744,3 +8744,11 @@ html body a.bl-btn[style*="background: #fff"]:not(#a):not(#b):hover,html body a.
 html body a.bl-btn[style*="background: #fff"]:not(#a):not(#b):hover *,html body a.bl-btn[style*="background:#fff"]:not(#a):not(#b):hover *{color:inherit}
 /* menu tags: white text on every colour */
 .mm-tag.mm-tag-gold,html body .bl-ddm .mm-link .mm-tag.mm-tag-gold{color:#fff!important}
+/* the header word follows the menu chosen inside the drop-down */
+html body header .bl-nav.nv2>.nv-dd.nv-cur>a:not(#a):not(#b){background:#fff1f2!important;color:#C4121F!important}
+html body header .bl-nav.nv2>.nv-dd.nv-cur>a:not(#a)::before{opacity:1!important;transform:scale(1)!important}
+html body header .bl-nav.nv2>.nv-dd.nv-mute>a:not(#a):not(#b){background:transparent!important;color:inherit!important}
+html body header .bl-nav.nv2>.nv-dd.nv-mute>a:not(#a)::before{opacity:0!important}
+/* menu tags: white text on every colour */
+.mm-tag,.mm-tag.mm-tag-gold,html body .bl-ddm .mm-link .mm-tag.mm-tag-gold{color:#fff!important}
+.mm-tag.mm-tag-gold{background:linear-gradient(135deg,#e0a93a,#b9801c)}
