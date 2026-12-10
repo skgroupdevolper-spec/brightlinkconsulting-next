@@ -3,6 +3,7 @@
 // made from the English page with the translations (Admin → Translations).
 // Changes from the admin (texts, page titles, styling, header/menu/footer, pages and posts) are applied on top, only when set.
 import { applyVisual, type PageVisual } from './visual-core';
+import { applyMenuTags, type MenuTags } from './menutags';
 import { applyMega } from './megamenu';
 import { applyFooter } from './sitefooter';
 import fs from 'fs';
@@ -509,6 +510,13 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
   } catch {
     /* the built menu stays */
   }
+  // labels like "New" or "Popular" on menu links (Admin → Menu tags)
+  try {
+    const tags = await tagsCached();
+    if (tags?.items?.length) page = applyMenuTags(page, tags);
+  } catch {
+    /* no labels */
+  }
   page = withAlternates(page, p === '/' ? '' : p);
   // the contact email is info@ everywhere, also in pages stored before the change
   page = page.split('visa@brightlinkconsulting.ae').join('info@brightlinkconsulting.ae');
@@ -531,6 +539,20 @@ async function footCached() {
 
 let MEGA_AT = 0;
 let MEGA_V: any = null;
+let TAGS_AT = 0;
+let TAGS_V: MenuTags | null = null;
+async function tagsCached() {
+  if (Date.now() - TAGS_AT > 15000) {
+    TAGS_AT = Date.now();
+    try {
+      TAGS_V = await (await import('../settings')).getSetting('menutags');
+    } catch {
+      TAGS_V = null;
+    }
+  }
+  return TAGS_V;
+}
+
 async function megaCached() {
   if (Date.now() - MEGA_AT > 15000) {
     MEGA_AT = Date.now();

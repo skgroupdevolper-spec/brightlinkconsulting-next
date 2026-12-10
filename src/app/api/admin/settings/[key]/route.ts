@@ -2,8 +2,9 @@ import { ok, fail, refreshSite } from '@/lib/api';
 import { requireStaff } from '@/lib/auth';
 import { getSetting, saveSetting } from '@/lib/settings';
 import { MASK, SECRET_FIELDS } from '@/lib/portal/config';
+import { cleanMenuTags } from '@/lib/vs/menutags';
 
-const KEYS = ['site', 'header', 'footer', 'smtp', 'translation', 'design', 'estimate', 'payments', 'whatsapp', 'clientMail', 'pdf', 'steps', 'portal', 'popup', 'megamenu', 'sitefooter'] as const;
+const KEYS = ['site', 'header', 'footer', 'smtp', 'translation', 'design', 'estimate', 'payments', 'whatsapp', 'clientMail', 'pdf', 'steps', 'portal', 'popup', 'megamenu', 'sitefooter', 'menutags'] as const;
 // settings with keys or business details: only admins see and change them
 const ADMIN_ONLY = ['smtp', 'payments', 'whatsapp'];
 type Key = (typeof KEYS)[number];
@@ -40,6 +41,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ key: str
       else if (typeof value[f] === 'string') value[f] = value[f].trim();
     }
   }
+  if (key === 'menutags') Object.assign(value, cleanMenuTags(value));
   if (key === 'portal' && typeof value.url === 'string') value.url = value.url.trim().replace(/\/+$/, '');
   if (key === 'smtp') {
     const current: any = await getSetting('smtp');
