@@ -8676,3 +8676,8 @@ label:has(> .dc-box) > input[type=checkbox],label:has(> .hp-box) > input[type=ch
 .hp-root nav[aria-label="Travel guides"] a[aria-current=page]{background:linear-gradient(135deg,#f0333f,#b8141b);color:#fff;border-color:transparent}
 .hp-root .result{background:radial-gradient(120% 140% at 0% 0%,#3a1b22 0%,#1d1518 55%,#140f11 100%)!important;color:#fff!important;border-radius:20px;padding:20px 22px!important;font-weight:600}
 .db-top .db-icon{display:none!important}
+/* hero with 3D object: on large screens the text and the object stay together in the page width (no wide empty gap) */
+@media (min-width:900px){
+ html body.blc section.hx.blc-hero.h3-on:not(#a){padding-left:max(4vw,calc((100% - 1240px)/2))!important;padding-right:max(4vw,calc((100% - 1240px)/2))!important;grid-template-columns:minmax(0,1fr) minmax(0,520px)!important;column-gap:clamp(24px,4vw,72px)!important}
+ section.hx.blc-hero.h3-on>.h3d{justify-self:center}
+}
