@@ -145,7 +145,7 @@ def dashboard():
         '<div class="rf-hlbox rd-auth" hidden><div class="rf-head"><span class="blc-kicker">Partner login</span><h2>Log in to your partner dashboard</h2><p>Use the email and password you registered with.</p></div>'
         '<form class="rf-form rf-loginf" id="rf-login" novalidate><div class="rf-grid">%s%s</div><p class="rf-err" role="alert" hidden></p><button type="submit" class="rf-btn">Log in</button>'
         '<p class="rf-note"><a href="/portal/forgot">Forgot your password?</a> · New partner? <a href="/referral/#register">Register here</a></p></form></div>'
-        '<div class="rd" hidden><aside class="rd-side"><div class="rd-logo"><img src="/blc/logo-mark.svg" alt="" onerror="this.remove()"><b>Partner</b><small>Brightlink</small></div>%s'
+        '<div class="rd" hidden><aside class="rd-side"><div class="rd-logo"><img src="/blc/img/bl-mark.png" alt="" width="36" height="36" onerror="this.remove()"><b>Partner</b><small>Brightlink</small></div>%s'
         '<button type="button" class="rd-nav rd-out">%s<span>Log out</span></button>'
         '<div class="rd-help"><b>Your partner manager</b><span>Partnership team</span><a href="%s" target="_blank" rel="noopener">WhatsApp</a></div></aside>'
         '<div class="rd-main"><div class="rd-top"><div><small>Welcome back</small><b data-f="name"></b></div><span class="rd-act" data-f="status"></span></div>'
