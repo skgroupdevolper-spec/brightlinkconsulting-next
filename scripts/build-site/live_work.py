@@ -1,7 +1,7 @@
 """/live-and-work-in-dubai/ : relocation guide (client brief, Brightlink theme)."""
 import html as H
 from why_dubai import head
-from living_pages import faq, cta
+from living_pages import faq, cta, wa_form
 
 def e(t): return H.escape(t, quote=True)
 
@@ -94,7 +94,7 @@ def body():
          head('Budget planner', 'Estimate your <em>first-year living costs</em>', 'Enter your own household estimates in AED. Monthly items are multiplied by 12.'), costs,
          head('Readiness', 'Relocation readiness <em>checklist</em>'), chk,
          head('Questions', 'Frequently asked <em>questions</em>'), faq(FAQ),
-         cta('Brightlink relocation support', 'Make Dubai your next chapter.', 'Residency, company formation, document attestation and the paperwork that comes with a move.', 'Hello%20Brightlink%2C%20I%20need%20relocation%20assistance.'))
+         wa_form('Brightlink relocation support', 'Make Dubai <em>your next chapter.</em>', 'Our team can assist with residency, company formation, document attestation and related administrative services.', [('Full name', 'name', 'text', ''), ('Email', 'email', 'email', ''), ('Tell us about your plans', 'plans', 'textarea', '')], 'Continue to WhatsApp', 'Hello Brightlink, I need relocation assistance.'))
 
 
 SCRIPT = r'''<script>(function(){var q=function(s){return document.getElementById(s)};if(!q('lw-p'))return;var fm=function(n){return 'AED '+Math.round(n).toLocaleString('en-AE')};

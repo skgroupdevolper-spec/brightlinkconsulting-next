@@ -4,7 +4,7 @@ import html as H
 import json
 import os
 from why_dubai import head
-from living_pages import faq, cta
+from living_pages import faq, cta, wa_form
 
 def e(t): return H.escape(t, quote=True)
 ROWS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'driving_countries.json'), encoding='utf-8'))
@@ -27,7 +27,26 @@ DOCS = ['Emirates ID', 'Residence visa details', 'Passport copy', 'Original fore
 FEES = [('Traffic file', 200), ('Handbook', 50), ('Licence issuance', 600), ('Knowledge & innovation fee', 20), ('Eye test', 180), ('Translation', 0), ('Tests and training', 0), ('Service and other fees', 0)]
 
 
+SPECIAL = [('Dubai resident', 'Emirates ID, valid original overseas licence and electronic vision test. Add certified translation or verification where required.'),
+           ('Employment visa from another emirate', 'For exchange in Dubai, demonstrate employment at the Dubai branch of your sponsoring company. Prepare both branch trade licences and an employer confirmation. A Dubai tenancy alone is insufficient.'),
+           ('Personal sponsorship outside Dubai', 'Normally apply in the emirate that issued your residence. Adding a category in Dubai has separate proof requirements.'),
+           ('Diplomatic applicants', 'Prepare diplomatic passport and card, original licence, vision result and valid MOFA letter. Qualifying accredited diplomats and eligible family members may receive fee exemptions with MOFA confirmation.'),
+           ('People of Determination', 'Medical referral or a supporting medical report may be needed depending on the card issuer and vehicle class.'),
+           ('GCC nationals', 'Eligible GCC passport holders may exchange in Dubai regardless of Emirates ID issuance location. GCC-issued originals must be surrendered where required.')]
+
+
+def special():
+    return ('<section class="blc-sec wd-sec" id="dl-special"><div class="blc-wrap">%s<div class="wd-grid3">%s</div></div></section>'
+            % (head('Special circumstances', 'Documents for <em>your individual situation</em>'), ''.join('<article class="wd-card"><h3>%s</h3><p>%s</p></article>' % (e(a), e(b)) for a, b in SPECIAL)))
+
+
 def body():
+    h = _body()
+    i = h.find('<section class="blc-sec wd-sec" id="dl-fees"')
+    return h[:i] + special() + h[i:] if i > 0 else h + special()
+
+
+def _body():
     rows = ''.join('<tr><th scope="row">%s</th><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>' % tuple(e(c) for c in r) for r in ROWS)
     chk = ''.join('<label class="wd-ok lv-chk"><input type="checkbox"><span>%s</span></label>' % e(d) for d in DOCS)
     fees = ''.join('<label class="wd-f"><span>%s (AED)</span><input class="dl-fee" type="number" min="0" value="%d" inputmode="numeric"></label>' % (e(n), v) for n, v in FEES)
@@ -48,8 +67,8 @@ def body():
         '<section class="blc-sec wd-sec" id="dl-fees"><div class="blc-wrap">%s<div class="wd-grid3 dl-fee-g">'
         '<article class="wd-card"><h3>Standard exchange</h3><b class="dl-big">AED 1,050</b><p>File 200 · Licence 600 · Handbook 50 · Vision test 180 · Knowledge and innovation 20.</p></article>'
         '<article class="wd-card"><h3>Category addition</h3><b class="dl-big">AED 400</b><p>Licence 200 · Vision test 180 · Knowledge and innovation 20.</p></article>'
-        '<article class="wd-card"><h3>Card delivery</h3><b class="dl-big">From AED 20</b><p>Standard AED 20, same day AED 35, two-hour AED 50, GCC international AED 50, where available.</p></article></div>'
-        '<p class="wd-fine">RTA lists eye tests at AED 140–180 depending on the provider; the totals above use AED 180. Tests, translations, delivery and Brightlink support can cost extra. Always confirm current fees on RTA.</p></div></section>'
+        '<article class="wd-card"><h3>Physical card delivery</h3><b class="dl-big">From AED 20</b><p>Standard AED 20, same day AED 35, two-hour AED 50, GCC international AED 50, where available.</p></article></div>'
+        '<p class="wd-fine">RTA lists eye tests at AED 140–180 depending on the provider; the totals above use AED 180. Tests, translations, delivery and Brightlink support can cost extra. Always confirm current fees on RTA.</p><a class="wd-btn" href="https://wa.me/971566556645?text=Hello%%20Brightlink%%2C%%20please%%20send%%20me%%20an%%20exact%%20quotation%%20for%%20my%%20UAE%%20driving%%20licence." target="_blank" rel="noopener">Request exact quotation</a></div></section>'
         '<section class="blc-sec wd-sec wd-soft" id="dl-how"><div class="blc-wrap">%s<div class="wd-grid3">%s%s%s</div>'
         '<p class="wd-fine">RTA treats a completed exchange as instant; that excludes preparation, verification, tests and delivery. Digital licences are in the RTA Dubai app. First exchange: one year under 21, two years from 21. Adding a category keeps your current expiry.</p>'
         '<a class="wd-btn" href="%s" target="_blank" rel="noopener noreferrer">Open the official RTA service ↗</a></div></section>'
@@ -93,7 +112,7 @@ def body():
          head('Application channels', 'How to complete <em>your exchange</em>'),
          steps_card('RTA website', ['Sign in with your ID details and OTP.', 'Submit your details and overseas licence with supporting files.', 'Complete the electronic eye test.', 'Show your original licence at an authorised centre; surrender it if required.', 'Pay after approval and choose delivery.']),
          steps_card('Dubai Now', ['Sign in with UAE PASS.', 'Open transport and driver services.', 'Choose licence exchange and complete the health declaration.', 'Upload both sides of the licence and confirm.', 'Visit a centre for original verification, then pay and choose delivery.']),
-         steps_card('In person', ['Visit an authorised centre or participating institute.', 'Submit documents and verify licence data.', 'Open a traffic file if needed.', 'Pay and receive the licence after approval.']),
+         steps_card('In-person service', ['Visit an authorised centre or participating institute.', 'Submit documents and verify licence data.', 'Open a traffic file if needed.', 'Pay and receive the licence after approval.']),
          RTA, RTA_GV,
          head('Compare', 'Compare the <em>available routes</em>'),
          head('Prepare your documents', 'Document <em>checklist</em>'), chk, fees,
@@ -106,7 +125,7 @@ def body():
                 ('Parking', 'Check zone signs, tariffs and payment methods with Parkin or the local operator.'), ('Vehicle registration', 'Arrange insurance, inspection where required and registration with the authority.'),
                 ('Safe driving', 'Wear seat belts, keep to the limits, no handheld phones and never drive impaired.'), ('Emergencies', 'Police 999, ambulance 998. Follow the local accident reporting steps.')]),
          head('Questions', 'Frequently asked <em>questions</em>'), faq(FAQ),
-         cta('Brightlink', 'Let Brightlink help you get moving.', 'Document preparation, translation and appointment support for your UAE licence.', 'Hello%20Brightlink%2C%20I%20have%20a%20driving%20licence%20question.'))
+         wa_form('Brightlink', 'Let Brightlink help <em>you get moving.</em>', 'Document preparation, translation and appointment support for your UAE licence.', [('Full name', 'name', 'text', ''), ('Email', 'email', 'email', ''), ('How can we help?', 'message', 'textarea', '')], 'Send enquiry via WhatsApp', 'Hello Brightlink, I have a UAE driving licence question.'))
 
 
 SCRIPT = r'''<script>(function(){var q=function(s){return document.getElementById(s)};if(!q('dl-go'))return;var wa=function(t){return 'https://wa.me/971566556645?text='+encodeURIComponent(t)};

@@ -36,7 +36,8 @@ COSTS = [('Business costs', 'Licence, office, visas, banking and annual complian
          ('Residency costs', 'Government fees, medical, Emirates ID, insurance where required and professional support.')]
 PATH = [('Consultation', 'Understand your goals and circumstances.'), ('Personalised plan', 'Review options, requirements and estimated costs.'),
         ('Application support', 'Prepare documents and coordinate the procedures.'), ('Ongoing assistance', 'Renewals, compliance and family needs.')]
-FAQ = [('Can foreigners own a company in Dubai?', 'Full foreign ownership is available for many mainland and free zone activities. Restrictions and approvals may apply to certain activities.'),
+FAQ = [('Can I obtain residency by purchasing property?', 'Qualifying property ownership may support a residency application. Golden Visa eligibility generally requires qualifying property investment of at least AED 2 million, subject to authority requirements.'),
+       ('Can foreigners own a company in Dubai?', 'Full foreign ownership is available for many mainland and free zone activities. Restrictions and approvals may apply to certain activities.'),
        ('Is Dubai tax-free?', 'The UAE does not tax personal salaries. Corporate tax, VAT and other obligations may apply, including tax obligations in your home country.'),
        ('Can I get residency by buying property?', 'Qualifying property can support a residency application. A property Golden Visa generally needs a qualifying investment of at least AED 2 million, subject to the authorities’ requirements.'),
        ('Can I bring my family to Dubai?', 'Eligible residents can sponsor family members, subject to the immigration requirements for income or housing.'),

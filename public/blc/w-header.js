@@ -150,3 +150,20 @@
   }
   if (document.readyState === 'complete') setTimeout(run, 900); else addEventListener('load', function () { setTimeout(run, 900); });
 })();
+
+/* Enquiry forms that open WhatsApp (data-wa): checks the fields, then builds the message from the labels */
+(function () {
+  if (window.__blWaf) return; window.__blWaf = 1;
+  document.addEventListener('submit', function (e) {
+    var f = e.target; if (!f.matches || !f.matches('form[data-wa]')) return; e.preventDefault();
+    var bad = null, lines = [f.getAttribute('data-wa')];
+    [].forEach.call(f.querySelectorAll('input,select,textarea'), function (x) {
+      var v = (x.value || '').trim(), ok = !x.required || (v && (x.type !== 'email' || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)));
+      x.classList.toggle('bad', !ok); if (!ok && !bad) bad = x;
+      var l = x.closest('label'), t = l && l.querySelector('span') ? l.querySelector('span').textContent : x.name;
+      if (v) lines.push(t + ': ' + v);
+    });
+    if (bad) { bad.focus(); return; }
+    window.open('https://wa.me/971566556645?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
+  });
+})();

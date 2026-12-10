@@ -10,6 +10,21 @@ WA = 'https://wa.me/971566556645?text='
 def cards(items, cls='wd-card'):
     return ''.join('<article class="%s"><b class="wd-num">%02d</b><h3>%s</h3><p>%s</p></article>' % (cls, i + 1, e(t), e(p)) for i, (t, p) in enumerate(items))
 
+def wa_form(kick, h, p, fields, btn, intro, note='Opens WhatsApp with your message for you to review and send. Nothing is stored by this page.'):
+    """an enquiry form that opens WhatsApp (fields: (label, name, kind, options))"""
+    f = ''
+    for lab, name, kind, opts in fields:
+        if kind == 'select':
+            ctl = '<select name="%s">%s</select>' % (name, ''.join('<option>%s</option>' % e(o) for o in opts))
+        elif kind == 'textarea':
+            ctl = '<textarea name="%s" rows="4" required></textarea>' % name
+        else:
+            ctl = '<input name="%s" type="%s" required%s%s>' % (name, kind, ' autocomplete="name"' if name == 'name' else ' autocomplete="email"' if kind == 'email' else '', (' placeholder="%s"' % e(opts)) if opts else '')
+        f += '<label class="wd-f%s"><span>%s</span>%s</label>' % (' wd-wide' if kind == 'textarea' else '', e(lab), ctl)
+    return ('<section class="blc-sec wd-sec wd-soft lv-enq"><div class="blc-wrap wd-split"><div><span class="blc-kicker">%s</span><h2>%s</h2><p class="lv-adv">%s</p></div>'
+            '<form class="wd-card wd-form lv-waf" data-wa="%s" novalidate>%s<button type="submit" class="wd-btn">%s</button><small class="wd-fine">%s</small></form></div></section>') % (e(kick), h, e(p), e(intro), f, e(btn), e(note))
+
+
 def faq(items):
     return ''.join('<details class="blc-acc"><summary>%s</summary><div class="blc-acc-b"><p>%s</p></div></details>' % (e(q), e(a)) for q, a in items)
 
@@ -48,7 +63,7 @@ def transport():
         '<section class="blc-sec wd-sec" id="tr-plan"><div class="blc-wrap wd-split"><div>%s<label class="wd-f"><span>Choose your situation</span><select id="tr-sc">'
         '<option value="work">Daily office commute</option><option value="airport">Airport arrival with luggage</option><option value="family">Family outing</option><option value="heritage">Exploring historic Dubai</option></select></label></div>'
         '<div class="wd-budget"><span class="blc-kicker">Our suggestion</span><p class="lv-adv" id="tr-adv" aria-live="polite"></p><a class="lv-ext" href="https://www.rta.ae/" target="_blank" rel="noopener noreferrer">Check official routes on RTA ↗</a></div></div></section>'
-        '<section class="blc-sec wd-sec wd-soft" id="tr-compare"><div class="blc-wrap">%s<div class="wd-tw"><table class="wd-table"><thead><tr><th scope="col">Mode</th><th scope="col">Useful for</th><th scope="col">Payment</th><th scope="col">Things to check</th></tr></thead><tbody>'
+        '<section class="blc-sec wd-sec wd-soft" id="tr-compare"><div class="blc-wrap">%s<div class="wd-tw"><table class="wd-table"><thead><tr><th scope="col">Mode</th><th scope="col">Useful for</th><th scope="col">Payment</th><th scope="col">Considerations</th></tr></thead><tbody>'
         '<tr><th scope="row">Metro / tram</th><td>Regular corridor travel</td><td>nol</td><td>Station access and operating hours</td></tr>'
         '<tr><th scope="row">Bus</th><td>Local connections</td><td>nol</td><td>Traffic and timetable</td></tr>'
         '<tr><th scope="row">Taxi</th><td>Door-to-door trips</td><td>Meter or app quote</td><td>Traffic and surcharges</td></tr>'
@@ -58,7 +73,7 @@ def transport():
         '<label class="wd-f"><span>Travel days per month</span><input id="tr-days" type="number" min="0" max="31" value="22" inputmode="numeric"></label>'
         '<label class="wd-f"><span>Paid trips per day</span><input id="tr-trips" type="number" min="0" value="2" inputmode="numeric"></label>'
         '<label class="wd-f"><span>Average fare per trip (AED)</span><input id="tr-fare" type="number" min="0" step="0.5" value="5" inputmode="decimal"></label>'
-        '<label class="wd-f"><span>Other monthly travel (AED)</span><input id="tr-extra" type="number" min="0" value="200" inputmode="numeric"></label></div>'
+        '<label class="wd-f"><span>Additional monthly travel (AED)</span><input id="tr-extra" type="number" min="0" value="200" inputmode="numeric"></label></div>'
         '<div class="wd-budget"><span class="blc-kicker">Estimated monthly budget</span><output id="tr-total"></output><div class="wd-bar" aria-hidden="true"><span id="tr-bar" style="background:#EB2433"></span><span id="tr-bar2" style="background:#e7b84c"></span></div><div id="tr-lines"></div>'
         '<small>Example figures you can change. Not official fares or live quotes.</small></div></div></div></section>'
         '<section class="blc-sec wd-sec wd-soft" id="tr-nol"><div class="blc-wrap">%s<div class="wd-grid3 lv-g4">%s</div>'
@@ -165,7 +180,7 @@ def remote():
     docs = ''.join('<label class="wd-ok lv-chk"><input type="checkbox"><span>%s</span></label>' % e(d) for d in
                    ['Valid passport and recent photograph', 'Overseas employment or remote work evidence', 'Income or salary evidence', 'Health insurance', 'Medical fitness test arrangements', 'Current UAE visa details, if any'])
     steps = ''.join('<div class="wd-step"><b class="wd-num">%02d</b><h3>%s</h3><p>%s</p></div>' % (i + 1, e(a), e(b)) for i, (a, b) in enumerate(
-        [('Eligibility & quote', 'We review your work, income and current immigration status.'), ('Documents', 'We prepare the evidence and confirm the insurance.'), ('Application', 'Submitted to the authority; we follow it until the decision.'),
+        [('Eligibility & quotation', 'Review work arrangement, income and current immigration status.'), ('Document collection', 'Prepare supporting evidence and confirm insurance requirements.'), ('Immigration submission', 'Submitted to the authority; we follow it until the decision.'),
          ('Entry or status change', 'The inside or outside UAE procedure that applies to you.'), ('Medical & biometrics', 'Appointments booked and attended.'), ('Residency & Emirates ID', 'Residence approved and Emirates ID delivered.')]))
     inp = lambda i, l, v: '<label class="wd-f"><span>%s</span><input id="%s" type="number" min="0" value="%s" inputmode="numeric"></label>' % (e(l), i, v)
     return (
@@ -280,7 +295,7 @@ def practical():
          inp('pi-days', 'Number of days', '7'), inp('pi-c1', 'Accommodation per day (AED)', '350', 'pi-cost'), inp('pi-c2', 'Food per day (AED)', '100', 'pi-cost'),
          inp('pi-c3', 'Transport per day (AED)', '50', 'pi-cost'), inp('pi-c4', 'Other expenses per day (AED)', '100', 'pi-cost'),
          head('Questions', 'Frequently asked <em>questions</em>'), faq(PI_FAQ),
-         cta('Brightlink Management Consultancy', 'Planning more than a visit?', 'We help with UAE residency, company formation, document attestation and relocation.', 'Hello%20Brightlink%2C%20I%20would%20like%20help%20with%20relocation.')
+         wa_form('Brightlink Management Consultancy', 'Planning more <em>than a visit?</em>', 'Get assistance with UAE residency, company formation, document attestation and relocation.', [('Your name', 'name', 'text', ''), ('How can we help?', 'interest', 'select', ['Relocation guidance', 'Residence visa', 'Company formation', 'Document attestation'])], 'Continue on WhatsApp ↗', 'Hello Brightlink, I would like help with my move to Dubai.')
     ), ('<script>(function(){var T=' + json.dumps(PI_TOPICS) + ',C=' + json.dumps(PI_COMMON) + ',X=' + json.dumps(PI_EXTRA) + r''',q=function(s){return document.querySelector(s)};if(!q('#pi-grid'))return;var c='All';
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(x){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]})};
 function r(){var t=q('#pi-q').value.trim().toLowerCase(),m=T.filter(function(a){return (c==='All'||a[0]===c)&&a.slice(0,3).join(' ').toLowerCase().indexOf(t)>-1});
@@ -312,7 +327,7 @@ ST_CHECK = ['Confirm the location and your commute', 'Check the provider and its
 ST_FAQ = [('Can I rent before I have an Emirates ID?', 'Hotels and licensed short stays usually accept your passport. Long-term tenancy and related services may need more documents; check with the provider.'),
           ('Are all charges included in the nightly rate?', 'Not always. Check taxes, the tourism dirham, cleaning, deposits and cancellation terms in the final quote.'),
           ('Is a serviced apartment good for remote work?', 'It can suit longer stays. Check the internet, a workspace, the kitchen and that you hold the right visa for your work.'),
-          ('How do I check a holiday home?', 'Check the operator and its Dubai holiday home permit before you pay.'),
+          ('How do I verify a holiday home?', 'Check the operator and its Dubai holiday home permit before you pay.'),
           ('Where can I learn about tenancy registration?', 'The Dubai Land Department publishes the official tenancy and Ejari information. We can help with Ejari as part of your move.')]
 
 def stay():
@@ -323,7 +338,7 @@ def stay():
         '<section class="blc-sec wd-sec wd-soft" id="st-explore"><div class="blc-wrap">%s<div class="nb-bar"><input id="st-q" type="search" aria-label="Search accommodation" placeholder="Search hotels, apartments, family stays…">'
         '<div class="wd-tabs nb-f" id="st-f" role="group" aria-label="Filter stays">%s</div></div><p class="nb-count" id="st-n" role="status"></p><div class="wd-grid3" id="st-grid"></div></div></section>'
         '<section class="blc-sec wd-sec" id="st-areas"><div class="blc-wrap">%s<div class="wd-grid3">%s</div><p class="wd-fine"><a href="/dubai-neighbourhoods/">Explore our Dubai neighbourhood guide →</a></p></div></section>'
-        '<section class="blc-sec wd-sec wd-soft" id="st-compare"><div class="blc-wrap">%s<div class="wd-tw"><table class="wd-table"><thead><tr><th scope="col">Stay type</th><th scope="col">Typical purpose</th><th scope="col">Facilities to check</th><th scope="col">Costs to consider</th></tr></thead><tbody>'
+        '<section class="blc-sec wd-sec wd-soft" id="st-compare"><div class="blc-wrap">%s<div class="wd-tw"><table class="wd-table"><thead><tr><th scope="col">Stay type</th><th scope="col">Typical purpose</th><th scope="col">Facilities to check</th><th scope="col">Cost considerations</th></tr></thead><tbody>'
         '<tr><th scope="row">Hotel</th><td>Short visit</td><td>Housekeeping, breakfast</td><td>Nightly rate, taxes</td></tr><tr><th scope="row">Resort</th><td>Leisure</td><td>Beach, pool, dining</td><td>Meals, activities</td></tr>'
         '<tr><th scope="row">Serviced apartment</th><td>Extended stay</td><td>Kitchen, laundry</td><td>Utilities, cleaning</td></tr><tr><th scope="row">Holiday home</th><td>Flexible group stay</td><td>Kitchen, occupancy</td><td>Deposit, cleaning</td></tr>'
         '<tr><th scope="row">Residential rental</th><td>Relocation</td><td>Parking, furnishing</td><td>Rent, deposit, utilities, Ejari</td></tr></tbody></table></div></div></section>'
@@ -346,7 +361,7 @@ def stay():
          head('06 / Moving to Dubai', 'From a temporary stay <em>to a permanent base</em>'),
          cards([('Arrive', 'Book temporary accommodation close to your appointments or workplace.'), ('Explore', 'Visit communities, compare commutes and view homes before signing.'), ('Settle', 'Register your tenancy, connect utilities and complete your residency.')]),
          head('Questions', 'Frequently asked <em>questions</em>'), faq(ST_FAQ),
-         cta('Brightlink relocation support', 'Make Dubai your next home.', 'We help with visas, Ejari and relocation. Bookings and availability are confirmed directly with providers.', 'Hello%20Brightlink%2C%20I%20would%20like%20relocation%20guidance.', 'Discuss your plans on WhatsApp')
+         wa_form('Brightlink relocation support', 'Make Dubai <em>your next home.</em>', 'Our team can assist with visa and relocation-related enquiries. Accommodation bookings and availability must be confirmed directly with providers.', [('Your name', 'name', 'text', ''), ('Purpose of stay', 'purpose', 'select', ['Holiday', 'Business visit', 'Remote work', 'Family relocation', 'Property investment']), ('Expected stay duration', 'duration', 'text', 'e.g. 30 days')], 'Discuss your plans on WhatsApp', 'Hello Brightlink, I am planning a stay in Dubai.')
     ), ('<script>(function(){var D=' + json.dumps(ST_TYPES) + r''',q=function(s){return document.querySelector(s)};if(!q('#st-grid'))return;var c='All';
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(x){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]})};
 var IC={Leisure:'M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z',Business:'M4 21V5h10v16M14 9h6v12M7 8h2M7 12h2M7 16h2M17 13h1M17 17h1',Value:'M20 12 12 20 4 12V4h8zM8 8h.01',Extended:'M3 11l9-7 9 7M5 10v10h14V10',Family:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9'};

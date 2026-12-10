@@ -8629,3 +8629,43 @@ body.rdp{margin:0;background:#f6f1f2;min-height:100vh;display:flex;flex-directio
  .lw-arts{display:grid!important;grid-template-columns:1fr 1fr;gap:16px}
  .lw-arts .lw-art{margin:0}
 }
+.lv-waf{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;align-content:start}
+.lv-waf .wd-wide,.lv-waf button,.lv-waf small{grid-column:1/-1}
+.lv-waf .bad{border-color:#EB2433!important;box-shadow:0 0 0 3px rgba(235,36,51,.12)}
+@media(max-width:600px){.lv-waf{grid-template-columns:1fr}}
+/* checklists with their own tick box: the real checkbox stays hidden (fixes text squeezed beside two boxes) */
+label:has(> .dc-box) > input[type=checkbox],label:has(> .hp-box) > input[type=checkbox],label:has(> [class$="-box"]) > input[type=checkbox]{position:absolute!important;opacity:0!important;width:1px!important;min-width:1px!important;height:1px!important;flex:none!important;pointer-events:none}
+.dc-list label{display:flex!important;align-items:flex-start;gap:12px}
+.dc-list .dc-t{flex:1 1 auto;min-width:0}
+@media(max-width:700px){.dc-list{grid-template-columns:1fr!important}.v2-pane .tsw-card,.v2-pane .blc-doccheck{padding-left:14px!important;padding-right:14px!important}}
+/* pager titles: up to three lines, never cut */
+.v2-pager span{-webkit-line-clamp:3}
+@media(max-width:600px){.v2-pager span{display:block;-webkit-line-clamp:unset;overflow:visible}}
+/* gradient words in headings stay visible when they wrap onto several lines */
+:is(h1,h2,h3) em{-webkit-box-decoration-break:clone;box-decoration-break:clone}
+/* WhatsApp buttons: darker green so white text is readable */
+.wt-btn{background:#128c4a!important;color:#fff!important}
+@media(max-width:700px){
+ .v2-pane .tsw-panel{padding-left:0!important;padding-right:0!important}
+ .v2-pane .blc-card{padding:16px 14px!important}
+ .v2-pane .blc-card .blc-doccheck{padding:0!important;border:0!important;box-shadow:none!important;background:none!important}
+ .v2-pane .blc-sec,.v2-pane.blc-sec{padding-left:12px!important;padding-right:12px!important}
+ .dc-list li{padding-left:0!important}
+}
+.dc-list li::before,.dc-list li::marker{display:none!important;content:none!important}
+/* longer translations: rows wrap instead of squeezing text into a thin column */
+.sh-cfoot{flex-wrap:wrap!important;row-gap:6px}
+.sh-cfoot>span{flex:1 1 140px;min-width:0}
+.vv-nofound{flex-wrap:wrap!important;row-gap:8px}
+.vv-nofound>span,.vv-nofound>b{flex:1 1 200px;min-width:0}
+.v2-vis .dm i b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block}
+/* hover feedback on chips, tabs and links that had none */
+.rv-tab,.kt-fq,.fz-a,.rf-tab,.rf-link,.cfq-chip,.ss-f{transition:background-color .2s,color .2s,border-color .2s,transform .2s,box-shadow .2s}
+.rv-tab:not(.on):hover,.cfq-chip:not(.on):not([aria-pressed=true]):hover,.ss-f:not(.on):hover,.fz-a:hover{background-color:#fff1f2!important;border-color:#f3c9cb!important;color:#b8141b!important;transform:translateY(-1px)}
+.rf-tab:not(.on):hover{background:#fff!important;color:#b8141b!important}
+.rf-link:hover{color:#8b0f16!important;text-decoration-thickness:2px}
+.kt-fq:hover{background-color:#fff7f8!important;border-color:#f3c9cb!important}
+/* guide chapter list: chapters that are not open stay readable */
+.v2-gl button.v2-rv:not(.on){color:#4a3d42!important}
+.v2-gl button.v2-rv:not(.on) span{color:#4a3d42!important}
+.v2-gl button.v2-rv:not(.on):hover,.v2-gl button.v2-rv:not(.on):hover span{color:#b8141b!important}
