@@ -8675,3 +8675,4 @@ label:has(> .dc-box) > input[type=checkbox],label:has(> .hp-box) > input[type=ch
 .hp-root nav[aria-label="Travel guides"] a:hover{border-color:#EB2433;color:#b8141b;transform:translateY(-2px)}
 .hp-root nav[aria-label="Travel guides"] a[aria-current=page]{background:linear-gradient(135deg,#f0333f,#b8141b);color:#fff;border-color:transparent}
 .hp-root .result{background:radial-gradient(120% 140% at 0% 0%,#3a1b22 0%,#1d1518 55%,#140f11 100%)!important;color:#fff!important;border-radius:20px;padding:20px 22px!important;font-weight:600}
+.db-top .db-icon{display:none!important}
