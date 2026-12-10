@@ -8700,3 +8700,13 @@ html body .bl-ddm.mm:not(#_):not(#__) .mm-tab:hover .mm-tab-ic *{color:#fff!impo
 html body .wd-dark a.wd-btn:not(.wd-ghost):not(#a):not(#b):hover{background:linear-gradient(135deg,#ff3b4a,#C4121F)!important;color:#fff!important;filter:none}
 html body .v2-gl button:not(#a):hover,html body .rf-tab:not(.on):not(#a):hover,html body .kt-opt:not(#a):hover,html body .vg-list button:not(#a):hover{background:#fdecee!important;color:#b8141b!important}
 html body .blc-btn:not(.blc-btn-2):not(#a):hover,html body a.bl-btn:not(#a):hover{color:#fff!important}
+/* investment pathways: the dark checklist box keeps a white heading; buttons stay red on hover (never black) */
+html body .blc-sec .io-eval:not(#a):not(#b) h4{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .blc-sec a.wd-btn:not(.wd-ghost):not(#a):not(#b):not(#c):hover,html body .blc-sec a.rf-btn:not(#a):not(#b):not(#c):hover{background:linear-gradient(135deg,#ff3b4a,#B30F1C)!important;color:#fff!important;filter:none!important;box-shadow:0 14px 28px -14px rgba(235,36,51,.7)!important}
+html body .blc-sec a.wd-btn.wd-ghost:not(#a):not(#b):not(#c):hover{background:#fdecee!important;color:#b8141b!important;border-color:#EB2433!important}
+/* top bar: links keep white text on hover */
+html body .tb-in a.bl-flink:not(#_):not(#__):hover,html body .tb-in a.bl-flink:not(#_):not(#__):hover *{color:#fff!important}
+/* client pages: questions read as headings */
+html body .hp-root details:not(#a)>summary{font-family:"Actay Wide",Actay,"Space Grotesk",system-ui,sans-serif!important;font-weight:700!important;font-size:clamp(15.5px,1.2vw,17.5px)!important;color:#141012!important;letter-spacing:-.01em}
+html body .hp-root details[open]:not(#a)>summary{color:#C4121F!important}
+html body .hp-root details:not(#a)>summary:hover{color:#C4121F!important}

@@ -16,6 +16,17 @@ PATHS = [('Real estate', 'Residential, commercial and off-plan property', 'Compa
          ('Hospitality & tourism', 'Hotels, holiday homes and tourism businesses', 'Review permits, occupancy assumptions and management costs.', 'Licensing and documentation support'),
          ('Industrial', 'Manufacturing and warehousing', 'Evaluate land, utilities, logistics and environmental approvals.', 'Industrial setup coordination')]
 EVAL = ['Capital commitment and liquidity', 'Ownership and licensing requirements', 'Operating costs and tax obligations', 'Residency eligibility, if relevant', 'Exit strategy and independent due diligence']
+# what to check for each pathway (same order as PATHS)
+EVALS = [
+    ['Freehold area and title deed status', 'Developer track record and escrow for off-plan', 'Service charges, DLD fees and maintenance', 'Rental demand and vacancy in the area', 'Golden Visa value rules, if relevant'],
+    ['Permitted activity and licensing authority', 'Mainland, free zone or offshore structure', 'Office, Ejari and visa quota needs', 'Corporate tax, VAT and bookkeeping', 'Bank account requirements for the company'],
+    ['Bank eligibility and minimum deposit', 'Lock-in period and early withdrawal terms', 'Currency and interest rate risk', 'Deposit route rules for residency, if relevant', 'Documents the bank will ask for'],
+    ['Licensed broker or fund manager', 'Fees, volatility and liquidity', 'Product approval by the regulator', 'Tax treatment in your home country', 'Independent advice before committing funds'],
+    ['Funding needs and cash runway', 'Intellectual property protection', 'Sector approvals and regulatory sandboxes', 'Free zone or mainland setup for the venture', 'Visas for founders and early staff'],
+    ['Customs registration and import codes', 'Product approvals and labelling rules', 'VAT on imports and online sales', 'Warehousing, fulfilment and shipping costs', 'Marketplace and payment provider requirements'],
+    ['Tourism and holiday home permits', 'Occupancy and seasonality assumptions', 'Management, staffing and maintenance costs', 'Location rules and building approvals', 'Insurance and guest safety obligations'],
+    ['Industrial land or warehouse availability', 'Utilities, power and water connections', 'Environmental and civil defence approvals', 'Logistics links to ports and roads', 'Industrial licence and staffing needs'],
+]
 CMP = [('Property', 'Purchase price, fees, maintenance', 'Low to active', 'Qualifying property routes', 'Vacancy, price changes, developer delays'),
        ('Company', 'Licence, premises, working capital', 'Active', 'Eligible investor or partner routes', 'Operating losses, compliance'),
        ('Fixed deposit', 'Deposit size and lock-in', 'Low', 'Qualifying public investment route', 'Liquidity, bank and currency risk'),
@@ -42,8 +53,8 @@ def body():
     stats = ''.join('<div><b>%s</b><p>%s</p></div>' % (e(a), e(b)) for a, b in STATS)
     tabs = ''.join('<button type="button" role="tab" id="iot%d" aria-controls="iop%d" aria-selected="%s"%s>%s</button>' % (i, i, 'true' if i == 0 else 'false', '' if i == 0 else ' tabindex="-1"', e(p[0])) for i, p in enumerate(PATHS))
     pans = ''.join('<div class="wd-panel io-panel" role="tabpanel" id="iop%d" aria-labelledby="iot%d"%s><div><span class="blc-kicker">Investment pathway %02d</span><h3>%s</h3><p><strong>%s</strong></p><p>%s</p>'
-                   '<p class="io-help"><b>How Brightlink can help</b><br>%s</p></div><div class="io-eval"><h4>What to evaluate before investing</h4><ul>%s</ul><a class="wd-btn" href="#consult">Discuss your objectives</a></div></div>' % (
-                       i, i, '' if i == 0 else ' hidden', i + 1, e(p[0]), e(p[1]), e(p[2]), e(p[3]), ''.join('<li>%s</li>' % e(x) for x in EVAL)) for i, p in enumerate(PATHS))
+                   '<p class="io-help"><b>How Brightlink can help</b><br>%s</p></div><div class="io-eval"><h4>What to check for %s</h4><ul>%s</ul><a class="wd-btn" href="#consult">Discuss your objectives</a></div></div>' % (
+                       i, i, '' if i == 0 else ' hidden', i + 1, e(p[0]), e(p[1]), e(p[2]), e(p[3]), e(p[0].lower()), ''.join('<li>%s</li>' % e(x) for x in (EVALS[i] if i < len(EVALS) else EVAL))) for i, p in enumerate(PATHS))
     rows = ''.join('<tr><th scope="row">%s</th><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>' % tuple(e(x) for x in r) for r in CMP)
     emi = ''.join('<article class="wd-card io-em"><b class="wd-num">%02d</b><h3>%s</h3><p>%s</p></article>' % (i + 1, e(a), e(b)) for i, (a, b) in enumerate(EMIRATES))
     steps = ''.join('<div class="wd-step"><b class="wd-num">%02d</b><h3>%s</h3><p>%s</p></div>' % (i + 1, e(a), e(b)) for i, (a, b) in enumerate(STEPS))
