@@ -167,9 +167,9 @@ def panel2(active):
             svg(GROUP_ICON.get(g, 'star'), 15), E(g), ''.join('<a href="%s" class="mm-link"%s><span>%s</span></a>' % (E(h), ext(h), E(t)) for t, h in items)) for g, items in groups)
         k, t, x, b, bh = card
         panes.append('<div class="mm-pane%s" data-pane="m%d"><div class="mm-cols">%s</div>'
-                     '<div class="mm-card"><span class="mm-card-k">%s %s</span><b class="mm-card-t">%s</b><p>%s</p>'
+                     '<div class="mm-card" data-card="%s"><span class="mm-card-k">%s %s</span><b class="mm-card-t">%s</b><p>%s</p>'
                      '<a class="mm-card-btn" href="%s"%s>%s %s</a><a class="mm-card-all" href="%s">View all %s</a></div></div>' % (
-                         ' on' if i == active else '', i, cols, svg('shield', 13), E(k), E(t), E(x), E(bh), ext(bh), E(b), svg('arrow', 16), E(href), E(label)))
+                         ' on' if i == active else '', i, cols, E(label), svg('shield', 13), E(k), E(t), E(x), E(bh), ext(bh), E(b), svg('arrow', 16), E(href), E(label)))
     def tile(t, h, ic):
         pic = ic.startswith('@')
         img = ('<img class="mm-ft-3d" src="/blc/img/%s.webp" alt="" width="40" height="40" loading="lazy">' % ic[1:]) if pic else svg(ic, 20)

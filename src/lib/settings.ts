@@ -35,12 +35,14 @@ export const defaultPopup: PopupSettings = { enabled: false, badge: 'Limited off
 import { defaultMega, type MegaMenu } from './vs/megamenu';
 import { defaultSiteFooter, type SiteFooter } from './vs/sitefooter';
 import { defaultMenuTags, type MenuTags } from './vs/menutags';
+import { defaultMenuCards, type MenuCards } from './vs/menucards';
 
 type Map = {
   popup: PopupSettings;
   megamenu: MegaMenu;
   sitefooter: SiteFooter;
   menutags: MenuTags;
+  menucards: MenuCards;
   site: SiteSettings;
   header: HeaderSettings;
   footer: FooterSettings;
@@ -60,6 +62,7 @@ const DEFAULTS: Map = {
   megamenu: defaultMega,
   sitefooter: defaultSiteFooter,
   menutags: defaultMenuTags,
+  menucards: defaultMenuCards,
   site: defaultSite,
   header: defaultHeader,
   footer: defaultFooter,

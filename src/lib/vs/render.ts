@@ -4,6 +4,7 @@
 // Changes from the admin (texts, page titles, styling, header/menu/footer, pages and posts) are applied on top, only when set.
 import { applyVisual, type PageVisual } from './visual-core';
 import { applyMenuTags, type MenuTags } from './menutags';
+import { applyMenuCards, type MenuCards } from './menucards';
 import { applyMega } from './megamenu';
 import { applyFooter } from './sitefooter';
 import fs from 'fs';
@@ -517,6 +518,15 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
   } catch {
     /* no labels */
   }
+  // the offer cards of the drop-down menus changed in Admin → Menu cards (English pages)
+  if (!reqLang) {
+    try {
+      const cards = await cardsCached();
+      if (cards && Object.keys(cards.cards || {}).length) page = applyMenuCards(page, cards);
+    } catch {
+      /* the built cards stay */
+    }
+  }
   page = withAlternates(page, p === '/' ? '' : p);
   // the contact email is info@ everywhere, also in pages stored before the change
   page = page.split('visa@brightlinkconsulting.ae').join('info@brightlinkconsulting.ae');
@@ -539,6 +549,20 @@ async function footCached() {
 
 let MEGA_AT = 0;
 let MEGA_V: any = null;
+let CARDS_AT = 0;
+let CARDS_V: MenuCards | null = null;
+async function cardsCached() {
+  if (Date.now() - CARDS_AT > 15000) {
+    CARDS_AT = Date.now();
+    try {
+      CARDS_V = await (await import('../settings')).getSetting('menucards');
+    } catch {
+      CARDS_V = null;
+    }
+  }
+  return CARDS_V;
+}
+
 let TAGS_AT = 0;
 let TAGS_V: MenuTags | null = null;
 async function tagsCached() {

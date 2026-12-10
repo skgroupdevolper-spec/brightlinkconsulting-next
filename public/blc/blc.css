@@ -8755,3 +8755,9 @@ html body header .bl-nav.nv2>.nv-dd.nv-mute>a:not(#a)::before{opacity:0!importan
 /* menu offer card "View all" button: full width, centred, no underline; hover never turns white */
 html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-card .mm-card-all{display:flex!important;width:100%!important;justify-content:center!important;text-align:center!important;text-decoration:none!important;box-sizing:border-box}
 html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-card .mm-card-all:hover,html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-card .mm-card-all:focus-visible{background:rgba(255,255,255,.16)!important;color:#fff!important;text-decoration:none!important;border-color:rgba(255,255,255,.65)!important}
+/* header menu words: the arrow turns up while the menu is open or hovered */
+html body header .bl-nav.nv2 .nv-dd>a>svg{transition:transform .22s ease}
+html body header .bl-nav.nv2 .nv-dd:hover>a>svg,html body header .bl-nav.nv2 .nv-dd.nv-hold:not(.nv-mute)>a>svg,html body header .bl-nav.nv2 .nv-dd.nv-cur>a>svg{transform:rotate(180deg)}
+/* menu offer card: a small gap above the View all button and below it */
+html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-card .mm-card-all{margin:10px 0 0!important}
+html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-card{padding-bottom:20px!important}
