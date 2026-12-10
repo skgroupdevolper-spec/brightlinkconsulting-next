@@ -23,7 +23,11 @@ PORTS = {
     'gift-hiba-transfer-dubai': ('gift.html', False, None),
     'services/mortgage-registration-release': ('mortgage.html', False, None),
     'bank-noc-for-dubai-golden-visa': ('banknoc.html', False, None),
+    'dubai-travel-guide': ('travel.html', False, None),
+    'dubai-travel-guide/things-to-do': ('thingstodo.html', True, ('Dubai Travel Guide', '/dubai-travel-guide/')),
+    'dubai-travel-guide/plan-your-trip': ('plantrip.html', True, ('Dubai Travel Guide', '/dubai-travel-guide/')),
 }
+LINKS = {'dubai-travel-guide.html': '/dubai-travel-guide/', 'dubai-things-to-do.html': '/dubai-travel-guide/things-to-do/', 'dubai-plan-your-trip.html': '/dubai-travel-guide/plan-your-trip/'}
 
 
 def _txt(h):
@@ -53,6 +57,8 @@ def parse(key):
         return _cache[key]
     f = PORTS[key][0]
     src = open(os.path.join(DIR, f), encoding='utf-8').read()
+    for a, b in LINKS.items():
+        src = src.replace('href="%s"' % a, 'href="%s"' % b)
     m = re.search(r'<main id="([^"]+)"[^>]*>(.*)</main>', src, re.S)
     root, inner = m.group(1), m.group(2)
     scripts = ''.join(re.findall(r'<script>(.*?)</script>', src, re.S))
@@ -71,7 +77,7 @@ def parse(key):
     after = hero[hero.find('</h1>'):]
     lead = re.search(r'<p\b[^>]*>(.*?)</p>', after, re.S)
     lead = _txt(lead.group(1)) if lead else ''
-    btn = next(((a, _txt(t)) for a, t in re.findall(r'<a\b[^>]*href="(#[^"]+)"[^>]*>(.*?)</a>', after, re.S)), None)
+    btn = next(((a, _txt(t)) for a, t in re.findall(r'<a\b[^>]*href="([#/][^"]*)"[^>]*>(.*?)</a>', after, re.S)), None)
     # the page's own contents bar becomes a row of chips
     rest = re.sub(r'^\s*<(nav|div)\b([^>]*)>', lambda mm: '<%s%s data-hpnav>' % (mm.group(1), mm.group(2)), rest, count=1) if re.match(r'\s*<(nav|div class="wrap nav")', rest) else rest
     rest = rest.replace('https://preview.brightlinkconsulting.ae/', '/')
@@ -114,7 +120,7 @@ def apply(path, html):
         return html
     new_hero = re.sub(r'(<h1 class="blc-h1"[^>]*>).*?(</h1>)', lambda m: m.group(1) + p['h1'] + m.group(2), hero, count=1, flags=re.S)
     btns = '<div class="blc-btns">%s<a class="blc-btn blc-btn-2" href="https://wa.me/971566556645" target="_blank" rel="noopener">Talk to an advisor</a></div>' % (
-        ('<a class="blc-btn" href="%s">%s ↓</a>' % (p['btn'][0], H.escape(p['btn'][1].rstrip(' →')))) if p['btn'] else '')
+        ('<a class="blc-btn" href="%s">%s %s</a>' % (p['btn'][0], H.escape(p['btn'][1].rstrip(' →')), '↓' if p['btn'][0].startswith('#') else '→')) if p['btn'] else '')
     if '<div class="blc-btns">' in new_hero:
         bi = new_hero.find('<div class="blc-btns">')
         new_hero = new_hero[:bi] + btns + new_hero[bi + len(_element(new_hero, bi)):]

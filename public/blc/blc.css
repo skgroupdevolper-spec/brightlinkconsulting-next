@@ -8669,3 +8669,9 @@ label:has(> .dc-box) > input[type=checkbox],label:has(> .hp-box) > input[type=ch
 .v2-gl button.v2-rv:not(.on){color:#4a3d42!important}
 .v2-gl button.v2-rv:not(.on) span{color:#4a3d42!important}
 .v2-gl button.v2-rv:not(.on):hover,.v2-gl button.v2-rv:not(.on):hover span{color:#b8141b!important}
+/* travel guides: the three-page switcher */
+.hp-root nav[aria-label="Travel guides"]{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.hp-root nav[aria-label="Travel guides"] a{display:inline-flex;align-items:center;padding:11px 18px;border-radius:999px;border:1px solid #eadcdf;background:#fff;color:#1f1719;font-weight:700;text-decoration:none!important;transition:all .2s}
+.hp-root nav[aria-label="Travel guides"] a:hover{border-color:#EB2433;color:#b8141b;transform:translateY(-2px)}
+.hp-root nav[aria-label="Travel guides"] a[aria-current=page]{background:linear-gradient(135deg,#f0333f,#b8141b);color:#fff;border-color:transparent}
+.hp-root .result{background:radial-gradient(120% 140% at 0% 0%,#3a1b22 0%,#1d1518 55%,#140f11 100%)!important;color:#fff!important;border-radius:20px;padding:20px 22px!important;font-weight:600}

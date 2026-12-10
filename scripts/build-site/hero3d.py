@@ -515,6 +515,7 @@ PROPS = {'cap': p_cap, 'trophy': p_trophy, 'palette': p_palette, 'flask': p_flas
          'gate': p_gate, 'city': p_city, 'island': p_island, 'card': p_card, 'closed': p_closed, 'badge': p_badge, 'magnifier': p_magnifier, 'receipt': p_receipt,
          'safe': p_safe, 'pie': p_pie, 'umbrella': p_umbrella, 'bubbles': p_bubbles, 'gavel': p_gavel, 'car': p_car, 'bag': p_bag, 'mic': p_mic, 'police': p_police, 'box': p_box}
 TOPIC = [  # (pattern, prop) - a page collects the props of every topic it matches, in this order (most specific first)
+    (r'things-to-do', 'camera'), (r'plan-your-trip', 'calendar'), (r'travel-guide', 'plane'),
     (r'free-zone|freezone', 'gate'), (r'mainland|unified-licen|industrial-areas', 'city'), (r'offshore', 'island'), (r'liquidat|cancel', 'closed'),
     (r'trademark|intellectual|copyright|patent', 'badge'), (r'audit|ubo|beneficial', 'magnifier'), (r'vat|excise|invoice', 'receipt'),
     (r'deposit', 'safe'), (r'fund|portfolio|public-invest', 'pie'), (r'insurance|iloe', 'umbrella'), (r'translat|language', 'bubbles'),
