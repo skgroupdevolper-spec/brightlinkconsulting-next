@@ -5,6 +5,7 @@
 import { applyVisual, type PageVisual } from './visual-core';
 import { applyMenuTags, type MenuTags } from './menutags';
 import { applyMenuCards, type MenuCards } from './menucards';
+import { applyMenuTiles, type MenuTiles } from './menutiles';
 import { applyMega } from './megamenu';
 import { applyFooter } from './sitefooter';
 import fs from 'fs';
@@ -518,6 +519,13 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
   } catch {
     /* no labels */
   }
+  // the featured tiles of the drop-down menus changed in Admin → Menu tiles (pictures and links everywhere, names in English)
+  try {
+    const tiles = await tilesCached();
+    if (tiles && Object.keys(tiles.tiles || {}).length) page = applyMenuTiles(page, tiles, !reqLang);
+  } catch {
+    /* the built tiles stay */
+  }
   // the offer cards of the drop-down menus changed in Admin → Menu cards (English pages)
   if (!reqLang) {
     try {
@@ -549,6 +557,20 @@ async function footCached() {
 
 let MEGA_AT = 0;
 let MEGA_V: any = null;
+let TILES_AT = 0;
+let TILES_V: MenuTiles | null = null;
+async function tilesCached() {
+  if (Date.now() - TILES_AT > 15000) {
+    TILES_AT = Date.now();
+    try {
+      TILES_V = await (await import('../settings')).getSetting('menutiles');
+    } catch {
+      TILES_V = null;
+    }
+  }
+  return TILES_V;
+}
+
 let CARDS_AT = 0;
 let CARDS_V: MenuCards | null = null;
 async function cardsCached() {

@@ -4,8 +4,9 @@ import { getSetting, saveSetting } from '@/lib/settings';
 import { MASK, SECRET_FIELDS } from '@/lib/portal/config';
 import { cleanMenuTags } from '@/lib/vs/menutags';
 import { cleanMenuCards } from '@/lib/vs/menucards';
+import { cleanMenuTiles } from '@/lib/vs/menutiles';
 
-const KEYS = ['site', 'header', 'footer', 'smtp', 'translation', 'design', 'estimate', 'payments', 'whatsapp', 'clientMail', 'pdf', 'steps', 'portal', 'popup', 'megamenu', 'sitefooter', 'menutags', 'menucards'] as const;
+const KEYS = ['site', 'header', 'footer', 'smtp', 'translation', 'design', 'estimate', 'payments', 'whatsapp', 'clientMail', 'pdf', 'steps', 'portal', 'popup', 'megamenu', 'sitefooter', 'menutags', 'menucards', 'menutiles'] as const;
 // settings with keys or business details: only admins see and change them
 const ADMIN_ONLY = ['smtp', 'payments', 'whatsapp'];
 type Key = (typeof KEYS)[number];
@@ -44,6 +45,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ key: str
   }
   if (key === 'menutags') Object.assign(value, cleanMenuTags(value));
   if (key === 'menucards') value.cards = cleanMenuCards(value).cards;
+  if (key === 'menutiles') value.tiles = cleanMenuTiles(value).tiles;
   if (key === 'portal' && typeof value.url === 'string') value.url = value.url.trim().replace(/\/+$/, '');
   if (key === 'smtp') {
     const current: any = await getSetting('smtp');

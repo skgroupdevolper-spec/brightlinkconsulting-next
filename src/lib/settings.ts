@@ -36,6 +36,7 @@ import { defaultMega, type MegaMenu } from './vs/megamenu';
 import { defaultSiteFooter, type SiteFooter } from './vs/sitefooter';
 import { defaultMenuTags, type MenuTags } from './vs/menutags';
 import { defaultMenuCards, type MenuCards } from './vs/menucards';
+import { defaultMenuTiles, type MenuTiles } from './vs/menutiles';
 
 type Map = {
   popup: PopupSettings;
@@ -43,6 +44,7 @@ type Map = {
   sitefooter: SiteFooter;
   menutags: MenuTags;
   menucards: MenuCards;
+  menutiles: MenuTiles;
   site: SiteSettings;
   header: HeaderSettings;
   footer: FooterSettings;
@@ -63,6 +65,7 @@ const DEFAULTS: Map = {
   sitefooter: defaultSiteFooter,
   menutags: defaultMenuTags,
   menucards: defaultMenuCards,
+  menutiles: defaultMenuTiles,
   site: defaultSite,
   header: defaultHeader,
   footer: defaultFooter,
