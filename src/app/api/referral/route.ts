@@ -3,7 +3,10 @@
 import { prisma } from '@/lib/db';
 import { ok, fail, rateLimit, clientIp } from '@/lib/api';
 import { checkPassword, endSession, getCurrentUser, hashPassword, startSession } from '@/lib/auth';
-import { escapeHtml, notifyAdmin, rowsTable } from '@/lib/mail';
+import { escapeHtml, notifyAdmin, rowsTable, sendMail } from '@/lib/mail';
+import { emailHtml, notifyTeam } from '@/lib/portal/notify';
+import { sendWhatsApp } from '@/lib/portal/whatsapp';
+import { siteUrl } from '@/lib/portal/files';
 import { clean, createProfile, getProfile, partnerRow, publicUser, referralsOf, saveProfile, summary, validEmail } from '@/lib/referral';
 
 export const dynamic = 'force-dynamic';
@@ -95,6 +98,23 @@ export async function POST(req: Request) {
       email,
       'accounts',
     );
+    // the team also sees the new partner in Admin → Enquiries and gets a WhatsApp alert
+    void prisma.lead
+      .create({
+        data: {
+          name: user.name,
+          phone,
+          email,
+          nationality: clean(b.country, 80) || null,
+          service: 'Referral partner registration',
+          message: [`New referral partner (${type}${p.company ? ': ' + p.company : ''})`, `Partner code: ${p.code}`, p.profession && `Profession: ${p.profession}`, services.length && `Services: ${services.join(', ')}`, p.notes && `Notes: ${p.notes}`].filter(Boolean).join('\n'),
+          source: 'referral-partner',
+        },
+      })
+      .catch(() => null);
+    void notifyTeam('teamMessage', { name: user.name, ref: p.code, text: `New referral partner registered: ${user.name}, ${phone}, ${email}.` }, undefined, { email: false });
+    // a welcome to the partner by email and WhatsApp
+    void welcomePartner(first, email, phone, p.code);
     return ok({ ok: true });
   }
 
@@ -142,6 +162,7 @@ export async function POST(req: Request) {
       email || undefined,
       'leads',
     );
+    void notifyTeam('teamMessage', { name: m.u.name, ref: m.p.code, text: `New client referral: ${name}, ${phone}, for ${service}.` }, undefined, { email: false });
     return ok({ ok: true, id: lead.id });
   }
 
@@ -162,4 +183,20 @@ export async function POST(req: Request) {
   }
 
   return fail('Unknown action');
+}
+
+/** Welcome email and WhatsApp message for a new referral partner (never throws) */
+async function welcomePartner(first: string, email: string, phone: string, code: string) {
+  const dash = `${siteUrl()}/referral/dashboard/`;
+  const text = `Hello ${first},\n\nWelcome to the Brightlink referral programme.\nPartner code: ${code}\n\nRefer clients, follow each referral and see your updates in your partner dashboard:\n${dash}\n\nOur partner team will contact you shortly. For anything else, reply to this email or WhatsApp us on +971 56 655 6645.`;
+  try {
+    await sendMail({ to: email, subject: 'Welcome to the Brightlink referral programme', html: emailHtml(text, 'Brightlink partner team', 'Open my dashboard') });
+  } catch (e) {
+    console.error('[referral] welcome email failed:', (e as Error).message);
+  }
+  try {
+    await sendWhatsApp({ to: phone, event: 'message', text: text.replace(/\n+/g, ' · '), vars: { name: first, ref: code, text: `Welcome to the Brightlink referral programme. Your partner code is ${code}. Open your dashboard: ${dash}`, link: dash }, force: true });
+  } catch (e) {
+    console.error('[referral] welcome WhatsApp failed:', (e as Error).message);
+  }
 }

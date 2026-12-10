@@ -50,7 +50,15 @@ const ICP = {
 const ico = (k, s) => '<svg class="fvc-i" viewBox="0 0 24 24" width="' + (s || 18) + '" height="' + (s || 18) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (ICP[k] || ICP.calc) + '"/></svg>';
 
 /* the receipt: printable PDF in a new window */
+/* the branded estimate (public/blc/blc-receipt.js); the plain one stays as a fallback */
+(function(){ if (window.BLReceipt || document.querySelector('script[src*="blc-receipt.js"]')) return; const s = document.createElement('script'); s.src = '/blc/blc-receipt.js?v=2'; s.defer = true; document.head.appendChild(s); })();
 function printReceipt(o){
+ if (window.BLReceipt) {
+  window.BLReceipt({ title: o.title, summary: o.summary, lead: 'Estimated government fees, prepared with the Brightlink calculator.',
+   groups: o.groups.map(g => ({ title: g.title + (g.count > 1 ? ' × ' + g.count : ''), lines: g.lines })),
+   totalLabel: o.totalLabel, totalText: o.totalText, notes: o.notes, notIncluded: o.notIncluded, notIncludedTitle: o.notIncludedTitle, extra: o.extra });
+  return;
+ }
  const w = window.open('', '_blank'); if (!w) return;
  const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
  const rows = o.groups.map(g => '<tr class="g"><td colspan="2">' + esc(g.title) + (g.count > 1 ? ' × ' + g.count : '') + '</td></tr>' + g.lines.map(l => '<tr><td>' + esc(l.name) + '</td><td>' + esc(l.text) + '</td></tr>').join('')).join('');

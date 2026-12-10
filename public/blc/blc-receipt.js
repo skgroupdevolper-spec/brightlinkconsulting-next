@@ -21,7 +21,11 @@ window.BLReceipt = function (o) {
     'table{width:100%;border-collapse:collapse}td{padding:9px 12px;border-bottom:1px solid #f0e6e8}td+td{text-align:right;white-space:nowrap;font-weight:700}' +
     'tr.g td{background:#FAF5F6;font-weight:800;border-bottom:2px solid #EB2433;padding-top:12px}tr.g em{float:right;font-style:normal;color:#6b6164;font-weight:600}tr.st td{color:#6b6164;font-weight:700;border-bottom:0}' +
     '.tot{display:flex;justify-content:space-between;align-items:center;margin:20px 0;padding:16px 20px;border-radius:14px;color:#fff;background:linear-gradient(120deg,#141012,#9E0C17 70%,#EB2433)}.tot span{font-weight:700;opacity:.9}.tot b{font-size:24px}' +
-    'h2{font-size:14px;margin:20px 0 6px;color:#9E0C17}ul.n{margin:0;padding-left:18px;color:#4b4245}' +
+    'h2{font-size:14px;margin:0 0 8px;color:#9E0C17}ul.n{margin:0;padding-left:18px;color:#4b4245}ul.n li{margin:3px 0}' +
+    '.boxes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}.box{border:1px solid #f0dfe2;border-radius:14px;padding:14px 16px;background:#FFFBFB;break-inside:avoid}.box-x{background:#FAF5F6}' +
+    'table{border:1px solid #f0e6e8;border-radius:14px;overflow:hidden;border-collapse:separate;border-spacing:0}tr:last-child td{border-bottom:0}' +
+    '@media (max-width:640px){.boxes{grid-template-columns:1fr}.hd,.bd,.ft{padding-left:20px;padding-right:20px}}' +
+    '@media print{.pg{min-height:0}.bd{padding:22px 40px}.hd{padding:22px 40px 24px}.ft-g{flex-wrap:nowrap}.boxes{grid-template-columns:1fr 1fr}td{padding:7px 12px}}' +
     '.ft{background:linear-gradient(120deg,#EB2433 0%,#9E0C17 35%,#141012 100%);color:#fff;padding:18px 40px 20px;font-size:12px}.ft-g{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px}.ft b{display:block;font-size:12.5px}.ft span{opacity:.82}' +
     '.ft p{margin:12px 0 0;padding-top:10px;border-top:1px solid rgba(255,255,255,.22);opacity:.8;font-size:11px}' +
     '.bar{position:fixed;bottom:16px;right:16px;display:flex;gap:8px}.bar button{border:0;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer;background:#141012;color:#fff}.bar button+button{background:#fff;color:#141012;border:1px solid #ddd}@media print{.bar{display:none}}';
@@ -30,7 +34,11 @@ window.BLReceipt = function (o) {
     '<h1>' + esc(o.title) + '</h1><p>' + esc(o.lead || 'Estimated government fees, prepared with the Brightlink calculator.') + '</p></header>' +
     '<main class="bd">' + (o.summary && o.summary.length ? '<ul class="chips">' + o.summary.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' : '') +
     '<table>' + rows + '</table><div class="tot"><span>' + esc(o.totalLabel || 'Estimated total') + '</span><b>' + esc(o.totalText) + '</b></div>' +
-    (o.notes && o.notes.length ? '<h2>Good to know</h2><ul class="n">' + o.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '') + '</main>' +
+    (o.extra || '') +
+    ((o.notes && o.notes.length) || (o.notIncluded && o.notIncluded.length) ? '<div class="boxes">' +
+      (o.notes && o.notes.length ? '<div class="box"><h2>Good to know</h2><ul class="n">' + o.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>' : '') +
+      (o.notIncluded && o.notIncluded.length ? '<div class="box box-x"><h2>' + esc(o.notIncludedTitle || 'Not included in this estimate') + '</h2><ul class="n">' + o.notIncluded.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></div>' : '') +
+      '</div>' : '') + '</main>' +
     '<footer class="ft"><div class="ft-g"><div><b>Brightlink Management Consultancy L.L.C.</b><span>DET licence 1053387 · Office M08-27, Crystal Tower, Business Bay, Dubai</span></div>' +
     '<div><b>+971 56 655 6645</b><span>info@brightlinkconsulting.ae · brightlinkconsulting.ae</span></div></div>' +
     '<p>Estimate only. Government fees can change. Brightlink\'s service fee is quoted separately, and your advisor confirms every amount before anything is paid. Brightlink is a private consultancy, not a government authority.</p></footer></div>' +

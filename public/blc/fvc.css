@@ -190,3 +190,11 @@ html[dir=rtl] .fvc .fvc-acts2 .fvc-b{flex-direction:row-reverse}
  html[dir=rtl] .fvc .fvc-row1{text-align:right}
 }
 @media (max-width:520px){.fvc .fvc-row1>.fvc-from>*{display:inline!important;margin:0!important}.fvc .fvc-row1>.fvc-from small{margin-right:6px!important}}
+/* calculator footer bar: the same dark brand look as its header, with a clear consultation button */
+.fvc .fvc-bot{background:linear-gradient(120deg,#141012 0%,#3a0a10 60%,#7a0f1a 100%)!important;border-top:0!important;color:rgba(255,255,255,.78)!important}
+.fvc .fvc-bot>span{color:rgba(255,255,255,.78)!important}
+.fvc .fvc-bot a{padding:8px 14px;border-radius:999px;background:linear-gradient(135deg,#ff4a57,#C4121F);color:#fff!important;box-shadow:0 8px 18px -10px rgba(235,36,51,.8);transition:filter .18s,transform .18s}
+.fvc .fvc-bot a:hover{filter:brightness(1.08);transform:translateY(-1px);color:#fff!important}
+.fvc .fvc-bot a svg{color:#fff}
+.fvc .fvc-bot .fvc-back{color:#fff!important;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 12px}
+.fvc .fvc-bot .fvc-back:hover{background:rgba(255,255,255,.18)}
