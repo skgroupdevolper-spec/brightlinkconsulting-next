@@ -433,11 +433,94 @@ def p_idcard(x, y):
     return box(x - 3.4, y - 2.2, 0, 6.8, 4.4, .5, WHITE) + box(x - 2.8, y - 1.6, .5, 2.2, 2.2, .3, RED) + box(x + .2, y - 1.4, .5, 2.6, .5, .2, GREY) + box(x + .2, y, .5, 2.2, .5, .2, GREY)
 
 
+def p_gate(x, y):  # free zone gate
+    return box(x - 4, y - 1, 0, 1.6, 2, 6, RED) + box(x + 2.4, y - 1, 0, 1.6, 2, 6, RED) + box(x - 4, y - 1, 6, 8, 2, 1.4, DARK) + box(x - 2.2, y - .2, 0, 4.4, .4, .2, GOLD)
+
+
+def p_city(x, y):  # mainland blocks
+    return box(x - 4, y - 4, 0, 3.6, 3.6, 7, NAVY) + box(x + .4, y - 4, 0, 3.6, 3.6, 4.4, CREAM) + box(x - 4, y + .4, 0, 3.6, 3.6, 3, WHITE) + box(x + .4, y + .4, 0, 3.6, 3.6, 5.6, RED)
+
+
+def p_island(x, y):  # offshore
+    return cyl(x, y, 0, 4.2, .6, ('#bfe3ff', '#6aa0ff', '#22355a')) + cyl(x, y, .6, 2.6, .8, ('#ffe7a3', '#e7b84c', '#b07d18')) + box(x - .3, y - .3, 1.4, .6, .6, 4.4, ('#8a5a2b', '#6b4420', '#4a2e14')) + cyl(x, y, 5.8, 2.2, .5, GREEN)
+
+
+def p_card(x, y):  # licence / trade licence card
+    return box(x - 4, y - 2.6, 0, 8, 5.2, .6, WHITE) + box(x - 3.4, y - 2, .6, 3, 1, .2, RED) + box(x - 3.4, y - .4, .6, 6, .5, .2, GREY) + box(x - 3.4, y + .8, .6, 4.4, .5, .2, GREY) + cyl(x + 2.6, y + 1.4, .6, .8, .3, GOLD)
+
+
+def p_closed(x, y):  # liquidation: a sealed box
+    return box(x - 3.4, y - 3.4, 0, 6.8, 6.8, 4.6, CREAM) + box(x - 3.4, y - .5, 4.6, 6.8, 1, .2, RED) + box(x - .5, y - 3.4, 4.6, 1, 6.8, .2, RED)
+
+
+def p_badge(x, y):  # trademark / IP seal
+    return cyl(x, y, 0, 3.4, .9, GOLD) + cyl(x, y, .9, 2.4, .3, RED) + '<g transform="%s">%s</g>' % (top_tf(1.25), text('®', x, y + .9, 2.8, '#fff', 800, 'middle'))
+
+
+def p_magnifier(x, y):  # audit
+    cx, cy = P(x, y, 4)
+    return box(x + 1, y + 1, 0, 1, 1, 3, DARK) + '<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#e9f2ff" fill-opacity=".75" stroke="#2a2226" stroke-width="7"/><circle cx="%.1f" cy="%.1f" r="%.1f" fill="#fff" opacity=".7"/>' % (cx, cy, 2.6 * S, cx - 7, cy - 7, .6 * S)
+
+
+def p_receipt(x, y):  # VAT / invoices
+    return box(x - 2.4, y - 3.4, 0, 4.8, 6.8, .4, WHITE) + ''.join(box(x - 1.8, y - 2.6 + k * 1.3, .4, 3.4 - (k % 2) * 1.2, .4, .15, GREY) for k in range(5)) + box(x - 1.8, y + 2.2, .4, 3.6, .7, .25, RED)
+
+
+def p_safe(x, y):  # deposit / vault
+    return box(x - 3.4, y - 3.4, 0, 6.8, 6.8, 6, GREY) + cyl(x - 1, y + 3.5, 3, 1.2, .3, DARK) + box(x + 1.6, y + 3.4, 1, .5, .3, 4, DARK)
+
+
+def p_pie(x, y):  # funds / portfolio
+    cx, cy = P(x, y, 1.6)
+    return cyl(x, y, 0, 3.6, 1.6, NAVY) + '<path d="M%.1f %.1f L%.1f %.1f A%.1f %.1f 0 0 1 %.1f %.1f Z" fill="#EB2433"/>' % (cx, cy, cx, cy - 3.6 * S * .7, 3.6 * S * 1.22, 3.6 * S * .7, cx + 3.6 * S * 1.22, cy)
+
+
+def p_umbrella(x, y):  # insurance
+    a = P(x, y, 7)
+    return box(x - .2, y - .2, 0, .4, .4, 7, DARK) + '<path d="M%.1f %.1f q%.1f -%.1f %.1f 0 z" fill="#EB2433"/>' % (a[0] - 34, a[1] + 8, 34, 34, 68)
+
+
+def p_bubbles(x, y):  # translation
+    return box(x - 4, y - 2, 2, 5, 3.4, 2.6, WHITE) + box(x, y - 1, 4.4, 4.4, 3, 2.4, RED) + '<g transform="%s">%s</g>' % (front_tf(y + 1.4, 4.6), text('A', x - 1.5, 1.8, 1.8, '#9E0C17', 800, 'middle'))
+
+
+def p_gavel(x, y):  # legal
+    return box(x - 3, y - 3, 0, 6, 6, .8, ('#8a5a2b', '#6b4420', '#4a2e14')) + box(x - 3.2, y - 1, 2.4, 4.4, 2, 2, ('#a8743f', '#7c5226', '#563718')) + box(x + .6, y - .3, 3.2, 4, .6, .6, ('#a8743f', '#7c5226', '#563718'))
+
+
+def p_car(x, y):  # driving
+    return box(x - 4, y - 2, .8, 8, 4, 2, RED) + box(x - 2.2, y - 1.8, 2.8, 4.2, 3.6, 1.6, WHITE) + ''.join(cyl(x + a, y + b, 0, .9, .8, DARK) for a, b in [(-2.6, 2.1), (2.6, 2.1)])
+
+
+def p_bag(x, y):  # e-commerce / e-trader
+    return box(x - 3, y - 2, 0, 6, 4, 5, RED) + box(x - 1.6, y - .2, 5, .4, .4, 1.6, DARK) + box(x + 1.2, y - .2, 5, .4, .4, 1.6, DARK) + box(x - 1.6, y - .2, 6.6, 3.2, .4, .4, DARK)
+
+
+def p_mic(x, y):  # podcast / media
+    return cyl(x, y, 0, 2.2, .5, DARK) + box(x - .25, y - .25, .5, .5, .5, 3, GREY) + cyl(x, y, 3.5, 1.4, 3.2, DARK) + cyl(x, y, 6.7, 1.4, .1, GREY)
+
+
+def p_police(x, y):  # police clearance
+    return cyl(x, y, 0, 3.2, 1, NAVY) + '<g transform="%s">%s</g>' % (top_tf(1.05), text('★', x, y + 1, 3.6, '#e7b84c', 800, 'middle'))
+
+
+def p_box(x, y):  # customs / logistics
+    return box(x - 3, y - 3, 0, 6, 6, 4.4, ('#f2c48d', '#d79a55', '#a86b2b')) + box(x - .6, y - 3, 4.4, 1.2, 6, .1, ('#fbe3c2', '#e9c08b', '#c4914f'))
+
+
 PROPS = {'cap': p_cap, 'trophy': p_trophy, 'palette': p_palette, 'flask': p_flask, 'bulb': p_bulb, 'heart': p_heart, 'camera': p_camera, 'coins': p_coins,
          'house': p_house, 'laptop': p_laptop, 'megaphone': p_megaphone, 'stamp': p_stamp, 'gear': p_gear, 'anchor': p_anchor, 'plane': p_plane,
          'calendar': p_calendar, 'key': p_key, 'shield': p_shield, 'docs': p_docs, 'globe': p_globe, 'brief': p_brief, 'people': p_people,
-         'chart': p_chart, 'clock': p_clock, 'idcard': p_idcard}
-TOPIC = [  # (pattern, prop) - a page collects the props of every topic it matches, in this order
+         'chart': p_chart, 'clock': p_clock, 'idcard': p_idcard,
+         'gate': p_gate, 'city': p_city, 'island': p_island, 'card': p_card, 'closed': p_closed, 'badge': p_badge, 'magnifier': p_magnifier, 'receipt': p_receipt,
+         'safe': p_safe, 'pie': p_pie, 'umbrella': p_umbrella, 'bubbles': p_bubbles, 'gavel': p_gavel, 'car': p_car, 'bag': p_bag, 'mic': p_mic, 'police': p_police, 'box': p_box}
+TOPIC = [  # (pattern, prop) - a page collects the props of every topic it matches, in this order (most specific first)
+    (r'free-zone|freezone', 'gate'), (r'mainland|unified-licen|industrial-areas', 'city'), (r'offshore', 'island'), (r'liquidat|cancel', 'closed'),
+    (r'trademark|intellectual|copyright|patent', 'badge'), (r'audit|ubo|beneficial', 'magnifier'), (r'vat|excise|invoice', 'receipt'),
+    (r'deposit', 'safe'), (r'fund|portfolio|public-invest', 'pie'), (r'insurance|iloe', 'umbrella'), (r'translat|language', 'bubbles'),
+    (r'legal|court|notary|poa|will|regulation|legislation|law', 'gavel'), (r'driving|car|rta|salik', 'car'), (r'e-trader|ecommerce|e-commerce|retail', 'bag'),
+    (r'podcast', 'mic'), (r'police|clearance|good-conduct', 'police'), (r'customs|logistic|import|export|trade-logistics', 'box'),
+    (r'trade-licen|licence-renew|license-renew|license-amend|establishment-card|instant-licen', 'card'),
     (r'student|graduat|universit|educat|school', 'cap'), (r'athlet|sport|outstanding|top-grad|award', 'trophy'), (r'artist|design|creative|cultural|palette', 'palette'),
     (r'scien|research|medical|health|lab', 'flask'), (r'innovat|invent|entrepreneur|idea|startup', 'bulb'),
     (r'humanitar|frontline|newborn|famil|dependent|parent|child|spouse|maid|domestic', 'heart'), (r'influencer|content|podcast|photo', 'camera'),
@@ -478,11 +561,30 @@ def props_for(path, kind):
     return picked, topical
 
 
+PROP_LABEL = {'cap': 'Study & graduate', 'trophy': 'Top achievers', 'palette': 'Creative talent', 'flask': 'Science & research', 'bulb': 'Ideas to business',
+    'heart': 'Family first', 'camera': 'Content creators', 'coins': 'Clear fees', 'house': 'Property ready', 'laptop': 'Fully online', 'megaphone': 'Brand reach',
+    'stamp': 'Officially stamped', 'gear': 'Built to run', 'anchor': 'Offshore ready', 'plane': 'Travel ready', 'calendar': 'Renewed on time', 'key': 'Keys handed over',
+    'shield': 'Compliant', 'docs': 'Papers in order', 'globe': 'Worldwide', 'brief': 'Business ready', 'people': 'Expert team', 'chart': 'Numbers in order',
+    'clock': 'Fast processing', 'idcard': 'ID ready', 'gate': '45+ free zones', 'city': 'Mainland licence', 'island': 'Asset holding', 'card': 'Licence issued',
+    'closed': 'Closed properly', 'badge': 'Brand protected', 'magnifier': 'Audit ready', 'receipt': 'VAT filed', 'safe': 'Funds secured', 'pie': 'Portfolio view',
+    'umbrella': 'Covered', 'bubbles': 'Certified translation', 'gavel': 'Legally sound', 'car': 'On the road', 'bag': 'Sell online', 'mic': 'Listen & learn',
+    'police': 'Clearance issued', 'box': 'Customs cleared'}
+ACR = {'uae': 'UAE', 'vat': 'VAT', 'fta': 'FTA', 'pro': 'PRO', 'dld': 'DLD', 'rera': 'RERA', 'aml': 'AML', 'ubo': 'UBO', 'esr': 'ESR', 'rak': 'RAK', 'mofa': 'MOFA', 'mea': 'MEA',
+       'poa': 'POA', 'iloe': 'ILOE', 'moa': 'MoA', 'id': 'ID', 'hr': 'HR', 'it': 'IT', 'ict': 'ICT', 'noc': 'NOC', 'e-trader': 'e-Trader'}
+
+
 def short_title(path):
-    w = [x for x in path.strip('/').split('/')[-1].split('-') if x and x not in ('uae', 'dubai', 'in', 'the', 'for', 'and', 'of', 'a', 'to', 'your', 'how', 'services', 'service', 'guide', 'complete', '2025', '2026', 'what', 'is', 'you', 'need', 'know', 'everything', 'about', 'with', 'on', 'can', 'i')]
-    t = ' '.join(w[:3]).replace('golden visa', 'Golden Visa')
-    t = t[:1].upper() + t[1:]
-    return t[:26] if t else 'Brightlink'
+    stop = {'uae', 'dubai', 'in', 'the', 'for', 'and', 'of', 'a', 'to', 'your', 'how', 'services', 'service', 'guide', 'complete', '2025', '2026', 'what', 'is', 'you', 'need',
+            'know', 'everything', 'about', 'with', 'on', 'can', 'i', 'by', 'de', 'assistance', 'step', 'tips', 'an', 'are', 'do', 'get', 'it', 'if', 'buy', 'through'}
+    w = [x for x in path.strip('/').split('/')[-1].split('-') if x and x not in stop]
+    out = ''
+    for x in w:
+        t = ACR.get(x, x)
+        if len((out + ' ' + t).strip()) > 24:
+            break
+        out = (out + ' ' + t).strip()
+    out = out.replace('golden visa', 'Golden Visa')
+    return (out[:1].upper() + out[1:]) if out else 'Brightlink'
 
 
 OBJECTS = {'calc': o_calc, 'gold': o_gold, 'passport': o_passport, 'globe': o_globe, 'tower': o_tower, 'book': o_book, 'bank': o_bank,
@@ -535,11 +637,15 @@ ICON = {'tick': '<path d="M5 12.5l4.5 4.5L19 7.5"/>', 'star': '<path d="m12 3.5 
 def hero3d(path):
     k = kind_for(path)
     pr, topical = props_for(path, k)
+    import hashlib
+    hv = int(hashlib.md5(path.lower().encode()).hexdigest()[:8], 16)
     sc = lambda svg, f, dx, dy, cls: '<g class="%s" transform="translate(%.1f %.1f) scale(%.2f) translate(-260 -250)">%s</g>' % (cls, 260 + dx, 250 + dy, f, svg)
-    if topical:  # the page's own topic is the main object; the service family sits beside it
-        body = (sc(OBJECTS[k](), .40, -150, 66, 'h3-prop h3-pa') + sc(PROPS[pr[0]](0, 0), 2.5, 0, 34, 'h3-main') + sc(PROPS[pr[1]](0, 0), 1.45, 156, 66, 'h3-prop h3-pb'))
-    else:
-        body = OBJECTS[k]() + sc(PROPS[pr[0]](0, 0), 1.3, -170, 70, 'h3-prop h3-pa') + sc(PROPS[pr[1]](0, 0), 1.3, 170, 70, 'h3-prop h3-pb')
+    # every page: its own topic object is the big centre piece; the service family and a second topic object sit beside it.
+    # the side the family object takes and the sizes change per page too.
+    left = hv % 2 == 0
+    fam = sc(OBJECTS[k](), .38 + (hv % 5) * .02, -152 if left else 152, 70, 'h3-prop h3-pa')
+    two = sc(PROPS[pr[1]](0, 0), 1.35 + (hv % 3) * .1, 156 if left else -156, 66, 'h3-prop h3-pb')
+    body = fam + sc(PROPS[pr[0]](0, 0), 2.3 + (hv % 4) * .1, 0, 34, 'h3-main') + two
     svg = ('<svg class="h3-svg" viewBox="0 -64 520 504" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>'
            '<radialGradient id="h3g"><stop offset="0" stop-color="#EB2433" stop-opacity=".30"/><stop offset=".6" stop-color="#EB2433" stop-opacity=".08"/><stop offset="1" stop-color="#EB2433" stop-opacity="0"/></radialGradient>'
            '<radialGradient id="h3sphere" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff8c95"/><stop offset=".5" stop-color="#EB2433"/><stop offset="1" stop-color="#6e0610"/></radialGradient>'
@@ -547,7 +653,7 @@ def hero3d(path):
            '<filter id="h3sh" x="-20%%" y="-20%%" width="140%%" height="150%%"><feDropShadow dx="0" dy="18" stdDeviation="14" flood-color="#5a0a12" flood-opacity=".28"/></filter></defs>'
            '<g class="h3-plat">%s</g><g class="h3-obj" filter="url(#h3sh)">%s</g></svg>') % (platform(), body)
     chips = ''.join('<span class="h3-chip h3-c%d"><i><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg></i>%s</span>' % (
-        i, ICON.get(ic, '') if ic != 'AED' else '', ('<b>AED</b>' if ic == 'AED' else '') + label) for i, (ic, label) in enumerate(([(FLOAT.get(k, [('tick', '')])[0][0], short_title(path))] + FLOAT.get(k, [])[1:]) if short_title(path) != 'Brightlink' else FLOAT.get(k, [])))
+        i, ICON.get(ic, '') if ic != 'AED' else '', ('<b>AED</b>' if ic == 'AED' else '') + label) for i, (ic, label) in enumerate([(FLOAT.get(k, [('tick', '')])[0][0], short_title(path)), ('tick', PROP_LABEL.get(pr[0], 'Done right'))]))
     return '<div class="h3d h3-%s" aria-hidden="true"><div class="h3-stage"><div class="h3-tilt">%s</div>%s<i class="h3-spark s1"></i><i class="h3-spark s2"></i><i class="h3-spark s3"></i></div></div>' % (k, svg, chips)
 
 

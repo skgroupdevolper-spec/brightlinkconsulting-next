@@ -8586,3 +8586,46 @@ body.rdp{margin:0;background:#f6f1f2;min-height:100vh;display:flex;flex-directio
 .ss-rated i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#EB2433;color:#fff;font-style:normal;font-size:11px;font-weight:800}
 /* auto sticky column (w-header.js) */
 @media(min-width:1024px){.bl-stk-p{align-items:start!important}.bl-stk{position:sticky!important;top:110px;align-self:start!important;z-index:2}}
+/* service guide: one chapter at a time with a pager */
+.v2-gpage .v2-gp>section[hidden]{display:none!important}
+.v2-pin{animation:v2pin .45s ease}
+@keyframes v2pin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.v2-pager{display:flex;align-items:stretch;justify-content:space-between;gap:12px;margin:26px clamp(16px,3vw,40px) 6px;padding-top:18px;border-top:1px dashed #ecdfe1}
+.v2-pager>b{align-self:center;font-size:13px;color:#8c8084;font-weight:700;white-space:nowrap}
+.v2-pager button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;max-width:46%;padding:12px 16px;border-radius:16px;border:1px solid #eadcdf;background:#fff;color:#1f1719;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;text-align:left;transition:all .2s}
+.v2-pager .v2-nx{align-items:flex-end;text-align:right;background:linear-gradient(135deg,#f0333f,#b8141b);color:#fff;border-color:transparent;box-shadow:0 14px 26px -16px rgba(184,20,27,.9)}
+.v2-pager .v2-nx small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.v2-pager button:hover{transform:translateY(-2px)}
+.v2-pager span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:600px){.v2-pager{flex-wrap:wrap}.v2-pager button{max-width:100%;flex:1 1 100%}.v2-pager>b{order:-1;width:100%;text-align:center}}
+/* mobile: long directories and article lists, compact */
+@media(max-width:700px){
+ .blc-dgrid{grid-template-columns:1fr 1fr!important;gap:10px!important}
+ .blc-dcard{flex-direction:column!important;align-items:flex-start!important;padding:14px!important;gap:8px!important;min-height:0!important}
+ .blc-dcard small{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px!important}
+ .blc-dcard b{font-size:14.5px!important;line-height:1.3}
+ .blc-dcard-go{display:none!important}
+ .blc-post-grid{gap:12px!important}
+ .blc-post-card.blc-post-tile{display:grid!important;grid-template-columns:112px 1fr;gap:12px;align-items:start;padding:10px!important}
+ .blc-post-card.blc-post-tile .pt-img{height:112px!important;width:112px!important;border-radius:14px;overflow:hidden;aspect-ratio:auto!important}
+ .blc-post-card.blc-post-tile .pt-img img{height:100%!important;width:100%!important;object-fit:cover}
+ .blc-post-card.blc-post-tile .pt-txt{padding:0!important}
+ .blc-post-card.blc-post-tile .pt-meta{gap:4px!important;font-size:11px!important;margin-bottom:4px}
+ .blc-post-card.blc-post-tile .pt-meta>span:nth-child(n+3){display:none!important}
+ .blc-post-card.blc-post-tile .pt-t{font-size:15px!important;line-height:1.3!important;margin:0!important}
+ .blc-post-card.blc-post-tile p,.blc-post-card.blc-post-tile .pt-ex{display:none!important}
+ .wd-grid3{grid-template-columns:1fr 1fr!important;gap:10px!important}
+}
+/* long question lists: the first questions, then "Show all" */
+.bl-more-h{display:none!important}
+.bl-more{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 0;padding:13px 18px;border-radius:999px;border:1.5px dashed #e3c9cd;background:#fff;color:#b8141b;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.bl-more:hover{border-style:solid;background:#fff5f6}
+/* desktop: long single-column lists become two columns */
+@media(min-width:960px){
+ .gs-list{display:grid!important;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+ .gs-list>.gs-item{margin:0!important}
+ .blc-edit ul.blc-list:has(>li:nth-child(9)){columns:2;column-gap:28px}
+ .blc-edit ul.blc-list:has(>li:nth-child(9))>li{break-inside:avoid}
+ .lw-arts{display:grid!important;grid-template-columns:1fr 1fr;gap:16px}
+ .lw-arts .lw-art{margin:0}
+}

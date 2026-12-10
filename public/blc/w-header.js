@@ -131,3 +131,22 @@
   if (document.readyState === 'complete') setTimeout(run, 1200); else addEventListener('load', function () { setTimeout(run, 1200); });
   addEventListener('resize', later);
 })();
+
+/* Long question lists show the first 6, then "Show all N questions" */
+(function () {
+  if (window.__blMore) return; window.__blMore = 1;
+  function run() {
+    var seen = [];
+    [].forEach.call(document.querySelectorAll('details'), function (d) {
+      var p = d.parentElement; if (!p || seen.indexOf(p) >= 0 || p.closest('.lg-toc,.hp-tree,[data-nomore]') || p.querySelector(':scope > .bl-more')) return; seen.push(p);
+      var list = [].filter.call(p.children, function (x) { return x.tagName === 'DETAILS' && !x.classList.contains('lg-toc'); });
+      if (list.length < 9) return;
+      list.slice(6).forEach(function (x) { x.classList.add('bl-more-h'); });
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'bl-more';
+      b.innerHTML = 'Show all ' + list.length + ' questions <span aria-hidden="true">↓</span>';
+      b.addEventListener('click', function () { list.forEach(function (x) { x.classList.remove('bl-more-h'); }); b.remove(); });
+      p.appendChild(b);
+    });
+  }
+  if (document.readyState === 'complete') setTimeout(run, 900); else addEventListener('load', function () { setTimeout(run, 900); });
+})();
