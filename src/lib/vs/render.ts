@@ -315,6 +315,8 @@ export type RenderSources = {
   extra?: () => Promise<SiteExtra>;
   /** changes made in the visual editor (texts, pictures, colours, sizes) */
   visual?: () => Promise<Record<string, PageVisual>>;
+  /** texts the pages' scripts write, changed in the visual editor (path or "*" -> language -> original -> new) */
+  scripttext?: () => Promise<Record<string, Record<string, Record<string, string>>>>;
 };
 
 /** The sitemap also lists every page in the 13 translated languages (each /en/... page as /<lang>/...) */
@@ -362,6 +364,13 @@ function withApplyButton(html: string, lang: string) {
 }
 
 /** Resolves a request path exactly like the old server.js (language prefix, .html → clean URL, <path>.html / <path>/index.html, branded 404) */
+/** The page with the texts changed for its scripts (public/vs-txt.js replaces them in the browser) */
+export function withScriptTexts(page: string, map: Record<string, string>) {
+  const tag = `<script>window.__vsTx=${JSON.stringify(map).replace(/</g, '\\u003c')}</script><script src="/vs-txt.js?v=1"></script>`;
+  const i = page.lastIndexOf('</body>');
+  return i < 0 ? page + tag : page.slice(0, i) + tag + page.slice(i);
+}
+
 export async function renderPage(pathname: string, search: string, src: RenderSources): Promise<PageResult> {
   let p = pathname;
   let reqLang: string | null = null;
@@ -473,11 +482,17 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
       visualEdited = true;
     }
   }
+  if (src.scripttext) {
+    const st = await src.scripttext();
+    const L = reqLang || 'en';
+    const map: Record<string, string> = { ...(st['*']?.[L + ':auto'] || {}), ...(st[p]?.[L + ':auto'] || {}), ...(st['*']?.[L] || {}), ...(st[p]?.[L] || {}) };
+    if (Object.keys(map).length) page = withScriptTexts(page, map);
+  }
   // a main page edited in the admin (sections or visual editor): show it as saved — the page engine would
   // otherwise redraw it from its built-in design and the changes would not appear
   if ((visualEdited || (changed && ex.html[p])) && page.includes('/blc/dc-runtime.js')) {
     page = page
-      .replace(/<template id="dc-template">[\s\S]*?<\/template>/, '')
+      .replace(/<template id="dc-template">[\s\S]*?<\/template>/, '<template id="dc-template"></template>')
       .replace(/<script src="\/blc\/dc-runtime\.js[^"]*"><\/script>/, '<script src="/blc/dc-static.js?v=1" defer></script>');
   }
   // the footer saved in Admin → Footer

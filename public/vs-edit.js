@@ -131,7 +131,7 @@
     'mouseover',
     function (e) {
       if (editing || using) return;
-      var el = target(e);
+      var el = pick(e.target);
       place(hov, el && el !== sel ? el : null);
     },
     true
@@ -148,7 +148,7 @@
         if (ev === 'click') {
           lastX = e.clientX;
           lastY = e.clientY;
-          var el = target(e);
+          var el = pick(e.target);
           if (el) select(el);
         }
       },
@@ -189,12 +189,52 @@
     if (!mm || mm[4] === '0') return '';
     return '#' + [mm[1], mm[2], mm[3]].map(function (x) { return ('0' + (+x).toString(16)).slice(-2); }).join('');
   }
+  // parts a page script added inside a saved element (icons, counters) are not part of its text
+  function ownText(el) {
+    var c = el.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll('*'), function (n) { if (!n.hasAttribute('data-vsp') && n.parentNode) n.parentNode.removeChild(n); });
+    return c.textContent;
+  }
   function textOnly(el) {
+    if (!el.hasAttribute('data-vsp')) return false;
     if (el.tagName === 'IMG' || el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA') return false;
-    if (!el.textContent.trim()) return false;
     var all = el.getElementsByTagName('*');
-    for (var i = 0; i < all.length; i++) if (!INLINE[all[i].tagName]) return false;
-    return true;
+    for (var i = 0; i < all.length; i++) {
+      var c = all[i];
+      if (c.hasAttribute('data-vsp')) {
+        if (!INLINE[c.tagName]) return false;
+      } else if (!INLINE[c.tagName] && !(c.closest && c.closest('svg')) && c.textContent.trim()) return false; // a block a script put in with its own words
+    }
+    return !!el.textContent.trim();
+  }
+  /* texts a page script wrote in the browser (tools, cards, shared service sections): changed by their words */
+  function scriptTexts(el, max) {
+    var out = [];
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), n, memo = new Map();
+    while ((n = w.nextNode())) {
+      var p = n.parentElement;
+      if (!p || /^(SCRIPT|STYLE|TEXTAREA|OPTION|NOSCRIPT)$/.test(p.tagName) || p.closest('svg')) continue;
+      var kk = p.closest('[data-vsp]');
+      if (kk) {
+        if (!memo.has(kk)) memo.set(kk, textOnly(kk));
+        if (memo.get(kk)) continue; // part of a saved text: edited as a whole
+      }
+      var t = n.nodeValue.replace(/\s+/g, ' ').trim();
+      if (t.length < 2 || !/[A-Za-z\u00c0-\uffff0-9]/.test(t)) continue;
+      out.push(n);
+      if (max && out.length > max) break;
+    }
+    return out;
+  }
+  // what a click chooses: a saved text, else the script-made part around it, else the saved part around it
+  function pick(t) {
+    if (!t || t.nodeType !== 1 || t === host) return null;
+    var k = t;
+    while (k && k.nodeType === 1 && !k.hasAttribute('data-vsp')) k = k.parentElement;
+    if (k && k.nodeType !== 1) k = null;
+    if (k && textOnly(k)) return k;
+    for (var u = t; u && u !== k; u = u.parentElement) if (scriptTexts(u, 1).length) return u;
+    return k;
   }
   function upload(file) {
     var fd = new FormData();
@@ -239,12 +279,14 @@
       h('div', { class: 'empty' }, [
         h('p', { style: 'font-size:15px;font-weight:700;margin:0 0 8px', text: 'Click anything on the page' }),
         h('p', { class: 'muted', text: 'A heading, a text, a picture, a button or a whole section. Then change its text, picture, colours, sizes and spacing here.' }),
+        h('p', { class: 'muted', text: 'Every text can be changed, also the words in tools, cards and the sections the website adds itself. Closed questions, other chapters and tabs: press ▶ Use page, open them, then press ✎ Edit and click.' }),
         h('p', { class: 'muted', text: LANG === 'en' ? 'Texts you change in English are translated into the other ' + LANGS.length + ' languages automatically. Pictures, colours and sizes change in every language.' : 'You are on the ' + LANG.toUpperCase() + ' page: a text you change here is only for this language. Pictures, colours and sizes change in every language.' }),
       ])
     );
   }
   function render() {
     var el = sel;
+    if (!el.hasAttribute('data-vsp')) return renderScript(el);
     var key = el.getAttribute('data-vsp');
     var it = items[key] || {};
     bd.innerHTML = '';
@@ -393,7 +435,86 @@
       bd.appendChild(h('div', { class: 'row' }, [href]));
       bd.appendChild(h('div', { class: 'btns' }, [h('button', { class: 'btn', type: 'button', text: 'Save link', on: { click: function () { save({ href: href.value.trim() }); } } })]));
     }
+    // texts written by the page's script inside this part
+    var sx = scriptTexts(el, 40);
+    if (sx.length && sx.length <= 40) scriptBox(sx);
+    else if (sx.length) bd.appendChild(h('p', { class: 'muted', text: 'This part has many texts made by the page itself: click the one you want to change.' }));
     design(el, it);
+  }
+
+  /* ---------- a part the page's own script made (a tool, cards, a shared section) ---------- */
+  function renderScript(el) {
+    bd.innerHTML = '';
+    var crumbs = h('div', { class: 'crumb' });
+    var chain = [];
+    for (var p = el.parentElement; p && chain.length < 4; p = p.parentElement) if (p.hasAttribute('data-vsp')) chain.push(p);
+    chain.reverse().forEach(function (a) {
+      crumbs.appendChild(h('button', { type: 'button', text: '↑ ' + kind(a), on: { click: function () { select(a); } } }));
+    });
+    bd.appendChild(h('p', { style: 'margin:0 0 4px;font-weight:800;font-size:15px', text: kind(el) + ' · made by the page' }));
+    if (chain.length) bd.appendChild(crumbs);
+    var sx = scriptTexts(el, 40);
+    if (!sx.length) {
+      bd.appendChild(h('p', { class: 'muted', text: 'No text here. Click a text, or choose a bigger part above.' }));
+      return;
+    }
+    if (sx.length > 40) {
+      bd.appendChild(h('p', { class: 'muted', text: 'This part has many texts: click the one you want to change.' }));
+      return;
+    }
+    scriptBox(sx);
+    bd.appendChild(h('p', { class: 'muted', style: 'margin-top:10px', text: 'Colours and sizes of these parts are set for the whole website in Admin → Page styling.' }));
+  }
+  function scriptBox(nodes) {
+    var orig = window.__vsTxOrig || function (n) { return n.nodeValue.replace(/\s+/g, ' ').trim(); };
+    bd.appendChild(h('h4', { text: nodes.length === 1 ? 'Text' : 'Texts (' + nodes.length + ')' }));
+    var rows = [];
+    nodes.forEach(function (n) {
+      var from = orig(n);
+      var now = n.nodeValue.replace(/\s+/g, ' ').trim();
+      var ta = h('textarea', { rows: now.length > 60 ? '3' : '1', style: 'width:100%;border:1px solid #e5e7eb;border-radius:8px;padding:6px 8px;font:13px/1.4 inherit;resize:vertical;margin:3px 0' });
+      ta.value = now;
+      ta.addEventListener('focus', function () { place(selBox, n.parentElement); });
+      var row = h('div', {}, [ta]);
+      if (from !== now) row.appendChild(h('button', { type: 'button', class: 'btn ghost', style: 'padding:3px 8px;font-size:11px', text: 'Original: ' + (from.length > 40 ? from.slice(0, 38) + '…' : from), on: { click: function () { ta.value = from; } } }));
+      bd.appendChild(row);
+      rows.push({ n: n, from: from, now: now, ta: ta });
+    });
+    var scope = h('select', { style: 'width:100%;border:1px solid #e5e7eb;border-radius:8px;padding:6px;font-size:13px;margin-top:8px' });
+    scope.appendChild(h('option', { value: 'page', text: 'Change on this page only' }));
+    scope.appendChild(h('option', { value: 'site', text: 'Change on every page where it appears' }));
+    bd.appendChild(scope);
+    bd.appendChild(
+      h('div', { class: 'btns' }, [
+        h('button', {
+          class: 'btn gold',
+          type: 'button',
+          text: '✓ Save texts',
+          on: {
+            click: function () {
+              var todo = rows.filter(function (r) { return r.ta.value.replace(/\s+/g, ' ').trim() !== r.now; });
+              if (!todo.length) return note('Nothing changed yet: type in a box above.');
+              note('Saving…');
+              var chainP = Promise.resolve();
+              todo.forEach(function (r) {
+                chainP = chainP.then(function () {
+                  var to = r.ta.value.replace(/\s+/g, ' ').trim();
+                  return api('POST', { path: PATH, lang: LANG, tx: { from: r.from, to: to, scope: scope.value } }).then(function () {
+                    if (window.__vsTxPut) window.__vsTxPut(r.from, to);
+                    else r.n.nodeValue = to || r.from;
+                    r.now = to || r.from;
+                  });
+                });
+              });
+              chainP.then(
+                function () { note(LANG === 'en' ? 'Saved — live; the other languages follow in a minute' : 'Saved for this language', 'ok'); },
+                function (e) { note(e.message, 'err'); }
+              );
+            },
+          },
+        }),
+      ])
+    );
   }
 
   /* ---------- design: colours, sizes, spacing ---------- */
@@ -538,6 +659,13 @@
     if (!sel) return;
     editing = true;
     before = sel.innerHTML;
+    Array.prototype.forEach.call(sel.querySelectorAll('*'), function (n) { if (!n.hasAttribute('data-vsp')) n.setAttribute('data-vs-js', '1'); });
+    // type on the text as it is saved, without the words and icons the page's scripts added or split up
+    var mine = sel, snap = sel.innerHTML;
+    fetch('/api/admin/visual?path=' + encodeURIComponent(PATH) + '&lang=' + LANG + '&key=' + encodeURIComponent(sel.getAttribute('data-vsp')), { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (editing && sel === mine && mine.innerHTML === snap && d && typeof d.inner === 'string' && d.inner.trim()) mine.innerHTML = d.inner; })
+      .catch(function () {});
     sel.setAttribute('contenteditable', 'true');
     sel.style.outline = '2px solid #e31e25';
     sel.focus();
@@ -562,7 +690,10 @@
       render();
       return;
     }
-    var html = el.innerHTML.replace(/<div>/gi, '<br>').replace(/<\/div>/gi, '').replace(/&nbsp;/g, ' ');
+    var cl = el.cloneNode(true);
+    Array.prototype.forEach.call(cl.querySelectorAll('[data-vs-js]'), function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-vs-js]'), function (n) { n.removeAttribute('data-vs-js'); });
+    var html = cl.innerHTML.replace(/<div>/gi, '<br>').replace(/<\/div>/gi, '').replace(/&nbsp;/g, ' ');
     save({ text: html }, LANG === 'en' ? 'Text saved — live; the other languages follow in a minute' : 'Text saved for this language').then(function () { render(); }, function () {});
   }
   document.addEventListener('keydown', function (e) {

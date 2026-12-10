@@ -158,6 +158,9 @@ type Stores = {
   'vs.chrome': Chrome;
   /** Admin → Pages → Visual editor: changed texts, pictures, colours and sizes (page path -> place -> change) */
   'vs.visual': Record<string, PageVisual>;
+  /** Admin → Pages → Visual editor: texts written by the pages' scripts (page path or "*" -> language -> original -> new;
+   *  "<lang>:auto" holds the automatic translations of an English change) */
+  'vs.scripttext': Record<string, Record<string, Record<string, string>>>;
   /** Admin → Website sections */
   'vs.sections': SectionsStore;
   'vs.sitedata': SiteData;
@@ -176,6 +179,7 @@ const DEFAULTS: Stores = {
   'vs.html': {},
   'vs.chrome': {},
   'vs.visual': {},
+  'vs.scripttext': {},
   'vs.sections': {},
   'vs.sitedata': {},
 };

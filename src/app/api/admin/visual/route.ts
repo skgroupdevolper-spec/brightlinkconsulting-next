@@ -6,7 +6,7 @@ import sanitizeHtml from 'sanitize-html';
 import { requireAdmin } from '@/lib/auth';
 import { json, readJson } from '@/lib/vs/http';
 import { getVs, saveVs } from '@/lib/vs/store';
-import { renderPage } from '@/lib/vs/render';
+import { renderPage, loadLangMap } from '@/lib/vs/render';
 import { baseSources } from '@/lib/vs/sources';
 import { describe, type VisualItem } from '@/lib/vs/visual-core';
 import { SITE_LANGS } from '@/lib/vs/site';
@@ -66,7 +66,22 @@ export async function GET(req: Request) {
   if (!path) return json(400, { ok: false, error: 'Bad page address' });
   const all = await getVs('vs.visual');
   const items = all[path] || {};
-  return json(200, { ok: true, path, count: Object.keys(items).length, items, problem: await engineProblem() });
+  // one element's own HTML as saved (the editor types on it without what the page's scripts added in the browser)
+  const sp = new URL(req.url).searchParams;
+  const key = sp.get('key');
+  if (key) {
+    if (!/^\d+(\.\d+)*$/.test(key)) return json(400, { ok: false });
+    const lang = langOf(sp.get('lang'));
+    const t = items[key]?.text?.[lang];
+    if (t !== undefined) return json(200, { ok: true, inner: t });
+    const html = await basePage(path, lang);
+    const d = html ? describe(html, key) : null;
+    return json(200, { ok: true, inner: d ? d.inner : null });
+  }
+  // texts of the page's scripts changed on this page (counted with the other changes, undone with them)
+  const tx = (await getVs('vs.scripttext'))[path] || {};
+  const txCount = Object.keys(tx).filter((k) => !k.endsWith(':auto')).reduce((n, k) => n + Object.keys(tx[k]).length, 0);
+  return json(200, { ok: true, path, count: Object.keys(items).length + txCount, items, problem: await engineProblem() });
 }
 
 export async function POST(req: Request) {
@@ -74,6 +89,7 @@ export async function POST(req: Request) {
   const b = await readJson(req);
   const path = pathOf(b.path);
   const lang = langOf(b.lang);
+  if (path && b.tx && typeof b.tx === 'object') return scriptText(path, lang, b.tx as Record<string, unknown>);
   const key = String(b.key || '');
   if (!path || !/^\d+(\.\d+)*$/.test(key)) return json(400, { ok: false, error: 'Bad element' });
   const html = await basePage(path, lang);
@@ -145,6 +161,11 @@ export async function DELETE(req: Request) {
   const all = await getVs('vs.visual');
   delete all[path];
   await saveVs('vs.visual', all);
+  const tx = await getVs('vs.scripttext');
+  if (tx[path]) {
+    delete tx[path];
+    await saveVs('vs.scripttext', tx);
+  }
   return json(200, { ok: true });
 }
 
@@ -169,6 +190,60 @@ async function translateItem(path: string, key: string) {
       await saveVs('vs.visual', all);
     } catch (e) {
       console.error('[visual] translate', l, (e as Error).message);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ texts the pages' scripts write */
+const plainText = (t: unknown) => sanitizeHtml(String(t ?? '').slice(0, 4000), { allowedTags: [], allowedAttributes: {} }).replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
+
+/** A text written by a page script (a tool, a card, a shared service section), changed on one page or on every page.
+ *  It is saved by its original words; a change in English is translated into the other languages. */
+async function scriptText(path: string, lang: string, tx: Record<string, unknown>) {
+  const from = plainText(tx.from);
+  const to = plainText(tx.to);
+  const scope = tx.scope === 'site' ? '*' : path;
+  if (!from || from.length > 2000) return json(400, { ok: false, error: 'Nothing to change' });
+  const all = await getVs('vs.scripttext');
+  const sc = (all[scope] = all[scope] || {});
+  const mine = (sc[lang] = sc[lang] || {});
+  if (!to || to === from) delete mine[from];
+  else mine[from] = to;
+  if (lang === 'en') {
+    // the other languages: the old automatic translation goes; a new one follows in the background
+    for (const l of SITE_LANGS) {
+      const auto = sc[l + ':auto'];
+      if (!auto) continue;
+      const fromL = loadLangMap(l)?.[from];
+      delete auto[from];
+      if (fromL) delete auto[fromL];
+      if (!Object.keys(auto).length) delete sc[l + ':auto'];
+    }
+  }
+  for (const k of Object.keys(sc)) if (!Object.keys(sc[k]).length) delete sc[k];
+  if (!Object.keys(sc).length) delete all[scope];
+  await saveVs('vs.scripttext', all);
+  if (lang === 'en' && to && to !== from) void translateScriptText(scope, from, to);
+  return json(200, { ok: true, from, to: to && to !== from ? to : '' });
+}
+
+async function translateScriptText(scope: string, from: string, to: string) {
+  if (await engineProblem()) return;
+  for (const l of SITE_LANGS) {
+    try {
+      const out = (await translateTexts([to], l))[0];
+      if (!out) continue;
+      const all = await getVs('vs.scripttext');
+      const sc = all[scope];
+      if (!sc || sc.en?.[from] !== to) return; // changed again meanwhile
+      const auto = (sc[l + ':auto'] = sc[l + ':auto'] || {});
+      const toL = plainText(out);
+      auto[from] = toL;
+      const fromL = loadLangMap(l)?.[from];
+      if (fromL && fromL !== from) auto[fromL] = toL;
+      await saveVs('vs.scripttext', all);
+    } catch (e) {
+      console.error('[visual] script text', l, (e as Error).message);
     }
   }
 }

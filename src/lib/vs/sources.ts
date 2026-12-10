@@ -7,4 +7,4 @@ async function extra() {
 }
 /** everything except the visual editor's changes (the page the editor's places refer to) */
 export const baseSources = { edits: editsFor, guides: () => getVs('vs.guides'), styling: stylingCss, extra };
-export const siteSources = { ...baseSources, visual: () => getVs('vs.visual') };
+export const siteSources = { ...baseSources, visual: () => getVs('vs.visual'), scripttext: () => getVs('vs.scripttext') };

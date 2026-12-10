@@ -139,8 +139,15 @@ async function handle(req: Request) {
     if (r.status === 200 && !r.mime && url.searchParams.get('vs-edit') === '1') {
       const s = await verifySession((await cookies()).get(SESSION_COOKIE)?.value).catch(() => null);
       if (s && (s.role === 'ADMIN' || s.role === 'EDITOR')) {
-        let body = markSections(markPlaces(r.body));
-        const tag = `<script src="/vs-edit.js?v=8" data-langs="en,${LANG_LIST.join(',')}" defer></script>`;
+        let src = r.body;
+        // a main page drawn by the page engine: the editor works on the page as it is saved (the engine would
+        // redraw it from its built-in design and the places of its parts would be lost)
+        if (src.includes('/blc/dc-runtime.js'))
+          src = src.replace(/<template id="dc-template">[\s\S]*?<\/template>/, '<template id="dc-template"></template>').replace(/<script src="\/blc\/dc-runtime\.js[^"]*"><\/script>/, '<script src="/blc/dc-static.js?v=1" defer></script>');
+        let body = markSections(markPlaces(src));
+        // texts the page's scripts write: the editor changes them by their original words
+        const txt = body.includes('/vs-txt.js') ? '' : '<script>window.__vsTx={}</script><script src="/vs-txt.js?v=1"></script>';
+        const tag = txt + `<script src="/vs-edit.js?v=9" data-langs="en,${LANG_LIST.join(',')}" defer></script>`;
         const i = body.lastIndexOf('</body>');
         body = i < 0 ? body + tag : body.slice(0, i) + tag + body.slice(i);
         return new Response(body, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
