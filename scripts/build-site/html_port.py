@@ -135,6 +135,37 @@ def apply(path, html):
         li = new_hero.find('</p>', new_hero.find('blc-hero-lead'))
         if li > 0:
             new_hero = new_hero[:li + 4] + btns + new_hero[li + 4:]
+    if key in SERVICE_LIKE:
+        new_hero = _as_service(key, new_hero, p, btns)
     html = html[:hs] + new_hero + p['body'] + html[min(ends):]
+    if key in SERVICE_LIKE:
+        html = re.sub(r'(<body[^>]*class="[^"]*)\bb-art b-posts\b', r'\1b-svc', html, count=1)
+        html = html.replace('</body>', '<script src="/blc/blc-hero3d.js?v=%s" defer></script></body>' % V, 1)
     html = html.replace('</body>', p['js'] + '<script src="/blc/blc-hp.js?v=%s" defer></script></body>' % V, 1)
     return html
+
+
+# pages that came from the blog but are services: no date, reading time or author; the service crumbs and a 3D hero object
+SERVICE_LIKE = {'bank-noc-for-dubai-golden-visa': ('Golden Visa', '/golden-visa/', 'Bank NOC')}
+
+
+def _as_service(key, hero, p, btns):
+    import hero3d
+    parent, href, name = SERVICE_LIKE[key]
+    for cls in ('blc-post-meta', 'hx-img'):
+        i = hero.find('<div class="%s' % cls)
+        if i > 0:
+            hero = hero[:i] + hero[i + len(_element(hero, i)):]
+    i = hero.find('<div class="blc-crumbs"')
+    if i > 0:
+        el = _element(hero, i)
+        crumbs = re.sub(r'(<div class="blc-crumbs"[^>]*>).*(</div>)$', lambda m: m.group(1) + '<a href="/" class="bl-flink">Home</a><span>/</span><a href="%s" class="bl-flink">%s</a><span>/</span><span style="color: #ff6b76">%s</span>' % (href, parent, name) + m.group(2), el, flags=re.S)
+        hero = hero[:i] + crumbs + hero[i + len(el):]
+    if 'class="blc-btns"' not in hero:
+        i = hero.find('<div class="blc-hero-lead">')
+        if i > 0:
+            el = _element(hero, i)
+            hero = hero[:i] + '<div class="blc-hero-lead"><p>%s</p>%s</div>' % (H.escape(p['lead']), btns) + hero[i + len(el):]
+    if 'class="h3d' not in hero:
+        hero = re.sub(r'<section class="hx blc-hero([^"]*)"((?:(?!>).)*)>', lambda m: '<section class="hx blc-hero%s h3-on"%s>' % (m.group(1), m.group(2)) + hero3d.hero3d('/' + key + '/'), hero, count=1)
+    return hero

@@ -8681,3 +8681,22 @@ label:has(> .dc-box) > input[type=checkbox],label:has(> .hp-box) > input[type=ch
  html body.blc section.hx.blc-hero.h3-on:not(#a){padding-left:max(4vw,calc((100% - 1240px)/2))!important;padding-right:max(4vw,calc((100% - 1240px)/2))!important;grid-template-columns:minmax(0,1fr) minmax(0,520px)!important;column-gap:clamp(24px,4vw,72px)!important}
  section.hx.blc-hero.h3-on>.h3d{justify-self:center}
 }
+/* menus close quickly once the cursor leaves (opening stays smooth) */
+html body header .nv-dd>.bl-ddm:not(#_):not(#__){transition:opacity .14s ease,transform .18s ease,visibility .14s!important}
+html body header .nv-dd.nv-hold>.bl-ddm:not(#_):not(#__){transition:opacity .3s,transform .35s cubic-bezier(.2,.8,.2,1),visibility .3s!important}
+/* menu bottom strip (email, phone, Google rating): brand gradient with white text */
+html body .bl-ddm.mm:not(#_):not(#__) .mm-foot{background:linear-gradient(120deg,#2a0d12 0%,#7a0f1a 55%,#C4121F 100%)!important;border:0!important;border-radius:18px!important;padding:12px 18px!important;color:#fff!important;box-shadow:0 14px 30px -18px rgba(122,15,26,.6)}
+html body .bl-ddm.mm:not(#_):not(#__) .mm-foot *{color:#fff!important}
+html body .bl-ddm.mm:not(#_):not(#__) .mm-foot small,html body .bl-ddm.mm:not(#_):not(#__) .mm-foot .mm-trust small{color:rgba(255,255,255,.72)!important}
+html body .bl-ddm.mm:not(#_):not(#__) .mm-foot a.mm-chip{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.22)!important}
+html body .bl-ddm.mm:not(#_):not(#__) .mm-foot a.mm-chip:hover{background:rgba(255,255,255,.18)!important;border-color:rgba(255,255,255,.45)!important}
+html body .bl-ddm.mm:not(#_):not(#__) .mm-foot a.mm-chip i{background:#fff!important;color:#C4121F!important}
+html body .bl-ddm.mm:not(#_):not(#__) .mm-foot a.mm-chip i *{color:#C4121F!important}
+html body .bl-ddm.mm:not(#_):not(#__) .mm-foot .mm-g{background:#fff;border-radius:50%;display:inline-grid;place-items:center;width:34px;height:34px}
+/* hover never turns a button or menu item plain white: a light brand tint with red text instead */
+html body .bl-ddm.mm:not(#_):not(#__) .mm-tab:hover,html body .bl-ddm.mm:not(#_):not(#__) .mm-tab.on{background:linear-gradient(90deg,rgba(235,36,51,.12),rgba(235,36,51,.04))!important;border-color:rgba(235,36,51,.28)!important;color:#C4121F!important;box-shadow:none!important}
+html body .bl-ddm.mm:not(#_):not(#__) .mm-tab:hover .mm-tab-ic{background:linear-gradient(135deg,#141012,#3a1418 45%,#EB2433)!important;color:#fff!important;border-color:transparent!important}
+html body .bl-ddm.mm:not(#_):not(#__) .mm-tab:hover .mm-tab-ic *{color:#fff!important}
+html body .wd-dark a.wd-btn:not(.wd-ghost):not(#a):not(#b):hover{background:linear-gradient(135deg,#ff3b4a,#C4121F)!important;color:#fff!important;filter:none}
+html body .v2-gl button:not(#a):hover,html body .rf-tab:not(.on):not(#a):hover,html body .kt-opt:not(#a):hover,html body .vg-list button:not(#a):hover{background:#fdecee!important;color:#b8141b!important}
+html body .blc-btn:not(.blc-btn-2):not(#a):hover,html body a.bl-btn:not(#a):hover{color:#fff!important}

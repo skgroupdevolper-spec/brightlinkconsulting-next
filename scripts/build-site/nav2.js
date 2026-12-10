@@ -50,7 +50,7 @@
     /* the panel stays open for a moment after the cursor leaves, so it can travel from the menu word to the panel */
     dd.addEventListener('mouseleave', function () {
       if (swDd === dd) { clearTimeout(swT); swDd = null; }
-      clearTimeout(holdT); holdT = setTimeout(function () { dd.classList.remove('nv-hold'); }, 450);
+      clearTimeout(holdT); holdT = setTimeout(function () { dd.classList.remove('nv-hold'); }, 200);
     });
     dd.addEventListener('focusin', function (e) { if (!panel || !panel.contains(e.target)) show(dd); });
   });
