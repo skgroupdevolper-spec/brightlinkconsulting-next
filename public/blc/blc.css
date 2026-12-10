@@ -8789,3 +8789,5 @@ html body .bl-ddm.mm:not(#_):not(#__) .mm-tag.mm-tag-gold,html body header:not(#
 /* the Visas menu has the most links: its long groups may continue in the next column so the columns end level */
 html body .bl-ddm.mm2:not(#_):not(#__) .mm-pane[data-pane="m1"] .mm-col{break-inside:auto!important;page-break-inside:auto!important}
 html body .bl-ddm.mm2:not(#_):not(#__) .mm-pane[data-pane="m1"] .mm-gh{break-after:avoid!important}
+/* tags never sit on buttons */
+html body .mm-card .mm-tag,html body .mm-foot .mm-tag,html body a.blc-btn .mm-tag,html body a.bl-btn .mm-tag{display:none!important}

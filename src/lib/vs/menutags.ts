@@ -47,6 +47,8 @@ export function applyMenuTags(html: string, tags: MenuTags | null | undefined): 
     seg.replace(/<a\b([^>]*?)\bhref="([^"]*)"([^>]*)>([\s\S]*?)<\/a>/g, (all, pre: string, href: string, post: string, inner: string) => {
       const t = want.get(norm(href));
       if (!t || inner.includes('class="mm-tag')) return all;
+      // buttons (the offer card, contact chips, Apply) never get a tag: only menu links, tiles and menu words
+      if (/class="[^"]*\b(mm-card-btn|mm-card-all|mm-chip|blc-btn|bl-btn|tb-book|nv-apply)\b/.test(pre + post)) return all;
       return `<a${pre}href="${href}"${post}>${inner}<em class="mm-tag mm-tag-${t.color}">${esc(t.text)}</em></a>`;
     });
   // only the header blocks (desktop and phone menu), never the page content or the footer
