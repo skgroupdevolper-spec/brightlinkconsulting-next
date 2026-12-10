@@ -3,6 +3,10 @@
 const IMG = '/blc/placeholder.svg';
 const ic = (p: string) => `<svg class="blc-ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const I = {
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/>',
+  mail: '<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>',
+  pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   shield: '<path d="M12 3 4.5 6v6c0 4.4 3.2 7.9 7.5 9 4.3-1.1 7.5-4.6 7.5-9V6Z"/><path d="m9 12 2 2 4-4"/>',
   bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7Z"/>',
   chat: '<path d="M21 12a8 8 0 0 1-11.5 7.2L4 20.5l1.3-4.7A8 8 0 1 1 21 12Z"/>',
@@ -53,9 +57,9 @@ export const BLOCKS: { id: string; name: string; note: string; html: string }[] 
     html: sec(`<h2>Brightlink in numbers</h2>
 <div class="blc-stats">
 <div class="blc-stat"><b data-count="13">13</b><span>+ years in the UAE</span></div>
-<div class="blc-stat"><b data-count="5000">5000</b><span>+ clients served</span></div>
-<div class="blc-stat"><b data-count="21">21</b><span>languages spoken</span></div>
-<div class="blc-stat"><b data-count="4.9">4.9</b><span>rating on Google</span></div>
+<div class="blc-stat"><b data-count="4.8">4.8</b><span>rating on Google</span></div>
+<div class="blc-stat"><b data-count="7">7</b><span>emirates covered</span></div>
+<div class="blc-stat"><b data-count="20">20</b><span>website languages</span></div>
 </div>`),
   },
   {
@@ -95,5 +99,87 @@ export const BLOCKS: { id: string; name: string; note: string; html: string }[] 
     note: 'A plain text section',
     html: sec(`<h2>A heading</h2>
 <p>Write your text here.</p>`),
+  },
+  {
+    id: 'checklist',
+    name: 'Checklist',
+    note: 'A heading and a list of points with ticks',
+    html: sec(`<h2>Documents you need</h2>
+<p>Have these ready before you apply.</p>
+<ul>
+<li>Passport copy, valid for at least six months</li>
+<li>Recent passport photo on a white background</li>
+<li>Emirates ID, if you already live in the UAE</li>
+<li>Any document your advisor asks for</li>
+</ul>`),
+  },
+  {
+    id: 'table',
+    name: 'Comparison table',
+    note: 'A table with columns to compare options',
+    html: sec(`<h2>Compare the options</h2>
+<div class="blc-table"><table>
+<thead><tr><th>Option</th><th>Best for</th><th>Time</th></tr></thead>
+<tbody>
+<tr><td>Option one</td><td>Who it suits</td><td>Typical time</td></tr>
+<tr><td>Option two</td><td>Who it suits</td><td>Typical time</td></tr>
+<tr><td>Option three</td><td>Who it suits</td><td>Typical time</td></tr>
+</tbody></table></div>`),
+  },
+  {
+    id: 'quote',
+    name: 'Quote',
+    note: 'A highlighted quote or important sentence',
+    html: sec(`<blockquote class="blc-quote"><p>Write the sentence you want visitors to remember.</p></blockquote>`, '#FAF7F5'),
+  },
+  {
+    id: 'note',
+    name: 'Notice box',
+    note: 'A box for an important note or warning',
+    html: sec(`<div class="lb-note"><p><b>Good to know:</b> write an important note here, for example a rule that changed or a deadline.</p></div>`),
+  },
+  {
+    id: 'twocol',
+    name: 'Two columns with lists',
+    note: 'Two boxes side by side, each with a heading and points',
+    html: sec(`<h2>Which one fits you?</h2>
+<div class="lb-grid lb-2">
+<div class="lb-card"><h3>First choice</h3><p>Who this is for.</p><ul class="lb-ticks"><li>First point</li><li>Second point</li><li>Third point</li></ul></div>
+<div class="lb-card"><h3>Second choice</h3><p>Who this is for.</p><ul class="lb-ticks"><li>First point</li><li>Second point</li><li>Third point</li></ul></div>
+</div>`),
+  },
+  {
+    id: 'iconrow',
+    name: 'Four points with icons',
+    note: 'Four small boxes in a row',
+    html: sec(`<h2>What you get</h2>
+<div class="lb-grid lb-4">
+<div class="lb-card"><div class="lb-ic">${ic(I.shield)}</div><h3>Point one</h3><p>One short line.</p></div>
+<div class="lb-card"><div class="lb-ic">${ic(I.doc)}</div><h3>Point two</h3><p>One short line.</p></div>
+<div class="lb-card"><div class="lb-ic">${ic(I.clock)}</div><h3>Point three</h3><p>One short line.</p></div>
+<div class="lb-card"><div class="lb-ic">${ic(I.chat)}</div><h3>Point four</h3><p>One short line.</p></div>
+</div>`, '#FAF7F5'),
+  },
+  {
+    id: 'dark',
+    name: 'Dark feature section',
+    note: 'A dark section with a heading, text and a button',
+    html: `<section class="blc-sec" style="background:linear-gradient(135deg,#141012,#3a0a10 60%,#7a0f1a);color:#fff"><div class="blc-wrap">
+<h2 style="color:#fff">A heading for this section</h2>
+<p style="color:rgba(255,255,255,.82)">Two or three sentences that explain the idea. Keep it short and clear.</p>
+<div class="blc-btns"><a class="blc-btn" href="/contact-us/">Talk to an advisor</a></div>
+</div></section>`,
+  },
+  {
+    id: 'contact',
+    name: 'Contact strip',
+    note: 'Phone, WhatsApp, email and office in four boxes',
+    html: sec(`<h2>Talk to us</h2>
+<div class="lb-grid lb-4">
+<a class="lb-card lb-link" href="tel:+971566556645"><div class="lb-ic">${ic(I.phone)}</div><h3>Call us</h3><p>+971 56 655 6645</p></a>
+<a class="lb-card lb-link" href="https://wa.me/971566556645"><div class="lb-ic">${ic(I.chat)}</div><h3>WhatsApp</h3><p>Reply within one working day</p></a>
+<a class="lb-card lb-link" href="mailto:info@brightlinkconsulting.ae"><div class="lb-ic">${ic(I.mail)}</div><h3>Email</h3><p>info@brightlinkconsulting.ae</p></a>
+<a class="lb-card lb-link" href="/contact-us/"><div class="lb-ic">${ic(I.pin)}</div><h3>Visit</h3><p>Crystal Tower, Business Bay, Dubai</p></a>
+</div>`),
   },
 ];

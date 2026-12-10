@@ -37,6 +37,8 @@ import { defaultSiteFooter, type SiteFooter } from './vs/sitefooter';
 import { defaultMenuTags, type MenuTags } from './vs/menutags';
 import { defaultMenuCards, type MenuCards } from './vs/menucards';
 import { defaultMenuTiles, type MenuTiles } from './vs/menutiles';
+import { defaultNavMenus, type NavMenus } from './vs/navmenu';
+import { defaultChromeStyle, type ChromeStyle } from './vs/chromestyle';
 
 type Map = {
   popup: PopupSettings;
@@ -45,6 +47,8 @@ type Map = {
   menutags: MenuTags;
   menucards: MenuCards;
   menutiles: MenuTiles;
+  navmenu: NavMenus;
+  chromestyle: ChromeStyle;
   site: SiteSettings;
   header: HeaderSettings;
   footer: FooterSettings;
@@ -66,6 +70,8 @@ const DEFAULTS: Map = {
   menutags: defaultMenuTags,
   menucards: defaultMenuCards,
   menutiles: defaultMenuTiles,
+  navmenu: defaultNavMenus,
+  chromestyle: defaultChromeStyle,
   site: defaultSite,
   header: defaultHeader,
   footer: defaultFooter,

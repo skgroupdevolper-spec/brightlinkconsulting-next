@@ -78,11 +78,12 @@ const NAV = [
     items: [
       { href: '/admin/site-pages', label: 'Pages', icon: FileText, adminOnly: true },
       { href: '/admin/site-layout', label: 'Header, menu & footer', icon: PanelBottom, adminOnly: true },
-      { href: '/admin/menu', label: 'Menu (drop-down)', icon: PanelBottom, adminOnly: true },
+      { href: '/admin/menu', label: 'Menu (header)', icon: PanelBottom, adminOnly: true },
       { href: '/admin/menu-tags', label: 'Menu tags (New, Popular)', icon: Tags, adminOnly: true },
       { href: '/admin/menu-cards', label: 'Menu cards (offer box)', icon: PanelBottom, adminOnly: true },
       { href: '/admin/menu-tiles', label: 'Menu tiles (featured)', icon: ImageIcon, adminOnly: true },
       { href: '/admin/site-footer', label: 'Footer', icon: PanelBottom, adminOnly: true },
+      { href: '/admin/chrome-style', label: 'Header & footer style', icon: Palette, adminOnly: true },
       { href: '/admin/popup', label: 'Pop-up (promotion)', icon: Megaphone, adminOnly: true },
       { href: '/admin/site-posts', label: 'Posts & guides', icon: Newspaper, adminOnly: true },
       { href: '/admin/languages', label: 'Languages & auto-translate', icon: Languages, adminOnly: true },

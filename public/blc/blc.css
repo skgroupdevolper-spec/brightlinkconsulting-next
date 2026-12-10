@@ -8791,3 +8791,19 @@ html body .bl-ddm.mm2:not(#_):not(#__) .mm-pane[data-pane="m1"] .mm-col{break-in
 html body .bl-ddm.mm2:not(#_):not(#__) .mm-pane[data-pane="m1"] .mm-gh{break-after:avoid!important}
 /* tags never sit on buttons */
 html body .mm-card .mm-tag,html body .mm-foot .mm-tag,html body a.blc-btn .mm-tag,html body a.bl-btn .mm-tag{display:none!important}
+/* drop-down: a link or heading never splits across columns; no "Featured services" row when a menu has no tiles */
+html body .bl-ddm.mm2:not(#_) .mm-link,html body .bl-ddm.mm2:not(#_) .mm-gh{break-inside:avoid;-webkit-column-break-inside:avoid}
+html body .bl-ddm.mm2:not(#_) .mm-link{display:block}
+html body .bl-ddm.mm2:not(#_) .mm-feat:not(:has(.mm-fts:not([hidden]) .mm-ft)){display:none!important}
+/* ready-made sections from Admin → Pages → Add a section (their own simple layout, untouched by page scripts) */
+.lb-grid{display:grid;gap:16px;margin-top:22px}.lb-grid.lb-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lb-grid.lb-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:980px){.lb-grid.lb-4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:640px){.lb-grid.lb-2,.lb-grid.lb-4{grid-template-columns:1fr}}
+.lb-card{display:block;padding:22px;border-radius:20px;background:#fff;border:1px solid rgba(20,16,18,.08);box-shadow:0 14px 34px -26px rgba(20,16,18,.35);color:inherit;text-decoration:none;transition:transform .2s,box-shadow .2s,border-color .2s}
+.lb-card h3{margin:12px 0 6px;font-size:18px}.lb-card p{margin:0;color:#5f5559}
+a.lb-card:hover{transform:translateY(-3px);border-color:rgba(235,36,51,.35);box-shadow:0 20px 40px -24px rgba(235,36,51,.45)}
+.lb-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#ff4a57,#C4121F);color:#fff;box-shadow:0 10px 20px -12px rgba(235,36,51,.8)}
+.lb-ic svg{width:22px;height:22px}
+.lb-ticks{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}.lb-ticks li{position:relative;padding-left:28px}
+.lb-ticks li::before{content:"✓";position:absolute;left:0;top:2px;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:#EB2433;color:#fff;font-size:11px;font-weight:900}
+.lb-note{padding:18px 22px;border-radius:18px;background:#FFF7E6;border:1px solid #f3d9a4;border-left:5px solid #e0a93a;color:#4a3a14}.lb-note p{margin:0}
+.lb-card p{overflow-wrap:anywhere}

@@ -1,0 +1,140 @@
+'use client';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Save, Plus, Trash2, ArrowUp, ArrowDown, RotateCcw, ChevronDown, ExternalLink } from 'lucide-react';
+import { Btn, Card, PageTitle, Spinner, Toggle } from './ui';
+import { useSetting } from './SettingsEditors';
+import { cn } from '@/lib/utils';
+import type { NavGroup, NavMenu, NavMenus } from '@/lib/vs/navmenu';
+
+const inp = 'admin-input !py-2 text-sm';
+function move<T>(a: T[], i: number, d: number) {
+  const b = [...a];
+  const j = i + d;
+  if (j < 0 || j >= b.length) return b;
+  [b[i], b[j]] = [b[j], b[i]];
+  return b;
+}
+const Tools = ({ onUp, onDown, onDel, label }: { onUp: () => void; onDown: () => void; onDel: () => void; label: string }) => (
+  <div className="flex shrink-0 gap-1">
+    <button type="button" onClick={onUp} className="rounded-lg p-1.5 ring-1 ring-gray-200 hover:bg-gray-50" title="Move up"><ArrowUp className="h-3.5 w-3.5" /></button>
+    <button type="button" onClick={onDown} className="rounded-lg p-1.5 ring-1 ring-gray-200 hover:bg-gray-50" title="Move down"><ArrowDown className="h-3.5 w-3.5" /></button>
+    <button type="button" onClick={() => confirm(`Remove this ${label}?`) && onDel()} className="rounded-lg p-1.5 text-red-600 ring-1 ring-red-200 hover:bg-red-50" title="Remove"><Trash2 className="h-3.5 w-3.5" /></button>
+  </div>
+);
+
+/** the menu the website was built with (public/blc/blc-nav.js) */
+async function builtMenus(): Promise<NavMenu[]> {
+  const t = await fetch('/blc/blc-nav.js?admin=' + Date.now()).then((r) => r.text());
+  const m = /window\.BL_NAV=(\{[\s\S]*?\});\n/.exec(t);
+  if (!m) return [];
+  const nav = JSON.parse(m[1]) as { menus: NavMenu[] };
+  return (nav.menus || []).map((x) => ({ ...x, k: x.t }));
+}
+
+/** Admin → Menu: the header menu of every page (menu words, drop-down groups and links, phone menu) */
+export function NavMenuEditor() {
+  const { value: v, setValue, save, saving } = useSetting<NavMenus>('navmenu');
+  const [open, setOpen] = useState(0);
+  const [tried, setTried] = useState(false);
+  // first visit: start from the menu the website shows now
+  useEffect(() => {
+    if (v && !v.menus?.length && !tried) {
+      setTried(true);
+      builtMenus().then((menus) => setValue({ custom: false, ...v, menus })).catch(() => null);
+    }
+  }, [v, tried, setValue]);
+  if (!v) return <Spinner />;
+  if (!v.menus?.length) return tried ? <Card className="p-5 text-sm text-gray-500">Loading the website's menu… If this stays, reload the page.</Card> : <Spinner />;
+  const menus = v.menus;
+  const setMenus = (m: NavMenu[]) => setValue({ ...v, menus: m });
+  const setMenu = (i: number, p: Partial<NavMenu>) => setMenus(menus.map((x, k) => (k === i ? { ...x, ...p } : x)));
+  const setGroups = (i: number, g: NavGroup[]) => setMenu(i, { g });
+  return (
+    <div className="max-w-5xl space-y-5">
+      <PageTitle
+        title="Menu"
+        subtitle="The header menu on every page: the menu words, the groups and links in each drop-down, and the phone menu. Add, rename, move or remove anything, then Save. Changes show on the website within a minute."
+        actions={
+          <div className="flex gap-2">
+            <Btn variant="ghost" onClick={() => confirm('Start again from the menu the website was built with? Your changes here are replaced.') && builtMenus().then((m) => setMenus(m))}>
+              <RotateCcw className="h-4 w-4" /> Original menu
+            </Btn>
+            <Btn onClick={() => save()} loading={saving}>
+              <Save className="h-4 w-4" /> Save
+            </Btn>
+          </div>
+        }
+      />
+      <Card className="space-y-3 p-5">
+        <Toggle checked={!!v.custom} onChange={(x) => setValue({ ...v, custom: x })} label="Use this menu on the website (off = the menu the website was built with)" />
+        <div className="flex flex-wrap gap-2 text-sm">
+          <span className="text-gray-500">Also for the drop-downs:</span>
+          <Link href="/admin/menu-tags" className="inline-flex items-center gap-1 font-semibold text-[#c4121f] hover:underline">Tags (New, Popular) <ExternalLink className="h-3.5 w-3.5" /></Link>
+          <Link href="/admin/menu-cards" className="inline-flex items-center gap-1 font-semibold text-[#c4121f] hover:underline">Offer cards <ExternalLink className="h-3.5 w-3.5" /></Link>
+          <Link href="/admin/menu-tiles" className="inline-flex items-center gap-1 font-semibold text-[#c4121f] hover:underline">Featured tiles <ExternalLink className="h-3.5 w-3.5" /></Link>
+        </div>
+      </Card>
+
+      {menus.map((m, i) => (
+        <Card key={i} className="!p-0">
+          <div className="flex items-center gap-3 p-4">
+            <button type="button" onClick={() => setOpen(open === i ? -1 : i)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#ff4a50] to-[#b40208] text-sm font-bold text-white">{i + 1}</span>
+              <span className="min-w-0 flex-1">
+                <b className="block truncate">{m.t || 'New menu'}</b>
+                <span className="text-xs text-gray-500">{m.g.length} groups · {m.g.reduce((a, g) => a + g.l.length, 0)} links</span>
+              </span>
+              <ChevronDown className={cn('h-5 w-5 shrink-0 transition', open === i && 'rotate-180')} />
+            </button>
+            <Tools label="menu" onUp={() => { setMenus(move(menus, i, -1)); setOpen(i - 1); }} onDown={() => { setMenus(move(menus, i, 1)); setOpen(i + 1); }} onDel={() => setMenus(menus.filter((_, k) => k !== i))} />
+          </div>
+          {open === i && (
+            <div className="space-y-4 border-t border-gray-100 p-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label>
+                  <span className="mb-1 block text-xs font-semibold text-gray-500">Menu name (in the header)</span>
+                  <input className={inp + ' w-full'} value={m.t} onChange={(e) => setMenu(i, { t: e.target.value })} />
+                </label>
+                <label>
+                  <span className="mb-1 block text-xs font-semibold text-gray-500">Link when the name is clicked</span>
+                  <input className={inp + ' w-full'} value={m.h} placeholder="/services/" onChange={(e) => setMenu(i, { h: e.target.value })} />
+                </label>
+              </div>
+              {m.g.map((g, gi) => (
+                <div key={gi} className="rounded-xl border border-gray-100 bg-gray-50/60 p-3">
+                  <div className="mb-2 flex items-center gap-2">
+                    <input className={inp + ' flex-1 font-semibold'} value={g.t} placeholder="Group heading" onChange={(e) => setGroups(i, m.g.map((x, k) => (k === gi ? { ...x, t: e.target.value } : x)))} />
+                    <Tools label="group" onUp={() => setGroups(i, move(m.g, gi, -1))} onDown={() => setGroups(i, move(m.g, gi, 1))} onDel={() => setGroups(i, m.g.filter((_, k) => k !== gi))} />
+                  </div>
+                  <div className="space-y-2">
+                    {g.l.map(([n, h], li) => {
+                      const setLinks = (l: [string, string][]) => setGroups(i, m.g.map((x, k) => (k === gi ? { ...x, l } : x)));
+                      return (
+                        <div key={li} className="flex items-center gap-2">
+                          <input className={inp + ' w-2/5'} value={n} placeholder="Link name" onChange={(e) => setLinks(g.l.map((x, k) => (k === li ? [e.target.value, x[1]] : x)))} />
+                          <input className={inp + ' flex-1'} value={h} placeholder="/page/ or https://…" onChange={(e) => setLinks(g.l.map((x, k) => (k === li ? [x[0], e.target.value] : x)))} />
+                          <Tools label="link" onUp={() => setLinks(move(g.l, li, -1))} onDown={() => setLinks(move(g.l, li, 1))} onDel={() => setLinks(g.l.filter((_, k) => k !== li))} />
+                        </div>
+                      );
+                    })}
+                    <Btn variant="ghost" size="sm" onClick={() => setGroups(i, m.g.map((x, k) => (k === gi ? { ...x, l: [...x.l, ['', ''] as [string, string]] } : x)))}>
+                      <Plus className="h-4 w-4" /> Add a link
+                    </Btn>
+                  </div>
+                </div>
+              ))}
+              <Btn variant="outline" size="sm" onClick={() => setGroups(i, [...m.g, { t: 'New group', l: [] }])}>
+                <Plus className="h-4 w-4" /> Add a group
+              </Btn>
+            </div>
+          )}
+        </Card>
+      ))}
+      <Btn variant="outline" onClick={() => { setMenus([...menus, { t: 'New menu', h: '/contact-us/', g: [{ t: 'New group', l: [] }] }]); setOpen(menus.length); }}>
+        <Plus className="h-4 w-4" /> Add a menu
+      </Btn>
+      <p className="text-xs text-gray-500">Tip: a renamed menu keeps its featured tiles, offer card and icon. A new menu gets a general offer card you can change in Offer cards.</p>
+    </div>
+  );
+}

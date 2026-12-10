@@ -6,6 +6,8 @@ import { applyVisual, type PageVisual } from './visual-core';
 import { applyMenuTags, type MenuTags } from './menutags';
 import { applyMenuCards, type MenuCards } from './menucards';
 import { applyMenuTiles, type MenuTiles } from './menutiles';
+import { applyNavMenus, type NavMenus } from './navmenu';
+import { withChromeStyle, type ChromeStyle } from './chromestyle';
 import { applyMega } from './megamenu';
 import { applyFooter } from './sitefooter';
 import fs from 'fs';
@@ -512,6 +514,23 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
   } catch {
     /* the built menu stays */
   }
+  // the header menu saved in Admin → Menu (menu words, groups, links and the phone menu)
+  try {
+    const nav = await navCached();
+    if (nav?.custom && nav.menus?.length) {
+      const map = reqLang ? loadLangMap(reqLang) || {} : null;
+      page = applyNavMenus(page, nav, map ? (s: string) => map[s] || s : undefined);
+    }
+  } catch {
+    /* the built menu stays */
+  }
+  // header and footer colours and blocks (Admin → Header & footer style)
+  try {
+    const cs = await chromeCached();
+    if (cs) page = withChromeStyle(page, cs);
+  } catch {
+    /* the website's own look */
+  }
   // labels like "New" or "Popular" on menu links (Admin → Menu tags)
   try {
     const tags = await tagsCached();
@@ -557,6 +576,34 @@ async function footCached() {
 
 let MEGA_AT = 0;
 let MEGA_V: any = null;
+let CHROME_AT = 0;
+let CHROME_V: ChromeStyle | null = null;
+async function chromeCached() {
+  if (Date.now() - CHROME_AT > 15000) {
+    CHROME_AT = Date.now();
+    try {
+      CHROME_V = await (await import('../settings')).getSetting('chromestyle');
+    } catch {
+      CHROME_V = null;
+    }
+  }
+  return CHROME_V;
+}
+
+let NAV_AT = 0;
+let NAV_V: NavMenus | null = null;
+async function navCached() {
+  if (Date.now() - NAV_AT > 15000) {
+    NAV_AT = Date.now();
+    try {
+      NAV_V = await (await import('../settings')).getSetting('navmenu');
+    } catch {
+      NAV_V = null;
+    }
+  }
+  return NAV_V;
+}
+
 let TILES_AT = 0;
 let TILES_V: MenuTiles | null = null;
 async function tilesCached() {

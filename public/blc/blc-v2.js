@@ -667,7 +667,7 @@
   }
   var lsi = 0;
   [].forEach.call(d.querySelectorAll('.v2-pane ul, .tsw-card > ul, .v2-old .blc-flow > ul'), function (u) {
-    if (u.parentNode.closest('li') || u.closest('.stp-path') || u.children.length < 2 || u.closest('.kt-faq,.v2-gl,.gm-br,.blc-doccheck,.v2-pager') || u.matches('.dc-list') || u.querySelector('input')) return;
+    if (u.parentNode.closest('li') || u.closest('.stp-path') || u.children.length < 2 || u.closest('.kt-faq,.v2-gl,.gm-br,.blc-doccheck,.v2-pager,.lb-grid,.lb-note') || u.matches('.dc-list') || u.querySelector('input')) return;
     u.classList.add(u.children.length > 9 ? 'leaf-list' : ['wire-tree', 'leaf-list'][lsi++ % 2]);
   });
   if ('IntersectionObserver' in window) { var llo = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('ls-in'); llo.unobserve(e.target); } }); }, { threshold: .15 }); [].forEach.call(d.querySelectorAll('.wire-tree,.leaf-list'), function (u) { llo.observe(u); }); }

@@ -1,6 +1,8 @@
 /* header (menu handoff): drop-downs that open on hover, focus and tap; the phone menu with expandable sections; site search */
 (function () {
   var d = document, N = window.BL_NAV; if (!N) return;
+  /* the menu saved in Admin → Menu (the page's header was rebuilt from it on the server) */
+  if (window.BL_NAV_MENUS && window.BL_NAV_MENUS.length) N.menus = window.BL_NAV_MENUS;
   var lp = (location.pathname.match(/^\/[a-z]{2}(?=\/)/) || [''])[0];
   var L = function (h) { return /^https?:/.test(h) ? h : lp + h; };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
