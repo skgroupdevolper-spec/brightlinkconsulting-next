@@ -266,3 +266,24 @@ DASH_PAGE = {
     'robots': 'noindex, nofollow',
     'blocks': [('raw', 'rd')],
 }
+
+
+def standalone(html, v):
+    """the partner dashboard as its own app screen: no site header, footer or other sections"""
+    import re
+    b = html.find('<body')
+    sec = re.search(r'<section class="blc-sec rf-sec rd-sec"[^>]*>.*?</section>', html, re.S)
+    js = re.search(r'<script id="rf-script">.*?</script>', html, re.S)
+    if b < 0 or not sec or not js:
+        return html
+    logo = re.search(r'<img src="(/wp-content/uploads/[^"]*logo[^"]*)"', html)
+    logo = logo.group(1) if logo else ''
+    body = (
+        '<body class="rdp">'
+        '<header class="rdp-top"><a class="rdp-logo" href="/" aria-label="Brightlink home">%s</a><span class="rdp-tag">Partner dashboard</span>'
+        '<nav class="rdp-links"><a href="/referral/">Referral programme</a><a class="rdp-wa" href="%s" target="_blank" rel="noopener">WhatsApp support</a></nav></header>'
+        '<main class="rdp-main">%s</main>'
+        '<footer class="rdp-foot"><span>© Brightlink Management Consultancy L.L.C</span><a href="/privacy-policy/">Privacy</a><a href="/terms-and-conditions/">Terms</a></footer>'
+        '%s<script src="/blc/blc-i18n.js?v=%s" defer></script></body></html>'
+    ) % (('<img src="%s" alt="Brightlink Consulting" width="170" height="43">' % logo) if logo else '<b>Brightlink</b>', WA, sec.group(0), js.group(0), v)
+    return html[:b] + body

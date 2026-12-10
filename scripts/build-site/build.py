@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '338'
+ASSETS_V = '339'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -44,7 +44,8 @@ import invest_options
 import invest_uae
 import live_work
 import key_points
-CUSTOM_PAGES = CUSTOM_PAGES + HANDOFF_PAGES + [referral_page.PAGE, referral_page.DASH_PAGE, neighbourhoods.PAGE, living_pages.TRANSPORT_PAGE, living_pages.APPS_PAGE, living_pages.PRACTICAL_PAGE, living_pages.STAY_PAGE, visa_guide.PAGE, driving.PAGE]
+import html_port
+CUSTOM_PAGES = CUSTOM_PAGES + HANDOFF_PAGES + html_port.custom_pages() + [referral_page.PAGE, referral_page.DASH_PAGE, neighbourhoods.PAGE, living_pages.TRANSPORT_PAGE, living_pages.APPS_PAGE, living_pages.PRACTICAL_PAGE, living_pages.STAY_PAGE, visa_guide.PAGE, driving.PAGE]
 from glossary_data import TERMS as GLOSSARY, CATS as GLOSSARY_CATS
 from custom_posts import POSTS as CUSTOM_POSTS
 for _c in CUSTOM_POSTS:
@@ -2374,6 +2375,9 @@ def write(path, html):
     html = new_header(html)
     d = os.path.join(EN, path.strip('/'))
     os.makedirs(d, exist_ok=True)
+    html = html_port.apply(path, html)
+    if path.strip('/') == 'referral/dashboard':
+        html = referral_page.standalone(html, ASSETS_V)
     open(os.path.join(d, 'index.html'), 'w').write(html)
 
 
@@ -2907,7 +2911,7 @@ def custom_block(b, i):
         return ('<section class="blc-sec df-sec" style="background:%s"><div class="blc-wrap"><div class="df-head"><h2>%s</h2><p>Pick the taxes you are registered for. Tick what you already have, so you can see what is missing.</p></div>'
                 '<div class="df-box"><div class="df-tabs" role="group" aria-label="Taxes">%s</div><div class="df-prog"><b class="df-n">0</b> of <b class="df-all">0</b> ready<i><u></u></i></div><ul class="df-list">%s</ul></div></div></section>') % (bg, esc(h), tabs, lis)
     if kind == 'raw':
-        return {'nb': neighbourhoods.body, 'tr': lambda: living_pages.transport()[0], 'ap': lambda: living_pages.apps()[0], 'pi': lambda: living_pages.practical()[0], 'st': lambda: living_pages.stay()[0], 'vg': visa_guide.body, 'dl': driving.body, 'rd': referral_page.dashboard}.get(b[1], referral_page.blocks)()
+        return {'nb': neighbourhoods.body, 'tr': lambda: living_pages.transport()[0], 'ap': lambda: living_pages.apps()[0], 'pi': lambda: living_pages.practical()[0], 'st': lambda: living_pages.stay()[0], 'vg': visa_guide.body, 'dl': driving.body, 'rd': referral_page.dashboard, 'hp': lambda: ''}.get(b[1], referral_page.blocks)()
     if kind == 'faq':
         _, qa = b
         inner = ''.join('<details class="blc-acc"><summary>%s</summary><div class="blc-acc-b"><p>%s</p></div></details>' % (esc(q), esc(a)) for q, a in qa)

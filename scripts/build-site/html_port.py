@@ -1,0 +1,133 @@
+"""Pages supplied by the client as standalone HTML (scripts/build-site/ports/*.html), shown inside the site.
+
+The client's sections, tools and scripts are kept as they are; their own styles are replaced by the site's
+look (.hp-root rules in blc.css), their hero becomes the site hero (title, lead and first button) and their
+breadcrumb is dropped because the site has its own."""
+import html as H
+import os
+import re
+
+DIR = os.path.join(os.path.dirname(__file__), 'ports')
+
+# site path -> (file, new page?, breadcrumb parent for new pages)
+PORTS = {
+    'industries': ('industries.html', False, None),
+    'industries/construction-real-estate': ('construction.html', True, ('Industries', '/industries/')),
+    'industries/manufacturing': ('manufacturing.html', True, ('Industries', '/industries/')),
+    'industries/trade-logistics': ('trade.html', True, ('Industries', '/industries/')),
+    'industries/technology-ict': ('technology.html', True, ('Industries', '/industries/')),
+    'services/bank-account-opening-in-uae': ('bank.html', False, None),
+    'regulations-and-legislation': ('regulations.html', False, None),
+    'the-top-business-sectors-thriving-in-the-uae-opportunities-for-entrepreneurs': ('sectors.html', False, None),
+    'services/property-valuation-revaluation': ('valuation.html', False, None),
+    'gift-hiba-transfer-dubai': ('gift.html', False, None),
+    'services/mortgage-registration-release': ('mortgage.html', False, None),
+    'bank-noc-for-dubai-golden-visa': ('banknoc.html', False, None),
+}
+
+
+def _txt(h):
+    return re.sub(r'\s+', ' ', H.unescape(re.sub(r'<[^>]+>', ' ', h))).strip()
+
+
+def _element(s, start):
+    """the whole element that starts at s[start] ('<tag ...'), matched by depth"""
+    tag = re.match(r'<([a-zA-Z0-9]+)', s[start:]).group(1)
+    depth, i = 0, start
+    rx = re.compile(r'<(/?)%s\b[^>]*>' % tag, re.I)
+    for m in rx.finditer(s, start):
+        if m.group(0).endswith('/>'):
+            continue
+        depth += -1 if m.group(1) else 1
+        if depth == 0:
+            return s[start:m.end()]
+    return s[start:]
+
+
+_cache = {}
+
+
+def parse(key):
+    if key in _cache:
+        return _cache[key]
+    f = PORTS[key][0]
+    src = open(os.path.join(DIR, f), encoding='utf-8').read()
+    m = re.search(r'<main id="([^"]+)"[^>]*>(.*)</main>', src, re.S)
+    root, inner = m.group(1), m.group(2)
+    scripts = ''.join(re.findall(r'<script>(.*?)</script>', src, re.S))
+    title = _txt(re.search(r'<title>(.*?)</title>', src, re.S).group(1))
+    desc = re.search(r'<meta name="description" content="([^"]*)"', src)
+    desc = H.unescape(desc.group(1)) if desc else ''
+    hm = re.search(r'<(section|header|div)\b[^>]*class="[^"]*\bhero\b[^"]*"', inner)
+    hero = _element(inner, hm.start())
+    rest = inner[hm.start() + len(hero):]
+    h1 = re.search(r'<h1[^>]*>(.*?)</h1>', hero, re.S).group(1)
+    h1 = re.sub(r'<br\s*/?>', ' ', h1)
+    h1 = re.sub(r'<span[^>]*>(.*?)</span>', r'<em>\1</em>', h1, flags=re.S)
+    if '<em>' not in h1:
+        w = _txt(h1).split(' ')
+        h1 = H.escape(' '.join(w[:-2])) + ' <em>' + H.escape(' '.join(w[-2:])) + '</em>' if len(w) > 3 else H.escape(_txt(h1))
+    after = hero[hero.find('</h1>'):]
+    lead = re.search(r'<p\b[^>]*>(.*?)</p>', after, re.S)
+    lead = _txt(lead.group(1)) if lead else ''
+    btn = next(((a, _txt(t)) for a, t in re.findall(r'<a\b[^>]*href="(#[^"]+)"[^>]*>(.*?)</a>', after, re.S)), None)
+    # the page's own contents bar becomes a row of chips
+    rest = re.sub(r'^\s*<(nav|div)\b([^>]*)>', lambda mm: '<%s%s data-hpnav>' % (mm.group(1), mm.group(2)), rest, count=1) if re.match(r'\s*<(nav|div class="wrap nav")', rest) else rest
+    rest = rest.replace('https://preview.brightlinkconsulting.ae/', '/')
+    scripts = scripts.replace('document.getElementById(', '__hpG(')
+    js = ('<script class="hp-js">(function(){var __hpR=document.getElementById(%r);function __hpG(i){return (__hpR&&__hpR.querySelector("#"+CSS.escape(i)))||document.getElementById(i)}\n%s\n})();</script>'
+          % (root, scripts))
+    body = '<section class="hp-sec" data-mounted="1"><div id="%s" class="hp-root hp-%s">%s</div></section>' % (root, re.sub(r'[^a-z]', '', f[:-5]), rest)
+    out = {'root': root, 'title': title, 'desc': desc, 'h1': h1, 'lead': lead, 'btn': btn, 'body': body, 'js': js}
+    _cache[key] = out
+    return out
+
+
+def custom_pages():
+    """new pages for build.py's CUSTOM_PAGES"""
+    out = []
+    for key, (f, new, crumb) in PORTS.items():
+        if not new:
+            continue
+        p = parse(key)
+        name = re.sub(r'\s*\|.*$', '', p['title'])
+        name = re.sub(r'\s+in Dubai$', '', name)
+        out.append({'path': '/%s/' % key, 'crumb': crumb, 'title': name, 'seo_title': re.sub(r'\s*\|\s*Brightlink\s*$', '', p['title']),
+                    'desc': p['desc'], 'lead': p['lead'], 'chips': [], 'blocks': [('raw', 'hp')]})
+    return out
+
+
+def apply(path, html):
+    """put the client's page into a built page: hero text and button, content, script"""
+    key = path.strip('/')
+    if key not in PORTS or 'class="hp-sec"' in html:
+        return html
+    p = parse(key)
+    hs = html.find('<section class="hx blc-hero')
+    if hs < 0:
+        return html
+    hero = _element(html, hs)
+    he = hs + len(hero)
+    ends = [i for i in (html.find(t, he) for t in ('<section class="blc-dir blc-rel"', '<section class="rv-sec', '<section class="blc-cta-s"')) if i > 0]
+    if not ends:
+        return html
+    new_hero = re.sub(r'(<h1 class="blc-h1"[^>]*>).*?(</h1>)', lambda m: m.group(1) + p['h1'] + m.group(2), hero, count=1, flags=re.S)
+    btns = '<div class="blc-btns">%s<a class="blc-btn blc-btn-2" href="https://wa.me/971566556645" target="_blank" rel="noopener">Talk to an advisor</a></div>' % (
+        ('<a class="blc-btn" href="%s">%s ↓</a>' % (p['btn'][0], H.escape(p['btn'][1].rstrip(' →')))) if p['btn'] else '')
+    if '<div class="blc-btns">' in new_hero:
+        bi = new_hero.find('<div class="blc-btns">')
+        new_hero = new_hero[:bi] + btns + new_hero[bi + len(_element(new_hero, bi)):]
+    lead_rx = re.compile(r'(<div class="blc-hero-lead">(?:<div class="blc-hero-lead">)?<p>).*?(</p>)', re.S)
+    if lead_rx.search(new_hero):
+        new_hero = lead_rx.sub(lambda m: m.group(1) + H.escape(p['lead']) + m.group(2), new_hero, count=1)
+    elif p['lead']:
+        bi = new_hero.find('<div class="blc-btns">')
+        if bi > 0:
+            new_hero = new_hero[:bi] + '<p class="hp-lead">%s</p>' % H.escape(p['lead']) + new_hero[bi:]
+    if '<div class="blc-btns">' not in new_hero:
+        li = new_hero.find('</p>', new_hero.find('blc-hero-lead'))
+        if li > 0:
+            new_hero = new_hero[:li + 4] + btns + new_hero[li + 4:]
+    html = html[:hs] + new_hero + p['body'] + html[min(ends):]
+    html = html.replace('</body>', p['js'] + '</body>', 1)
+    return html

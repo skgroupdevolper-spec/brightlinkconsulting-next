@@ -70,9 +70,9 @@ MENUS = [
     ('Invest & Relocate', '/invest-in-uae/', [
         ('Invest in the UAE', [('Why the UAE', '/invest-in-uae/'), ('Why Dubai', '/why-dubai/'), ('How to Invest', '/how-to-invest-in-uae/'), ('Investment Options', '/investment-options-uae/'),
                                ('Regulations & Legislation', '/regulations-and-legislation/'), ('Success Stories', '/success-stories/')]),
-        ('Industries', [('All Industries', '/industries/'), ('Construction & Real Estate', '/industries/'), ('Manufacturing', '/industries/'), ('Technology & ICT', '/industries/'), ('Trade & Logistics', '/industries/')]),
+        ('Industries', [('All Industries', '/industries/'), ('Construction & Real Estate', '/industries/construction-real-estate/'), ('Manufacturing', '/industries/manufacturing/'), ('Technology & ICT', '/industries/technology-ict/'), ('Trade & Logistics', '/industries/trade-logistics/')]),
         ('Property Support', [('DLD Trustee Services', '/services/dld-trustee-services/'), ('Property Valuation & Revaluation', '/services/property-valuation-revaluation/'),
-                              ('Property Transfer & Registration', '/services/dld-trustee-services/'), ('Gift Transfer', '/gift-hiba-transfer-dubai/'),
+                              ('Property Transfer & Registration', '/services/dld-trustee-services/'), ('Gift (Hiba) Transfers', '/gift-hiba-transfer-dubai/'),
                               ('Mortgage Registration & Release', '/services/mortgage-registration-release/'), ('Bank NOC Assistance', '/bank-noc-for-dubai-golden-visa/')]),
         ('Live & Work', [('Live & Work in Dubai Guide', '/live-and-work-in-dubai/'), ('Visa Guide', '/uae-visa-guide/'), ('Personal Bank Account Assistance', '/services/bank-account-opening-in-uae/'),
                          ('Dubai Neighbourhoods', '/dubai-neighbourhoods/'), ('UAE Driving License', '/uae-driving-licence/'),

@@ -13,6 +13,7 @@ WHITE = ('#ffffff', '#f3eced', '#dccfd2')
 CREAM = ('#fff6f7', '#f6e4e7', '#e6cfd3')
 GOLD = ('#ffe7a3', '#e7b84c', '#b07d18')
 GREY = ('#f2eef0', '#d9d0d3', '#b9adb1')
+NAVY = ('#3a4f78', '#22355a', '#13203a')
 GREEN = ('#7fe0a8', '#1c9c5a', '#126b3d')
 
 
@@ -249,9 +250,74 @@ def o_gift():
     return s
 
 
+def o_hub():
+    """industries: a Dubai hub with connected nodes"""
+    s = ''
+    for (x, y) in [(-15, -4), (4, -15), (15, 2), (-3, 14), (-13, 9), (12, -9)]:
+        a, b = P(0, 0, 3), P(x, y, 1.6)
+        s += '<path d="M%.1f %.1f L%.1f %.1f" stroke="#EB2433" stroke-width="2" stroke-dasharray="5 5" opacity=".75"/>' % (a[0], a[1], b[0], b[1])
+    for (x, y) in [(-15, -4), (4, -15), (15, 2), (-3, 14), (-13, 9), (12, -9)]:
+        s += cyl(x, y, 0, 2.2, 1.6, RED) + cyl(x, y, 1.6, 1, .5, WHITE)
+    s += box(-6, -6, 0, 12, 12, 6, NAVY) + box(-4, -4, 6, 8, 8, 2, RED)
+    s += '<g transform="%s">%s%s</g>' % (front_tf(6, 6), text('DUBAI', 0, 3, 2.4, '#ffffff', 800, 'middle'), text('HUB', 0, 5.2, 1.4, '#ffb3b9', 700, 'middle', .3))
+    return s
+
+
+def o_cargo():
+    """trade and logistics: stacked shipping containers on a quay"""
+    s = box(-16, -10, 0, 32, 20, 1.2, GREY)
+    cols = [RED, NAVY, GOLD, NAVY, RED, CREAM]
+    k = 0
+    for (x, y, z) in [(-14, -8, 1.2), (-14, 0, 1.2), (-2, -8, 1.2), (-2, 0, 1.2), (-8, -8, 5.2), (-8, 0, 5.2)]:
+        s += box(x, y, z, 11, 7, 4, cols[k % len(cols)])
+        k += 1
+    s += box(10, -9, 1.2, 2, 2, 22, DARK) + box(-4, -9, 23.2, 16, 2, 1.6, RED) + box(-3, -8.6, 14, .4, .4, 9.2, GREY)
+    s += box(-4.6, -9.4, 11, 4, 3, 3, GOLD)
+    return s
+
+
+def o_factory():
+    """manufacturing: raw material silo, production arm, conveyor and finished goods"""
+    s = box(-18, 2, 0, 36, 6, 2.4, NAVY)
+    for k in range(8):
+        cx = -16 + k * 4.4
+        s += cyl(cx, 8.2, .4, .9, .1, GREY)
+    s += cyl(-12, -6, 0, 4, 9, GREY) + cyl(-12, -6, 9, 4, .1, WHITE)
+    s += box(-14.5, 2.8, 2.4, 4, 4, 3.4, WHITE)
+    s += box(-2, -6, 0, 4, 4, 3, DARK) + box(-1.2, -5.2, 3, 2.4, 2.4, 9, RED) + box(-1.2, -5.2, 12, 9, 2.4, 2.4, RED) + box(7, -5.2, 7, 1.6, 2.4, 5, DARK)
+    s += box(6.4, 2.8, 2.4, 3.4, 3.4, 3, GOLD) + box(11.6, 2.8, 2.4, 3.4, 3.4, 3, GOLD) + box(11.6, 2.8, 5.4, 3.4, 3.4, 3, GOLD)
+    return s
+
+
+def o_skyscraper():
+    """construction and real estate: a tower with a crane"""
+    s = box(-15, 4, 0, 7, 7, 9, CREAM) + box(9, -3, 0, 7, 7, 12, CREAM) + box(-16, -12, 0, 6, 6, 7, WHITE)
+    s += box(10, 9, 0, 1.4, 1.4, 22, RED) + box(-6, 9, 22, 19, 1.4, 1.1, RED) + box(-4.6, 9.5, 14, .3, .3, 8, DARK) + box(-6, 8.6, 12, 3, 2.4, 2, GOLD)
+    s += box(-4.5, -4.5, 0, 9, 9, 24, NAVY)
+    for r in range(7):
+        for c in range(3):
+            s += '<g transform="%s"><rect x="%.1f" y="%.1f" width="1.9" height="1.6" fill="#cfe0ff" opacity=".85"/></g>' % (front_tf(4.5, 24), -3.8 + c * 2.7, 1.6 + r * 3.1)
+            s += '<g transform="%s"><rect x="%.1f" y="%.1f" width="1.9" height="1.6" fill="#9fb6e0" opacity=".7"/></g>' % (right_tf(4.5, 24), -3.8 + c * 2.7, 1.6 + r * 3.1)
+    s += poly([(-4.5, 4.5, 24), (4.5, 4.5, 24), (0, 0, 28)], '#EB2433') + poly([(4.5, -4.5, 24), (4.5, 4.5, 24), (0, 0, 28)], '#9E0C17')
+    return s
+
+
+def o_chip():
+    """technology and ICT: a processor with circuit traces"""
+    s = ''
+    for k in range(5):
+        for (x0, y0, x1, y1) in [(-9 + k * 4, -9, -9 + k * 4, -17), (-9 + k * 4, 9, -9 + k * 4, 17), (-9, -9 + k * 4, -17, -9 + k * 4), (9, -9 + k * 4, 17, -9 + k * 4)]:
+            a, b = P(x0, y0, 0), P(x1, y1, 0)
+            s += '<path d="M%.1f %.1f L%.1f %.1f" stroke="#EB2433" stroke-width="1.6" opacity=".7"/>' % (a[0], a[1], b[0], b[1])
+            s += cyl(x1, y1, 0, .8, .3, RED)
+    s += box(-10, -10, 0, 20, 20, 2.4, DARK) + box(-7, -7, 2.4, 14, 14, 2, RED) + box(-4.5, -4.5, 4.4, 9, 9, 1, NAVY)
+    s += '<g transform="%s">%s</g>' % (top_tf(5.4), text('TECH', 0, 1, 2.6, '#ffffff', 800, 'middle'))
+    return s
+
+
 OBJECTS = {'calc': o_calc, 'gold': o_gold, 'passport': o_passport, 'globe': o_globe, 'tower': o_tower, 'book': o_book, 'bank': o_bank,
            'doc': o_doc, 'scales': o_scales, 'house': o_house, 'chart': o_chart, 'id': o_id, 'shield': o_shield, 'brief': o_brief,
-           'team': o_team, 'gift': o_gift}
+           'team': o_team, 'gift': o_gift, 'hub': o_hub, 'cargo': o_cargo, 'factory': o_factory, 'skyscraper': o_skyscraper, 'cpu': o_chip}
 
 FLOAT = {  # small parts that float in front (label, icon kind)
     'calc': [('AED', 'Fees in a minute'), ('tick', 'Written quote')], 'gold': [('star', '10-year residence'), ('tick', 'Approved')],
@@ -261,10 +327,14 @@ FLOAT = {  # small parts that float in front (label, icon kind)
     'scales': [('tick', 'Compliant'), ('doc', 'Official sources')], 'house': [('key', 'Title deed'), ('tick', 'DLD registered')],
     'chart': [('tick', 'Filed on time'), ('AED', 'Tax planned')], 'id': [('tick', 'Biometrics done'), ('star', 'Same-day options')],
     'shield': [('tick', 'Compliant'), ('doc', 'Records kept')], 'brief': [('tick', 'Licence issued'), ('star', 'Mainland & free zone')],
-    'team': [('star', '4.8 on Google'), ('tick', 'Licensed experts')], 'gift': [('star', 'Written terms'), ('tick', 'Partner dashboard')],
+    'team': [('star', '4.8 on Google'), ('tick', 'Licensed experts')],
+    'hub': [('pin', 'Dubai commercial hub'), ('tick', '14 industries')], 'cargo': [('pin', 'Source · Move · Sell'), ('tick', 'Customs ready')],
+    'factory': [('tick', 'Raw materials → products'), ('star', 'Export ready')], 'skyscraper': [('key', 'Plan · Build · Deliver'), ('tick', 'Approvals mapped')],
+    'cpu': [('tick', 'Cloud, AI & software'), ('star', 'Scale from Dubai')], 'gift': [('star', 'Written terms'), ('tick', 'Partner dashboard')],
 }
 
 RULES = [  # first match wins
+    (r'industries/construction', 'skyscraper'), (r'industries/manufacturing', 'factory'), (r'industries/trade', 'cargo'), (r'industries/technology', 'cpu'), (r'^/?industries/?$', 'hub'), (r'top-business-sectors', 'hub'),
     (r'referral', 'gift'), (r'driving-licence', 'id'), (r'visa-guide', 'passport'), (r'places-to-stay', 'house'), (r'useful-uae-apps', 'id'), (r'practical-information', 'passport'), (r'public-transport', 'globe'), (r'golden-visa-cost', 'gold'), (r'calculator|cost|fee|price', 'calc'), (r'glossary|faq|dictionary', 'book'),
     (r'success|review|team|testimonial', 'team'), (r'regulation|legislation|law|legal-compliance|court|notary|poa|will', 'scales'),
     (r'golden', 'gold'), (r'bank|deposit|nominee', 'bank'), (r'dld|property|ejari|real-estate|mortgage|valuation|freehold|hiba|rera', 'house'),
