@@ -8752,3 +8752,6 @@ html body header .bl-nav.nv2>.nv-dd.nv-mute>a:not(#a)::before{opacity:0!importan
 /* menu tags: white text on every colour */
 .mm-tag,.mm-tag.mm-tag-gold,html body .bl-ddm .mm-link .mm-tag.mm-tag-gold{color:#fff!important}
 .mm-tag.mm-tag-gold{background:linear-gradient(135deg,#e0a93a,#b9801c)}
+/* menu offer card "View all" button: full width, centred, no underline; hover never turns white */
+html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-card .mm-card-all{display:flex!important;width:100%!important;justify-content:center!important;text-align:center!important;text-decoration:none!important;box-sizing:border-box}
+html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-card .mm-card-all:hover,html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-card .mm-card-all:focus-visible{background:rgba(255,255,255,.16)!important;color:#fff!important;text-decoration:none!important;border-color:rgba(255,255,255,.65)!important}

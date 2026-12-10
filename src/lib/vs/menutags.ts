@@ -4,7 +4,15 @@
 export type MenuTagColor = 'red' | 'gold' | 'green' | 'dark';
 export type MenuTag = { href: string; text: string; color: MenuTagColor };
 export type MenuTags = { items: MenuTag[] };
-export const defaultMenuTags: MenuTags = { items: [] };
+// shown until the admin saves their own list in Admin → Menu tags
+export const defaultMenuTags: MenuTags = {
+  items: [
+    { href: '/golden-visa/', text: 'Popular', color: 'gold' },
+    { href: '/check-visa-validity/', text: 'New', color: 'red' },
+    { href: '/dubai-travel-guide/plan-your-trip/', text: 'New', color: 'green' },
+    { href: '/business-setup-cost-calculator-dubai/', text: 'Free', color: 'dark' },
+  ],
+};
 export const TAG_COLORS: MenuTagColor[] = ['red', 'gold', 'green', 'dark'];
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
