@@ -109,7 +109,7 @@
   else [].forEach.call(d.querySelectorAll('.bx'), function (g) { g.classList.add('bx-in'); });
   if (!b.classList.contains('has-sh')) return;
   var hero = d.querySelector('.sh-hero'), page = hero && hero.parentElement;
-  if (!page || page.querySelector('.v2-stats')) return;
+  if (!page || page.querySelector('.v2-stats') || page.querySelector('.hp-root')) return;
   var WA = 'https://wa.me/971566556645?text=';
   /* every page gets its own look: 6 styles, chosen per page so neighbours differ */
   var FIX = { '/services/trade-license-renewal/': 1, '/golden-visa/abu-dhabi-golden-visa/': 3 };
