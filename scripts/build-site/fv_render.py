@@ -12,6 +12,8 @@ PAGES = {
     'rakgolden': ('RAK Golden Visa | Brightlink', 'The Ras Al Khaimah property Golden Visa and Retirement Visa: who qualifies, documents and the eleven steps.'),
     'maid': ('Maid Visa UAE | Domestic Worker Visa | Brightlink', 'Sponsor a domestic worker in the UAE: salary and housing rules, steps, documents and the two routes.'),
     'family': ('Family Visa UAE | Spouse, Children and Parents | Brightlink', 'Sponsor your spouse, children, parents or newborn: who qualifies, fees, documents and the full process.'),
+    'freelance': ('Freelance Visa UAE | Freelancer and Self-Employment Visa | Brightlink', 'Freelance permit with or without a UAE residence visa: the three routes, what you get, the activities that qualify and how it works.'),
+    'iloe': ('ILOE Insurance UAE | Status, Fines and Claims | Brightlink', 'ILOE unemployment insurance in the UAE: premiums, caps, fines, a payout calculator and help with subscriptions and claims.'),
     'newborn': ('Newborn Baby Visa UAE | Brightlink', 'Your baby’s UAE residence in five stages, inside the 120-day window, with every government fee.'),
 }
 CALC = re.compile(r'^(Work out the fees|Estimate the cost|Estimate this route|Open the calculator|Open the fee calculator|Get my exact figure|See the receipt|Itemise|Get a free quote)$')
@@ -198,6 +200,48 @@ def doc_pane(t):
         len(t['items']), len(t['items']), li, p_note(t.get('note')), btns(['Send documents on WhatsApp']))
 
 
+def p_quiz(q, uid):
+    out = []
+    for i, (title, opts) in enumerate(q, 1):
+        o = ''.join('<label class="fv-opt"><input type="radio" name="%s-%d" value="%s"><span><b>%s</b>%s</span></label>' % (uid, i, e(a), e(a), ('<small>%s</small>' % e(b)) if b else '') for a, b in opts)
+        out.append('<div class="fv-card"><p class="fv-k2"><span class="fv-n">%d</span> %s</p><div class="fv-opts">%s</div></div>' % (i, e(title), o))
+    return '<div class="fv-quiz" id="%s">%s<div class="fv-btns"><a class="fv-btn" data-fvquiz href="%s" target="_blank" rel="noopener">Send my answers on WhatsApp</a></div></div>' % (uid, ''.join(out), WA)
+
+
+def p_routes3(rs):
+    out = []
+    for tag, t, who, term, inc, items, note, b in rs:
+        out.append('<div class="fv-card fv-plan"><span class="fv-chip">%s</span><h3>%s</h3><p>%s</p><p class="fv-term">%s</p><p class="fv-k2">%s</p><ul class="fv-ticks">%s</ul>%s%s</div>' % (
+            e(tag), e(t), e(who), e(term), e(inc), ''.join('<li>%s%s</li>' % (chk(), e(x)) for x in items), ('<p class="fv-small">%s</p>' % e(note)) if note else '', btns([b])))
+    return '<div class="fv-cards fv-r3">%s</div>' % ''.join(out)
+
+
+def p_chips(items):
+    return '<div class="fv-chips fv-chips2">%s</div>' % ''.join('<span class="fv-chip">%s</span>' % e(x) for x in items)
+
+
+def p_payout(uid):
+    chips = ''.join('<button type="button" data-v="%d">%s</button>' % (v, '{:,}'.format(v)) for v in (4000, 7500, 12000, 16000, 22000, 30000))
+    return ('<div class="fv-route fv-pay" id="%s"><div class="fv-card"><p class="fv-k2">Average basic salary, last 6 months</p><label class="fv-in"><span>AED</span><input type="number" min="0" step="100" value="12000" inputmode="numeric" aria-label="Average basic salary in AED"></label>'
+            '<div class="fv-amts">%s</div><p class="fv-small">Basic salary only, not the total with allowances. Tap an amount or type your own.</p></div>'
+            '<div class="fv-card fv-dk"><p class="fv-k2">Your estimate</p><div class="fv-big"><b data-o="m">AED 7,200</b><span>a month</span></div><p data-o="t">for up to 3 months, about AED 21,600 in all</p>'
+            '<div class="fv-rows2"><div class="fv-row"><small>Your category</small><b data-o="c">A</b></div><div class="fv-row"><small>Monthly premium</small><b data-o="p">AED 5 + VAT</b></div><div class="fv-row"><small>Benefit rate</small><b>60%% of basic</b></div><div class="fv-row"><small>Monthly cap</small><b data-o="cap">AED 10,000</b></div></div>'
+            '<p class="fv-small">This is an estimate. A claim normally needs at least 12 months of subscription in a row, a job loss you did not choose, and an application within 30 days of your last working day.</p>%s</div></div>') % (uid, chips, btns(['Ask for help with a claim']))
+
+
+def p_svctabs(v, label, uid):
+    return p_tabs(label, [('<b>%02d</b> %s' % (i, e(a)), '<div class="fv-card fv-stage"><span class="fv-chip">%s</span><h3>%s</h3><p>%s</p>%s</div>' % (e(b), e(a), e(c), btns(['Ask on WhatsApp']))) for i, (a, b, c) in enumerate(v, 1)], uid)
+
+
+def p_status(v):
+    return '<div class="fv-card fv-rows">%s</div>' % ''.join('<div class="fv-row"><div><b>%s</b>%s</div><span class="fv-st%s">%s</span></div>' % (e(a), ('<small>%s</small>' % e(c)) if c else '', ' fv-must' if b.startswith('Must') else '', e(b)) for a, b, c in v)
+
+
+def p_cattabs(v, label, uid):
+    return p_tabs(label, [('%s<small>%s</small>' % (e(a), e(b)), '<div class="fv-route"><div class="fv-card fv-dk"><div class="fv-big"><b>%s</b><span>a month, plus VAT</span></div><p>%s</p></div><div class="fv-card"><ul class="fv-ticks">%s</ul></div></div>' % (
+        e(c), e(b), ''.join('<li>%s%s</li>' % (chk(), e(x)) for x in d))) for a, b, c, d in v], uid)
+
+
 def p_proof(proof, uid):
     tabs = [(e(p['label']), '<div class="fv-card"><h3>%s</h3><p>%s</p><ul class="fv-ticks">%s</ul></div>' % (e(p['title']), e(p['intro']), ''.join('<li>%s%s</li>' % (chk(), e(x)) for x in p['items']))) for p in proof]
     return p_tabs('', tabs, uid)
@@ -269,7 +313,7 @@ def blk(b, faq=False):
 
 # ---------- a section ----------
 DARK = ('steps', 'tabsteps', 'stages')
-WIDE = ('members', 'docTabs', 'routes', 'guides', 'table', 'visaTabs', 'tabsteps', 'stages', 'checklists', 'fees', 'proof', 'plans', 'tabs', 'split', 'costrows')
+WIDE = ('quiz', 'routes3', 'chipTabs', 'payout', 'svcTabs', 'catTabs', 'members', 'docTabs', 'routes', 'guides', 'table', 'visaTabs', 'tabsteps', 'stages', 'checklists', 'fees', 'proof', 'plans', 'tabs', 'split', 'costrows')
 
 
 def section(s, i, name):
@@ -306,6 +350,18 @@ def section(s, i, name):
         elif key == 'visaTabs': body.append(p_tabs(s.get('tabsLabel'), [('%s<small>%s · %s</small>' % (e(x['label']), e(x['big']), e(x['req'])), visa_pane(x)) for x in v], uid))
         elif key == 'stages': body.append(p_tabs('', [('<b>%s</b> %s<small>%s</small>' % (e(x['n']), e(x['short']), e(x['by'])), stage_pane(x)) for x in v], uid))
         elif key == 'docs': body.append(p_docs(v))
+        elif key == 'para': body.append('<p class="fv-para">%s</p>' % e(v))
+        elif key == 'facts': body.append('<div class="fv-facts">%s</div>' % ''.join('<div><small>%s</small><b>%s</b></div>' % (e(a), e(b)) for a, b in v))
+        elif key == 'quiz': body.append(p_quiz(v, uid))
+        elif key == 'routes3': body.append(p_routes3(v))
+        elif key == 'ticks2': body.append('<ul class="fv-ticks fv-tickgrid">%s</ul>' % ''.join('<li>%s%s</li>' % (chk(), e(x)) for x in v))
+        elif key == 'ticks' and not s.get('cta'): body.append('<ul class="fv-ticks fv-tickgrid">%s</ul>' % ''.join('<li>%s%s</li>' % (chk(), e(x)) for x in v))
+        elif key == 'chipTabs': body.append(p_tabs(s.get('tabsLabel'), [(e(a), p_chips(b)) for a, b in v], uid))
+        elif key == 'payout': body.append(p_payout(uid))
+        elif key == 'svcTabs': body.append(p_svctabs(v, s.get('tabsLabel'), uid))
+        elif key == 'status': body.append(p_status(v))
+        elif key == 'catTabs': body.append(p_cattabs(v, s.get('tabsLabel'), uid))
+        elif key == 'docTabs1': body.append(doc_pane(v))
         elif key == 'members': body.append(p_tabs(s.get('tabsLabel'), [('%s<small>from %s</small>' % (e(m['label']), e(m['fee'])), member_pane(m)) for m in v], uid))
         elif key == 'docTabs': body.append(p_tabs('Choose the application', [(e(t['label']), doc_pane(t)) for t in v], uid))
         elif key == 'split': body.append(p_split(v))
@@ -385,7 +441,18 @@ CSS = r'''
 #R .fv-dark .fv-card,#R .fv-dark .fv-tabbar,#R .fv-cta .fv-card{color:var(--ink)}#R .fv-dark .fv-card .fv-btn2,#R .fv-cta .fv-card .fv-btn2{background:#fff;color:var(--ink);border-color:var(--line)}#R .fv-dark .fv-card .fv-small,#R .fv-cta .fv-card p,#R .fv-cta .fv-card small{color:var(--mut)}#R .fv-dark .fv-time li{background:#ffffff0d;border-color:#ffffff1f}#R .fv-dark .fv-time b{color:#fff}#R .fv-dark .fv-time span{background:#ffffff1a;color:#ffd6da}#R .fv-dark .fv-btn2,#R .fv-cta .fv-btn2{background:#ffffff14;color:#fff;border-color:#ffffff33}
 #R .fv-cta .fv-mini2>div{border-color:#ffc9ce}#R .fv-cta .fv-mini2 p,#R .fv-cta .fv-small{color:#e3d3d6}#R .fv-cta .fv-ck{background:#ffffff1a}#R .fv-cta .fv-ck:after{border-color:#ffc9ce}#R .fv-cta .fv-mini li:before{background:#ffffff1a;color:#ffd6da}#R .fv-cta .fv-ticks,#R .fv-cta .fv-mini,#R .fv-cta .fv-mini2{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:18px;padding:22px}
 #R .fv-dk{background:linear-gradient(135deg,#0d0a0b,#2a2225 60%,#4a3f43)!important;color:#fff;border:0}#R .fv-dk .fv-k2{color:#ffc9ce}#R .fv-dk p{color:#eadfe1}
-#R .fv-stage>h3{font-size:24px}#R [hidden]{display:none!important}
+#R .fv-stage>h3{font-size:24px}#R .fv-para{color:var(--mut)}
+#R .fv-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:4px 0 18px}#R .fv-facts>div{background:#fff;padding:16px 18px}#R .fv-facts small{font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:11.5px;color:var(--red2)}#R .fv-facts b{display:block;font-weight:750;margin-top:4px;line-height:1.35}
+#R .fv-quiz{display:grid;gap:16px}#R .fv-quiz .fv-k2{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;letter-spacing:.04em;text-transform:none;color:var(--ink)}#R .fv-quiz .fv-k2 .fv-n{margin:0}
+#R .fv-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}#R .fv-opt{position:relative;cursor:pointer}#R .fv-opt input{position:absolute;opacity:0;pointer-events:none}
+#R .fv-opt span{display:block;height:100%;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;transition:border-color .15s,background .15s}#R .fv-opt b{display:block;font-weight:700}#R .fv-opt:hover span{border-color:#f3b9c0}
+#R .fv-opt input:checked+span{background:linear-gradient(135deg,#0d0a0b,#2a2225 60%,#4a3f43);border-color:transparent;color:#fff}#R .fv-opt input:checked+span small{color:#ffd0d4}#R .fv-opt input:focus-visible+span{outline:3px solid #EB243366}
+#R .fv-r3 .fv-plan{display:flex;flex-direction:column}#R .fv-r3 .fv-btns{margin-top:auto;padding-top:14px}#R .fv-term{font-weight:700}#R .fv-plan>.fv-chip{align-self:flex-start;margin-bottom:12px;background:var(--pink);border-color:#f6d5da;color:var(--red2)}
+#R .fv-chips2 .fv-chip{font-size:15px;padding:8px 14px}
+#R .fv-in{display:flex;align-items:center;gap:10px;border:1px solid #e3d3d6;border-radius:14px;padding:6px 14px;background:#fff}#R .fv-in span{flex:0 0 auto;font-weight:800;color:var(--mut)}#R .fv-in input{border:0!important;outline:0;box-shadow:none!important;font:inherit;font-size:28px!important;font-weight:800;width:100%;min-width:0;background:transparent!important;color:var(--ink);padding:6px 0!important;height:auto!important}
+#R .fv-amts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}#R .fv-amts button{margin:0!important;font:inherit;font-weight:700;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--ink)}#R .fv-amts button.on{background:linear-gradient(135deg,#0d0a0b,#2a2225 60%,#4a3f43);color:#fff;border-color:transparent}
+#R .fv-dk .fv-big b{color:#fff}#R .fv-dk .fv-big span{color:#ffd0d4}#R .fv-dk .fv-row{border-color:#ffffff22}#R .fv-dk .fv-row small{color:#e3d3d6}#R .fv-dk .fv-row b{color:#fff}#R .fv-dk .fv-small{color:#e3d3d6}#R .fv-rows2{margin:10px 0}
+#R .fv-st{font-size:13px;padding:4px 10px;border-radius:999px;background:#f3eff0;color:var(--mut);height:fit-content}#R .fv-st.fv-must{background:var(--pink);color:var(--red2)}#R [hidden]{display:none!important}
 @media(max-width:900px){#R .fv-two{grid-template-columns:1fr}#R .fv-two>.fv-head{position:static}#R .fv-stat{grid-template-columns:1fr;gap:6px}}
 @media(max-width:560px){#R .fv-tabbar{width:100%}#R .fv-tabbar button{flex:1 1 auto}#R .fv-card{padding:20px}#R .fv-row{flex-wrap:wrap}#R .fv-row span{white-space:normal}}
 '''
@@ -394,6 +461,8 @@ JS = r'''
 (function(){var r=document.getElementById('R');if(!r)return;
 r.querySelectorAll('.fv-tabs').forEach(function(t){var bs=t.querySelectorAll(':scope>.fv-tabbar>button'),ps=t.querySelectorAll(':scope>.fv-pane');bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});ps.forEach(function(p){p.hidden=p.getAttribute('data-pane')!==b.getAttribute('data-tab')})})})});
 r.querySelectorAll('.fv-cl').forEach(function(c){var n=c.querySelector('.fv-cnt');function u(){var k=c.querySelectorAll('input:checked').length;n.textContent=k+'/'+n.getAttribute('data-of')+' ready'}c.addEventListener('change',u)});
+r.querySelectorAll('.fv-quiz').forEach(function(q){var a=q.querySelector('[data-fvquiz]');function u(){var v=[].map.call(q.querySelectorAll('.fv-card'),function(c){var x=c.querySelector('input:checked');return c.querySelector('.fv-k2').textContent.replace(/^\s*\d+\s*/,'')+': '+(x?x.value:'-')});a.href='https://wa.me/971566556645?text='+encodeURIComponent('Hello Brightlink, I would like a freelance visa eligibility check.\n'+v.join('\n'))}q.addEventListener('change',u);u()});
+r.querySelectorAll('.fv-pay').forEach(function(p){var i=p.querySelector('input'),o=function(k){return p.querySelector('[data-o="'+k+'"]')},f=function(n){return 'AED '+Math.round(n).toLocaleString('en-US')};function u(){var s=Math.max(0,+i.value||0),b=s>16000,cap=b?20000:10000,m=Math.min(s*.6,cap);o('m').textContent=f(m);o('t').textContent='for up to 3 months, about '+f(m*3)+' in all';o('c').textContent=b?'B':'A';o('p').textContent=(b?'AED 10':'AED 5')+' + VAT';o('cap').textContent=f(cap);p.querySelectorAll('.fv-amts button').forEach(function(x){x.classList.toggle('on',+x.getAttribute('data-v')===s)})}i.addEventListener('input',u);p.querySelectorAll('.fv-amts button').forEach(function(x){x.addEventListener('click',function(){i.value=x.getAttribute('data-v');u()})});u()});
 r.addEventListener('click',function(ev){var a=ev.target.closest('[data-fvcalc]');if(!a)return;ev.preventDefault();var c=document.querySelector('.fvc-hero,.fvc-sec,.sh-hero .sh-calc,.sh-hero');if(c){c.scrollIntoView({behavior:'smooth',block:'center'})}else{location.href='/golden-visa-cost-calculator/'}});
 })();
 '''
