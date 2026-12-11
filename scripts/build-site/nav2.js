@@ -483,9 +483,21 @@ document.addEventListener('toggle', function (e) {
       });
       pick(0);
     }
-    new MutationObserver(build).observe(P, { attributes: true, attributeFilter: ['data-active'], subtree: true, attributeOldValue: false });
+    if (P.__blMO) P.__blMO.disconnect();
+    P.__blMO = new MutationObserver(build); P.__blMO.observe(P, { attributes: true, attributeFilter: ['data-active'], subtree: true, attributeOldValue: false });
     build();
   }
-  function go() { [].forEach.call(d.querySelectorAll('.bl-ddm.mm2'), init); }
+  function go() {
+    [].forEach.call(d.querySelectorAll('.bl-ddm.mm2'), function (P) {
+      /* a page that draws its header itself can reset the menu's classes: set it up again */
+      if (P.__blG && (!P.classList.contains('mm-grp') || !P.querySelector('.mm-gtabs'))) {
+        P.__blG = 0; [].forEach.call(P.querySelectorAll('.mm-gtabs'), function (x) { x.remove(); });
+      }
+      init(P);
+    });
+  }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', go); else go();
+  /* some pages draw the header again after this runs: set up any menu that appears later too */
+  var gt = 0;
+  new MutationObserver(function () { clearTimeout(gt); gt = setTimeout(go, 60); }).observe(d.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 })();

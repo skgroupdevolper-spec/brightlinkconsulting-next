@@ -1,32 +1,648 @@
-{"sections":[
-{"h":"Who can you sponsor, and what does each visa need?","k":"01 · Who you can sponsor","lead":"The rules change depending on the family member. Tap one for a quick summary. We confirm your case on WhatsApp before anything is submitted.","tabsLabel":"Choose the family member",
-"members":[
-{"label":"Spouse","sub":"Salary of AED 4,000+ · attested marriage certificate","fee":"AED 1,591","feeNote":"Dubai · other emirates from AED 1,469.25","needs":"A valid UAE residence visa and a monthly salary of AED 4,000, or AED 3,000 if your employer provides accommodation.","doc":"A marriage certificate attested in your home country and by MOFA, translated into Arabic where required.","feeFor":"A new visa, first family file, spouse arriving from abroad."},
-{"label":"Children","sub":"Same salary rule · sons up to 25, daughters at any age","fee":"AED 1,103","feeNote":"Dubai · other emirates from AED 1,169.25","needs":"The same salary rule as for a spouse. Sons can be sponsored until 25, and unmarried daughters at any age.","doc":"An attested birth certificate, plus the mother’s consent if the father is not the sponsor.","feeFor":"Each child. Children do not need a medical test."},
-{"label":"Parents","sub":"Higher income · two-bedroom home · insurance","fee":"AED 2,979","feeNote":"Dubai · other emirates from AED 2,938.50","needs":"A higher income, usually around AED 20,000 a month, a home with at least two bedrooms, and health insurance for each parent.","doc":"Confirmation from your consulate or home authority that you are their sole provider.","feeFor":"Both parents, plus a refundable deposit where the authority asks for one."},
-{"label":"Newborn","sub":"Residence visa within 120 days of birth","fee":"AED 1,099","feeNote":"Dubai · other emirates from AED 965.34","needs":"A baby born in the UAE must hold a residence visa within 120 days of birth.","doc":"The birth certificate and the baby’s passport, followed by the Emirates ID and visa stamping.","feeFor":"A parent holding an employment visa, with Arabic and English birth certificates."}],
-"notebox":["Is your salary just under the limit?","Some professions and free zones are assessed differently, and a mother on her own residence visa can sponsor the children in certain cases. Send us your visa and salary certificate, and we will tell you honestly whether the application will go through."],
-"stats":[["5–10","working days for a new visa"],["3–5","working days for a renewal"],["AED 4,000","minimum monthly salary for most sponsors"]]},
-{"h":"You do two things. We do everything else.","k":"02 · How it works",
-"split":[{"k":"You","t":"Send and attend","items":["Take photos of your documents and send them on WhatsApp: passports, certificates, salary letter and tenancy contract. Within the hour we tell you what is missing and what it will cost.","Attend a single appointment for the medical test and Emirates ID fingerprints. We book the closest centre and the earliest available slot."]},{"k":"Brightlink","t":"The rest of the file","items":["Eligibility check against the current GDRFA and ICP rules","Attestation and Arabic translation of certificates, if not done already","Entry permit, or change of status if the family member is already in the UAE","Medical and fingerprint bookings, plus health insurance where required","Residence application, Emirates ID application and visa stamping","Collection and return of original documents in Dubai","Reminders before the visa and Emirates ID expire"]}],
-"timeline":[["Day 0","Quote","Itemised fees sent to you on WhatsApp within the hour."],["Day 1–2","Submitted","Application submitted to GDRFA (Dubai) or ICP (other emirates)."],["Day 3–5","One appointment","Your single appointment, booked close to you."],["Day 5–10","Issued","Residence visa issued and passport returned to you."],["Renewals","3–5 working days","With no entry permit needed."]]},
-{"h":"Tick off what you have. We will follow up on the rest.","k":"03 · Documents","lead":"Choose the application, tick the documents you already have, and send us the list.",
-"docTabs":[
-{"label":"Spouse","items":[["Sponsor’s passport, residence visa and Emirates ID","Copies are enough to open the file."],["Spouse’s passport","At least six months’ validity, plus a photo on a white background."],["Marriage certificate","Attested by your home country, the UAE embassy there and MOFA, with an Arabic translation unless it is already bilingual."],["Salary certificate or labour contract","Dated within the last month, showing basic salary and allowances."],["Tenancy contract (Ejari) in the sponsor’s name","A shared flat or a company housing letter is accepted in some cases."],["Health insurance for the spouse","We can arrange a compliant policy if you do not have one."],["Spouse’s current visa, if already in the UAE","A visit visa or cancelled residence, needed for the change of status."]],"note":"Originals are only needed for attestation and stamping. Our courier collects and returns them."},
-{"label":"Child","items":[["Sponsor’s passport, residence visa and Emirates ID","Copies are enough to open the file."],["Child’s passport and photo","At least six months’ validity."],["Birth certificate","Attested by the issuing country, the UAE embassy there and MOFA, with an Arabic translation."],["Consent from the other parent","Only needed if the parent named on the certificate is not the sponsor."],["Salary certificate or labour contract","Dated within the last month."],["Tenancy contract (Ejari) in the sponsor’s name","Must be valid on the day of filing."],["Health insurance for the child","Required in Dubai before stamping."],["Proof of study for sons over 18","A university enrolment or attendance letter."]],"note":"Sons aged 18 to 25 must also show proof of full-time study."},
-{"label":"Parents","items":[["Sponsor’s passport, residence visa and Emirates ID","Copies are enough to open the file."],["Parents’ passports and photos","At least six months’ validity each."],["Salary certificate and bank statements","Usually around AED 20,000 a month, with the last three to six months of statements."],["Two-bedroom tenancy contract (Ejari)","In the sponsor’s name."],["Health insurance for each parent","Required in Dubai; the premium depends on age."],["Sole-provider letter","From the sponsor’s consulate or home authority, confirming nobody else supports them."],["Proof of relationship","The sponsor’s own birth certificate, attested and translated."]],"note":"Both parents are normally sponsored together. If one parent has passed away or they are divorced, a document confirming this is required."},
-{"label":"Newborn","items":[["Hospital birth notification","Issued by the hospital when the baby is discharged."],["UAE birth certificate","Arabic and English versions, then MOFA attestation."],["Baby’s passport","Issued by the parents’ consulate; we can prepare the consulate paperwork."],["Both parents’ passports, visas and Emirates IDs","Copies."],["Attested marriage certificate","The same one used for the mother’s visa."],["Tenancy contract (Ejari)","In the sponsor’s name."],["Health insurance for the baby","Can be added to a family policy."],["Baby’s photo","White background, eyes open."]],"note":"The full sequence, from birth certificate to passport, visa and Emirates ID, must be completed within 120 days of birth."},
-{"label":"Renewal","items":[["Sponsor’s passport, residence visa and Emirates ID","Copies."],["Family member’s passport","At least six months’ validity."],["Family member’s current visa and Emirates ID","Needed to cancel and reissue."],["Salary certificate or labour contract","Recent; the salary rule is checked again at renewal."],["Tenancy contract (Ejari)","Valid on the day of filing."],["Renewed health insurance","Must cover the new visa period."],["Photo of the family member","White background."]],"note":"Start the renewal before the visa expires. While still within the grace period, no entry permit is needed."}]},
-{"h":"Prefer to do it yourself? Here is the complete process.","k":"04 · Do it yourself","lead":"We explain it all for free. Pick a guide and follow it step by step.","tabsLabel":"Choose a guide",
-"tabsteps":[{"label":"New Family Visa · 8 steps","steps":[["Documentation","","Passports, attested certificates, salary certificate and Ejari collected and checked."],["Family file opening","","The sponsor’s family file is opened once, the first time you sponsor someone."],["Entry permit","","The entry permit is issued, or a change of status if the family member is already in the UAE."],["Change of status","Inside the UAE","Only for a family member already in the country on a visit visa."],["Medical fitness test","18+","At an approved centre; children do not need a medical test."],["Health insurance","","Required in Dubai before stamping."],["Emirates ID","","Application and fingerprints, usually at the same appointment as the medical."],["Visa stamping","","The residence visa is issued. A new visa takes 5–10 working days."]]},
-{"label":"Family Visa Renewal · 5 steps","steps":[["Documentation","","Current visa, Emirates ID, salary certificate and a valid Ejari."],["Medical","18+","A new medical fitness test."],["Emirates ID renewal","","Renewed together with the visa."],["Health insurance","","Renewed to cover the new visa period."],["Visa stamping","","The renewed residence is issued. Renewals take 3–5 working days."]]}]},
-{"h":"The deadlines that cost money if you miss them.","k":"05 · Good to know",
-"stats":[["60 days","From the entry permit","to complete residence stamping, when your family member arrives from abroad."],["120 days","From birth","to get a newborn onto a residence visa. After that, overstay fines start to add up."],["30 days","Grace period","after a family member’s visa expires. Renew before it ends and no entry permit is needed."],["6 months","Outside the UAE","and a standard residence visa is cancelled. Golden Visa holders are not affected by this rule."]]},
-{"h":"Why visa applications get rejected","k":"06 · Common issues","lead":"Small mistakes can cost months of delay. Here is what usually goes wrong, and how we prevent it on your file.",
-"table":{"head":["What goes wrong","Why it happens","How we fix it"],"rows":[["Errors on the application form","One wrong field is enough for a rejection.","Every form checked before it is filed, typed in the exact format GDRFA and ICP expect."],["Incomplete documents","A missing paper sends the application back.","A checklist made for your case, with everything collected in one go."],["Delays from the employer","Salary letters or contract updates stuck with the company.","We follow up with your HR team until the papers arrive."],["Medical test results","Conditions such as TB or hepatitis are flagged at screening.","Guidance before the test, so you know the rules and next steps upfront."],["Medical and Emirates ID waits","Weeks of waiting for a slot, or system errors.","Priority appointments, usually booked within 24 to 48 hours."],["Passport valid for under 6 months","The system rejects it automatically.","Validity checked first, and we alert you before anything is filed."],["Salary and contract mismatch","The MOHRE contract does not match the salary transfers.","A contract compliance review, with mismatches flagged before submission."],["Certificates not attested","Marriage or birth certificates issued abroad without attestation.","Full attestation service: home country, embassy and MOFA handled for you."],["Names that do not match","Spellings differ between passports and certificates.","A name and relationship check across all your documents."],["Applying for the wrong visa","The wrong category means starting again.","The right visa from the start: a few quick questions, then free advice."]]},
-"notebox":["Talk to our experts","+971 56 655 6645 · Mon to Fri 9 AM to 6 PM, Sat 10 AM to 5 PM, Sunday closed"]},
-{"h":"Family visa questions we answer every day.","k":"07 · Questions",
-"faq":[["What salary do I need to sponsor my wife or husband?","The usual minimum is AED 4,000 a month, or AED 3,000 if your employer gives you accommodation. The figure comes from your labour contract or salary certificate, not from informal allowances. Parents are assessed at a much higher level, about AED 20,000, with extra rules on housing and insurance."],["My family member is already in Dubai on a visit visa. Do they need to leave?","No. We apply for a change of status, which turns the visit visa into residence without leaving the country. The medical and Emirates ID steps stay the same; only the entry permit is replaced by the status-change approval."],["Which certificates need attestation, and can you handle it?","Marriage and birth certificates issued abroad need stamps from your home country’s foreign ministry, the UAE embassy in that country and MOFA in the UAE, followed by a certified Arabic translation. If any stamp is missing, our attestation team arranges it before the visa file is opened. Missing attestation is the most common cause of delay."],["How long does a Dubai family visa take with Brightlink?","A new visa usually takes five to ten working days from entry permit to stamping, as long as the certificates are already attested. Renewals take three to five working days. The medical appointment usually sets the pace, so we book it on the day the permit is issued."],["Can a woman sponsor her husband and children?","Yes. A wife with her own residence visa and a qualifying salary can sponsor her husband and children. The authority may ask for a higher salary or a particular profession, so we check the file before it is submitted rather than after a rejection."],["What is a family file, and do I need one?","A family file is opened once, the first time you sponsor someone, and every later family member is added to it. It carries a one-time government fee, which the estimator includes when you say it is your first sponsorship."],["Do I need to visit your office?","Hardly ever. Photos sent on WhatsApp are enough to open the file. Our courier collects originals in Dubai when they are needed for attestation or stamping, and returns them with the visa. The only appointment you attend is the medical test and fingerprints."],["What do you charge on top of government fees?","Government fees are passed on at cost, with the official receipts. Our service fee depends on the visa type and the number of family members on the file, and it is written into your quote before you confirm. Insurance, attestation and any investor deposit are listed separately, so nothing is hidden in a single lump sum."]],"foot":"Rules and fees checked against the GDRFA and ICP schedule on 4 September 2026."},
-{"h":"Send your documents tonight. We submit tomorrow.","cta":1,"lead":"Photos on WhatsApp are enough to get started. Within the hour you receive the document checklist and an itemised quote, with government fees at cost and our fee stated upfront.",
-"office":[["Tonight","Send photos of your documents on WhatsApp"],["Within the hour","Your checklist and an itemised quote"],["Tomorrow","We submit your application"]]}
-]}
+{
+"sections": [
+{
+"h": "Who can you sponsor, and what does each visa need?",
+"k": "01 · Who you can sponsor",
+"lead": "The rules change depending on the family member. Tap one for a quick summary. We confirm your case on WhatsApp before anything is submitted.",
+"tabsLabel": "Choose the family member",
+"members": [
+{
+"label": "Spouse",
+"sub": "Salary of AED 4,000+ · attested marriage certificate",
+"fee": "AED 1,591",
+"feeNote": "Dubai · other emirates from AED 1,469.25",
+"needs": "A valid UAE residence visa and a monthly salary of AED 4,000, or AED 3,000 if your employer provides accommodation.",
+"doc": "A marriage certificate attested in your home country and by MOFA, translated into Arabic where required.",
+"feeFor": "A new visa, first family file, spouse arriving from abroad."
+},
+{
+"label": "Children",
+"sub": "Same salary rule · sons up to 25, daughters at any age",
+"fee": "AED 1,103",
+"feeNote": "Dubai · other emirates from AED 1,169.25",
+"needs": "The same salary rule as for a spouse. Sons can be sponsored until 25, and unmarried daughters at any age.",
+"doc": "An attested birth certificate, plus the mother’s consent if the father is not the sponsor.",
+"feeFor": "Each child. Children do not need a medical test."
+},
+{
+"label": "Parents",
+"sub": "Higher income · two-bedroom home · insurance",
+"fee": "AED 2,979",
+"feeNote": "Dubai · other emirates from AED 2,938.50",
+"needs": "A higher income, usually around AED 20,000 a month, a home with at least two bedrooms, and health insurance for each parent.",
+"doc": "Confirmation from your consulate or home authority that you are their sole provider.",
+"feeFor": "Both parents, plus a refundable deposit where the authority asks for one."
+},
+{
+"label": "Newborn",
+"sub": "Residence visa within 120 days of birth",
+"fee": "AED 1,099",
+"feeNote": "Dubai · other emirates from AED 965.34",
+"needs": "A baby born in the UAE must hold a residence visa within 120 days of birth.",
+"doc": "The birth certificate and the baby’s passport, followed by the Emirates ID and visa stamping.",
+"feeFor": "A parent holding an employment visa, with Arabic and English birth certificates."
+}
+],
+"notebox": [
+"Is your salary just under the limit?",
+"Some professions and free zones are assessed differently, and a mother on her own residence visa can sponsor the children in certain cases. Send us your visa and salary certificate, and we will tell you honestly whether the application will go through."
+],
+"stats": [
+[
+"5–10",
+"working days for a new visa"
+],
+[
+"3–5",
+"working days for a renewal"
+],
+[
+"AED 4,000",
+"minimum monthly salary for most sponsors"
+]
+]
+},
+{
+"h": "You do two things. We do everything else.",
+"k": "02 · How it works",
+"split": [
+{
+"k": "You",
+"t": "Send and attend",
+"items": [
+"Take photos of your documents and send them on WhatsApp: passports, certificates, salary letter and tenancy contract. Within the hour we tell you what is missing and what it will cost.",
+"Attend a single appointment for the medical test and Emirates ID fingerprints. We book the closest centre and the earliest available slot."
+]
+},
+{
+"k": "Brightlink",
+"t": "The rest of the file",
+"items": [
+"Eligibility check against the current GDRFA and ICP rules",
+"Attestation and Arabic translation of certificates, if not done already",
+"Entry permit, or change of status if the family member is already in the UAE",
+"Medical and fingerprint bookings, plus health insurance where required",
+"Residence application, Emirates ID application and visa stamping",
+"Collection and return of original documents in Dubai",
+"Reminders before the visa and Emirates ID expire"
+]
+}
+],
+"timeline": [
+[
+"Day 0",
+"Quote",
+"Itemised fees sent to you on WhatsApp within the hour."
+],
+[
+"Day 1–2",
+"Submitted",
+"Application submitted to GDRFA (Dubai) or ICP (other emirates)."
+],
+[
+"Day 3–5",
+"One appointment",
+"Your single appointment, booked close to you."
+],
+[
+"Day 5–10",
+"Issued",
+"Residence visa issued and passport returned to you."
+],
+[
+"Renewals",
+"3–5 working days",
+"With no entry permit needed."
+]
+]
+},
+{
+"h": "Tick off what you have. We will follow up on the rest.",
+"k": "03 · Documents",
+"lead": "Choose the application, tick the documents you already have, and send us the list.",
+"docTabs": [
+{
+"label": "Spouse",
+"items": [
+[
+"Sponsor’s passport, residence visa and Emirates ID",
+"Copies are enough to open the file."
+],
+[
+"Spouse’s passport",
+"At least six months’ validity, plus a photo on a white background."
+],
+[
+"Marriage certificate",
+"Attested by your home country, the UAE embassy there and MOFA, with an Arabic translation unless it is already bilingual."
+],
+[
+"Salary certificate or labour contract",
+"Dated within the last month, showing basic salary and allowances."
+],
+[
+"Tenancy contract (Ejari) in the sponsor’s name",
+"A shared flat or a company housing letter is accepted in some cases."
+],
+[
+"Health insurance for the spouse",
+"We can arrange a compliant policy if you do not have one."
+],
+[
+"Spouse’s current visa, if already in the UAE",
+"A visit visa or cancelled residence, needed for the change of status."
+]
+],
+"note": "Originals are only needed for attestation and stamping. Our courier collects and returns them."
+},
+{
+"label": "Child",
+"items": [
+[
+"Sponsor’s passport, residence visa and Emirates ID",
+"Copies are enough to open the file."
+],
+[
+"Child’s passport and photo",
+"At least six months’ validity."
+],
+[
+"Birth certificate",
+"Attested by the issuing country, the UAE embassy there and MOFA, with an Arabic translation."
+],
+[
+"Consent from the other parent",
+"Only needed if the parent named on the certificate is not the sponsor."
+],
+[
+"Salary certificate or labour contract",
+"Dated within the last month."
+],
+[
+"Tenancy contract (Ejari) in the sponsor’s name",
+"Must be valid on the day of filing."
+],
+[
+"Health insurance for the child",
+"Required in Dubai before stamping."
+],
+[
+"Proof of study for sons over 18",
+"A university enrolment or attendance letter."
+]
+],
+"note": "Sons aged 18 to 25 must also show proof of full-time study."
+},
+{
+"label": "Parents",
+"items": [
+[
+"Sponsor’s passport, residence visa and Emirates ID",
+"Copies are enough to open the file."
+],
+[
+"Parents’ passports and photos",
+"At least six months’ validity each."
+],
+[
+"Salary certificate and bank statements",
+"Usually around AED 20,000 a month, with the last three to six months of statements."
+],
+[
+"Two-bedroom tenancy contract (Ejari)",
+"In the sponsor’s name."
+],
+[
+"Health insurance for each parent",
+"Required in Dubai; the premium depends on age."
+],
+[
+"Sole-provider letter",
+"From the sponsor’s consulate or home authority, confirming nobody else supports them."
+],
+[
+"Proof of relationship",
+"The sponsor’s own birth certificate, attested and translated."
+]
+],
+"note": "Both parents are normally sponsored together. If one parent has passed away or they are divorced, a document confirming this is required."
+},
+{
+"label": "Newborn",
+"items": [
+[
+"Hospital birth notification",
+"Issued by the hospital when the baby is discharged."
+],
+[
+"UAE birth certificate",
+"Arabic and English versions, then MOFA attestation."
+],
+[
+"Baby’s passport",
+"Issued by the parents’ consulate; we can prepare the consulate paperwork."
+],
+[
+"Both parents’ passports, visas and Emirates IDs",
+"Copies."
+],
+[
+"Attested marriage certificate",
+"The same one used for the mother’s visa."
+],
+[
+"Tenancy contract (Ejari)",
+"In the sponsor’s name."
+],
+[
+"Health insurance for the baby",
+"Can be added to a family policy."
+],
+[
+"Baby’s photo",
+"White background, eyes open."
+]
+],
+"note": "The full sequence, from birth certificate to passport, visa and Emirates ID, must be completed within 120 days of birth."
+},
+{
+"label": "Renewal",
+"items": [
+[
+"Sponsor’s passport, residence visa and Emirates ID",
+"Copies."
+],
+[
+"Family member’s passport",
+"At least six months’ validity."
+],
+[
+"Family member’s current visa and Emirates ID",
+"Needed to cancel and reissue."
+],
+[
+"Salary certificate or labour contract",
+"Recent; the salary rule is checked again at renewal."
+],
+[
+"Tenancy contract (Ejari)",
+"Valid on the day of filing."
+],
+[
+"Renewed health insurance",
+"Must cover the new visa period."
+],
+[
+"Photo of the family member",
+"White background."
+]
+],
+"note": "Start the renewal before the visa expires. While still within the grace period, no entry permit is needed."
+}
+]
+},
+{
+"h": "Prefer to do it yourself? Here is the complete process.",
+"k": "04 · Do it yourself",
+"lead": "We explain it all for free. Pick a guide and follow it step by step.",
+"tabsLabel": "Choose a guide",
+"guides": [
+{
+"label": "New Family Visa",
+"sub": "8 steps · 5–10 working days",
+"chips": [
+"8 steps",
+"5–10 working days"
+],
+"docGroups": [
+[
+"Sponsor (you)",
+[
+[
+"Passport copy",
+""
+],
+[
+"Emirates ID copy",
+"Front and back, clearly scanned"
+],
+[
+"Labour contract",
+"Shows your salary meets the minimum"
+]
+]
+],
+[
+"Family member",
+[
+[
+"Passport copy",
+"At least 6 months’ validity"
+],
+[
+"Recent photo",
+"Passport size, white background"
+],
+[
+"Attested marriage certificate",
+"For a spouse, attested in the issuing country and by UAE MOFA"
+],
+[
+"Attested birth certificate",
+"For each child"
+]
+]
+]
+],
+"docNote": [
+"Start the attestation early",
+"It often takes longer than the visa itself.",
+"/services/marriage-and-birth-certificate-attestation/",
+"See attestation"
+],
+"steps": [
+[
+"Documentation",
+"",
+"Collect the documents listed above. Certificates issued abroad must be attested first."
+],
+[
+"Family file opening",
+"",
+"A one-time family file is opened under your sponsorship in the immigration system."
+],
+[
+"Entry permit",
+"",
+"Submitted to GDRFA Dubai or ICP. Once it is approved, an e-visa is issued. 60-day deadline: the family member must enter the UAE within 60 days, or the permit expires."
+],
+[
+"Arrival or change of status",
+"",
+"Outside the UAE: they enter the country on the new e-visa. Already inside: they either exit and re-enter, or apply for a change of status without leaving. From this point there are 60 days to finish stamping, so steps 5 to 7 must be completed within that window."
+],
+[
+"Medical",
+"18+ only",
+"A fitness test at an approved centre. Children under 18 do not need one.",
+[
+"Medical application",
+"Test at an approved centre",
+"Fitness report issued"
+]
+],
+[
+"Emirates ID",
+"",
+"",
+[
+"Emirates ID application",
+"Fingerprints, taken once per person (15+ only)"
+]
+],
+[
+"Visa stamping",
+"",
+"The residence visa is stamped electronically."
+],
+[
+"Emirates ID delivery",
+"",
+"Emirates Post delivers the card to your home. Once it arrives, you are done."
+]
+],
+"est": "Estimated time: 5–10 working days once your documents are ready. Attestation can take much longer, so start it early."
+},
+{
+"label": "Family Visa Renewal",
+"sub": "5 steps · 3–5 working days",
+"chips": [
+"5 steps",
+"3–5 working days"
+],
+"intro": "Renew within the 30 days before expiry. Staying beyond the grace period leads to daily overstay fines.",
+"docGroups": [
+[
+"Documents you need",
+[
+[
+"Sponsor’s Emirates ID",
+"Front and back, clear copy"
+],
+[
+"Family member’s Emirates ID",
+"Or a copy of the current residence visa"
+],
+[
+"Family member’s passport copy",
+"At least 6 months’ validity"
+],
+[
+"Recent photo",
+"Passport size, white background"
+],
+[
+"Attested relationship certificate",
+"Marriage certificate (spouse) or birth certificate (children)"
+]
+]
+]
+],
+"docNote": [
+"Fewer documents",
+"Your details are already in the immigration system, so you need fewer documents than for a new visa."
+],
+"steps": [
+[
+"Documentation",
+"",
+"Collect the documents above. No new entry permit is required."
+],
+[
+"Medical",
+"18+ only",
+"A new fitness test at the nearest approved centre.",
+[
+"Medical application",
+"Test at an approved centre",
+"New fitness report issued"
+]
+],
+[
+"Emirates ID renewal",
+"",
+"Submitted alongside the residence renewal to save time.",
+[
+"Renewal application",
+"Fingerprints, only if not already on file (15+ only)"
+]
+],
+[
+"Visa stamping",
+"",
+"Immigration reviews the file and stamps the new residence visa digitally."
+],
+[
+"Emirates ID delivery",
+"",
+"The renewed card arrives by Emirates Post. That completes the process."
+]
+],
+"est": "Estimated time: 3–5 working days. Renew within the 30 days before expiry to avoid fines."
+}
+]
+},
+{
+"h": "The deadlines that cost money if you miss them.",
+"k": "05 · Good to know",
+"stats": [
+[
+"60 days",
+"From the entry permit",
+"to complete residence stamping, when your family member arrives from abroad."
+],
+[
+"120 days",
+"From birth",
+"to get a newborn onto a residence visa. After that, overstay fines start to add up."
+],
+[
+"30 days",
+"Grace period",
+"after a family member’s visa expires. Renew before it ends and no entry permit is needed."
+],
+[
+"6 months",
+"Outside the UAE",
+"and a standard residence visa is cancelled. Golden Visa holders are not affected by this rule."
+]
+]
+},
+{
+"h": "Why visa applications get rejected",
+"k": "06 · Common issues",
+"lead": "Small mistakes can cost months of delay. Here is what usually goes wrong, and how we prevent it on your file.",
+"table": {
+"head": [
+"What goes wrong",
+"Why it happens",
+"How we fix it"
+],
+"rows": [
+[
+"Errors on the application form",
+"One wrong field is enough for a rejection.",
+"Every form checked before it is filed, typed in the exact format GDRFA and ICP expect."
+],
+[
+"Incomplete documents",
+"A missing paper sends the application back.",
+"A checklist made for your case, with everything collected in one go."
+],
+[
+"Delays from the employer",
+"Salary letters or contract updates stuck with the company.",
+"We follow up with your HR team until the papers arrive."
+],
+[
+"Medical test results",
+"Conditions such as TB or hepatitis are flagged at screening.",
+"Guidance before the test, so you know the rules and next steps upfront."
+],
+[
+"Medical and Emirates ID waits",
+"Weeks of waiting for a slot, or system errors.",
+"Priority appointments, usually booked within 24 to 48 hours."
+],
+[
+"Passport valid for under 6 months",
+"The system rejects it automatically.",
+"Validity checked first, and we alert you before anything is filed."
+],
+[
+"Salary and contract mismatch",
+"The MOHRE contract does not match the salary transfers.",
+"A contract compliance review, with mismatches flagged before submission."
+],
+[
+"Certificates not attested",
+"Marriage or birth certificates issued abroad without attestation.",
+"Full attestation service: home country, embassy and MOFA handled for you."
+],
+[
+"Names that do not match",
+"Spellings differ between passports and certificates.",
+"A name and relationship check across all your documents."
+],
+[
+"Applying for the wrong visa",
+"The wrong category means starting again.",
+"The right visa from the start: a few quick questions, then free advice."
+]
+]
+},
+"notebox": [
+"Talk to our experts",
+"+971 56 655 6645 · Mon to Fri 9 AM to 6 PM, Sat 10 AM to 5 PM, Sunday closed"
+]
+},
+{
+"h": "Family visa questions we answer every day.",
+"k": "07 · Questions",
+"faq": [
+[
+"What salary do I need to sponsor my wife or husband?",
+"The usual minimum is AED 4,000 a month, or AED 3,000 if your employer gives you accommodation. The figure comes from your labour contract or salary certificate, not from informal allowances. Parents are assessed at a much higher level, about AED 20,000, with extra rules on housing and insurance."
+],
+[
+"My family member is already in Dubai on a visit visa. Do they need to leave?",
+"No. We apply for a change of status, which turns the visit visa into residence without leaving the country. The medical and Emirates ID steps stay the same; only the entry permit is replaced by the status-change approval."
+],
+[
+"Which certificates need attestation, and can you handle it?",
+"Marriage and birth certificates issued abroad need stamps from your home country’s foreign ministry, the UAE embassy in that country and MOFA in the UAE, followed by a certified Arabic translation. If any stamp is missing, our attestation team arranges it before the visa file is opened. Missing attestation is the most common cause of delay."
+],
+[
+"How long does a Dubai family visa take with Brightlink?",
+"A new visa usually takes five to ten working days from entry permit to stamping, as long as the certificates are already attested. Renewals take three to five working days. The medical appointment usually sets the pace, so we book it on the day the permit is issued."
+],
+[
+"Can a woman sponsor her husband and children?",
+"Yes. A wife with her own residence visa and a qualifying salary can sponsor her husband and children. The authority may ask for a higher salary or a particular profession, so we check the file before it is submitted rather than after a rejection."
+],
+[
+"What is a family file, and do I need one?",
+"A family file is opened once, the first time you sponsor someone, and every later family member is added to it. It carries a one-time government fee, which the estimator includes when you say it is your first sponsorship."
+],
+[
+"Do I need to visit your office?",
+"Hardly ever. Photos sent on WhatsApp are enough to open the file. Our courier collects originals in Dubai when they are needed for attestation or stamping, and returns them with the visa. The only appointment you attend is the medical test and fingerprints."
+],
+[
+"What do you charge on top of government fees?",
+"Government fees are passed on at cost, with the official receipts. Our service fee depends on the visa type and the number of family members on the file, and it is written into your quote before you confirm. Insurance, attestation and any investor deposit are listed separately, so nothing is hidden in a single lump sum."
+]
+],
+"foot": "Rules and fees checked against the GDRFA and ICP schedule on 4 September 2026."
+},
+{
+"h": "Send your documents tonight. We submit tomorrow.",
+"cta": 1,
+"lead": "Photos on WhatsApp are enough to get started. Within the hour you receive the document checklist and an itemised quote, with government fees at cost and our fee stated upfront.",
+"office": [
+[
+"Tonight",
+"Send photos of your documents on WhatsApp"
+],
+[
+"Within the hour",
+"Your checklist and an itemised quote"
+],
+[
+"Tomorrow",
+"We submit your application"
+]
+]
+}
+]
+}

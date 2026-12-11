@@ -92,6 +92,7 @@ SVC = {
     'services/domestic-worker-visa-uae': ('fv_maid.html', _JD, None),
     'services/newborn-baby-visa-uae': ('fv_newborn.html', _JD, None),
     'services/dependent-and-family-visas': ('fv_family.html', _JD, None),
+    'services/uae-residence-visa': ('fv_residence.html', _JD, None),
     'services/freelancer-visa-uae': ('fv_freelance.html', _JD, None),
     'services/involuntary-loss-of-employment-iloe': ('fv_iloe.html', _JD, None),
     'medical-emirates-id-centres': ('fv_centres.html', _JD, ('Visas & Immigration', '/services/visa-services/')),

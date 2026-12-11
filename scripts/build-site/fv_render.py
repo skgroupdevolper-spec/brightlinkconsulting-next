@@ -15,6 +15,7 @@ PAGES = {
     'freelance': ('Freelance Visa UAE | Freelancer and Self-Employment Visa | Brightlink', 'Freelance permit with or without a UAE residence visa: the three routes, what you get, the activities that qualify and how it works.'),
     'iloe': ('ILOE Insurance UAE | Status, Fines and Claims | Brightlink', 'ILOE unemployment insurance in the UAE: premiums, caps, fines, a payout calculator and help with subscriptions and claims.'),
     'centres': ('Medical and Emirates ID Centres in Dubai | Brightlink', 'DHA medical fitness centres and ICP Emirates ID centres in Dubai, with a filter, search and Google Maps links.'),
+    'residence': ('UAE Residence Visa | Family Residence Visas | Brightlink', 'Residence visas for your spouse, children, parents and newborn: which visa fits, the documents, the steps and the costs.'),
     'newborn': ('Newborn Baby Visa UAE | Brightlink', 'Your baby’s UAE residence in five stages, inside the 120-day window, with every government fee.'),
 }
 CALC = re.compile(r'^(Work out the fees|Estimate the cost|Estimate this route|Open the calculator|Open the fee calculator|Get my exact figure|See the receipt|Itemise|Get a free quote)$')
@@ -79,8 +80,8 @@ def p_steps(steps):
         sub = ''
         if len(s) > 3 and s[3]:
             sub = '<ol class="fv-sub">%s</ol>' % ''.join('<li><b>%d.%d</b> %s</li>' % (i, j, e(x)) for j, x in enumerate(s[3], 1))
-        out.append('<li class="fv-step"><span class="fv-n">%d</span><div><h3>%s%s</h3><p>%s</p>%s</div></li>' % (
-            i, e(s[0]), (' <em class="fv-tag">%s</em>' % e(s[1])) if s[1] else '', e(s[2]), sub))
+        out.append('<li class="fv-step"><span class="fv-n">%d</span><div><h3>%s%s</h3>%s%s</div></li>' % (
+            i, e(s[0]), (' <em class="fv-tag">%s</em>' % e(s[1])) if s[1] else '', ('<p>%s</p>' % e(s[2])) if s[2] else '', sub))
     return '<ol class="fv-steps">%s</ol>' % ''.join(out)
 
 
@@ -148,11 +149,20 @@ def route_pane(r):
 
 def guide_pane(g):
     chips = ''.join('<span class="fv-chip">%s</span>' % e(c) for c in g.get('chips', []))
-    conds = '<div class="fv-mini2">%s</div>' % ''.join('<div><b>%s</b><p>%s</p></div>' % (e(a), e(b)) for a, b in g['conds'])
-    steps = p_steps([[s[0], s[1], s[2]] for s in g['steps']])
-    return ('<div class="fv-guide"><div class="fv-chips">%s</div><div class="fv-route"><div class="fv-card"><p class="fv-k2">Who qualifies</p>%s<p class="fv-k2">Documents</p>%s%s</div>'
+    left = ''
+    if g.get('intro'):
+        left += p_note(g['intro'])
+    if g.get('conds'):
+        left += '<p class="fv-k2">Who qualifies</p><div class="fv-mini2">%s</div>' % ''.join('<div><b>%s</b><p>%s</p></div>' % (e(a), e(b)) for a, b in g['conds'])
+    if g.get('docs'):
+        left += '<p class="fv-k2">Documents</p>' + p_docs(g['docs'])
+    for k, docs in g.get('docGroups', []):
+        left += '<p class="fv-k2">%s</p>%s' % (e(k), p_docs(docs))
+    left += p_note(g.get('docNote'))
+    steps = p_steps([list(s) for s in g['steps']])
+    return ('<div class="fv-guide"><div class="fv-chips">%s</div><div class="fv-route"><div class="fv-card">%s</div>'
             '<div class="fv-card"><p class="fv-k2">Step by step</p>%s%s</div></div></div>') % (
-        chips, conds, p_docs(g['docs']), p_note(g.get('docNote')), steps, ('<p class="fv-est">%s</p>' % e(g['est'])) if g.get('est') else '')
+        chips, left, steps, ('<p class="fv-est">%s</p>' % e(g['est'])) if g.get('est') else '')
 
 
 def visa_pane(v):
@@ -252,6 +262,11 @@ def p_centres(cs, uid):
             '<p class="fv-tl"><b data-n>%d</b> centres</p><div class="fv-cards fv-ctrs">%s</div><p class="fv-small" data-none hidden>No centre matches that search.</p></div>') % (uid, bar, len(cs), cards)
 
 
+def p_typetabs(v, label, uid):
+    return p_tabs(label, [('%s<small>%s</small>' % (e(a), e(b)), '<div class="fv-route"><div class="fv-card"><p class="fv-k2">%s</p><h3>%s</h3><p>%s</p>%s</div><div class="fv-facts fv-facts2">%s</div></div>' % (
+        e(b), e(a), e(c), '<a class="fv-more" href="%s">Full details →</a>' % e(u), ''.join('<div><small>%s</small><b>%s</b></div>' % (e(x), e(y)) for x, y in f))) for a, b, c, f, u in v], uid)
+
+
 def p_proof(proof, uid):
     tabs = [(e(p['label']), '<div class="fv-card"><h3>%s</h3><p>%s</p><ul class="fv-ticks">%s</ul></div>' % (e(p['title']), e(p['intro']), ''.join('<li>%s%s</li>' % (chk(), e(x)) for x in p['items']))) for p in proof]
     return p_tabs('', tabs, uid)
@@ -323,7 +338,7 @@ def blk(b, faq=False):
 
 # ---------- a section ----------
 DARK = ('steps', 'tabsteps', 'stages')
-WIDE = ('centres', 'quiz', 'routes3', 'chipTabs', 'payout', 'svcTabs', 'catTabs', 'members', 'docTabs', 'routes', 'guides', 'table', 'visaTabs', 'tabsteps', 'stages', 'checklists', 'fees', 'proof', 'plans', 'tabs', 'split', 'costrows')
+WIDE = ('typeTabs', 'centres', 'quiz', 'routes3', 'chipTabs', 'payout', 'svcTabs', 'catTabs', 'members', 'docTabs', 'routes', 'guides', 'table', 'visaTabs', 'tabsteps', 'stages', 'checklists', 'fees', 'proof', 'plans', 'tabs', 'split', 'costrows')
 
 
 def section(s, i, name):
@@ -362,6 +377,7 @@ def section(s, i, name):
         elif key == 'docs': body.append(p_docs(v))
         elif key == 'centres': body.append(p_centres(v, uid))
         elif key == 'tips': body.append('<ol class="fv-docs">%s</ol>' % ''.join('<li><span class="fv-n">%d</span><div><p>%s</p></div></li>' % (i, e(x)) for i, x in enumerate(v, 1)) + '<div class="fv-btns"><a class="fv-btn" href="https://wa.me/971566556645?text=' + 'Hello%20Brightlink%2C%20please%20book%20a%20medical%20and%20Emirates%20ID%20appointment%20for%20me.' + '" target="_blank" rel="noopener">Book through us</a></div>')
+        elif key == 'typeTabs': body.append(p_typetabs(v, s.get('tabsLabel'), uid))
         elif key == 'para': body.append('<p class="fv-para">%s</p>' % e(v))
         elif key == 'facts': body.append('<div class="fv-facts">%s</div>' % ''.join('<div><small>%s</small><b>%s</b></div>' % (e(a), e(b)) for a, b in v))
         elif key == 'quiz': body.append(p_quiz(v, uid))
@@ -394,7 +410,7 @@ def section(s, i, name):
         if s.get('cards'): extra += '<ol class="fv-mini">%s</ol>' % ''.join('<li><span><b>%s</b>%s</span></li>' % (e(c[-2] if not c[0].isdigit() else c[1]), (' · ' + e(c[1])) if not c[0].isdigit() else '') for c in s['cards'])
         return ('<section class="fv-s fv-cta"><div class="fv-w fv-two"><div class="fv-head"><h2>%s</h2><p class="fv-lead">%s</p>%s</div><div>%s%s</div></div></section>') % (
             h2(s['h']), e(lead), btns(['Chat on WhatsApp', 'Work out the fees']), ''.join(body), extra)
-    wide = any(x in s for x in WIDE) or len(''.join(body)) > 9000
+    wide = any(x in s for x in WIDE) or len(''.join(body)) > 9000 or len(s.get('cards') or []) > 5
     dark = any(x in s for x in DARK) and not ('tabs' in s)
     return '<section class="fv-s%s" id="%s"><div class="fv-w%s"><div class="fv-head">%s<h2>%s</h2>%s</div><div class="fv-body">%s</div></div></section>' % (
         ' fv-dark' if dark else '', uid + '-s', '' if wide else ' fv-two', kick(k), h2(s['h']), ('<p class="fv-lead">%s</p>' % e(lead)) if lead else '', ''.join(body))
@@ -457,7 +473,7 @@ CSS = r'''
 #R .fv-ctrs{grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}#R a.fv-ctr{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s,border-color .15s}#R a.fv-ctr:hover{transform:translateY(-3px);border-color:#f3b9c0;box-shadow:0 14px 30px #1410121a}
 #R .fv-ctr .fv-chip{align-self:flex-start;margin-bottom:12px;font-size:12px;background:var(--pink);border-color:#f6d5da;color:var(--red2)}#R .fv-ctr[data-k="Medical + Emirates ID"] .fv-chip{background:linear-gradient(135deg,#0d0a0b,#4a3f43);color:#fff;border-color:transparent}#R .fv-ctr p{color:var(--mut);margin:0 0 6px}#R .fv-x{font-weight:700;color:var(--ink)}#R .fv-ctr .fv-more{margin-top:auto;padding-top:10px}#R .fv-docs p{margin:4px 0 0}
 #R .fv-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:4px 0 18px}#R .fv-facts>div{background:#fff;padding:16px 18px}#R .fv-facts small{font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:11.5px;color:var(--red2)}#R .fv-facts b{display:block;font-weight:750;margin-top:4px;line-height:1.35}
-#R .fv-quiz{display:grid;gap:16px}#R .fv-quiz .fv-k2{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;letter-spacing:.04em;text-transform:none;color:var(--ink)}#R .fv-quiz .fv-k2 .fv-n{margin:0}
+#R .fv-facts2{grid-template-columns:repeat(2,1fr);height:fit-content;margin:0}#R .fv-quiz{display:grid;gap:16px}#R .fv-quiz .fv-k2{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;letter-spacing:.04em;text-transform:none;color:var(--ink)}#R .fv-quiz .fv-k2 .fv-n{margin:0}
 #R .fv-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}#R .fv-opt{position:relative;cursor:pointer}#R .fv-opt input{position:absolute;opacity:0;pointer-events:none}
 #R .fv-opt span{display:block;height:100%;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;transition:border-color .15s,background .15s}#R .fv-opt b{display:block;font-weight:700}#R .fv-opt:hover span{border-color:#f3b9c0}
 #R .fv-opt input:checked+span{background:linear-gradient(135deg,#0d0a0b,#2a2225 60%,#4a3f43);border-color:transparent;color:#fff}#R .fv-opt input:checked+span small{color:#ffd0d4}#R .fv-opt input:focus-visible+span{outline:3px solid #EB243366}

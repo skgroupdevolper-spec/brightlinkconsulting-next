@@ -21,6 +21,7 @@ const PAGE_MAP = [
  [/\/services\/parent-visa-uae\/$/, 'res:family', { relative: 'parents' }],
  [/\/services\/golden-visa-for-newborns\/$/, 'res:newborn', { sponsor: 'golden' }],
  [/\/services\/newborn-baby-visa-uae\/$/, 'res:newborn'],
+ [/\/services\/uae-residence-visa\/$/, 'res:family'],
  [/\/services\/change-of-status-uae\/$/, 'res:family'],
  [/\/services\/dld-trustee-services\/$/, 'dld'],
  [/\/services\/mortgage-registration-release\/$/, 'dld', { type: 'mortgage' }],

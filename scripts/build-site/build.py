@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '395'
+ASSETS_V = '396'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -2442,6 +2442,10 @@ BLOG_AS_SERVICE = {
 }
 
 
+# a service copy whose blog headline does not read as a service: its own heading and page title
+SERVICE_H1 = {'/services/newborn-baby-visa-uae/': ('Newborn Baby Visa <em>in the UAE</em>', 'Newborn Baby Visa in the UAE | Brightlink')}
+
+
 def service_copy(path, html):
     old = '/' + path.strip('/') + '/'
     new, parent, href, name = BLOG_AS_SERVICE[path.strip('/')]
@@ -2456,7 +2460,11 @@ def service_copy(path, html):
     if i > 0:
         el = html_port._element(hero, i)
         hero = hero[:i] + re.sub(r'(<div class="blc-crumbs"[^>]*>).*(</div>)$', lambda m: m.group(1) + '<a href="/" class="bl-flink">Home</a><span>/</span><a href="%s" class="bl-flink">%s</a><span>/</span><span style="color: #ff6b76">%s</span>' % (href, parent, html_port.H.escape(name)) + m.group(2), el, flags=re.S) + hero[i + len(el):]
+    if new in SERVICE_H1:
+        hero = re.sub(r'(<h1 class="blc-h1"[^>]*>).*?(</h1>)', lambda m: m.group(1) + SERVICE_H1[new][0] + m.group(2), hero, count=1, flags=re.S)
     out = html[:hs] + hero + html[he:]
+    if new in SERVICE_H1:
+        out = re.sub(r'<title>.*?</title>', '<title>%s</title>' % SERVICE_H1[new][1], out, count=1, flags=re.S)
     # no previous / next blog links on a service page
     i = out.find('<section class="blc-sec blc-pn"')
     if i > 0:
