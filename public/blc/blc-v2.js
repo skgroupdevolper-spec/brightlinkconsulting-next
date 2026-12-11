@@ -109,7 +109,7 @@
   else [].forEach.call(d.querySelectorAll('.bx'), function (g) { g.classList.add('bx-in'); });
   if (!b.classList.contains('has-sh')) return;
   var hero = d.querySelector('.sh-hero'), page = hero && hero.parentElement;
-  var HPK = page && page.querySelector('.hp-root[data-keep]'), KEEP = HPK ? ' ' + HPK.getAttribute('data-keep') + ' ' : '';
+  var HPK = page && page.querySelector('.hp-root[data-keep],.hpx[data-keep]'), KEEP = HPK ? ' ' + HPK.getAttribute('data-keep') + ' ' : '';
   if (!page || page.querySelector('.v2-stats') || (page.querySelector('.hp-root') && !HPK)) return;
   var WA = 'https://wa.me/971566556645?text=';
   /* every page gets its own look: 6 styles, chosen per page so neighbours differ */
@@ -340,7 +340,7 @@
   /* client pages (html_port.py): the client's sections stay as they are; the kept shared sections go under the hero
      (in the order asked for), and "How to apply online" with the client dashboard follow the client's sections */
   if (HPK) {
-    var hsec = HPK.closest('.hp-sec') || HPK, at = hero;
+    var hsec = HPK.closest('.hp-sec,.hpx-sec') || HPK, at = hero;
     [['risk', risk], ['vs', vs], ['need', d.querySelector('.sv-need')], ['plan', d.querySelector('.pl-sec')], ['zones', d.querySelector('.fz-sec')]].forEach(function (x) {
       if (!x[1]) return;
       if (KEEP.indexOf(' ' + x[0] + ' ') < 0) { if (x[1].parentNode) x[1].remove(); return; }

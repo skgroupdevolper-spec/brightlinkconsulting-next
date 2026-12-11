@@ -1,7 +1,7 @@
 /* Bank account pages: bank-type matcher and an approval readiness check. General guidance only; the advisor confirms the bank and its current terms. */
 (function () {
   var d = document, p = location.pathname.toLowerCase().replace(/^\/[a-z]{2}(?=\/)/, '');
-  if (!/bank-account/.test(p) || !d.body.classList.contains('blc-content') || d.querySelector('.bk-sec') || d.querySelector('.hp-root')) return;
+  if (!/bank-account/.test(p) || !d.body.classList.contains('blc-content') || d.querySelector('.bk-sec') || d.querySelector('.hp-root,.hpx')) return;
   var WA = 'https://wa.me/971566556645?text=';
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var P = [

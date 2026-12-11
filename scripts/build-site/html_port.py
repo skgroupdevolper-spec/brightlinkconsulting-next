@@ -98,6 +98,27 @@ def _balance(h):
     return ''.join(out) + ''.join('</%s>' % t for t in reversed(stack))
 
 
+# client colours -> site colours (dark, red, soft backgrounds, borders, muted text)
+_COLOURS = [
+    (('#13203a',), '#141012'), (('#263d60', '#263957', '#35476a', '#263c60', '#30466a'), '#2a1519'),
+    (('#b8141b',), '#EB2433'),
+    (('#d7b36c', '#d6b36c', '#e5c67d', '#d89a36', '#e5a947'), '#ff6b76'), (('#f4d99d', '#f5dca5'), '#ffb1b8'),
+    (('#f8f5ef', '#f8fafc', '#f5f7fa', '#faf9f6'), '#FAF7F5'),
+    (('#dce2ea', '#e1e3e8', '#dce1e8', '#e3e0da', '#e2ded7', '#e8e3dc', '#e1dcd3', '#d9dfe7', '#e5e1da', '#e4e8ed', '#e3e7ee', '#e8edf3', '#e9edf3'), '#f0e3e6'),
+    (('#aeb9c8', '#b9c2d0', '#b8c1ce', '#aab5c4', '#c9ced6', '#c9cbd0', '#b9bdc5', '#ccd2db', '#ccd3df'), '#e3d3d6'),
+    (('#526176', '#536176', '#596579', '#52627a'), '#5b4f52'), (('#d5dce7', '#dce1e8'), '#e9dfe1'),
+    (('#aab9ce', '#a7b5c9', '#a7b6cb'), '#e6d5d8'), (('#8298b9', '#8193ad', '#8198b8', '#8399b5', '#526c95'), '#c79aa1'),
+    (('#648f88', '#62978c'), '#8a7c80'), (('#a987ac',), '#f5a524'),
+]
+
+
+def _recolour(t):
+    for olds, new in _COLOURS:
+        for o in olds:
+            t = re.sub(re.escape(o) + r'(?![0-9a-fA-F])', new, t, flags=re.I)
+    return t
+
+
 _cache = {}
 V = '0'
 
@@ -132,7 +153,8 @@ def parse(key):
     lead = _txt(lead.group(1)) if lead else ''
     btn = next(((a, _txt(t)) for a, t in re.findall(r'<a\b[^>]*href="([#/][^"]*)"[^>]*>(.*?)</a>', after, re.S)), None)
     # the page's own contents bar becomes a row of chips
-    rest = re.sub(r'^\s*<(nav|div)\b([^>]*)>', lambda mm: '<%s%s data-hpnav>' % (mm.group(1), mm.group(2)), rest, count=1) if re.match(r'\s*<(nav|div class="wrap nav")', rest) else rest
+    if key not in SVC:
+        rest = re.sub(r'^\s*<(nav|div)\b([^>]*)>', lambda mm: '<%s%s data-hpnav>' % (mm.group(1), mm.group(2)), rest, count=1) if re.match(r'\s*<(nav|div class="wrap nav")', rest) else rest
     rest = rest.replace('https://preview.brightlinkconsulting.ae/', '/')
     if key in SVC:
         rest = re.sub(r'<script\b[^>]*>.*?</script>', '', rest, flags=re.S)  # they run once, from the page script below
@@ -143,11 +165,25 @@ def parse(key):
             if re.search(r'<section\b[^>]*\bid="%s"' % re.escape(i), rest):
                 rest = re.sub(r'(<section\b[^>]*\bid=")%s(")' % re.escape(i), r'\g<1>%s-sec\2' % i, rest, count=1)
                 rest = rest.replace('href="#%s"' % i, 'href="#%s-sec"' % i)
+    css = ''
+    if key in SVC:
+        # the client's own layout is kept as it is: only the colours and the font become the site's
+        css = ''.join(re.findall(r'<style[^>]*>(.*?)</style>', src, re.S))
+        css = re.sub(r'(^|})\s*(?:html|body)\b[^{}]*\{[^{}]*\}', r'\1', css)
+        css = re.sub(r'position:\s*sticky;\s*top:\s*0\b', 'position:sticky;top:84px', css)
+        css = re.sub(r'(system-ui,\s*sans-serif|Georgia,\s*serif)', 'Geist,system-ui,sans-serif', css)
+        css = re.sub(r'(font:\s*\d+\s+\d+px)\s+system-ui\b', r'\1 Geist,system-ui', css)
+        css += ('#%(r)s{font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}#%(r)s [hidden]{display:none!important}'
+                '#%(r)s h1,#%(r)s h2,#%(r)s h3,#%(r)s h4{font-family:inherit;letter-spacing:-.01em}#%(r)s em{font-style:normal}') % {'r': root}
+        css, rest, scripts = (_recolour(x) for x in (css, rest, scripts))
     scripts = scripts.replace('document.getElementById(', '__hpG(')
     js = ('<script class="hp-js">(function(){var __hpR=document.getElementById(%r);function __hpG(i){return (__hpR&&__hpR.querySelector("#"+CSS.escape(i)))||document.getElementById(i)}\n%s\n})();</script>'
           % (root, scripts))
     keep = (' data-keep="%s"' % SVC[key][1]) if key in SVC else ''
-    body = '<section class="hp-sec" data-mounted="1"><div id="%s" class="hp-root hp-%s"%s>%s</div></section>' % (root, re.sub(r'[^a-z]', '', f[:-5]), keep, rest)
+    if key in SVC:
+        body = '<section class="hpx-sec" data-mounted="1"><style>%s</style><div id="%s" class="hpx hpx-%s"%s>%s</div></section>' % (css, root, re.sub(r'[^a-z]', '', f[:-5]), keep, rest)
+    else:
+        body = '<section class="hp-sec" data-mounted="1"><div id="%s" class="hp-root hp-%s"%s>%s</div></section>' % (root, re.sub(r'[^a-z]', '', f[:-5]), keep, rest)
     out = {'root': root, 'title': title, 'desc': desc, 'h1': h1, 'lead': lead, 'btn': btn, 'body': body, 'js': js}
     _cache[key] = out
     return out
@@ -184,7 +220,7 @@ def apply(path, html):
     if key in SVC:
         # the hero is left exactly as it was; only the body below it changes
         html = html[:he] + p['body'] + html[min(ends):]
-        return html.replace('</body>', p['js'] + '<script src="/blc/blc-hp.js?v=%s" defer></script></body>' % V, 1)
+        return html.replace('</body>', p['js'] + '</body>', 1)
     new_hero = re.sub(r'(<h1 class="blc-h1"[^>]*>).*?(</h1>)', lambda m: m.group(1) + p['h1'] + m.group(2), hero, count=1, flags=re.S)
     btns = '<div class="blc-btns">%s<a class="blc-btn blc-btn-2" href="https://wa.me/971566556645" target="_blank" rel="noopener">Talk to an advisor</a></div>' % (
         ('<a class="blc-btn" href="%s">%s %s</a>' % (p['btn'][0], H.escape(p['btn'][1].rstrip(' →')), '↓' if p['btn'][0].startswith('#') else '→')) if p['btn'] else '')

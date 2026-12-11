@@ -8836,3 +8836,17 @@ html body header .bl-nav.nv2 .nv-dd>a:not(#a){font-weight:700!important;letter-s
 @media (max-width:1300px){html body header .bl-nav.nv2 .nv-dd>a:not(#a){font-size:12px!important;padding-left:7px!important;padding-right:7px!important}}
 html body header .bl-nav.nv2 .nv-dd>a:not(#a){-webkit-text-stroke:.45px currentColor;color:#141012}
 html body header .bl-nav.nv2 .nv-dd:is(:hover,.nv-cur,.nv-hold:not(.nv-mute))>a:not(#a){color:#C4121F}
+/* "who it's for" cards: the flip (and the slide on style 5) win over the reveal reset */
+html body.v2s-4 .v2-who-g article:not(#_):not(#__){transform:none!important;perspective:1100px}
+html body.v2s-4 .v2-who-g article:not(#_) .wf{transform:rotateY(0deg);transition:transform .75s cubic-bezier(.2,.8,.2,1)}
+html body.v2s-4 .v2-who-g article:not(#_) .wb{transform:rotateY(180deg);transition:transform .75s cubic-bezier(.2,.8,.2,1)}
+html body.v2s-4 .v2-who-g article:is(:hover,.flip,:focus-within):not(#_) .wf{transform:rotateY(-180deg)}
+html body.v2s-4 .v2-who-g article:is(:hover,.flip,:focus-within):not(#_) .wb{transform:rotateY(0deg)}
+html body.v2s-5 .v2-who-g article.v2-rv:hover,html body.v2s-5 .v2-who-g article:hover:not(#_){transform:translateX(8px)!important}
+/* drop-down left rail: medium size and weight, crisp text */
+html body .bl-ddm.mm2.mm-grp:not(#_):not(#__) .mm-gtab{font-size:13.5px!important;font-weight:600!important;line-height:1.3!important;padding:7px 10px!important;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+html body .bl-ddm.mm2.mm-grp:not(#_):not(#__) .mm-gtab-t{font-family:Geist,system-ui,sans-serif!important;font-weight:600!important;letter-spacing:0!important;-webkit-text-stroke:0!important}
+html body .bl-ddm.mm2.mm-grp:not(#_):not(#__) .mm-gtab.on .mm-gtab-t{font-weight:700!important}
+html body .bl-ddm.mm2.mm-grp:not(#_):not(#__) .mm-gtab-ic{width:30px;height:30px}
+/* client service pages (html_port SVC): the page's own section bar lines up with its content */
+html body .hpx>nav{padding-left:max(24px,calc((100% - 1180px) / 2))!important;padding-right:max(24px,calc((100% - 1180px) / 2))!important}

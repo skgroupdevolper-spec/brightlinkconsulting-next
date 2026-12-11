@@ -2,7 +2,7 @@
    No invented prices: every tool ends with a real advisor confirming the exact quote. */
 (function () {
   var d = document, p = location.pathname.toLowerCase().replace(/^\/[a-z]{2}(?=\/)/, ''), b = d.body;
-  var HPK = d.querySelector('.hp-root'), ONLYNEED = !!HPK && /\bneed\b/.test(HPK.getAttribute('data-keep') || '');
+  var HPK = d.querySelector('.hp-root,.hpx'), ONLYNEED = !!HPK && /\bneed\b/.test(HPK.getAttribute('data-keep') || '');
   if (!b.classList.contains('blc-content') || !/^\/(services|business-setup|golden-visa)\//.test(p) || (HPK && !ONLYNEED) || d.querySelector('.sv-tool')) return;
   var WA = 'https://wa.me/971566556645?text=';
   var h1 = d.querySelector('h1'), title = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : 'this service';

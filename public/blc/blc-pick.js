@@ -1,7 +1,7 @@
 /* Situation picker for single-topic service pages: choose your case, see the steps, what to prepare and what to watch out for. */
 (function () {
   var d = document, p = location.pathname.toLowerCase().replace(/^\/[a-z]{2}(?=\/)/, '');
-  if (!d.body.classList.contains('blc-content') || d.querySelector('.pk-sit') || d.querySelector('.hp-root')) return;
+  if (!d.body.classList.contains('blc-content') || d.querySelector('.pk-sit') || d.querySelector('.hp-root,.hpx')) return;
   var WA = 'https://wa.me/971566556645?text=';
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var SETS = [

@@ -4,7 +4,7 @@
   var d = document; if (!d.body) return;
   var path = location.pathname.replace(/^\/[a-z]{2}(?=\/)/, '');
   if (!/free-?zone|freezone/.test(path) || d.querySelector('.fz-sec')) return;
-  var HPK = d.querySelector('.hp-root'); if (HPK && !/\bzones\b/.test(HPK.getAttribute('data-keep') || '')) return;
+  var HPK = d.querySelector('.hp-root,.hpx'); if (HPK && !/\bzones\b/.test(HPK.getAttribute('data-keep') || '')) return;
   var WA = 'https://wa.me/971566556645?text=';
   var Z = [
     { n: 'IFZA', f: 'International Free Zone Authority', e: 'Dubai', p: 8900, v: '0–6', t: ['consulting', 'trading', 'ecommerce', 'tech'], best: 'Low-cost multi-activity licences, no NOC required' },
