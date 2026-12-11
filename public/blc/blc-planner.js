@@ -6,6 +6,7 @@
   var calcPage = /business-setup-cost-calculator|cost-calculator2/.test(path);
   if (!calcPage && !/business-setup|company-formation|free-zone|freezone|mainland|start-a-business|company-setup/.test(path)) return;
   if (d.querySelector('.pl-sec')) return;
+  var HPK = d.querySelector('.hp-root'); if (HPK && !/\bplan\b/.test(HPK.getAttribute('data-keep') || '')) return;
   var WA = 'https://wa.me/971566556645?text=';
   var ZONES = [
     { id: 'ifza', n: 'IFZA', f: 'International Free Zone Authority', lo: 8900, v: 6, why: 'Low-cost multi-activity licences, no NOC required' },

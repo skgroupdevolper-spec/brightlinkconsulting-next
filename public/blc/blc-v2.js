@@ -109,7 +109,8 @@
   else [].forEach.call(d.querySelectorAll('.bx'), function (g) { g.classList.add('bx-in'); });
   if (!b.classList.contains('has-sh')) return;
   var hero = d.querySelector('.sh-hero'), page = hero && hero.parentElement;
-  if (!page || page.querySelector('.v2-stats') || page.querySelector('.hp-root')) return;
+  var HPK = page && page.querySelector('.hp-root[data-keep]'), KEEP = HPK ? ' ' + HPK.getAttribute('data-keep') + ' ' : '';
+  if (!page || page.querySelector('.v2-stats') || (page.querySelector('.hp-root') && !HPK)) return;
   var WA = 'https://wa.me/971566556645?text=';
   /* every page gets its own look: 6 styles, chosen per page so neighbours differ */
   var FIX = { '/services/trade-license-renewal/': 1, '/golden-visa/abu-dhabi-golden-visa/': 3 };
@@ -335,6 +336,24 @@
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }, { threshold: .3 }).observe(dash); else seen = true;
     setInterval(function () { if (!seen) return; k = (k + 1) % (n + 2); set(Math.min(k, n - 1)); }, 2200);
   })();
+
+  /* client pages (html_port.py): the client's sections stay as they are; the kept shared sections go under the hero
+     (in the order asked for), and "How to apply online" with the client dashboard follow the client's sections */
+  if (HPK) {
+    var hsec = HPK.closest('.hp-sec') || HPK, at = hero;
+    [['risk', risk], ['vs', vs], ['need', d.querySelector('.sv-need')], ['plan', d.querySelector('.pl-sec')], ['zones', d.querySelector('.fz-sec')]].forEach(function (x) {
+      if (!x[1]) return;
+      if (KEEP.indexOf(' ' + x[0] + ' ') < 0) { if (x[1].parentNode) x[1].remove(); return; }
+      at.parentNode.insertBefore(x[1], at.nextSibling); at = x[1];
+    });
+    /* other page tools (tax checker, task finder...) are not part of these pages */
+    var keepEls = [hero, hsec, journey, dash, risk, vs, d.querySelector('.sv-need'), d.querySelector('.pl-sec'), d.querySelector('.fz-sec')];
+    for (var nx = hero.nextElementSibling; nx && nx !== hsec;) { var nn = nx.nextElementSibling; if (keepEls.indexOf(nx) < 0) nx.remove(); nx = nn; }
+    var tailAt = hsec;
+    [['jr', journey], ['dash', dash]].forEach(function (x) { if (KEEP.indexOf(' ' + x[0] + ' ') > -1) { tailAt.parentNode.insertBefore(x[1], tailAt.nextSibling); tailAt = x[1]; } });
+    b.classList.add('v2-on', 'v2-hp'); d.documentElement.classList.remove('v2-wait');
+    return;
+  }
 
   /* numbered step grids become the same scroll timeline */
   [].forEach.call(page.querySelectorAll('.blc-vsteps'), function (vs) {

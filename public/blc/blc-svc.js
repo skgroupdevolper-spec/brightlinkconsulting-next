@@ -2,7 +2,8 @@
    No invented prices: every tool ends with a real advisor confirming the exact quote. */
 (function () {
   var d = document, p = location.pathname.toLowerCase().replace(/^\/[a-z]{2}(?=\/)/, ''), b = d.body;
-  if (!b.classList.contains('blc-content') || !/^\/(services|business-setup|golden-visa)\//.test(p) || d.querySelector('.hp-root') || d.querySelector('.sv-tool')) return;
+  var HPK = d.querySelector('.hp-root'), ONLYNEED = !!HPK && /\bneed\b/.test(HPK.getAttribute('data-keep') || '');
+  if (!b.classList.contains('blc-content') || !/^\/(services|business-setup|golden-visa)\//.test(p) || (HPK && !ONLYNEED) || d.querySelector('.sv-tool')) return;
   var WA = 'https://wa.me/971566556645?text=';
   var h1 = d.querySelector('h1'), title = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : 'this service';
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -79,6 +80,7 @@
     if (heroSec) after(d.querySelector('.tc-inline-sec') && d.querySelector('.tc-inline-sec').previousElementSibling === heroSec ? d.querySelector('.tc-inline-sec') : heroSec, nq);
   }
 
+  if (ONLYNEED) return;
   /* build: expiry checker */
   if (EXP) {
     var ex = d.createElement('section'); ex.className = 'sv-tool sv-exp';

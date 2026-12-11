@@ -27,6 +27,34 @@ PORTS = {
     'dubai-travel-guide/things-to-do': ('thingstodo.html', True, ('Dubai Travel Guide', '/dubai-travel-guide/')),
     'dubai-travel-guide/plan-your-trip': ('plantrip.html', True, ('Dubai Travel Guide', '/dubai-travel-guide/')),
 }
+# service pages rebuilt from the client's HTML: the site hero stays exactly as it was, the old body is replaced by the
+# client's sections, and blc-v2.js adds "How to apply online" and "Your client dashboard" back (on the free zone page also
+# the sections the client asked to keep).  path -> (file, kept sections, breadcrumb parent for new pages)
+_JD = 'jr dash'
+SVC = {
+    'services/vat-registration-de-registration-uae': ('vat.html', _JD, None),
+    'services/corporate-tax-registration-in-uae': ('ctreg.html', _JD, None),
+    'services/tax-refund-in-uae': ('ctrefund.html', _JD, ('Services', '/services/')),
+    'business-setup/mainland-company-formation-in-uae': ('mainland.html', _JD, None),
+    'services/trade-license-renewal': ('renewal.html', _JD, None),
+    'business-setup/free-zone-company-formation': ('freezone.html', 'risk vs need plan zones jr dash', None),
+    'business-setup/offshore-company-formation-in-uae': ('offshore.html', _JD, None),
+    'services/trade-license-amendment-uae': ('amendment.html', _JD, None),
+    'services/company-liquidation-in-uae': ('liquidation.html', _JD, None),
+    'services/corporate-bank-account-opening-uae': ('bizbank.html', _JD, None),
+    'services/office-space-solutions': ('office.html', _JD, None),
+    'golden-residency-uae': ('goldenres.html', _JD, ('Golden Visa', '/golden-visa/')),
+    'services/labor-and-immigration-services': ('workpermit.html', _JD, None),
+    'services/visa-cancellation-uae': ('visacancel.html', _JD, ('Services', '/services/')),
+    'services/embassy-and-mofa-attestation-uae': ('attestation.html', _JD, None),
+    'services/notary-public-court-attestation-services-uae': ('notary.html', _JD, None),
+    'services/medical-fitness-test-uae': ('medical.html', _JD, None),
+    'services/emirates-id-typing': ('eid.html', _JD, ('Services', '/services/')),
+    'services/document-clearance-and-government-liaison': ('docclear.html', _JD, None),
+    'services/legal-translation-dubai': ('legaltr.html', _JD, None),
+}
+for _k, (_f, _keep, _crumb) in SVC.items():
+    PORTS[_k] = (_f, _crumb is not None, _crumb)
 LINKS = {'dubai-travel-guide.html': '/dubai-travel-guide/', 'dubai-things-to-do.html': '/dubai-travel-guide/things-to-do/', 'dubai-plan-your-trip.html': '/dubai-travel-guide/plan-your-trip/'}
 
 
@@ -48,6 +76,28 @@ def _element(s, start):
     return s[start:]
 
 
+def _balance(h):
+    """drop closing tags left over from a wrapper that held the client's hero, and close anything left open,
+    so the client's sections stay inside their own root (and the page around them stays whole)"""
+    out, stack, pos = [], [], 0
+    for m in re.finditer(r'<(/?)(div|section|header|footer|main|nav|article|aside|form|fieldset|details|ul|ol|table)\b[^>]*?(/?)>', h, re.I):
+        tag = m.group(2).lower()
+        if m.group(3):
+            continue
+        if m.group(1):
+            if tag in stack:
+                while stack and stack[-1] != tag:
+                    stack.pop()
+                stack.pop()
+            else:
+                out.append(h[pos:m.start()]); pos = m.end()
+                continue
+        else:
+            stack.append(tag)
+    out.append(h[pos:])
+    return ''.join(out) + ''.join('</%s>' % t for t in reversed(stack))
+
+
 _cache = {}
 V = '0'
 
@@ -66,6 +116,9 @@ def parse(key):
     desc = re.search(r'<meta name="description" content="([^"]*)"', src)
     desc = H.unescape(desc.group(1)) if desc else ''
     hm = re.search(r'<(section|header|div)\b[^>]*class="[^"]*\bhero\b[^"]*"', inner)
+    if not hm and key in SVC:
+        # no "hero" class: the first top-level block that holds the h1
+        hm = next(mm for mm in re.finditer(r'<(section|header|div)\b[^>]*>', inner) if '<h1' in _element(inner, mm.start()))
     hero = _element(inner, hm.start())
     rest = inner[hm.start() + len(hero):]
     h1 = re.search(r'<h1[^>]*>(.*?)</h1>', hero, re.S).group(1)
@@ -81,10 +134,20 @@ def parse(key):
     # the page's own contents bar becomes a row of chips
     rest = re.sub(r'^\s*<(nav|div)\b([^>]*)>', lambda mm: '<%s%s data-hpnav>' % (mm.group(1), mm.group(2)), rest, count=1) if re.match(r'\s*<(nav|div class="wrap nav")', rest) else rest
     rest = rest.replace('https://preview.brightlinkconsulting.ae/', '/')
+    if key in SVC:
+        rest = re.sub(r'<script\b[^>]*>.*?</script>', '', rest, flags=re.S)  # they run once, from the page script below
+        rest = _balance(rest)
+        # a section that shares its id with a field or list: the page script means the field, so the section is renamed
+        ids = re.findall(r'\bid="([^"]+)"', rest)
+        for i in sorted({x for x in ids if ids.count(x) > 1}):
+            if re.search(r'<section\b[^>]*\bid="%s"' % re.escape(i), rest):
+                rest = re.sub(r'(<section\b[^>]*\bid=")%s(")' % re.escape(i), r'\g<1>%s-sec\2' % i, rest, count=1)
+                rest = rest.replace('href="#%s"' % i, 'href="#%s-sec"' % i)
     scripts = scripts.replace('document.getElementById(', '__hpG(')
     js = ('<script class="hp-js">(function(){var __hpR=document.getElementById(%r);function __hpG(i){return (__hpR&&__hpR.querySelector("#"+CSS.escape(i)))||document.getElementById(i)}\n%s\n})();</script>'
           % (root, scripts))
-    body = '<section class="hp-sec" data-mounted="1"><div id="%s" class="hp-root hp-%s">%s</div></section>' % (root, re.sub(r'[^a-z]', '', f[:-5]), rest)
+    keep = (' data-keep="%s"' % SVC[key][1]) if key in SVC else ''
+    body = '<section class="hp-sec" data-mounted="1"><div id="%s" class="hp-root hp-%s"%s>%s</div></section>' % (root, re.sub(r'[^a-z]', '', f[:-5]), keep, rest)
     out = {'root': root, 'title': title, 'desc': desc, 'h1': h1, 'lead': lead, 'btn': btn, 'body': body, 'js': js}
     _cache[key] = out
     return out
@@ -118,6 +181,10 @@ def apply(path, html):
     ends = [i for i in (html.find(t, he) for t in ('<section class="blc-dir blc-rel"', '<section class="rv-sec', '<section class="blc-cta-s"')) if i > 0]
     if not ends:
         return html
+    if key in SVC:
+        # the hero is left exactly as it was; only the body below it changes
+        html = html[:he] + p['body'] + html[min(ends):]
+        return html.replace('</body>', p['js'] + '<script src="/blc/blc-hp.js?v=%s" defer></script></body>' % V, 1)
     new_hero = re.sub(r'(<h1 class="blc-h1"[^>]*>).*?(</h1>)', lambda m: m.group(1) + p['h1'] + m.group(2), hero, count=1, flags=re.S)
     btns = '<div class="blc-btns">%s<a class="blc-btn blc-btn-2" href="https://wa.me/971566556645" target="_blank" rel="noopener">Talk to an advisor</a></div>' % (
         ('<a class="blc-btn" href="%s">%s %s</a>' % (p['btn'][0], H.escape(p['btn'][1].rstrip(' →')), '↓' if p['btn'][0].startswith('#') else '→')) if p['btn'] else '')
