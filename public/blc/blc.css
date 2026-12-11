@@ -8879,3 +8879,8 @@ html body .hpx section>:is(div,table,form,ul,ol)+:is(p,h3,a.btn,a.cta){margin-to
 @media (max-width:700px){html body .hpx section>:is(div,form,table,details,ul,ol,article,nav)+:is(div,form,table,ul,ol,article,.tablewrap,.scroll,.split,.grid,.dark,.panel){margin-top:16px}html body .hpx :is(.split,.grid,.fields){gap:14px!important}}
 /* client service pages on phones: wide tables scroll sideways instead of breaking words */
 @media (max-width:700px){html body .hpx table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}html body .hpx table :is(td,th){min-width:118px;word-break:normal;overflow-wrap:normal}}
+/* client pages: buttons never sit flush against the block above or below them */
+html body :is(.hpx,.hp-root) :is(div,p,label,select,input,textarea,table,ul,ol,h2,h3,h4,progress,form,details,article,aside,fieldset,.result,.tablewrap,.scroll)+:is(button,a.btn,a.cta,.btn,.cta):not(:is(.controls,.actions,.tabs,.steps,.stepsline,.tiles,.toolbar,nav,.chips,.stack,.bar,[data-hpnav]) > *):not(#_){margin-top:18px!important}
+html body :is(.hpx,.hp-root) :is(button,a.btn,a.cta,.btn,.cta)+:is(button,a.btn,a.cta,.btn,.cta):not(:is(.controls,.tabs,.steps,.stepsline,.tiles,.chips) > *):not(#_){margin-left:10px}
+html body :is(.hpx,.hp-root) :is(button,a.btn,a.cta,.btn,.cta)+:is(p,div,small,table,form,label,ul,ol,aside,details,progress):not(#_){margin-top:16px}
+html body :is(.hpx,.hp-root) :is(button,a.btn,a.cta,.btn,.cta):not(#_){margin-bottom:4px}
