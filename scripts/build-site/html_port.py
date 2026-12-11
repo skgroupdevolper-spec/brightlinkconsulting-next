@@ -94,6 +94,7 @@ SVC = {
     'services/dependent-and-family-visas': ('fv_family.html', _JD, None),
     'services/freelancer-visa-uae': ('fv_freelance.html', _JD, None),
     'services/involuntary-loss-of-employment-iloe': ('fv_iloe.html', _JD, None),
+    'medical-emirates-id-centres': ('fv_centres.html', _JD, ('Visas & Immigration', '/services/visa-services/')),
 }
 # blog posts rebuilt as service pages: service body class, no date / author / reading time, service crumbs
 SVC_FROM_BLOG = {'check-uae-golden-visa-eligibility-online': ('Golden Visa', '/golden-visa/', 'Eligibility Check')}

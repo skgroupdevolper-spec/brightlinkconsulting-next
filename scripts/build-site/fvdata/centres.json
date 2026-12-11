@@ -1,0 +1,173 @@
+{
+"heroLead": "Every resident aged 18 or over needs a medical fitness test, and most applicants also give biometrics for the Emirates ID. Below are the DHA medical fitness centres and ICP Emirates ID centres in Dubai. Tap a centre to open it in Google Maps.",
+"sections": [
+{
+"h": "Medical fitness and Emirates ID centres in Dubai",
+"k": "Quick access",
+"lead": "Filter by type or search by area. Tap a centre to open it in Google Maps.",
+"centres": [
+[
+"Al Nahda Center",
+"Medical + Emirates ID",
+"Al Nahda",
+"Open 24/7",
+"https://www.google.com/maps/search/?api=1&query=Al%20Nahda%20Medical%20Fitness%20Center%20Dubai"
+],
+[
+"Al Muhaisnah Center",
+"Medical + Emirates ID",
+"Al Muhaisnah",
+"Open 24/7",
+"https://www.google.com/maps/search/?api=1&query=Al%20Muhaisnah%20Medical%20Fitness%20Center%20Dubai"
+],
+[
+"Al Quoz Center",
+"Medical fitness",
+"Al Quoz",
+"",
+"https://www.google.com/maps/search/?api=1&query=Al%20Quoz%20Medical%20Fitness%20Center%20Dubai"
+],
+[
+"Bur Dubai Center",
+"Medical fitness",
+"Bur Dubai",
+"",
+"https://www.google.com/maps/search/?api=1&query=Bur%20Dubai%20Medical%20Fitness%20Center%20Dubai"
+],
+[
+"Garhoud Center",
+"Medical fitness",
+"Al Garhoud",
+"",
+"https://www.google.com/maps/search/?api=1&query=Garhoud%20Medical%20Fitness%20Center%20Dubai"
+],
+[
+"Al Yalayis Center",
+"Medical fitness",
+"Al Yalayis",
+"",
+"https://www.google.com/maps/search/?api=1&query=Al%20Yalayis%20Medical%20Fitness%20Center%20Dubai"
+],
+[
+"Hatta Hospital Center",
+"Medical fitness",
+"Hatta",
+"",
+"https://www.google.com/maps/search/?api=1&query=Hatta%20Hospital%20Medical%20Fitness%20Center%20Dubai"
+],
+[
+"Al Rashidiya Center",
+"Medical fitness",
+"Al Rashidiya",
+"",
+"https://www.google.com/maps/search/?api=1&query=Al%20Rashidiya%20Medical%20Fitness%20Center%20Dubai"
+],
+[
+"Al Lusaily Center",
+"Medical fitness",
+"Al Lusaily",
+"",
+"https://www.google.com/maps/search/?api=1&query=Al%20Lusaily%20Medical%20Fitness%20Center%20Dubai"
+],
+[
+"Salem Center JVC",
+"Medical fitness",
+"Jumeirah Village Circle",
+"",
+"https://www.google.com/maps/search/?api=1&query=Salem%20Medical%20Fitness%20Center%20JVC%20Dubai"
+],
+[
+"Karama Center",
+"Medical fitness",
+"Al Karama",
+"",
+"https://www.google.com/maps/search/?api=1&query=Al%20Karama%20Medical%20Fitness%20Center%20Dubai"
+],
+[
+"Smart Salem Tecom",
+"Medical fitness",
+"TECOM",
+"VIP centre, faster results",
+"https://www.google.com/maps/search/?api=1&query=Smart%20Salem%20Tecom%20Dubai"
+],
+[
+"Smart Salem DIFC",
+"Medical fitness",
+"DIFC",
+"VIP centre, faster results",
+"https://www.google.com/maps/search/?api=1&query=Smart%20Salem%20DIFC%20Dubai"
+],
+[
+"Smart Salem CityWalk",
+"Medical fitness",
+"City Walk",
+"VIP centre, faster results",
+"https://www.google.com/maps/search/?api=1&query=Smart%20Salem%20CityWalk%20Dubai"
+],
+[
+"Al Barsha Center",
+"Emirates ID biometrics",
+"Al Barsha",
+"",
+"https://www.google.com/maps/search/?api=1&query=Al%20Barsha%20Customer%20Happiness%20Center%20ICP"
+],
+[
+"Al Rashidiya Center",
+"Emirates ID biometrics",
+"Al Rashidiya",
+"",
+"https://www.google.com/maps/search/?api=1&query=Al%20Rashidiya%20Customer%20Happiness%20Center%20ICP"
+],
+[
+"Al Satwa Center",
+"Emirates ID biometrics",
+"Al Satwa",
+"",
+"https://www.google.com/maps/search/?api=1&query=Emirates%20ID%20Center%20Al%20Satwa%20Dubai"
+],
+[
+"Al Yalayis Center",
+"Emirates ID biometrics",
+"Al Yalayis",
+"",
+"https://www.google.com/maps/search/?api=1&query=Emirates%20ID%20Center%20Al%20Yalayis%20Dubai"
+],
+[
+"Al Baraha Center",
+"Emirates ID biometrics",
+"Al Baraha",
+"",
+"https://www.google.com/maps/search/?api=1&query=Emirates%20ID%20Center%20Al%20Baraha%20Dubai"
+],
+[
+"Hatta Center",
+"Emirates ID biometrics",
+"Hatta",
+"",
+"https://www.google.com/maps/search/?api=1&query=Emirates%20ID%20Center%20Hatta%20Dubai"
+],
+[
+"Al Lisaili Center",
+"Emirates ID biometrics",
+"Al Lisaili",
+"",
+"https://www.google.com/maps/search/?api=1&query=Emirates%20ID%20Center%20Al%20Lisaili%20Dubai"
+]
+]
+},
+{
+"h": "Tips for your appointment",
+"k": "Before you go",
+"lead": "We book your medical test and biometrics as part of every visa we handle, so you only need to turn up.",
+"tips": [
+"Bring your original passport and a copy of the entry permit or visa application. No fasting is needed for the blood test.",
+"Medical results usually arrive within about 24 hours by SMS and email. Premium centres offer faster results for a higher fee.",
+"The medical certificate is valid for 90 days, so complete the rest of the visa process within that window.",
+"Children under 15 do not give fingerprints, so they usually do not need to attend the Emirates ID biometrics appointment.",
+"Check opening hours before you set out. Al Nahda and Al Muhaisnah are open 24/7, which suits early or late visits.",
+"When we handle your visa, we book both appointments for you at the most convenient centre and send the details on WhatsApp."
+],
+"bookBtn": 1
+}
+]
+}
