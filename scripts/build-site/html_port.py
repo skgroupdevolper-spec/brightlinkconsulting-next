@@ -52,7 +52,14 @@ SVC = {
     'services/emirates-id-typing': ('eid.html', _JD, ('Services', '/services/')),
     'services/document-clearance-and-government-liaison': ('docclear.html', _JD, None),
     'services/legal-translation-dubai': ('legaltr.html', _JD, None),
+    'services/accounting-bookkeeping-uae': ('accounting.html', _JD, None),
+    'services/bookkeeping-services-uae': ('bookkeeping.html', _JD, ('Services', '/services/')),
+    'services/bank-reconciliation-uae': ('bankrec.html', _JD, ('Services', '/services/')),
+    'services/financial-statements-uae': ('finstat.html', _JD, ('Services', '/services/')),
+    'check-uae-golden-visa-eligibility-online': ('gveligible.html', _JD, None),
 }
+# blog posts rebuilt as service pages: service body class, no date / author / reading time, service crumbs
+SVC_FROM_BLOG = {'check-uae-golden-visa-eligibility-online': ('Golden Visa', '/golden-visa/', 'Eligibility Check')}
 for _k, (_f, _keep, _crumb) in SVC.items():
     PORTS[_k] = (_f, _crumb is not None, _crumb)
 LINKS = {'dubai-travel-guide.html': '/dubai-travel-guide/', 'dubai-things-to-do.html': '/dubai-travel-guide/things-to-do/', 'dubai-plan-your-trip.html': '/dubai-travel-guide/plan-your-trip/'}
@@ -109,6 +116,8 @@ _COLOURS = [
     (('#526176', '#536176', '#596579', '#52627a'), '#5b4f52'), (('#d5dce7', '#dce1e8'), '#e9dfe1'),
     (('#aab9ce', '#a7b5c9', '#a7b6cb'), '#e6d5d8'), (('#8298b9', '#8193ad', '#8198b8', '#8399b5', '#526c95'), '#c79aa1'),
     (('#648f88', '#62978c'), '#8a7c80'), (('#a987ac',), '#f5a524'),
+    (('#26334a',), '#2b2326'), (('#586579', '#566174'), '#5b4f52'), (('#f3f6fa',), '#FAF7F5'), (('#315d9a',), '#C4121F'), (('#edf4ff', '#fff9e9', '#f3ead8'), '#fff4f5'),
+    (('#e1e7ef', '#ddd8ce', '#ded8cc', '#dedfe3'), '#f0e3e6'), (('#c8ccd4',), '#e3d3d6'), (('#304766',), '#2a1519'), (('#c18c25',), '#ff6b76'),
 ]
 
 
@@ -174,7 +183,7 @@ def parse(key):
         css = ''.join(re.findall(r'<style[^>]*>(.*?)</style>', src, re.S))
         css = re.sub(r'(^|})\s*(?:html|body)\b[^{}]*\{[^{}]*\}', r'\1', css)
         css = re.sub(r'position:\s*sticky;\s*top:\s*0\b', 'position:sticky;top:84px', css)
-        css = re.sub(r'(system-ui,\s*sans-serif|Georgia,\s*serif)', 'Geist,system-ui,sans-serif', css)
+        css = re.sub(r'(system-ui,\s*sans-serif|Georgia,\s*serif|Arial,\s*sans-serif)', 'Geist,system-ui,sans-serif', css)
         css = re.sub(r'(font:\s*\d+\s+\d+px)\s+system-ui\b', r'\1 Geist,system-ui', css)
         css += ('#%(r)s{font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}#%(r)s [hidden]{display:none!important}'
                 '#%(r)s h1,#%(r)s h2,#%(r)s h3,#%(r)s h4{font-family:inherit;letter-spacing:-.01em}#%(r)s em{font-style:normal}') % {'r': root}
@@ -227,6 +236,20 @@ def apply(path, html):
         return html
     if key in SVC:
         # the hero is left exactly as it was; only the body below it changes
+        if key in SVC_FROM_BLOG:
+            parent, href, name = SVC_FROM_BLOG[key]
+            h2 = hero
+            for cls in ('blc-post-meta', 'hx-img'):
+                i = h2.find('<div class="%s' % cls)
+                if i > 0:
+                    h2 = h2[:i] + h2[i + len(_element(h2, i)):]
+            i = h2.find('<div class="blc-crumbs"')
+            if i > 0:
+                el = _element(h2, i)
+                h2 = h2[:i] + re.sub(r'(<div class="blc-crumbs"[^>]*>).*(</div>)$', lambda m: m.group(1) + '<a href="/" class="bl-flink">Home</a><span>/</span><a href="%s" class="bl-flink">%s</a><span>/</span><span style="color: #ff6b76">%s</span>' % (href, parent, name) + m.group(2), el, flags=re.S) + h2[i + len(el):]
+            html = re.sub(r'(<body[^>]*class="[^"]*)\bb-art b-posts\b', r'\1b-svc', html[:hs] + h2 + html[he:], count=1)
+            he = html.find(h2) + len(h2)
+            ends = [i for i in (html.find(t, he) for t in ('<section class="blc-dir blc-rel"', '<section class="rv-sec', '<section class="blc-cta-s"')) if i > 0]
         html = html[:he] + p['body'] + html[min(ends):]
         return html.replace('</body>', p['js'] + '</body>', 1)
     new_hero = re.sub(r'(<h1 class="blc-h1"[^>]*>).*?(</h1>)', lambda m: m.group(1) + p['h1'] + m.group(2), hero, count=1, flags=re.S)

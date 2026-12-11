@@ -3,7 +3,7 @@
    right - three-step quote form that sends the details to an advisor on WhatsApp (nothing is stored on the site) */
 (function () {
   var d = document, b = d.body, p = location.pathname.toLowerCase().replace(/^\/[a-z]{2}(?=\/)/, '');
-  if (!b.classList.contains('blc-content') || !(/^\/(services|business-setup|golden-visa)\/[^/]+\/$/.test(p) || /^\/(golden-visa-(for|uae-for|through|with|uae-through)-[^/]+|uae-golden-visa-(for|through|off-plan)[^/]*|uae-cultural-creative-visa|golden-residency-uae|uae-family-visa-sponsorship|outstanding-student-golden-visa|renewal-of-golden-visa-uae|resale-property-golden-visa-dubai|hotel-apartments-golden-visa-uae)\/$/.test(p))) return;
+  if (!b.classList.contains('blc-content') || !(/^\/(services|business-setup|golden-visa)\/[^/]+\/$/.test(p) || /^\/(golden-visa-(for|uae-for|through|with|uae-through)-[^/]+|uae-golden-visa-(for|through|off-plan)[^/]*|uae-cultural-creative-visa|golden-residency-uae|check-uae-golden-visa-eligibility-online|uae-family-visa-sponsorship|outstanding-student-golden-visa|renewal-of-golden-visa-uae|resale-property-golden-visa-dubai|hotel-apartments-golden-visa-uae)\/$/.test(p))) return;
   var h1 = d.querySelector('h1'), hero = h1 && h1.closest('section');
   if (!hero || hero.classList.contains('sh-hero')) return;
   var WA = 'https://wa.me/971566556645?text=';
@@ -13,7 +13,7 @@
   var lead = '';
   [].some.call(hero.querySelectorAll('.blc-hero-lead p, p'), function (x) { if (x.querySelector('a,button') || x.closest('.blc-crumbs')) return false; var t = x.textContent.replace(/\s+/g, ' ').trim(); if (t.length > 40) { lead = t; return true; } return false; });
   if (lead.length > 260) lead = lead.slice(0, 250).replace(/\s\S*$/, '') + '…';
-  var kind = /golden|visa|emirates|medical|labor|employment/.test(p) ? 'visa' : /tax|vat|audit|account|aml|trc/.test(p) ? 'tax' : /attest|mofa|mea-|notary|translation|poa|legaliz/.test(p) ? 'doc' : 'biz';
+  var kind = /golden|visa|emirates|medical|labor|employment/.test(p) ? 'visa' : /tax|vat|audit|account|aml|trc|bookkeep|reconcil|financial-statement/.test(p) ? 'tax' : /attest|mofa|mea-|notary|translation|poa|legaliz/.test(p) ? 'doc' : 'biz';
   var HL = { visa: ['Fast-track processing', 'Family included'], tax: ['FTA compliant', 'Deadline protection'], doc: ['Accepted by UAE authorities', 'Pickup & delivery'], biz: ['Same-day start', '100% ownership options'] }[kind];
   var TILES = {
     visa: [['Eligibility checked first', 'M9 12l2 2 4-4M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z'], ['Medical & biometrics booked', 'M8 2v4M16 2v4M3 10h18M5 4h14v17H5z'], ['Government fees at cost', 'M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'], ['Updates on WhatsApp', 'M21 11.5a8.4 8.4 0 0 1-12.5 7.3L3 21l2.2-5.3A8.4 8.4 0 1 1 21 11.5Z']],
@@ -31,7 +31,7 @@
      Prices are only shown when this page's own fee table has them; otherwise the option asks for a fixed quote. */
   var CK = /golden/.test(p) ? 'golden' : /family|dependent|marriage-and-birth/.test(p) ? 'family' : /emirates-id|medical/.test(p) ? 'eid'
     : /domestic-worker|employment-visa|labor|labour|job-seeker|iloe|involuntary/.test(p) ? 'work' : /visa|residen|sponsor/.test(p) ? 'visa'
-    : /bank/.test(p) ? 'bank' : /trademark|intellectual/.test(p) ? 'tm' : /liquidation/.test(p) ? 'liq' : /vat/.test(p) ? 'vat'
+    : /bank-reconciliation|bookkeeping|financial-statements/.test(p) ? 'acc' : /bank/.test(p) ? 'bank' : /trademark|intellectual/.test(p) ? 'tm' : /liquidation/.test(p) ? 'liq' : /vat/.test(p) ? 'vat'
     : /corporate-tax|tax-residency|trc|tax-and|fta-tax|regulations-legal/.test(p) ? 'ctax' : /audit|accounting|aml|ubo/.test(p) ? 'acc'
     : /attest|mofa|mea-|legaliz/.test(p) ? 'att' : /notary|translation|poa|moa-/.test(p) ? 'legal'
     : /pro-|document-clearance|government-liaison|ejari|office|amendment|renewal/.test(p) ? 'pro' : 'setup';

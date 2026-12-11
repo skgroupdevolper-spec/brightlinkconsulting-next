@@ -8872,7 +8872,7 @@ html body .bl-page p.blc-kicker{display:inline-flex;align-items:center;gap:8px;m
 html body .bl-page p.blc-kicker::before{content:"";width:18px;height:2px;background:#EB2433;border-radius:2px}
 /* client service pages: disclaimers and notes in a soft highlighted box */
 html body .hpx :is(p.note,small.note,.notice):not(:is(article,.tile,label,td,th,.result,.panel .result) *):not(#_){display:block;background:linear-gradient(180deg,#fff,#fff7f8);border:1px solid #f6d9dd;border-left:4px solid #EB2433;border-radius:12px;padding:12px 16px;margin:16px 0;box-shadow:0 8px 22px -16px rgba(196,18,31,.35);color:#4a3f42!important;font-size:14px;line-height:1.6;letter-spacing:0;font-weight:400}
-html body .hpx .dark :is(p.note,small.note,.notice):not(#_){background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.16)!important;border-left-color:#ff6b76!important;color:#efe6e8!important;box-shadow:none}
+html body .hpx .dark :is(p.note,small.note,.notice):not(#_):not(#__):not(#___){background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.16)!important;border-left-color:#ff6b76!important;color:#efe6e8!important;box-shadow:none}
 /* client service pages: breathing room between the blocks of a section */
 html body .hpx section>:is(div,form,table,details,ul,ol,article,nav)+:is(div,form,table,ul,ol,article,.tablewrap,.scroll,.split,.grid,.dark,.panel){margin-top:22px}
 html body .hpx section>:is(div,table,form,ul,ol)+:is(p,h3,a.btn,a.cta){margin-top:18px}
