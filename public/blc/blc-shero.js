@@ -31,7 +31,7 @@
      Prices are only shown when this page's own fee table has them; otherwise the option asks for a fixed quote. */
   var CK = /gift|hiba/.test(p) ? 'gift' : /golden/.test(p) ? 'golden' : /family|dependent|marriage-and-birth|newborn/.test(p) ? 'family' : /emirates-id|medical/.test(p) ? 'eid'
     : /domestic-worker|employment-visa|labor|labour|job-seeker|iloe|involuntary/.test(p) ? 'work' : /visa|residen|sponsor/.test(p) ? 'visa'
-    : /bank-reconciliation|bookkeeping|financial-statements/.test(p) ? 'acc' : /bank/.test(p) ? 'bank' : /trademark|intellectual/.test(p) ? 'tm' : /liquidation/.test(p) ? 'liq' : /vat/.test(p) ? 'vat'
+    : /bank-reconciliation|bookkeeping|financial-statements/.test(p) ? 'acc' : /bank/.test(p) ? 'bank' : /trademark/.test(p) ? 'tm' : /intellectual|patent|copyright/.test(p) ? 'ip' : /liquidation/.test(p) ? 'liq' : /vat/.test(p) ? 'vat'
     : /corporate-tax|tax-residency|trc|tax-and|fta-tax|regulations-legal/.test(p) ? 'ctax' : /audit|accounting|aml|ubo/.test(p) ? 'acc'
     : /attest|mofa|mea-|legaliz/.test(p) ? 'att' : /notary|translation|poa|moa-/.test(p) ? 'legal'
     : /pro-|document-clearance|government-liaison|ejari|office|amendment|renewal/.test(p) ? 'pro' : 'setup';
@@ -42,6 +42,7 @@
     work: [['New employment visa', 'Work permit, medical and EID'], ['Visa renewal', 'Renew before expiry'], ['Visa cancellation', 'Cancel and close the file'], ['Domestic worker visa', 'For your household staff']],
     visa: [['New visa', 'Entry permit to residence'], ['Visa renewal', 'Renew before expiry'], ['Change of status', 'Switch without leaving the UAE'], ['Visa cancellation', 'Cancel and close the file']],
     bank: [['Corporate account', 'For your UAE company'], ['Personal account', 'For UAE residents'], ['Account for a new company', 'Opened with your setup']],
+    ip: [['Copyright registration', 'Books, software, art, content'], ['Patent application', 'Technical inventions'], ['Prior art search', 'Check before you file'], ['Ownership or portfolio review', 'Several works or rights']],
     tm: [['Trademark search', 'Check before you file'], ['Registration — one class', 'Most common for one product'], ['Registration — several classes', 'Goods and services'], ['Objection or renewal', 'Existing mark']],
     liq: [['Mainland company closure', 'Liquidation and deregistration'], ['Free zone company closure', 'Close with the free zone'], ['Offshore company closure', 'Close an offshore entity']],
     vat: [['VAT registration', 'New registration with the FTA'], ['VAT return filing', 'Quarterly or monthly'], ['VAT deregistration', 'Close your VAT number'], ['VAT refund', 'Claim back eligible VAT']],
@@ -87,12 +88,12 @@
     if (lows.length) PAGE_FROM = Math.min.apply(null, lows);
   }
   var priced = OPT.some(function (o) { return o[2]; }) || PAGE_FROM > 0;
-  var short = { golden: 'Golden Visa', family: 'Family visa', eid: 'Emirates ID & medical', work: 'Work visa', visa: 'Visa', bank: 'Bank account', tm: 'Trademark', liq: 'Company closure', vat: 'VAT', ctax: 'Tax', acc: 'Accounting', att: 'Attestation', legal: 'Legal documents', pro: 'PRO services', setup: 'Company setup', gift: 'Gift / Hiba transfer' }[CK];
+  var short = { golden: 'Golden Visa', family: 'Family visa', eid: 'Emirates ID & medical', work: 'Work visa', visa: 'Visa', bank: 'Bank account', tm: 'Trademark', ip: 'Copyright & patent', liq: 'Company closure', vat: 'VAT', ctax: 'Tax', acc: 'Accounting', att: 'Attestation', legal: 'Legal documents', pro: 'PRO services', setup: 'Company setup', gift: 'Gift / Hiba transfer' }[CK];
   /* step 2 differs by service */
-  var PEOPLE = /golden|family|visa|eid|work/.test(CK), ITEMS = /att|legal|tm/.test(CK);
+  var PEOPLE = /golden|family|visa|eid|work/.test(CK), ITEMS = /att|legal|tm|ip/.test(CK);
   var perUnit = (function () { var t = (d.querySelector('.bl-page table tr') || {}).textContent || ''; return /applicant|per person|each|per document|per class/i.test(t); })();
   var S2 = PEOPLE ? { t: 'Who is applying?', s: 'Add everyone who needs a visa in this application.', c: [['adults', 'Adults', 'Main applicant and adult family', 1, 1, 8], ['kids', 'Children', 'Under 18', 0, 0, 8]] }
-    : ITEMS ? { t: CK === 'tm' ? 'How many classes?' : 'How many documents?', s: CK === 'tm' ? 'Each class covers a group of goods or services.' : 'Count every certificate or page that needs the service.', c: [['qty', CK === 'tm' ? 'Classes' : 'Documents', CK === 'tm' ? 'Goods or services groups' : 'Certificates or papers', 1, 1, 12]] }
+    : ITEMS ? { t: CK === 'tm' ? 'How many classes?' : CK === 'ip' ? 'How many works or inventions?' : 'How many documents?', s: CK === 'tm' ? 'Each class covers a group of goods or services.' : CK === 'ip' ? 'Each work or invention is filed as its own application.' : 'Count every certificate or page that needs the service.', c: [['qty', CK === 'tm' ? 'Classes' : CK === 'ip' ? 'Works' : 'Documents', CK === 'tm' ? 'Goods or services groups' : 'Certificates or papers', 1, 1, 12]] }
     : CK === 'gift' ? { t: 'Tell us about the property', s: 'So your advisor can confirm the fees in writing.', c: [['props', 'Properties', 'Units being transferred', 1, 1, 10], ['owners', 'Recipients', 'People receiving the gift', 1, 1, 8]] }
     : CK === 'setup' ? { t: 'Tell us about your company', s: 'This shapes your licence, office and visa quota.', c: [['visas', 'Visas needed', 'For you and your staff', 1, 0, 12], ['partners', 'Shareholders', 'Owners of the company', 1, 1, 10]] }
     : { t: 'Tell us about your company', s: 'So your advisor can fix the price in writing.', c: [['size', 'Employees', 'People on your payroll', 1, 0, 200]] };
@@ -106,6 +107,7 @@
     setup: ['Trade name & initial approval', 'Office or Ejari', 'Investor visa', 'Bank account opening', 'Corporate tax registration'],
     bank: ['Business profile for the bank', 'Account opening', 'Online banking set-up'],
     tm: ['Trademark search', 'Filing', 'Publication', 'Registration certificate'],
+    ip: ['Eligibility review', 'Ownership documents', 'Ministry filing', 'Certificate handover'],
     att: ['Home-country attestation', 'Embassy attestation', 'MOFA attestation', 'Legal translation', 'Courier'],
     legal: ['Legal translation', 'Notary appointment', 'Courier'],
     pro: ['Government typing', 'Document collection', 'Ministry submissions', 'Courier'],
@@ -176,7 +178,7 @@
     if (picked.length) lines.push(['Services handled', picked.join(', ')]);
     var notInc = picked.filter(function (x) { return !inFee(x); });
     if (PEOPLE) lines.push(['People in this application', cnt('adults') + ' adult' + (cnt('adults') > 1 ? 's' : '') + (cnt('kids') ? ', ' + cnt('kids') + ' child' + (cnt('kids') > 1 ? 'ren' : '') : '')]);
-    if (ITEMS) lines.push([CK === 'tm' ? 'Classes' : 'Documents', String(qty)]);
+    if (ITEMS) lines.push([CK === 'tm' ? 'Classes' : CK === 'ip' ? 'Works' : 'Documents', String(qty)]);
     if (!PEOPLE && !ITEMS) S2.c.forEach(function (c) { lines.push([c[1], String(cnt(c[0]))]); });
     lines.push(['Emirate', chosen('.sc-em')], ['Timing', chosen('.sc-sp')]);
     if (notInc.length && base) lines.push(['Not in the government fee', notInc.join(', ') + ' — quoted in writing']);

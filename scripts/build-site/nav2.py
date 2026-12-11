@@ -65,7 +65,7 @@ MENUS = [
         ('Audit & Compliance', [('Internal Audit', '/services/audit-services-uae/'), ('External Audit', '/services/audit-services-uae/'), ('FTA Tax Audit Support', '/services/fta-tax-audit-support/'),
                                 ('AML Compliance', '/services/aml-compliance-uae/'), ('UBO Compliance', '/services/ultimate-beneficial-owner-ubo-uae/'),
                                 ('Corporate Legal Advisory', '/services/regulations-legal-compliance-and-taxation/'), ('ESR Guidance for Historical Obligations', '/services/esr-guidance/')]),
-        ('Intellectual Property', [('Trademark Registration', '/services/trademark-registration-in-uae/'), ('Copyright Services', '/services/intellectual-property-uae/'), ('Patent Registration', '/services/intellectual-property-uae/')]),
+        ('Intellectual Property', [('Trademark Registration', '/services/trademark-registration-in-uae/'), ('Copyright Services', '/services/intellectual-property-uae/'), ('Patent Registration', '/services/patent-registration-uae/')]),
     ], ('Tax deadlines', 'VAT and corporate tax, handled', 'Registration, returns and FTA audits prepared and filed for you on EmaraTax.', 'Talk to a tax advisor', '/services/tax-and-vat-consultancy/')),
     ('Invest & Relocate', '/invest-in-uae/', [
         ('Invest in the UAE', [('Why the UAE', '/invest-in-uae/'), ('Why Dubai', '/why-dubai/'), ('How to Invest', '/how-to-invest-in-uae/'), ('Investment Options', '/investment-options-uae/'),

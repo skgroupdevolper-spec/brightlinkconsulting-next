@@ -57,6 +57,13 @@ SVC = {
     'services/bank-reconciliation-uae': ('bankrec.html', _JD, ('Services', '/services/')),
     'services/financial-statements-uae': ('finstat.html', _JD, ('Services', '/services/')),
     'check-uae-golden-visa-eligibility-online': ('gveligible.html', _JD, None),
+    'services/intellectual-property-uae': ('copyright.html', _JD, None),
+    'services/patent-registration-uae': ('patent.html', _JD, ('Services', '/services/')),
+    'services/trademark-registration-in-uae': ('trademark.html', _JD, None),
+    'services/audit-services-uae': ('audit.html', _JD, None),
+    'services/fta-tax-audit-support': ('ftaaudit.html', _JD, None),
+    'services/ultimate-beneficial-owner-ubo-uae': ('ubo.html', _JD, None),
+    'services/aml-compliance-uae': ('aml.html', _JD, None),
 }
 # blog posts rebuilt as service pages: service body class, no date / author / reading time, service crumbs
 SVC_FROM_BLOG = {'check-uae-golden-visa-eligibility-online': ('Golden Visa', '/golden-visa/', 'Eligibility Check')}
@@ -118,6 +125,9 @@ _COLOURS = [
     (('#648f88', '#62978c'), '#8a7c80'), (('#a987ac',), '#f5a524'),
     (('#26334a',), '#2b2326'), (('#586579', '#566174'), '#5b4f52'), (('#f3f6fa',), '#FAF7F5'), (('#315d9a',), '#C4121F'), (('#edf4ff', '#fff9e9', '#f3ead8'), '#fff4f5'),
     (('#e1e7ef', '#ddd8ce', '#ded8cc', '#dedfe3'), '#f0e3e6'), (('#c8ccd4',), '#e3d3d6'), (('#304766',), '#2a1519'), (('#c18c25',), '#ff6b76'),
+    (('#263b60', '#344c70'), '#2a1519'), (('#dce3ec', '#dce2eb', '#e0e6ee', '#e9eef5', '#edf1f7', '#c9c9c9'), '#f0e3e6'), (('#aab7c8', '#aeb9c9'), '#e3d3d6'),
+    (('#536278',), '#5b4f52'), (('#f4f6fa',), '#FAF7F5'), (('#fff5f5', '#fff4f3', '#fff0ef'), '#fff4f5'), (('#ffb5b9', '#ffb4b7'), '#ffb1b8'), (('#e58a20', '#e68b32'), '#EB2433'),
+    (('#354968', '#243858'), '#2a1519'), (('#aab6c7',), '#e3d3d6'), (('#fff4f4',), '#fff4f5'), (('#eef2f8',), '#f0e3e6'), (('#d88b23', '#e68b24'), '#EB2433'), (('#26354a',), '#2b2326'), (('#ffb8bc',), '#ffb1b8'),
 ]
 
 
