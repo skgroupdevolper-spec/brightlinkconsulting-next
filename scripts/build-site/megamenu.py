@@ -148,9 +148,9 @@ FEAT2 = [
      ('30-Day Tourist Visa', 'https://dubaivisaportal.ae/visa/30-day-single-entry-tourist-visa', '@mm-30-day-tourist-visa'), ('60-Day Tourist Visa', 'https://dubaivisaportal.ae/visa/60-day-single-entry-tourist-visa', '@mm-60-day-tourist-visa'),
      ('48-Hour Transit', 'https://dubaivisaportal.ae/visa/48-hour-transit-visa', '@mm-48-hour-transit'), ('96-Hour Transit', 'https://dubaivisaportal.ae/visa/96-hour-transit-visa', '@mm-96-hour-transit'),
      ('Saudi 1-Year Visa', 'https://visit-saudi.ae/visa/one-year-multiple', '@mm-saudi-1-year-visa'), ('Saudi 90-Day Visa', 'https://visit-saudi.ae/visa/ninety-day-multiple', '@mm-saudi-90-day-visa')],
-    [('Blog', '/articles/', 'document'), ('FAQs', '/faq/', 'chat'), ('Glossary', '/glossary/', 'translate'), ('Resources', '/resources/', 'layers'),
-     ('Visa Cost Calculator', '/golden-visa-cost-calculator/', '@cost-calc'), ('Eligibility Check', '/check-uae-golden-visa-eligibility-online/', 'crown'),
-     ('Check Visa Validity', '/check-visa-validity/', 'passport'), ('Track Application', '/portal/', 'search')],
+    [('Blog', '/articles/', '@mm-res-blog'), ('FAQs', '/faq/', '@mm-res-faqs'), ('Glossary', '/glossary/', '@mm-res-glossary'), ('Resources', '/resources/', '@mm-res-resources'),
+     ('Visa Cost Calculator', '/golden-visa-cost-calculator/', '@mm-res-cost-calc'), ('Eligibility Check', '/check-uae-golden-visa-eligibility-online/', '@mm-res-eligibility'),
+     ('Check Visa Validity', '/check-visa-validity/', '@mm-res-visa-validity'), ('Track Application', '/portal/', '@mm-res-track')],
 ]
 
 
