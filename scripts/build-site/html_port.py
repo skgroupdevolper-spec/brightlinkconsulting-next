@@ -71,6 +71,7 @@ SVC = {
     'services/marriage-and-birth-certificate-attestation': ('marriage.html', _JD, None),
     'services/legalization-and-attestation-services': ('embassy.html', _JD, None),
     'services/educational-document-attestation': ('education.html', _JD, None),
+    'services/commercial-document-attestation': ('commercial.html', _JD, None),
 }
 # blog posts rebuilt as service pages: service body class, no date / author / reading time, service crumbs
 SVC_FROM_BLOG = {'check-uae-golden-visa-eligibility-online': ('Golden Visa', '/golden-visa/', 'Eligibility Check')}
@@ -138,6 +139,7 @@ _COLOURS = [
     (('#e77d84',), '#ff6b76'), (('#eaf0f7', '#e8edf5'), '#f0e3e6'), (('#d38a32',), '#EB2433'),
     (('#263b5c',), '#2a1519'), (('#dce3ed', '#e9edf4', '#e1e7ef', '#b7c3d3'), '#f0e3e6'), (('#aab8c9', '#aab5c5'), '#e3d3d6'), (('#e99b35', '#e99a28', '#d99a24'), '#EB2433'), (('#dbe4f1',), '#f0e3e6'), (('#f5f7fa',), '#FAF7F5'), (('#ffb5ba',), '#ffb1b8'),
     (('#263b59', '#304664', '#243653'), '#2a1519'), (('#fff3f3', '#fff7e5'), '#fff4f5'), (('#e69b34', '#e79b36'), '#EB2433'), (('#9aaec8',), '#c79aa1'), (('#aab0b8',), '#e3d3d6'), (('#d5dce8',), '#f0e3e6'), (('#a20e18',), '#C4121F'), (('#ffb4b8',), '#ffb1b8'),
+    (('#243853',), '#2a1519'), (('#671c2c',), '#4a3f43'), (('#fff8eb',), '#fff4f5'), (('#c6a36a',), '#ff6b76'), (('#e2e8f0',), '#f0e3e6'), (('#d18b26',), '#EB2433'),
 ]
 
 
