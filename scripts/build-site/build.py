@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '393'
+ASSETS_V = '394'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -2473,6 +2473,8 @@ def service_copy(path, html):
     # its own address in the head (canonical, social and language links)
     k = out.find('</head>')
     out = out[:k].replace(old, new) + out[k:]
+    if new.strip('/') in html_port.SVC:
+        out = html_port.apply(new, out)
     d = os.path.join(EN, new.strip('/'))
     os.makedirs(d, exist_ok=True)
     open(os.path.join(d, 'index.html'), 'w').write(out)

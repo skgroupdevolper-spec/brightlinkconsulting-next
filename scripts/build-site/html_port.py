@@ -84,6 +84,14 @@ SVC = {
     'services/moa-and-local-service-agent-agreement-typing': ('moa.html', _JD, None),
     'services/remote-notarisation': ('remotenot.html', _JD, None),
     'services/amer-transaction-assistance': ('amer.html', _JD, None),
+    'services/employment-visas': ('fv_employment.html', _JD, None),
+    'services/investor-and-partner-visa': ('fv_investor.html', _JD, None),
+    'golden-visa/dubai-golden-visa': ('fv_golden.html', _JD, None),
+    'golden-visa/abu-dhabi-golden-visa': ('fv_adgolden.html', _JD, None),
+    'golden-visa/rak-golden-visa': ('fv_rakgolden.html', _JD, None),
+    'services/domestic-worker-visa-uae': ('fv_maid.html', _JD, None),
+    'services/newborn-baby-visa-uae': ('fv_newborn.html', _JD, None),
+    'services/dependent-and-family-visas': ('fv_family.html', _JD, None),
 }
 # blog posts rebuilt as service pages: service body class, no date / author / reading time, service crumbs
 SVC_FROM_BLOG = {'check-uae-golden-visa-eligibility-online': ('Golden Visa', '/golden-visa/', 'Eligibility Check')}
