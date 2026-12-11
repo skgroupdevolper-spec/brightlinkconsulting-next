@@ -4,7 +4,7 @@
 // Changes from the admin (texts, page titles, styling, header/menu/footer, pages and posts) are applied on top, only when set.
 import { applyVisual, type PageVisual } from './visual-core';
 import { applyMenuTags, type MenuTags } from './menutags';
-import { applyMenuCards, type MenuCards } from './menucards';
+import { applyMenuCards, withGroupCards, type MenuCards } from './menucards';
 import { applyMenuTiles, type MenuTiles } from './menutiles';
 import { applyNavMenus, type NavMenus } from './navmenu';
 import { withChromeStyle, type ChromeStyle } from './chromestyle';
@@ -550,6 +550,7 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
     try {
       const cards = await cardsCached();
       if (cards && Object.keys(cards.cards || {}).length) page = applyMenuCards(page, cards);
+      if (cards) page = withGroupCards(page, cards);
     } catch {
       /* the built cards stay */
     }

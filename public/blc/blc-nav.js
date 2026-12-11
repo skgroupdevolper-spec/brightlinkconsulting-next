@@ -419,3 +419,74 @@ document.addEventListener('toggle', function (e) {
   var box = t.parentElement; if (!box) return;
   [].forEach.call(box.children, function (x) { if (x !== t && x.tagName === 'DETAILS' && x.open) x.open = false; });
 }, true);
+
+/* drop-down menu: the left column lists the GROUPS of the open menu (e.g. Golden Visa, Family Visas…);
+   hovering a group shows only its links, and the offer card on the right speaks about that group
+   (its words can be set per group in Admin → Menu cards; window.BL_GCARDS). */
+(function () {
+  var d = document;
+  function init(P) {
+    if (P.__blG) return; P.__blG = 1;
+    var rail = P.querySelector('.mm-rail'), cap = rail && rail.querySelector('.mm-cap');
+    if (!rail || !cap) return;
+    P.classList.add('mm-grp');
+    var capTxt = cap.textContent;
+    var list = d.createElement('div'); list.className = 'mm-gtabs'; list.setAttribute('role', 'tablist');
+    cap.insertAdjacentElement('afterend', list);
+    var cur = null, cols = [], btns = [];
+    function txt(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+    function card(p) { return p.querySelector('.mm-card'); }
+    function remember(c) {
+      if (!c || c.__o) return;
+      var t = c.querySelector('.mm-card-t'), pp = c.querySelector('p'), b = c.querySelector('.mm-card-btn');
+      c.__o = { t: t && t.innerHTML, p: pp && pp.innerHTML, btn: b && b.firstChild && b.firstChild.nodeType === 3 ? b.firstChild.nodeValue : '', href: b && b.getAttribute('href') };
+    }
+    function setCard(p, g) {
+      var c = card(p); if (!c) return; remember(c);
+      var menu = (c.getAttribute('data-card') || '').replace(/&amp;/g, '&');
+      var all = window.BL_GCARDS || {}, o = (all[menu] || {})[g] || {};
+      var t = c.querySelector('.mm-card-t'), pp = c.querySelector('p'), b = c.querySelector('.mm-card-btn');
+      if (t) { if (o.t) t.textContent = o.t; else t.textContent = g || ''; if (!g && c.__o.t) t.innerHTML = c.__o.t; }
+      if (pp) { if (o.p) pp.textContent = o.p; else pp.innerHTML = c.__o.p; }
+      if (b) {
+        b.setAttribute('href', o.href || c.__o.href || '#');
+        if (b.firstChild && b.firstChild.nodeType === 3) b.firstChild.nodeValue = (o.btn || c.__o.btn || '').replace(/\s*$/, ' ');
+      }
+    }
+    function pick(i) {
+      cols.forEach(function (c, k) { c.classList.toggle('mm-gon', k === i); });
+      btns.forEach(function (b, k) { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
+      var gt = cur && cur.querySelector('.mm-gtitle');
+      var g = cols[i] ? txt(cols[i].querySelector('.mm-gh')) : '';
+      if (gt) gt.textContent = g;
+      if (cur) setCard(cur, g);
+    }
+    function build() {
+      var p = P.querySelector('.mm-pane.on');
+      if (!p || p === cur) return;
+      cur = p;
+      cols = [].slice.call(p.querySelectorAll('.mm-col'));
+      list.innerHTML = ''; btns = [];
+      // the name of the open menu above its groups
+      var tab = P.querySelector('.mm-tab[data-tab="' + p.getAttribute('data-pane') + '"]');
+      cap.textContent = tab ? txt(tab) : capTxt;
+      if (!p.querySelector('.mm-gtitle')) { var h = d.createElement('div'); h.className = 'mm-gtitle'; var cs = p.querySelector('.mm-cols'); if (cs) cs.insertBefore(h, cs.firstChild); }
+      cols.forEach(function (c, i) {
+        var gh = c.querySelector('.mm-gh');
+        var b = d.createElement('button'); b.type = 'button'; b.className = 'mm-gtab'; b.setAttribute('role', 'tab');
+        var ic = gh && gh.querySelector('.mm-gi');
+        b.innerHTML = '<span class="mm-gtab-ic">' + (ic ? ic.innerHTML : '') + '</span><span class="mm-gtab-t"></span><span class="mm-gtab-n">' + c.querySelectorAll('.mm-link').length + '</span>';
+        b.querySelector('.mm-gtab-t').textContent = txt(gh);
+        b.addEventListener('mouseenter', function () { pick(i); });
+        b.addEventListener('focus', function () { pick(i); });
+        b.addEventListener('click', function (e) { e.preventDefault(); pick(i); });
+        list.appendChild(b); btns.push(b);
+      });
+      pick(0);
+    }
+    new MutationObserver(build).observe(P, { attributes: true, attributeFilter: ['data-active'], subtree: true, attributeOldValue: false });
+    build();
+  }
+  function go() { [].forEach.call(d.querySelectorAll('.bl-ddm.mm2'), init); }
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', go); else go();
+})();

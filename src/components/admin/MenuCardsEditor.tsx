@@ -18,13 +18,13 @@ const FIELDS: { f: keyof MenuCard; label: string; long?: boolean }[] = [
 
 /** the cards as the website shows them now (read from the home page's menu) */
 function useCurrentCards() {
-  const [cur, setCur] = useState<Record<string, MenuCard> | null>(null);
+  const [cur, setCur] = useState<Record<string, MenuCard & { groups?: string[] }> | null>(null);
   useEffect(() => {
     fetch('/?menu-cards=' + Date.now())
       .then((r) => r.text())
       .then((h) => {
         const doc = new DOMParser().parseFromString(h, 'text/html');
-        const out: Record<string, MenuCard> = {};
+        const out: Record<string, MenuCard & { groups?: string[] }> = {};
         doc.querySelectorAll('.mm-card[data-card]').forEach((c) => {
           const name = c.getAttribute('data-card') || '';
           if (!name || out[name]) return;
@@ -37,6 +37,7 @@ function useCurrentCards() {
             href: c.querySelector('.mm-card-btn')?.getAttribute('href') || '',
             all: txt('.mm-card-all'),
             allHref: c.querySelector('.mm-card-all')?.getAttribute('href') || '',
+            groups: Array.from(c.closest('.mm-pane')?.querySelectorAll('.mm-gh') || []).map((g) => (g.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean),
           };
         });
         setCur(out);
@@ -54,6 +55,9 @@ export function MenuCardsEditor() {
   const cards = v.cards || {};
   const names = Object.keys(cur).length ? Object.keys(cur) : Object.keys(cards);
   const set = (name: string, f: keyof MenuCard, val: string) => setValue({ ...v, cards: { ...cards, [name]: { ...(cards[name] || {}), [f]: val } } });
+  const groups = v.groups || {};
+  const setG = (name: string, g: string, f: keyof MenuCard, val: string) =>
+    setValue({ ...v, groups: { ...groups, [name]: { ...(groups[name] || {}), [g]: { ...((groups[name] || {})[g] || {}), [f]: val } } } });
   const reset = (name: string) => {
     const next = { ...cards };
     delete next[name];
@@ -63,7 +67,7 @@ export function MenuCardsEditor() {
     <div className="max-w-4xl space-y-5">
       <PageTitle
         title="Menu cards"
-        subtitle="The dark box on the right of each drop-down menu in the header. Each menu has its own box. Change any field; empty fields keep the website's own text. Changes show on the English pages within a minute."
+        subtitle="The dark box on the right of each drop-down menu in the header. Each menu has its own box, and its words can change for each group a visitor points at. Change any field; empty fields keep the website's own text. Changes show on the English pages within a minute."
         actions={
           <Btn onClick={() => save()} loading={saving}>
             <Save className="h-4 w-4" /> Save
@@ -96,6 +100,26 @@ export function MenuCardsEditor() {
                 </label>
               ))}
             </div>
+            {(now.groups || []).length > 0 && (
+              <details className="rounded-xl border border-gray-100 p-3">
+                <summary className="cursor-pointer text-sm font-semibold">Card words for each group ({(now.groups || []).length}) — shown while a visitor points at that group</summary>
+                <p className="mt-2 text-xs text-gray-500">Empty: the card shows the group's name as heading and the menu's own text and button.</p>
+                <div className="mt-3 space-y-3">
+                  {(now.groups || []).map((g) => {
+                    const gc = (groups[name] || {})[g] || {};
+                    return (
+                      <div key={g} className="grid gap-2 rounded-lg bg-gray-50 p-3 sm:grid-cols-2">
+                        <b className="text-sm sm:col-span-2">{g}</b>
+                        <input className={inp + ' w-full'} value={gc.t || ''} placeholder={`Heading (${g})`} onChange={(e) => setG(name, g, 't', e.target.value)} />
+                        <input className={inp + ' w-full'} value={gc.btn || ''} placeholder={`Button text (${now.btn || ''})`} onChange={(e) => setG(name, g, 'btn', e.target.value)} />
+                        <textarea className={inp + ' min-h-[60px] w-full sm:col-span-2'} value={gc.p || ''} placeholder={now.p || 'Text'} onChange={(e) => setG(name, g, 'p', e.target.value)} />
+                        <input className={inp + ' w-full sm:col-span-2'} value={gc.href || ''} placeholder={`Button link (${now.href || ''})`} onChange={(e) => setG(name, g, 'href', e.target.value)} />
+                      </div>
+                    );
+                  })}
+                </div>
+              </details>
+            )}
           </Card>
         );
       })}

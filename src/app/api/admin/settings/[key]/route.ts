@@ -46,7 +46,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ key: str
     }
   }
   if (key === 'menutags') Object.assign(value, cleanMenuTags(value));
-  if (key === 'menucards') value.cards = cleanMenuCards(value).cards;
+  if (key === 'menucards') Object.assign(value, cleanMenuCards(value));
   if (key === 'menutiles') value.tiles = cleanMenuTiles(value).tiles;
   if (key === 'navmenu') Object.assign(value, cleanNavMenus(value));
   if (key === 'chromestyle') Object.assign(value, cleanChromeStyle(value));

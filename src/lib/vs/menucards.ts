@@ -3,7 +3,8 @@
 // on the English pages (other languages keep their translated card).
 
 export type MenuCard = { k?: string; t?: string; p?: string; btn?: string; href?: string; all?: string; allHref?: string };
-export type MenuCards = { cards: Record<string, MenuCard> };
+/** groups: per menu, per group (e.g. "Golden Visa"): the card's words while that group is hovered */
+export type MenuCards = { cards: Record<string, MenuCard>; groups?: Record<string, Record<string, MenuCard>> };
 export const defaultMenuCards: MenuCards = { cards: {} };
 export const CARD_FIELDS: (keyof MenuCard)[] = ['k', 't', 'p', 'btn', 'href', 'all', 'allHref'];
 
@@ -24,7 +25,23 @@ export function cleanMenuCards(v: unknown): MenuCards {
     }
     if (Object.keys(out).length) cards[String(name).slice(0, 60)] = out;
   }
-  return { cards };
+  const groups: Record<string, Record<string, MenuCard>> = {};
+  const gsrc = ((v as MenuCards)?.groups || {}) as Record<string, Record<string, MenuCard>>;
+  for (const [menu, row] of Object.entries(gsrc).slice(0, 20)) {
+    const r: Record<string, MenuCard> = {};
+    for (const [g, c] of Object.entries(row || {}).slice(0, 20)) {
+      const o: MenuCard = {};
+      for (const f of ['t', 'p', 'btn', 'href'] as (keyof MenuCard)[]) {
+        const raw = String((c as MenuCard)?.[f] ?? '').replace(/[<>]/g, '').trim().slice(0, f === 'p' ? 300 : 120);
+        if (!raw) continue;
+        if (f === 'href' && !okHref(raw)) continue;
+        o[f] = raw;
+      }
+      if (Object.keys(o).length) r[String(g).slice(0, 60)] = o;
+    }
+    if (Object.keys(r).length) groups[String(menu).slice(0, 60)] = r;
+  }
+  return { cards, groups };
 }
 
 /** The page with the changed cards in its header(s) */
@@ -46,4 +63,12 @@ export function applyMenuCards(html: string, mc: MenuCards | null | undefined): 
     if (c.all) s = s.replace(/(<a class="mm-card-all"[^>]*>)[^<]*(<\/a>)/, (_m, a: string, b: string) => a + esc(c.all!) + b);
     return `<div class="mm-card" data-card="${name}">${s}</div>`;
   });
+}
+
+/** The words of the card per group, for the header script (English pages) */
+export function withGroupCards(page: string, mc: MenuCards | null | undefined): string {
+  const g = mc?.groups || {};
+  if (!Object.keys(g).length) return page;
+  const tag = `<script>window.BL_GCARDS=${JSON.stringify(g).replace(/</g, '\\u003c')}</script>`;
+  return page.includes('</head>') ? page.replace('</head>', tag + '</head>') : tag + page;
 }
