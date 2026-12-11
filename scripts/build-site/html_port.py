@@ -159,6 +159,9 @@ def parse(key):
     if key in SVC:
         rest = re.sub(r'<script\b[^>]*>.*?</script>', '', rest, flags=re.S)  # they run once, from the page script below
         rest = _balance(rest)
+        # plain disclaimer lines ("Illustrative scenarios...", "These are ... estimates...") read as notes
+        rest = re.sub(r'<p>(?=(?:Illustrative|These are|This is an|Published|Do not|No documents|No data|Enter confirmed|Enter quoted|Requirements vary|Requirements and|Brightlink is an independent|Independent consultancy|Not a live|Suggested|Government references|Sources consulted|Guidance reviewed|Opens WhatsApp|Appointment and result|Attestation verifies|Confirm the visa|Preliminary|Planning estimate|Illustrative)\b)', '<p class="note">', rest)
+        rest = re.sub(r'<small>(?=(?:Illustrative|Independent consultancy|Brightlink is an independent|Government references|Guidance reviewed|Suggested|Do not|Assumes)\b)', '<small class="note">', rest)
         # a section that shares its id with a field or list: the page script means the field, so the section is renamed
         ids = re.findall(r'\bid="([^"]+)"', rest)
         for i in sorted({x for x in ids if ids.count(x) > 1}):
@@ -176,6 +179,11 @@ def parse(key):
         css += ('#%(r)s{font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}#%(r)s [hidden]{display:none!important}'
                 '#%(r)s h1,#%(r)s h2,#%(r)s h3,#%(r)s h4{font-family:inherit;letter-spacing:-.01em}#%(r)s em{font-style:normal}') % {'r': root}
         css, rest, scripts = (_recolour(x) for x in (css, rest, scripts))
+    if key in SVC:
+        # functions the page's own buttons call (onclick="...") were global in the client's file: keep them reachable
+        called = set(re.findall(r'\b([A-Za-z_$][\w$]*)\(', ' '.join(re.findall(r'\son[a-z]+="([^"]*)"', rest))))
+        names = [n for n in sorted(called) if re.search(r'(?:function\s+%s\s*\(|(?:const|let|var)\s+%s\s*=)' % (re.escape(n), re.escape(n)), scripts) and 'window.%s=' % n not in scripts]
+        scripts += ''.join('\ntry{window.%s=%s}catch(e){}' % (n, n) for n in names)
     scripts = scripts.replace('document.getElementById(', '__hpG(')
     js = ('<script class="hp-js">(function(){var __hpR=document.getElementById(%r);function __hpG(i){return (__hpR&&__hpR.querySelector("#"+CSS.escape(i)))||document.getElementById(i)}\n%s\n})();</script>'
           % (root, scripts))

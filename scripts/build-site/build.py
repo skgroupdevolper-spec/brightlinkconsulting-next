@@ -1429,6 +1429,18 @@ def boot_icon(html):
     return html
 
 
+def tidy_labels(html):
+    """content before the footer: a one-line label above a heading (a lone bold bullet or line, e.g. "FAQs") becomes the
+    section kicker, and notes that start "Important:", "Note:", "Tip:", "Disclaimer:" become highlighted note boxes"""
+    i = html.find('<footer')
+    head, tail = (html[:i], html[i:]) if i > 0 else (html, '')
+    head = re.sub(r'<ul class="blc-list"><li>((?:<(?:strong|b)>)*(?:<mark>)?)([^<]{1,48})((?:</mark>)?(?:</(?:strong|b)>)*)</li></ul>(?=<h2)',
+                  lambda m: '<p class="blc-kicker">%s</p>' % m.group(2).strip(), head)
+    head = re.sub(r'<p( class="blc-anim")?>((?:FAQs?|Frequently asked questions)\b[^<]{0,60})</p>(?=<h2)', lambda m: '<p class="blc-kicker">%s</p>' % m.group(2).strip(), head, flags=re.I)
+    head = re.sub(r'<p>(?=(?:<(?:strong|b|em)>)+\s*(?:Important|Note|Please note|Tip|Pro tip|Disclaimer|Warning|Remember)\b)', '<p class="blc-callout">', head)
+    return head + tail
+
+
 def dedupe_nested(html):
     """a list item that repeats its own sub-list as plain text keeps only its label"""
     def fix(m):
@@ -2162,6 +2174,7 @@ def write(path, html):
     html = table_labels(html)
     html = boot_icon(html)
     html = dedupe_nested(html)
+    html = tidy_labels(html)
     html = real_rating(html)
     html = fill_compare(html)
     html = team_page(html, path)

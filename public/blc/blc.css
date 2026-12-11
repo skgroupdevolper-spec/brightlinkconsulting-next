@@ -8850,3 +8850,32 @@ html body .bl-ddm.mm2.mm-grp:not(#_):not(#__) .mm-gtab.on .mm-gtab-t{font-weight
 html body .bl-ddm.mm2.mm-grp:not(#_):not(#__) .mm-gtab-ic{width:30px;height:30px}
 /* client service pages (html_port SVC): the page's own section bar lines up with its content */
 html body .hpx>nav{padding-left:max(24px,calc((100% - 1180px) / 2))!important;padding-right:max(24px,calc((100% - 1180px) / 2))!important}
+/* questions in every FAQ read as headings (the body font has no real bold) */
+html body .bl-page details>summary:not(#_){font-family:"Actay Wide",Actay,system-ui,sans-serif!important;font-weight:700!important;letter-spacing:-.005em;color:#141012}
+html body .bl-page .dark details>summary:not(#_),html body .bl-page details.dark>summary:not(#_){color:inherit}
+/* client service pages: FAQ questions as clear headings with a +/– marker */
+html body .hpx details>summary:not(#_){list-style:none;position:relative;padding-right:34px;font-size:clamp(15.5px,1.3vw,17.5px)!important;line-height:1.4;cursor:pointer}
+html body .hpx details>summary::-webkit-details-marker{display:none}
+html body .hpx details>summary::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#fff1f2;color:#EB2433;font:700 17px/1 system-ui,sans-serif;transition:transform .2s,background .2s}
+html body .hpx details[open]>summary::after{content:"–";background:#EB2433;color:#fff}
+html body .hpx details>summary:hover{color:#EB2433}
+html body .hpx :is(th,legend,.big){font-family:"Actay Wide",Actay,system-ui,sans-serif}
+/* client service pages: filled link-buttons always carry white text (dark panels colour their links light red) and get a clear hover */
+html body .hpx :is(a.btn,a.cta):not(.secondary):not(.outline):not(#_){color:#fff!important;transition:background-color .2s,box-shadow .2s,transform .2s}
+html body .hpx :is(a.btn,a.cta):not(.secondary):not(.outline):hover{background-color:#C4121F!important;box-shadow:0 8px 20px -8px rgba(235,36,51,.55);transform:translateY(-1px)}
+html body .hpx :is(a,button).secondary:not(:disabled):hover{border-color:#EB2433!important}
+/* highlighted notes: "Important / Note / Tip / Disclaimer" lines in page content */
+html body .bl-page p.blc-callout{position:relative;background:linear-gradient(180deg,#fff,#fff7f8);border:1px solid #f6d9dd;border-left:4px solid #EB2433;border-radius:14px;padding:14px 18px 14px 20px;margin:18px 0;box-shadow:0 10px 26px -16px rgba(196,18,31,.35);color:#2b2326;line-height:1.65}
+html body .bl-page p.blc-callout>:is(strong,b):first-child{color:#C4121F}
+html body .bl-page .dark p.blc-callout{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16);border-left-color:#ff6b76;color:inherit;box-shadow:none}
+html body .bl-page p.blc-kicker{display:inline-flex;align-items:center;gap:8px;margin:0 0 8px!important;font-size:12px!important;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#EB2433!important}
+html body .bl-page p.blc-kicker::before{content:"";width:18px;height:2px;background:#EB2433;border-radius:2px}
+/* client service pages: disclaimers and notes in a soft highlighted box */
+html body .hpx :is(p.note,small.note,.notice):not(:is(article,.tile,label,td,th,.result,.panel .result) *):not(#_){display:block;background:linear-gradient(180deg,#fff,#fff7f8);border:1px solid #f6d9dd;border-left:4px solid #EB2433;border-radius:12px;padding:12px 16px;margin:16px 0;box-shadow:0 8px 22px -16px rgba(196,18,31,.35);color:#4a3f42!important;font-size:14px;line-height:1.6;letter-spacing:0;font-weight:400}
+html body .hpx .dark :is(p.note,small.note,.notice):not(#_){background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.16)!important;border-left-color:#ff6b76!important;color:#efe6e8!important;box-shadow:none}
+/* client service pages: breathing room between the blocks of a section */
+html body .hpx section>:is(div,form,table,details,ul,ol,article,nav)+:is(div,form,table,ul,ol,article,.tablewrap,.scroll,.split,.grid,.dark,.panel){margin-top:22px}
+html body .hpx section>:is(div,table,form,ul,ol)+:is(p,h3,a.btn,a.cta){margin-top:18px}
+@media (max-width:700px){html body .hpx section>:is(div,form,table,details,ul,ol,article,nav)+:is(div,form,table,ul,ol,article,.tablewrap,.scroll,.split,.grid,.dark,.panel){margin-top:16px}html body .hpx :is(.split,.grid,.fields){gap:14px!important}}
+/* client service pages on phones: wide tables scroll sideways instead of breaking words */
+@media (max-width:700px){html body .hpx table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}html body .hpx table :is(td,th){min-width:118px;word-break:normal;overflow-wrap:normal}}
