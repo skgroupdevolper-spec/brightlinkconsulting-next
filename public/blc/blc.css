@@ -8967,3 +8967,5 @@ html body.blc .sh-calc .sc-exs:not(#_){display:grid;gap:8px;min-width:0;max-widt
 html body.blc .sh-calc .sc-ex span:not(#_){overflow-wrap:anywhere}
 html body.blc .sh-calc .sc-nav:not(#_){display:flex;gap:10px;min-width:0;max-width:100%}
 html body.blc .sh-calc .sc-nav>*:not(#_){min-width:0}
+/* a card or block right after a grid of cards gets breathing space */
+html body :is(.hp-root,.hpx) :is(.grid,.two,.three,.cards,.hpx-checks)+:is(div,article,form,aside,.panel,.tile,.card,.notice,.result,.tablewrap,.table,.scroll):not(script):not(#_){margin-top:24px!important}
