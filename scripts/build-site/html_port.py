@@ -196,7 +196,7 @@ def parse(key):
     scripts = scripts.replace('document.getElementById(', '__hpG(')
     js = ('<script class="hp-js">(function(){var __hpR=document.getElementById(%r);function __hpG(i){return (__hpR&&__hpR.querySelector("#"+CSS.escape(i)))||document.getElementById(i)}\n%s\n})();</script>'
           % (root, scripts))
-    keep = (' data-keep="%s"' % SVC[key][1]) if key in SVC else ''
+    keep = (' data-keep="%s"' % SVC[key][1]) if key in SVC else (' data-keep="jr dash"' if key in SERVICE_LIKE_STEPS else '')
     if key in SVC:
         body = '<section class="hpx-sec" data-mounted="1"><style>%s</style><div id="%s" class="hpx hpx-%s"%s>%s</div></section>' % (css, root, re.sub(r'[^a-z]', '', f[:-5]), keep, rest)
     else:
@@ -275,12 +275,17 @@ def apply(path, html):
     if key in SERVICE_LIKE:
         html = re.sub(r'(<body[^>]*class="[^"]*)\bb-art b-posts\b', r'\1b-svc', html, count=1)
         html = html.replace('</body>', '<script src="/blc/blc-hero3d.js?v=%s" defer></script></body>' % V, 1)
+        html = html.replace('"@type":"BlogPosting"', '"@type":"Service"').replace('"@type": "BlogPosting"', '"@type": "Service"')
     html = html.replace('</body>', p['js'] + '<script src="/blc/blc-hp.js?v=%s" defer></script></body>' % V, 1)
     return html
 
 
 # pages that came from the blog but are services: no date, reading time or author; the service crumbs and a 3D hero object
 SERVICE_LIKE = {'bank-noc-for-dubai-golden-visa': ('Golden Visa', '/golden-visa/', 'Bank NOC'), 'gift-hiba-transfer-dubai': ('Invest & Relocate', '/invest-in-uae/', 'Gift / Hiba Transfer')}
+
+
+# service-like pages that also show "How to apply online" and the client dashboard after their own sections
+SERVICE_LIKE_STEPS = {'gift-hiba-transfer-dubai'}
 
 
 def _as_service(key, hero, p, btns):
