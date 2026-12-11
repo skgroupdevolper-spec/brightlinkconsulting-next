@@ -64,6 +64,7 @@ SVC = {
     'services/fta-tax-audit-support': ('ftaaudit.html', _JD, None),
     'services/ultimate-beneficial-owner-ubo-uae': ('ubo.html', _JD, None),
     'services/aml-compliance-uae': ('aml.html', _JD, None),
+    'services/esr-guidance': ('esr.html', _JD, None),
 }
 # blog posts rebuilt as service pages: service body class, no date / author / reading time, service crumbs
 SVC_FROM_BLOG = {'check-uae-golden-visa-eligibility-online': ('Golden Visa', '/golden-visa/', 'Eligibility Check')}
@@ -128,6 +129,7 @@ _COLOURS = [
     (('#263b60', '#344c70'), '#2a1519'), (('#dce3ec', '#dce2eb', '#e0e6ee', '#e9eef5', '#edf1f7', '#c9c9c9'), '#f0e3e6'), (('#aab7c8', '#aeb9c9'), '#e3d3d6'),
     (('#536278',), '#5b4f52'), (('#f4f6fa',), '#FAF7F5'), (('#fff5f5', '#fff4f3', '#fff0ef'), '#fff4f5'), (('#ffb5b9', '#ffb4b7'), '#ffb1b8'), (('#e58a20', '#e68b32'), '#EB2433'),
     (('#354968', '#243858'), '#2a1519'), (('#aab6c7',), '#e3d3d6'), (('#fff4f4',), '#fff4f5'), (('#eef2f8',), '#f0e3e6'), (('#d88b23', '#e68b24'), '#EB2433'), (('#26354a',), '#2b2326'), (('#ffb8bc',), '#ffb1b8'),
+    (('#e77d84',), '#ff6b76'), (('#eaf0f7', '#e8edf5'), '#f0e3e6'), (('#d38a32',), '#EB2433'),
 ]
 
 
