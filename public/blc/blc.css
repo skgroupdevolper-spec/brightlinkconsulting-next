@@ -8969,3 +8969,12 @@ html body.blc .sh-calc .sc-nav:not(#_){display:flex;gap:10px;min-width:0;max-wid
 html body.blc .sh-calc .sc-nav>*:not(#_){min-width:0}
 /* a card or block right after a grid of cards gets breathing space */
 html body :is(.hp-root,.hpx) :is(.grid,.two,.three,.cards,.hpx-checks)+:is(div,article,form,aside,.panel,.tile,.card,.notice,.result,.tablewrap,.table,.scroll):not(script):not(#_){margin-top:24px!important}
+/* drop-down menu links: grey dot always, on hover a red dot, a slight zoom and a small arrow after the text */
+html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link{padding-left:24px!important}
+html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link::before{opacity:1;transform:scale(1);background:#cfc3c6!important;transition:background .2s,transform .2s}
+html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link:hover::before{background:linear-gradient(135deg,#ff5a67 0%,#EB2433 50%,#b80f1c 100%)!important;transform:scale(1.3)}
+html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link>span{display:inline-flex;align-items:center;transform-origin:left center;transition:transform .2s ease}
+html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link:hover>span{transform:scale(1.04)}
+html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link>span::after{content:"";flex:none;width:7px;height:7px;margin-left:8px;border-top:1.8px solid currentColor;border-right:1.8px solid currentColor;transform:translateX(-4px) rotate(45deg);opacity:0;transition:opacity .2s,transform .2s}
+html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link:hover>span::after{opacity:1;transform:translateX(0) rotate(45deg)}
+@media (hover:none){html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link>span::after{display:none}}
