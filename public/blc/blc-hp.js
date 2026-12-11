@@ -80,7 +80,31 @@
         if (fields.length >= 4 && !/grid|flex/.test(getComputedStyle(c).display)) c.classList.add('hpx-fields');
       });
     };
-    tidy();
+    /* flat near-black blocks of the supplied designs take the brand gradient; text on them turns white */
+    var dark = function (c) { var m = (c || '').match(/\d+/g); return m && m.length >= 3 && (m.length < 4 || +m[3] > 0.5) && (+m[0] + +m[1] + +m[2]) / 3 < 70; };
+    var shade = function () {
+      [].forEach.call(R.querySelectorAll('*'), function (e) {
+        if (e.classList.contains('hpx-grad') || e.closest('.hp-tree,.v2-jr,.v2-dash,svg')) return;
+        var cs = getComputedStyle(e);
+        if (cs.backgroundImage !== 'none' || !dark(cs.backgroundColor) || e.offsetWidth < 30) return;
+        if (e.tagName === 'TH') { var tr = e.parentNode; if (!tr.classList.contains('hpx-grad')) tr.classList.add('hpx-grad'); e.classList.add('hpx-th'); return; }
+        if (e.tagName === 'BUTTON' || e.tagName === 'A') return; /* pressed buttons: handled in the style sheet */
+        e.classList.add('hpx-grad', e.offsetHeight > 260 ? 'hpx-grad-big' : 'hpx-grad-box');
+      });
+      [].forEach.call(R.querySelectorAll('.hpx-grad'), function (g) {
+        [].forEach.call(g.querySelectorAll('*'), function (e) {
+          if (e.closest('svg')) return;
+          var p = e.parentElement; while (p && p !== g && getComputedStyle(p).backgroundColor.replace(/\s/g, '') === 'rgba(0,0,0,0)') p = p.parentElement;
+          if (p !== g) return; /* sits on its own white card */
+          var cs = getComputedStyle(e);
+          if (/^(BUTTON|A)$/.test(e.tagName) && cs.backgroundColor.replace(/\s/g, '') !== 'rgba(0,0,0,0)') { var m = cs.backgroundColor.match(/\d+/g); if (m && (+m[0] + +m[1] + +m[2]) / 3 > 200) e.classList.add('hpx-light-btn'); return; } /* red buttons stay red; white ones get red text */
+          if (/^(INPUT|SELECT|TEXTAREA|OPTION|LABEL)$/.test(e.tagName) && e.closest('form')) return;
+          if (/^(INPUT|SELECT|TEXTAREA|OPTION)$/.test(e.tagName) || cs.backgroundColor.replace(/\s/g, '') !== 'rgba(0,0,0,0)') return; /* a card or field with its own colour */
+          e.classList.add(/^(SMALL)$/.test(e.tagName) || e.classList.contains('eyebrow') ? 'hpx-onred-soft' : 'hpx-onred');
+        });
+      });
+    };
+    tidy(); shade();
     var busy = 0; new MutationObserver(function () { if (busy) return; busy = 1; requestAnimationFrame(function () { tidy(); busy = 0; }); }).observe(R, { childList: true, subtree: true });
     return; /* service pages: no other changes */
   }

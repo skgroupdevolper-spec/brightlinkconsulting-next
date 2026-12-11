@@ -8936,3 +8936,27 @@ html body :is(.hpx,.hp-root,.bl-page form:not(.sh-hero form):not([role=search]):
 html body :is(.hpx,.hp-root,.bl-page form:not(.sh-hero form):not([role=search]):not(.bl-ddm form)) select option{color:#141012;background:#fff}
 html body :is(.hpx,.hp-root,.bl-page form:not(.sh-hero form):not([role=search]):not(.bl-ddm form)) select:not(#_):not(#__){-webkit-appearance:none;appearance:none;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23C4121F' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important}
 html body :is(.hpx,.hp-root,.bl-page form:not(.sh-hero form):not([role=search]):not(.bl-ddm form)) :is(.dark,.result,.docpanel,[class*=dark]) select:not(#_):not(#__){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important}
+
+/* new service pages: a black-to-lighter gradient instead of flat near-black blocks; checkbox lines across the form */
+html body .hpx .hpx-grad:not(#_){background-color:#141012!important;color:#fff!important}
+html body .hpx .hpx-grad-box:not(#_),html body .hpx tr.hpx-grad:not(#_){background-image:linear-gradient(135deg,#0d0a0b 0%,#2a2225 60%,#4a3f43 100%)!important}
+html body .hpx .hpx-grad-big:not(#_){background-image:linear-gradient(135deg,#0d0a0b 0%,#221b1e 50%,#40363a 100%)!important}
+html body .hpx th.hpx-th:not(#_){background:transparent!important;color:#fff!important}
+html body .hpx .hpx-onred:not(#_){color:#fff!important}
+html body .hpx .hpx-onred-soft:not(#_){color:#ffb1b8!important}
+html body .hpx a.hpx-onred:not(#_){text-decoration:underline;text-underline-offset:3px}
+html body .hpx button[aria-pressed=true]:not(#_){background:linear-gradient(135deg,#0d0a0b 0%,#2a2225 60%,#4a3f43 100%)!important;color:#fff!important;box-shadow:0 0 0 3px #e9dfe1}
+html body .hpx label:has(>input[type=checkbox]):not(#_){display:flex!important;align-items:flex-start;gap:10px;line-height:1.5;font-weight:500}
+html body .hpx label:has(>input[type=checkbox])>input:not(#_){flex:0 0 auto;margin:3px 0 0!important;width:18px;height:18px}
+html body .hpx .hpx-fields>label:has(>input[type=checkbox]):not(#_){grid-column:1/-1}
+html body .hpx form label:has(>input[type=checkbox]):not(#_){grid-column:1/-1;max-width:none;width:100%}
+/* fields on a white card inside a dark block keep the soft filled look */
+html body .hpx :is(.dark,[class*=dark],.hpx-grad,.hero) :is(.panel,.tile,.card,article) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea):not(#_):not(#__):not(#___){background:#f6f1f2!important;border:1px solid #ece1e3!important;color:#1f1719!important}
+html body .hpx :is(.dark,[class*=dark],.hpx-grad,.hero) :is(.panel,.tile,.card,article) :is(input,textarea)::placeholder{color:#a69a9d}
+html body .hpx :is(.dark,[class*=dark],.hpx-grad,.hero) :is(.panel,.tile,.card,article) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea):focus:not(#_):not(#__):not(#___){background:#fff!important;border-color:#EB2433!important}
+/* notes on a white card inside a dark block read dark on light */
+html body .hpx .dark :is(article,.panel,.tile,.card) :is(p.note,small.note,.notice):not(#_):not(#__):not(#___):not(#____){background:#fff7f8!important;border-color:#f6d9dd!important;border-left-color:#EB2433!important;color:#4a3f42!important}
+/* the "On this page" tree keeps its light card, whatever the page's own aside style */
+html body .hpx aside.hp-tree:not(#_):not(#__){background:#fff!important;color:#141012!important;border:1px solid #f0e3e6!important;border-left:1px solid #f0e3e6!important;padding:18px 16px!important}
+@media(max-width:1099px){html body .hpx aside.hp-tree:not(#_):not(#__){padding:10px 12px!important}}
+html body .hpx .hpx-grad :is(a,button).hpx-light-btn:not(#_):not(#__):not(#___){color:#EB2433!important}
