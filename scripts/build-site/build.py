@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '390'
+ASSETS_V = '391'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -2386,7 +2386,7 @@ def write(path, html):
         if _h1:
             html = re.sub(r'(<h1 class="blc-h1"[^>]*>).*?(</h1>)', lambda m: m.group(1) + _h1 + m.group(2), html, count=2, flags=re.S)
         html = html.replace('</body>', _fn()[1].replace('<script>', '<script class="lv-done">', 1) + '</body>', 1)
-    if path.strip('/') == 'services/virtual-work-visa-uae' and 'vw-stats' not in html:
+    if path.strip('/') == 'services/virtual-work-visa-uae' and 'vw-stats' not in html and 'hpx-sec' not in html:
         _b = html.find('<section class="blc-dir blc-rel">')
         if _b > 0:
             _body, _js = living_pages.remote()
