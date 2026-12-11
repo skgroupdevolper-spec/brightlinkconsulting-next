@@ -1,7 +1,8 @@
 /* Client pages (html_port.py): a chapter tree that ticks as you scroll, step grids as a timeline,
    icon badges on cards, animated checklists and progress, and reveal on scroll. */
 (function () {
-  var d = document, R = d.querySelector('.hp-root');
+  var d = document, R = d.querySelector('.hp-root'), X = !R && d.querySelector('.hpx');
+  if (!R) R = X;
   if (!R) return;
   var IC = {
     doc: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5', bank: 'M3 10h18L12 4zM5 10v8M9 10v8M15 10v8M19 10v8M3 20h18',
@@ -32,6 +33,7 @@
   secs.forEach(function (s, i) {
     if (!s.id) s.id = 'hp-c' + (i + 1);
     s.classList.add('hp-ch');
+    if (X) return; /* service pages keep their headings exactly as supplied */
     var h = s.querySelector('h2');
     if (h && !s.querySelector('.hp-no')) { var n = d.createElement('span'); n.className = 'hp-no'; n.textContent = ('0' + (i + 1)).slice(-2); h.parentNode.insertBefore(n, h); }
     if (h && !h.querySelector('em')) { var w = h.textContent.trim().split(' '); if (w.length > 3) h.innerHTML = w.slice(0, -2).join(' ') + ' <em>' + w.slice(-2).join(' ') + '</em>'; }
@@ -42,6 +44,8 @@
       var t = s.querySelector('h2').textContent.trim(); return '<li><a href="#' + s.id + '"><span class="hp-dot">' + svg('tick', 12) + '</span><small>' + ('0' + (i + 1)).slice(-2) + '</small>' + t.replace(/</g, '&lt;') + '</a></li>';
     }).join('') + '</ol>';
     var oldNav = R.querySelector('[data-hpnav]'); if (oldNav) oldNav.style.display = 'none';
+    /* service pages: their own row of section links gives way to the side chapter list */
+    if (X) [].forEach.call(R.querySelectorAll('nav'), function (n) { if (n.querySelectorAll('a[href^="#"]').length >= 4) n.style.display = 'none'; });
     var col = d.createElement('div'); col.className = 'hp-body';
     while (R.firstChild) col.appendChild(R.firstChild);
     R.classList.add('hp-has-tree'); R.appendChild(nav); R.appendChild(col);
@@ -55,6 +59,28 @@
       var on = links[cur]; if (on && innerWidth < 1100) { var ol = nav.querySelector('ol'); ol.scrollLeft = on.offsetLeft - 20; }
     }
     addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
+  }
+
+  if (X) {
+    /* service pages: compact layouts. Checklists become a grid of tick cards, loose label + field pairs are kept
+       together, and long runs of fields sit two to a row (one on phones). Runs again when a list is redrawn. */
+    var tidy = function () {
+      [].forEach.call(R.querySelectorAll('label[for]'), function (l) {
+        var f = l.nextElementSibling;
+        if (!f || !/^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName) || f.type === 'checkbox' || l.parentNode.classList.contains('hpx-field')) return;
+        var w = d.createElement('div'); w.className = 'hpx-field'; l.parentNode.insertBefore(w, l); w.appendChild(l); w.appendChild(f);
+      });
+      [].forEach.call(R.querySelectorAll('div,form,section,fieldset'), function (c) {
+        var kids = [].slice.call(c.children);
+        var ticks = kids.filter(function (k) { return k.tagName === 'LABEL' && k.querySelector('input[type=checkbox],input[type=radio]'); });
+        if (ticks.length >= 3) { c.classList.add('hpx-checks'); return; }
+        var fields = kids.filter(function (k) { return (k.tagName === 'LABEL' && k.querySelector('input:not([type=checkbox]):not([type=radio]),select,textarea')) || k.classList.contains('hpx-field'); });
+        if (fields.length >= 4 && !/grid|flex/.test(getComputedStyle(c).display)) c.classList.add('hpx-fields');
+      });
+    };
+    tidy();
+    var busy = 0; new MutationObserver(function () { if (busy) return; busy = 1; requestAnimationFrame(function () { tidy(); busy = 0; }); }).observe(R, { childList: true, subtree: true });
+    return; /* service pages: no other changes */
   }
 
   /* 2. numbered step grids become a timeline that ticks on scroll */

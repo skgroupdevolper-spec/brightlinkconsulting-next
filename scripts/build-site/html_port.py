@@ -251,7 +251,7 @@ def apply(path, html):
             he = html.find(h2) + len(h2)
             ends = [i for i in (html.find(t, he) for t in ('<section class="blc-dir blc-rel"', '<section class="rv-sec', '<section class="blc-cta-s"')) if i > 0]
         html = html[:he] + p['body'] + html[min(ends):]
-        return html.replace('</body>', p['js'] + '</body>', 1)
+        return html.replace('</body>', p['js'] + '<script src="/blc/blc-hp.js?v=%s" defer></script></body>' % V, 1)
     new_hero = re.sub(r'(<h1 class="blc-h1"[^>]*>).*?(</h1>)', lambda m: m.group(1) + p['h1'] + m.group(2), hero, count=1, flags=re.S)
     btns = '<div class="blc-btns">%s<a class="blc-btn blc-btn-2" href="https://wa.me/971566556645" target="_blank" rel="noopener">Talk to an advisor</a></div>' % (
         ('<a class="blc-btn" href="%s">%s %s</a>' % (p['btn'][0], H.escape(p['btn'][1].rstrip(' →')), '↓' if p['btn'][0].startswith('#') else '→')) if p['btn'] else '')

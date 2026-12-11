@@ -8495,7 +8495,7 @@ body.rdp{margin:0;background:#f6f1f2;min-height:100vh;display:flex;flex-directio
 @media(max-width:560px){.vv-types2{grid-template-columns:1fr}.vv-tl li small{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.vv-panel,.vv-renew,.vv-tl li.on:before{animation:none!important}}
 /* ===== client pages: smart layer (blc-hp.js) ===== */
-.hp-root.hp-has-tree{display:grid;grid-template-columns:260px minmax(0,1fr);gap:clamp(24px,3vw,44px);align-items:start;max-width:1320px}
+.hp-root.hp-has-tree,.hpx.hp-has-tree{display:grid;grid-template-columns:260px minmax(0,1fr);gap:clamp(24px,3vw,44px);align-items:start;max-width:1320px}
 .hp-tree{position:sticky;top:100px;order:-1;background:#fff;border:1px solid var(--ln);border-radius:22px;padding:18px 16px;box-shadow:0 24px 60px -46px rgba(60,10,20,.45);max-height:calc(100vh - 130px);overflow:auto;margin-top:clamp(34px,5vw,64px)}
 .hp-tree-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .hp-tree-h b{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#6b6266}
@@ -8565,7 +8565,7 @@ body.rdp{margin:0;background:#f6f1f2;min-height:100vh;display:flex;flex-directio
 .hp-root .tile,.hp-root article,.hp-root .panel{border-radius:22px}
 .hp-root tbody tr:nth-child(even) td{background:#fdf9f9}
 .hp-root tbody tr:hover td{background:#fff3f4}
-@media(max-width:1099px){.hp-root.hp-has-tree{display:block}
+@media(max-width:1099px){.hp-root.hp-has-tree,.hpx.hp-has-tree{display:block}
  .hp-tree{position:sticky;top:64px;z-index:30;margin:10px 0 0;padding:10px 12px;border-radius:16px;max-height:none;overflow:visible}
  .hp-tree-h{margin-bottom:6px}.hp-tree-bar{margin-bottom:8px}
  .hp-tree ol{display:flex;gap:6px;overflow-x:auto;padding:0;scrollbar-width:none}.hp-tree ol::-webkit-scrollbar{display:none}
@@ -8884,3 +8884,44 @@ html body :is(.hpx,.hp-root) :is(div,p,label,select,input,textarea,table,ul,ol,h
 html body :is(.hpx,.hp-root) :is(button,a.btn,a.cta,.btn,.cta)+:is(button,a.btn,a.cta,.btn,.cta):not(:is(.controls,.tabs,.steps,.stepsline,.tiles,.chips) > *):not(#_){margin-left:10px}
 html body :is(.hpx,.hp-root) :is(button,a.btn,a.cta,.btn,.cta)+:is(p,div,small,table,form,label,ul,ol,aside,details,progress):not(#_){margin-top:16px}
 html body :is(.hpx,.hp-root) :is(button,a.btn,a.cta,.btn,.cta):not(#_){margin-bottom:4px}
+
+/* service pages with the side chapter list: the page body fills the column, the list stays clear of the header */
+html body .hpx.hp-has-tree{margin-left:auto;margin-right:auto;padding-left:clamp(12px,2vw,24px);padding-right:clamp(12px,2vw,24px)}
+html body .hpx.hp-has-tree>.hp-body{min-width:0}
+html body .hpx.hp-has-tree>.hp-tree{top:100px;margin-top:40px}
+@media(max-width:1099px){html body .hpx.hp-has-tree>.hp-tree{top:64px;margin-top:10px}}
+/* links that used to be plain underlined text: rows of chips and single outlined link-buttons, so they read as clickable */
+html body .bl-page :is(p,div,small).bl-chips:not(#_){display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;line-height:1.4}
+html body .bl-page :is(.bl-chips>a,.bl-linkbtn>a,.hpx article>a:not(.btn):not(.cta):last-child,.hpx .links a,.hpx article>p:last-child>a:only-child:not(.btn):not(.cta)):not(#_){display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border:1px solid #f3c9cd;border-radius:999px;background:#fff6f7;color:#C4121F!important;font-weight:600;font-size:14px;line-height:1.3;text-decoration:none!important;transition:background .2s,color .2s,border-color .2s,transform .2s,box-shadow .2s}
+html body .bl-page :is(.bl-chips>a,.bl-linkbtn>a,.hpx article>a:not(.btn):not(.cta):last-child,.hpx .links a,.hpx article>p:last-child>a:only-child:not(.btn):not(.cta))::after{content:"→";font-weight:700;transition:transform .2s}
+html body .bl-page :is(.bl-chips>a,.bl-linkbtn>a,.hpx article>a:not(.btn):not(.cta):last-child,.hpx .links a,.hpx article>p:last-child>a:only-child:not(.btn):not(.cta)):hover:not(#_){background:#EB2433;border-color:#EB2433;color:#fff!important;transform:translateY(-1px);box-shadow:0 8px 18px -10px rgba(235,36,51,.6)}
+html body .bl-page :is(.bl-chips>a,.bl-linkbtn>a,.hpx article>a:not(.btn):not(.cta):last-child,.hpx .links a,.hpx article>p:last-child>a:only-child:not(.btn):not(.cta)):hover::after{transform:translateX(3px)}
+html body .bl-page :is(.dark,[class*=dark]) :is(.bl-chips>a,.bl-linkbtn>a,article>a:not(.btn):not(.cta):last-child):not(#_){background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);color:#fff!important}
+html body .bl-page .hpx .links a:not(#_){display:inline-flex;margin-bottom:8px}
+html body .bl-page p.bl-linkbtn{margin-top:14px}
+html body .bl-page .hpx :is(article>a:not(.btn):not(.cta):last-child,.links a,article>p:last-child>a:only-child:not(.btn):not(.cta))::after{content:none}
+/* service pages: checklists as a grid of tick cards */
+html body .hpx .hpx-checks:not(#_){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;align-items:stretch}
+html body .hpx .hpx-checks>:not(label):not(#_){grid-column:1/-1}
+html body .hpx .hpx-checks>label:not(#_){display:flex!important;align-items:flex-start;gap:10px;margin:0!important;padding:11px 14px!important;background:#fff;border:1px solid #f0e3e6;border-radius:12px;font-weight:500!important;font-size:14.5px;line-height:1.45;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s}
+html body .hpx .hpx-checks>label:hover{border-color:#f3b7bd;box-shadow:0 6px 16px -12px rgba(196,18,31,.45)}
+html body .hpx .hpx-checks>label:has(input:checked){background:#fff5f6;border-color:#f3b7bd}
+html body .hpx .hpx-checks>label input:not(#_){flex:0 0 auto;width:18px!important;height:18px!important;margin:1px 0 0!important;accent-color:#EB2433}
+/* progress bars: slim, rounded, site colours, not wider than needed */
+html body .hpx progress:not(#_){-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:560px;height:10px;border:0;border-radius:99px;background:#f3e8ea;overflow:hidden;margin:6px 0 10px}
+html body .hpx progress::-webkit-progress-bar{background:#f3e8ea;border-radius:99px}
+html body .hpx progress::-webkit-progress-value{background:linear-gradient(90deg,#ff5c68,#C4121F);border-radius:99px;transition:width .3s}
+html body .hpx progress::-moz-progress-bar{background:linear-gradient(90deg,#ff5c68,#C4121F);border-radius:99px}
+html body .hpx .hpx-checks>progress{grid-column:1/-1}
+/* fields: label and box together, two to a row on wide screens */
+html body .hpx .hpx-field{display:block;margin:0}
+html body .hpx .hpx-field>label{margin-top:0!important}
+html body .hpx .hpx-fields:not(#_){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;align-items:end}
+html body .hpx .hpx-fields>:is(textarea,button,a,p,small,h3,h4,div:not(.hpx-field),progress,.result,.check):not(#_),html body .hpx .hpx-fields>label:has(textarea):not(#_),html body .hpx .hpx-fields>.hpx-field:has(textarea){grid-column:1/-1}
+html body .hpx .hpx-fields>button,html body .hpx .hpx-fields>a.btn{justify-self:start}
+/* forms and long text: comfortable widths instead of edge to edge */
+html body .hpx form:not(#_){max-width:880px}
+html body .hpx :is(input:not([type=checkbox]):not([type=radio]),select):not(#_){min-height:44px;padding:10px 12px!important;font-size:15px}
+html body .hpx textarea:not(#_){min-height:96px;max-height:220px}
+html body .hpx section>p,html body .hpx section>.wrap>p{max-width:78ch}
+@media (max-width:700px){html body .hpx .hpx-fields:not(#_){grid-template-columns:1fr}html body .hpx .hpx-checks:not(#_){grid-template-columns:1fr;gap:8px}html body .hpx .hpx-checks>label:not(#_){padding:10px 12px!important}}

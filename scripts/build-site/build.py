@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '371'
+ASSETS_V = '374'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1429,6 +1429,33 @@ def boot_icon(html):
     return html
 
 
+def link_chips(html):
+    """links written as plain underlined text in the page body read as buttons: a row of links ("A · B · C") becomes a row
+    of chips, and a link that stands alone in its paragraph becomes a small outlined button (header and footer untouched)"""
+    i = html.find('<footer')
+    head, tail = (html[:i], html[i:]) if i > 0 else (html, '')
+    j = head.find('</header>')
+    top, head = (head[:j], head[j:]) if j > 0 else ('', head)
+    SEP = r'\s*(?:·|&middot;|&#183;|\|)\s*'
+    def row(m):
+        tag, attrs, inner = m.group(1), m.group(2) or '', m.group(3)
+        if len(re.findall(r'</a>' + SEP + r'<a\b', inner)) < 1 or 'class="' in attrs and 'bl-chips' in attrs:
+            return m.group(0)
+        inner = re.sub(r'(</a>)' + SEP + r'(?=<a\b)', r'\1 ', inner)
+        inner = re.sub(r'(</a>)\s*[.;]?\s*$', r'\1', inner)
+        if 'class="' in attrs:
+            attrs = attrs.replace('class="', 'class="bl-chips ', 1)
+        else:
+            attrs += ' class="bl-chips"'
+        return '<%s%s>%s</%s>' % (tag, attrs, inner, tag)
+    head = re.sub(r'<(p|div|small)((?:\s[^>]*)?)>((?:(?!</?(?:p|div|small)\b).){0,3000}?)</\1>', row, head, flags=re.S)
+    head = re.sub(r'<p>(\s*<a\b(?![^>]*class="[^"]*\b(?:btn|cta|blc-btn|bl-btn))[^>]*>[^<]{1,90}</a>\s*)</p>', r'<p class="bl-linkbtn">\1</p>', head)
+    # the chip draws its own arrow
+    head = re.sub(r'(<(?:p|div|small) class="(?:bl-chips|bl-linkbtn)[^"]*"[^>]*>)(.*?)(</(?:p|div|small)>)',
+                  lambda m: m.group(1) + re.sub(r'\s*(?:→|↗|›|&rarr;)\s*(</a>)', r'\1', m.group(2)) + m.group(3), head, flags=re.S)
+    return top + head + tail
+
+
 def tidy_labels(html):
     """content before the footer: a one-line label above a heading (a lone bold bullet or line, e.g. "FAQs") becomes the
     section kicker, and notes that start "Important:", "Note:", "Tip:", "Disclaimer:" become highlighted note boxes"""
@@ -2394,6 +2421,7 @@ def write(path, html):
     os.makedirs(d, exist_ok=True)
     html_port.V = ASSETS_V
     html = html_port.apply(path, html)
+    html = link_chips(html)
     if path.strip('/') == 'referral/dashboard':
         html = referral_page.standalone(html, ASSETS_V)
     open(os.path.join(d, 'index.html'), 'w').write(html)
