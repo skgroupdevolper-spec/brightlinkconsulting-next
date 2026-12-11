@@ -4,6 +4,8 @@
   var d = document, R = d.querySelector('.hp-root'), X = !R && d.querySelector('.hpx');
   if (!R) R = X;
   if (!R) return;
+
+
   var IC = {
     doc: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5', bank: 'M3 10h18L12 4zM5 10v8M9 10v8M15 10v8M19 10v8M3 20h18',
     home: 'M3 11l9-7 9 7M5 10v10h14V10', coin: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 9.5c0-1.4 1.3-2 3-2s3 .6 3 2-1.3 2-3 2.5-3 1.1-3 2.5 1.3 2 3 2 3-.6 3-2M12 6v1.5M12 16.5V18',

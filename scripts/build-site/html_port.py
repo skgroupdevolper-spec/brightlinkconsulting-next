@@ -280,7 +280,7 @@ def apply(path, html):
 
 
 # pages that came from the blog but are services: no date, reading time or author; the service crumbs and a 3D hero object
-SERVICE_LIKE = {'bank-noc-for-dubai-golden-visa': ('Golden Visa', '/golden-visa/', 'Bank NOC')}
+SERVICE_LIKE = {'bank-noc-for-dubai-golden-visa': ('Golden Visa', '/golden-visa/', 'Bank NOC'), 'gift-hiba-transfer-dubai': ('Invest & Relocate', '/invest-in-uae/', 'Gift / Hiba Transfer')}
 
 
 def _as_service(key, hero, p, btns):

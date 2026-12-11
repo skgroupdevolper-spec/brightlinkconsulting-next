@@ -3,7 +3,7 @@
    right - three-step quote form that sends the details to an advisor on WhatsApp (nothing is stored on the site) */
 (function () {
   var d = document, b = d.body, p = location.pathname.toLowerCase().replace(/^\/[a-z]{2}(?=\/)/, '');
-  if (!b.classList.contains('blc-content') || !(/^\/(services|business-setup|golden-visa)\/[^/]+\/$/.test(p) || /^\/(golden-visa-(for|uae-for|through|with|uae-through)-[^/]+|uae-golden-visa-(for|through|off-plan)[^/]*|uae-cultural-creative-visa|golden-residency-uae|check-uae-golden-visa-eligibility-online|uae-family-visa-sponsorship|outstanding-student-golden-visa|renewal-of-golden-visa-uae|resale-property-golden-visa-dubai|hotel-apartments-golden-visa-uae)\/$/.test(p))) return;
+  if (!b.classList.contains('blc-content') || !(/^\/(services|business-setup|golden-visa)\/[^/]+\/$/.test(p) || /^\/(golden-visa-(for|uae-for|through|with|uae-through)-[^/]+|uae-golden-visa-(for|through|off-plan)[^/]*|uae-cultural-creative-visa|golden-residency-uae|check-uae-golden-visa-eligibility-online|gift-hiba-transfer-dubai|uae-family-visa-sponsorship|outstanding-student-golden-visa|renewal-of-golden-visa-uae|resale-property-golden-visa-dubai|hotel-apartments-golden-visa-uae)\/$/.test(p))) return;
   var h1 = d.querySelector('h1'), hero = h1 && h1.closest('section');
   if (!hero || hero.classList.contains('sh-hero')) return;
   var WA = 'https://wa.me/971566556645?text=';
@@ -29,7 +29,7 @@
 
   /* cost calculator: pick the option that fits, then your contact details, then send on WhatsApp.
      Prices are only shown when this page's own fee table has them; otherwise the option asks for a fixed quote. */
-  var CK = /golden/.test(p) ? 'golden' : /family|dependent|marriage-and-birth/.test(p) ? 'family' : /emirates-id|medical/.test(p) ? 'eid'
+  var CK = /gift|hiba/.test(p) ? 'gift' : /golden/.test(p) ? 'golden' : /family|dependent|marriage-and-birth/.test(p) ? 'family' : /emirates-id|medical/.test(p) ? 'eid'
     : /domestic-worker|employment-visa|labor|labour|job-seeker|iloe|involuntary/.test(p) ? 'work' : /visa|residen|sponsor/.test(p) ? 'visa'
     : /bank-reconciliation|bookkeeping|financial-statements/.test(p) ? 'acc' : /bank/.test(p) ? 'bank' : /trademark|intellectual/.test(p) ? 'tm' : /liquidation/.test(p) ? 'liq' : /vat/.test(p) ? 'vat'
     : /corporate-tax|tax-residency|trc|tax-and|fta-tax|regulations-legal/.test(p) ? 'ctax' : /audit|accounting|aml|ubo/.test(p) ? 'acc'
@@ -50,6 +50,7 @@
     att: [['Educational certificate', 'Degree or diploma'], ['Marriage or birth certificate', 'Personal documents'], ['Commercial document', 'Invoices, COO, POA'], ['Not sure', 'We tell you the right route']],
     legal: [['Legal translation', 'Arabic and other languages'], ['Power of attorney', 'Drafted and notarised'], ['Notary service', 'Signing and attestation'], ['MOA or agreement typing', 'Company documents']],
     pro: [['Trade licence renewal', 'Keep your licence active'], ['Licence amendment', 'Activity, name or partners'], ['Visa and labour work', 'For your staff'], ['Other government task', 'Tell us what you need']],
+    gift: [['Gift to spouse', 'Husband or wife'], ['Gift to children', 'Sons and daughters'], ['Gift to parents', 'Mother or father'], ['Gift to siblings', 'Brothers and sisters']],
     setup: [['Mainland company', 'Trade anywhere in the UAE'], ['Free zone company', 'Full ownership, fast setup'], ['Offshore company', 'Holding and asset structures'], ['Not sure yet', 'We help you choose']]
   }[CK];
   var OIC = ['M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6', 'M20 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1ZM16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2', 'M12 2 4 6v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6zM9 12l2 2 4-4', 'm12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8ZM14 3v5h5', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3 2'];
@@ -86,12 +87,13 @@
     if (lows.length) PAGE_FROM = Math.min.apply(null, lows);
   }
   var priced = OPT.some(function (o) { return o[2]; }) || PAGE_FROM > 0;
-  var short = { golden: 'Golden Visa', family: 'Family visa', eid: 'Emirates ID & medical', work: 'Work visa', visa: 'Visa', bank: 'Bank account', tm: 'Trademark', liq: 'Company closure', vat: 'VAT', ctax: 'Tax', acc: 'Accounting', att: 'Attestation', legal: 'Legal documents', pro: 'PRO services', setup: 'Company setup' }[CK];
+  var short = { golden: 'Golden Visa', family: 'Family visa', eid: 'Emirates ID & medical', work: 'Work visa', visa: 'Visa', bank: 'Bank account', tm: 'Trademark', liq: 'Company closure', vat: 'VAT', ctax: 'Tax', acc: 'Accounting', att: 'Attestation', legal: 'Legal documents', pro: 'PRO services', setup: 'Company setup', gift: 'Gift / Hiba transfer' }[CK];
   /* step 2 differs by service */
   var PEOPLE = /golden|family|visa|eid|work/.test(CK), ITEMS = /att|legal|tm/.test(CK);
   var perUnit = (function () { var t = (d.querySelector('.bl-page table tr') || {}).textContent || ''; return /applicant|per person|each|per document|per class/i.test(t); })();
   var S2 = PEOPLE ? { t: 'Who is applying?', s: 'Add everyone who needs a visa in this application.', c: [['adults', 'Adults', 'Main applicant and adult family', 1, 1, 8], ['kids', 'Children', 'Under 18', 0, 0, 8]] }
     : ITEMS ? { t: CK === 'tm' ? 'How many classes?' : 'How many documents?', s: CK === 'tm' ? 'Each class covers a group of goods or services.' : 'Count every certificate or page that needs the service.', c: [['qty', CK === 'tm' ? 'Classes' : 'Documents', CK === 'tm' ? 'Goods or services groups' : 'Certificates or papers', 1, 1, 12]] }
+    : CK === 'gift' ? { t: 'Tell us about the property', s: 'So your advisor can confirm the fees in writing.', c: [['props', 'Properties', 'Units being transferred', 1, 1, 10], ['owners', 'Recipients', 'People receiving the gift', 1, 1, 8]] }
     : CK === 'setup' ? { t: 'Tell us about your company', s: 'This shapes your licence, office and visa quota.', c: [['visas', 'Visas needed', 'For you and your staff', 1, 0, 12], ['partners', 'Shareholders', 'Owners of the company', 1, 1, 10]] }
     : { t: 'Tell us about your company', s: 'So your advisor can fix the price in writing.', c: [['size', 'Employees', 'People on your payroll', 1, 0, 200]] };
   var EX = {
@@ -100,6 +102,7 @@
     visa: ['Entry permit', 'Medical fitness test', 'Emirates ID & biometrics', 'Visa stamping', 'Health insurance'],
     work: ['Work permit', 'Entry permit', 'Medical fitness test', 'Emirates ID & biometrics', 'Visa stamping'],
     eid: ['Medical fitness test', 'Emirates ID typing', 'Biometrics appointment', 'Card delivery'],
+    gift: ['Property valuation', 'Bank NOC (if mortgaged)', 'Trustee office appointment', 'Legal translation', 'New title deed'],
     setup: ['Trade name & initial approval', 'Office or Ejari', 'Investor visa', 'Bank account opening', 'Corporate tax registration'],
     bank: ['Business profile for the bank', 'Account opening', 'Online banking set-up'],
     tm: ['Trademark search', 'Filing', 'Publication', 'Registration certificate'],

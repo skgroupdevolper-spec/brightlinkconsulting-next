@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '374'
+ASSETS_V = '376'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -2422,6 +2422,7 @@ def write(path, html):
     html_port.V = ASSETS_V
     html = html_port.apply(path, html)
     html = link_chips(html)
+    html = html.replace('</body>', '<script src="/blc/blc-forms.js?v=%s" defer></script></body>' % ASSETS_V, 1)
     if path.strip('/') == 'referral/dashboard':
         html = referral_page.standalone(html, ASSETS_V)
     open(os.path.join(d, 'index.html'), 'w').write(html)
