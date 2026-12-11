@@ -76,6 +76,14 @@ SVC = {
     'services/police-clearance-certificate': ('pcc.html', _JD, None),
     'services/ministry-of-external-affairs-mea-attestation': ('mea.html', _JD, None),
     'services/virtual-work-visa-uae': ('remote.html', _JD, None),
+    'services/government-approvals': ('approvals.html', _JD, None),
+    'services/difc-wills': ('wills.html', _JD, None),
+    'services/poa-services-uae': ('poa.html', _JD, None),
+    'services/dubai-economy-and-free-zone-pro-support': ('dedpro.html', _JD, None),
+    'services/pro-services-in-dubai': ('prosvc.html', _JD, None),
+    'services/moa-and-local-service-agent-agreement-typing': ('moa.html', _JD, None),
+    'services/remote-notarisation': ('remotenot.html', _JD, None),
+    'services/amer-transaction-assistance': ('amer.html', _JD, None),
 }
 # blog posts rebuilt as service pages: service body class, no date / author / reading time, service crumbs
 SVC_FROM_BLOG = {'check-uae-golden-visa-eligibility-online': ('Golden Visa', '/golden-visa/', 'Eligibility Check')}
@@ -147,6 +155,7 @@ _COLOURS = [
     (('#301c2b', '#233450'), '#2a1519'),
     (('#243955', '#304766', '#3d465a', '#351820'), '#2a1519'), (('#c5a36a', '#e6c88b', '#b99757'), '#ff6b76'), (('#eee7db',), '#FAF7F5'),
     (('#101a2c', '#233753', '#324b73'), '#2a1519'), (('#879bb8', '#9eafc6', '#a8b9ce', '#bac4d2'), '#c79aa1'), (('#d1daea', '#d9dfe8', '#dce1e9', '#dce5f0', '#e0e5ed'), '#f0e3e6'), (('#e59c91', '#ff8e92', '#ff9da0', '#ffd5b5'), '#ffb1b8'), (('#e94a50',), '#EB2433'), (('#f2f5fa', '#f3f5f9'), '#FAF7F5'),
+    (('#18243a',), '#141012'), (('#263c59', '#29354d', '#302038', '#321b2b', '#3a1418', '#40516a'), '#2a1519'), (('#651c2a', '#861820'), '#4a3f43'), (('#aeb8c8', '#aab6c6', '#b9bec7'), '#e3d3d6'), (('#b58b40', '#b88730', '#c59a4c'), '#EB2433'), (('#dce0e8', '#dce2ea', '#dce2eb'), '#f0e3e6'), (('#e5e7eb',), '#f0e3e6'), (('#f5f6f9',), '#FAF7F5'), (('#fff8e8', '#fff9ed', '#fffaf0'), '#fff4f5'),
 ]
 
 
