@@ -12,7 +12,7 @@ KSA = 'https://visit-saudi.ae'
 MENUS = [
     ('Business Setup', '/business-setup/', [
         ('Company Formation', [('Mainland Company Setup', '/business-setup/mainland-company-formation-in-uae/'), ('Free Zone Company Setup', '/business-setup/free-zone-company-formation/'),
-                               ('Offshore Company Setup', '/business-setup/offshore-company-formation-in-uae/'), ('Compare Setup Options', '/dubai-mainland-vs-free-zone-company-setup-in-2025/'),
+                               ('Offshore Company Setup', '/business-setup/offshore-company-formation-in-uae/'), ('Compare Setup Options', '/business-setup/mainland-vs-free-zone/'),
                                ('Company Legal Structures', '/business-setup/company-legal-structures-dubai/')]),
         ('Free Zones by Emirate', [('Free Zones in Every Emirate', '/services/free-zones-by-emirate/'), ('Dubai Free Zones', '/business-setup/dubai-free-zone-business-setup/'), ('All UAE Free Zones', '/business-setup/free-zones-in-uae/')]),
         ('Setup by Emirate', [('Dubai Mainland', '/services/dubai-mainland-company-formation/'), ('Dubai Free Zones', '/business-setup/dubai-free-zone-business-setup/'),
@@ -26,13 +26,13 @@ MENUS = [
     ('Visas & Immigration', '/services/visa-services/', [
         ('Golden Visa', [('Golden Visa Overview', '/golden-visa/'), ('Golden Residency UAE', '/golden-residency-uae/'), ('Property Investor', '/golden-visa/property-golden-visa/'), ('Fixed Deposit', '/golden-visa-through-fixed-term-bank-deposit/'),
                          ('Company Owner or Partner', '/golden-visa-uae-for-entrepreneurs/'), ('Skilled Professionals', '/uae-golden-visa-for-skilled-professionals/'),
-                         ('Managers & Executives', '/how-to-qualify-for-a-uae-golden-visa-through-salary-in-2026/'), ('Creative Talent', '/uae-cultural-creative-visa/'),
+                         ('Managers & Executives', '/golden-visa/managers-and-executives/'), ('Creative Talent', '/uae-cultural-creative-visa/'),
                          ('Scientists & Researchers', '/golden-visa-uae-for-scientists-and-researchers/'), ('Outstanding Students & Graduates', '/golden-visa-for-outstanding-students-and-graduates/'),
                          ('Humanitarian Pioneers', '/golden-visa-uae-for-humanitarian-pioneers/'), ('Frontline Heroes', '/golden-visa-uae-for-frontline-heroes/'),
                          ('Golden Visa Dependents', '/uae-golden-visa-for-dependents/'), ('Golden Visa for Newborns', '/services/golden-visa-for-newborns/')]),
         ('Golden Visa by Emirate', [('Dubai', '/golden-visa/dubai-golden-visa/'), ('Abu Dhabi', '/golden-visa/abu-dhabi-golden-visa/'), ('Ras Al Khaimah', '/golden-visa/rak-golden-visa/')]),
         ('Family & Domestic Workers', [('Family Visa Overview', '/services/dependent-and-family-visas/'), ('Spouse Visa', '/services/spouse-visa-uae/'), ('Child Visa', '/services/child-visa-uae/'), ('Parent Visa', '/services/parent-visa-uae/'),
-                                       ('Newborn Residence Visa', '/newborn-baby-visa-in-the-uae-complete-guide-for-2025/'), ('Domestic Worker or Maid Visa', '/services/domestic-worker-visa-uae/')]),
+                                       ('Newborn Residence Visa', '/services/newborn-baby-visa-uae/'), ('Domestic Worker or Maid Visa', '/services/domestic-worker-visa-uae/')]),
         ('Residency & Work', [('UAE Residence Visa Overview', '/services/uae-residence-visa/'), ('2-Year Property Investor Visa', '/golden-visa/property-investor-visa/'),
                               ('Company Investor or Partner Visa', '/services/investor-and-partner-visa/'), ('5-Year Retirement Visa', '/golden-visa/five-year-retirement-visa/'),
                               ('Employment Visa', '/services/employment-visas/'), ('Work Permit Services', '/services/labor-and-immigration-services/'),

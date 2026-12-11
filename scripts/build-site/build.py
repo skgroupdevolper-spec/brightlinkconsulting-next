@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '377'
+ASSETS_V = '378'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -2426,6 +2426,56 @@ def write(path, html):
     if path.strip('/') == 'referral/dashboard':
         html = referral_page.standalone(html, ASSETS_V)
     open(os.path.join(d, 'index.html'), 'w').write(html)
+    if path.strip('/') in BLOG_AS_SERVICE:
+        service_copy(path, html)
+
+
+# blog posts the menu sends people to: the post stays in the blog as it is, and a service page with the same content is
+# made at its own address (service hero with the cost calculator, "How to apply online" and the client dashboard).
+# blog path -> (service path, breadcrumb parent, parent link, short name)
+BLOG_AS_SERVICE = {
+    'dubai-mainland-vs-free-zone-company-setup-in-2025': ('/business-setup/mainland-vs-free-zone/', 'Business Setup', '/business-setup/', 'Mainland vs Free Zone'),
+    'how-to-qualify-for-a-uae-golden-visa-through-salary-in-2026': ('/golden-visa/managers-and-executives/', 'Golden Visa', '/golden-visa/', 'Managers & Executives'),
+    'newborn-baby-visa-in-the-uae-complete-guide-for-2025': ('/services/newborn-baby-visa-uae/', 'Visas & Immigration', '/services/visa-services/', 'Newborn Visa'),
+    'property-valuation-golden-visa-uae': ('/golden-visa/property-valuation/', 'Golden Visa', '/golden-visa/', 'Property Valuation'),
+    'the-top-business-sectors-thriving-in-the-uae-opportunities-for-entrepreneurs': ('/business-setup/top-business-sectors-uae/', 'Business Setup', '/business-setup/', 'Top Business Sectors'),
+}
+
+
+def service_copy(path, html):
+    old = '/' + path.strip('/') + '/'
+    new, parent, href, name = BLOG_AS_SERVICE[path.strip('/')]
+    hs = html.find('<section class="hx blc-hero')
+    he = hs + len(html_port._element(html, hs))
+    hero = html[hs:he]
+    for cls in ('blc-post-meta', 'hx-img'):
+        i = hero.find('<div class="%s' % cls)
+        if i > 0:
+            hero = hero[:i] + hero[i + len(html_port._element(hero, i)):]
+    i = hero.find('<div class="blc-crumbs"')
+    if i > 0:
+        el = html_port._element(hero, i)
+        hero = hero[:i] + re.sub(r'(<div class="blc-crumbs"[^>]*>).*(</div>)$', lambda m: m.group(1) + '<a href="/" class="bl-flink">Home</a><span>/</span><a href="%s" class="bl-flink">%s</a><span>/</span><span style="color: #ff6b76">%s</span>' % (href, parent, html_port.H.escape(name)) + m.group(2), el, flags=re.S) + hero[i + len(el):]
+    out = html[:hs] + hero + html[he:]
+    # no previous / next blog links on a service page
+    i = out.find('<section class="blc-sec blc-pn"')
+    if i > 0:
+        out = out[:i] + out[i + len(html_port._element(out, i)):]
+    if 'class="hp-root' in out:
+        out = re.sub(r'(<div id="[^"]*" class="hp-root[^"]*")', r'\1 data-keep="jr dash"', out, count=1)
+    else:
+        # mark where the guide ends: "How to apply online" and the dashboard go there
+        mark = '<section class="hpx-sec hpx-mark" aria-hidden="true"><div class="hpx" data-keep="jr dash"></div></section>'
+        j = min([k for k in (out.find('<section class="blc-sec"', he), out.find('<section class="rv-sec', he), out.find('<section class="blc-cta-s"', he)) if k > 0])
+        out = out[:j] + mark + out[j:]
+    out = re.sub(r'(<body[^>]*class="[^"]*)\bb-posts\b', r'\1b-svc', out, count=1)
+    out = out.replace('"@type":"BlogPosting"', '"@type":"Service"').replace("'@type': 'BlogPosting'", "'@type': 'Service'")
+    # its own address in the head (canonical, social and language links)
+    k = out.find('</head>')
+    out = out[:k].replace(old, new) + out[k:]
+    d = os.path.join(EN, new.strip('/'))
+    os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, 'index.html'), 'w').write(out)
 
 
 
@@ -3153,6 +3203,7 @@ def build_404():
 
 def sitemap():
     urls = sorted(set([p['path'] for p in pages] + [p['path'] for p in posts] + [c['path'] for c in cats if c['count']] + list(VIEW_PATH.values())))
+    urls = sorted(set(urls + [v[0] for v in BLOG_AS_SERVICE.values()]))
     mod = {p['path']: p.get('modified', '')[:10] for p in pages + posts}
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for p in urls:

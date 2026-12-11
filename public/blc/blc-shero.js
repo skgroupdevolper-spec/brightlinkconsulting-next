@@ -29,7 +29,7 @@
 
   /* cost calculator: pick the option that fits, then your contact details, then send on WhatsApp.
      Prices are only shown when this page's own fee table has them; otherwise the option asks for a fixed quote. */
-  var CK = /gift|hiba/.test(p) ? 'gift' : /golden/.test(p) ? 'golden' : /family|dependent|marriage-and-birth/.test(p) ? 'family' : /emirates-id|medical/.test(p) ? 'eid'
+  var CK = /gift|hiba/.test(p) ? 'gift' : /golden/.test(p) ? 'golden' : /family|dependent|marriage-and-birth|newborn/.test(p) ? 'family' : /emirates-id|medical/.test(p) ? 'eid'
     : /domestic-worker|employment-visa|labor|labour|job-seeker|iloe|involuntary/.test(p) ? 'work' : /visa|residen|sponsor/.test(p) ? 'visa'
     : /bank-reconciliation|bookkeeping|financial-statements/.test(p) ? 'acc' : /bank/.test(p) ? 'bank' : /trademark|intellectual/.test(p) ? 'tm' : /liquidation/.test(p) ? 'liq' : /vat/.test(p) ? 'vat'
     : /corporate-tax|tax-residency|trc|tax-and|fta-tax|regulations-legal/.test(p) ? 'ctax' : /audit|accounting|aml|ubo/.test(p) ? 'acc'

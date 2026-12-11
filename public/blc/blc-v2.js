@@ -348,7 +348,8 @@
     });
     /* other page tools (tax checker, task finder...) are not part of these pages */
     var keepEls = [hero, hsec, journey, dash, risk, vs, d.querySelector('.sv-need'), d.querySelector('.pl-sec'), d.querySelector('.fz-sec')];
-    for (var nx = hero.nextElementSibling; nx && nx !== hsec;) { var nn = nx.nextElementSibling; if (keepEls.indexOf(nx) < 0) nx.remove(); nx = nn; }
+    var MARK = hsec.classList.contains('hpx-mark'); /* a guide kept in full: only drop added tools, never its chapters */
+    for (var nx = hero.nextElementSibling; nx && nx !== hsec;) { var nn = nx.nextElementSibling; if (keepEls.indexOf(nx) < 0 && !(MARK && /(^|\s)(blc-sec|blc-chap|hp-sec|kp-sec)(\s|$)/.test(nx.className))) nx.remove(); nx = nn; }
     var tailAt = hsec;
     [['jr', journey], ['dash', dash]].forEach(function (x) { if (KEEP.indexOf(' ' + x[0] + ' ') > -1) { tailAt.parentNode.insertBefore(x[1], tailAt.nextSibling); tailAt = x[1]; } });
     b.classList.add('v2-on', 'v2-hp'); d.documentElement.classList.remove('v2-wait');
