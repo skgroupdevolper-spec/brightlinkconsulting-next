@@ -19,7 +19,8 @@ MENUS = [
                               ('Abu Dhabi Mainland', '/services/business-setup-in-abu-dhabi-mainland/'), ('Sharjah Mainland', '/services/business-setup-in-sharjah-mainland/'),
                               ('Ajman Mainland', '/services/business-setup-in-ajman-mainland/')]),
         ('Licence Management', [('Trade Licence Renewal', '/services/trade-license-renewal/'), ('Trade Licence Amendment', '/services/trade-license-amendment-uae/'),
-                                ('Company Liquidation', '/services/company-liquidation-in-uae/'), ('Establishment Card Services', '/services/establishment-card-services/'), ('Dubai Unified Licence', '/business-setup/dubai-unified-licence/')]),
+                                ('Company Liquidation', '/services/company-liquidation-in-uae/'), ('Establishment Card Services', '/services/establishment-card-services/'), ('Dubai Unified Licence', '/business-setup/dubai-unified-licence/'),
+                                ('Foreign Ownership Rules', '/business-setup/foreign-ownership-restrictions-list/')]),
         ('Business Support', [('Corporate Bank Account Assistance', '/services/corporate-bank-account-opening-uae/'), ('Office Setup', '/services/office-space-solutions/'),
                               ('Virtual Office', '/services/virtual-office-uae/'), ('Ejari Registration', '/services/ejari-registration-uae/'), ('HR, Payroll & Admin', '/services/hr-payroll-admin/'), ('Website Design', '/services/website-design/'), ('Media & Marketing', '/services/media-marketing/'), ('Local Sponsor', '/services/local-sponsor-uae/')]),
     ], ('Setup cost', 'What will your company cost?', 'Pick the emirate, licence and visas and see the full price before you speak to anyone.', 'Open the cost planner', '/business-setup-cost-calculator-dubai/')),
@@ -43,7 +44,6 @@ MENUS = [
         ('ID, Medical & Insurance', [('Emirates ID Services', '/services/emirates-id-typing/'), ('Medical Fitness Test', '/services/medical-fitness-test-uae/'),
                                      ('VIP Medical & Emirates ID Assistance', '/services/vip-medical-emirates-id/'), ('Health Insurance Assistance', '/services/health-insurance-assistance/'),
                                      ('ILOE Insurance Assistance', '/services/involuntary-loss-of-employment-iloe/')]),
-        ('Shortcuts', [('Check Golden Visa Eligibility', '/check-uae-golden-visa-eligibility-online/'), ('Visa Cost Calculator', '/golden-visa-cost-calculator/'), ('Track My Application', '/portal/')]),
     ], ('Free check', 'Which visa fits you?', 'Tell us your plans. An advisor replies with the right visa, the documents and the real cost.', 'Check my eligibility', '/check-uae-golden-visa-eligibility-online/')),
     ('Documents & PRO', '/services/legalization-and-attestation-services/', [
         ('Attestation & Legalisation', [('MOFA Attestation', '/services/embassy-and-mofa-attestation-uae/'), ('Embassy Legalisation', '/services/legalization-and-attestation-services/'), ('MEA Attestation (India)', '/services/ministry-of-external-affairs-mea-attestation/'),
@@ -81,12 +81,12 @@ MENUS = [
                          ('Accommodation', '/places-to-stay-dubai/')]),
     ], ('Relocate', 'Moving to the UAE?', 'Visa, company, bank account and home: one advisor plans the whole move with you.', 'Plan my move', '/contact-us/')),
     ('Travel Visas', '/services/tourist-visa-uae/', [
-        ('UAE', [('UAE Tourist Visa', '/services/tourist-visa-uae/'), ('Explore UAE Visa Types', DVP + '/visa-types'),
-                 ('30-Day Tourist Visa · Single Entry', DVP + '/visa/30-day-single-entry-tourist-visa'), ('30-Day Tourist Visa · Multiple Entry', DVP + '/visa/30-day-multiple-entry-tourist-visa'),
-                 ('60-Day Tourist Visa · Single Entry', DVP + '/visa/60-day-single-entry-tourist-visa'), ('60-Day Tourist Visa · Multiple Entry', DVP + '/visa/60-day-multiple-entry-tourist-visa'),
-                 ('48-Hour Transit Visa', DVP + '/visa/48-hour-transit-visa'), ('96-Hour Transit Visa', DVP + '/visa/96-hour-transit-visa'), ('UAE Tourist Visa Extension', '/services/uae-tourist-visa-extension/')]),
-        ('Saudi Arabia', [('1-Year Multiple-Entry Visa', KSA + '/visa/one-year-multiple'), ('90-Day Multiple-Entry Visa', KSA + '/visa/ninety-day-multiple')]),
-    ], ('Travel', 'Visit the UAE or Saudi Arabia', 'Apply online in minutes on our partner travel visa portals.', 'See UAE visa types', DVP + '/visa-types')),
+        ('UAE', [('UAE Tourist Visa', '/services/tourist-visa-uae/'), ('Explore UAE Visa Types', '/services/dubai-visa-types/'),
+                 ('30-Day Tourist Visa · Single Entry', '/services/30-day-tourist-visa-single-entry/'), ('30-Day Tourist Visa · Multiple Entry', '/services/30-day-tourist-visa-multiple-entry/'),
+                 ('60-Day Tourist Visa · Single Entry', '/services/60-day-tourist-visa-single-entry/'), ('60-Day Tourist Visa · Multiple Entry', '/services/60-day-tourist-visa-multiple-entry/'),
+                 ('48-Hour Transit Visa', '/services/48-hour-transit-visa-uae/'), ('96-Hour Transit Visa', '/services/96-hour-transit-visa-uae/'), ('UAE Tourist Visa Extension', '/services/uae-tourist-visa-extension/')]),
+        ('Saudi Arabia', [('Saudi 1-Year Visa', '/services/saudi-one-year-visa/'), ('Saudi 90-Day Visa', '/services/saudi-90-day-visa/')]),
+    ], ('Travel', 'Visit the UAE or Saudi Arabia', 'Compare every tourist and transit visa, then apply with our travel desk.', 'See UAE visa types', '/services/dubai-visa-types/')),
     ('Resources', '/resources/', [
         ('Company', [('About Us', '/about-us/'), ('Our Team', '/our-team/'), ('Our Ventures', '/our-ventures/'), ('Referral Program', '/referral/'), ('Contact Us', '/contact-us/')]),
         ('Learn', [('Blog', '/articles/'), ('FAQs', '/faq/'), ('Glossary', '/glossary/')]),
@@ -106,7 +106,7 @@ FOOTER = [
                           ('Property Investor Visa', '/golden-visa/property-investor-visa/'), ('Employment Visa', '/services/employment-visas/'),
                           ('Attestation', '/services/legalization-and-attestation-services/'), ('Corporate Tax & VAT', '/services/tax-and-vat-consultancy/')]),
     ('Quick Links', [('All Services', '/services/'), ('Check Visa Validity', '/check-visa-validity/'), ('Track Application', '/portal/'), ('FAQs', '/faq/'), ('Blog', '/articles/'), ('Glossary', '/glossary/')]),
-    ('Travel & Relocation', [('UAE Tourist Visas', '/services/tourist-visa-uae/'), ('Saudi Visas', KSA + '/visa/one-year-multiple'), ('Live & Work', '/services/uae-residence-visa/'), ('Invest in the UAE', '/invest-in-uae/'), ('Dubai Travel Guide', '/dubai-travel-guide/')]),
+    ('Travel & Relocation', [('UAE Tourist Visas', '/services/tourist-visa-uae/'), ('Saudi Visas', '/services/saudi-one-year-visa/'), ('Live & Work', '/services/uae-residence-visa/'), ('Invest in the UAE', '/invest-in-uae/'), ('Dubai Travel Guide', '/dubai-travel-guide/')]),
 ]
 POLICY = [('Privacy Policy', '/privacy-policy/'), ('Terms of Service', '/terms-and-conditions/'), ('Disclaimer', '/disclaimer/'), ('Refund Policy', '/refund-policy/'), ('Accessibility', '/accessibility/'), ('Sitemap', '/sitemap/')]
 

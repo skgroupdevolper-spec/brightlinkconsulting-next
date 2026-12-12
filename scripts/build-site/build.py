@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '396'
+ASSETS_V = '397'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -3329,8 +3329,8 @@ def build_resources():
     body += sec('Official portals', 'Go straight to the authority', '<div class="rs-portals">%s</div><div class="rs-fine">Brightlink is a private consultancy. These are the official government websites; you can always apply through them yourself.</div>' % ''.join(
         '<a class="rs-portal" href="%s" target="_blank" rel="noopener"><span class="rs-t">%s</span><span class="rs-x">%s</span></a>' % (attr(h), esc(t), esc(x)) for t, x, h in portals), '#faf6f5')
     body += sec('Travel', 'Visit the UAE or Saudi Arabia', '<div class="rs-grid rs-3">%s</div>' % ''.join(card(*t) for t in [
-        ('plane', 'UAE tourist and transit visas', '30 and 60-day tourist visas and 48 or 96-hour transit visas, on our partner portal.', 'https://dubaivisaportal.ae/visa-types'),
-        ('globe', 'Saudi Arabia visas', '1-year and 90-day multiple-entry visas, on our partner portal.', 'https://visit-saudi.ae/visa/one-year-multiple'),
+        ('plane', 'UAE tourist and transit visas', '30 and 60-day tourist visas and 48 or 96-hour transit visas, compared side by side.', '/services/dubai-visa-types/'),
+        ('globe', 'Saudi Arabia visas', '1-year and 90-day multiple-entry visas for UAE residents and visitors.', '/services/saudi-one-year-visa/'),
         ('passport', 'UAE Tourist Visa guide', 'What each visit visa allows and how to apply with us.', '/services/tourist-visa-uae/')]))
     meta = {'title': 'UAE Resources: Guides, Calculators & Official Links | Brightlink', 'description': 'Visa and business setup calculators, plain-English guides, FAQs, a UAE glossary and links to the official government portals, in one place.'}
     write(path, page_html(path, meta, top + body + CTA))
@@ -3365,7 +3365,7 @@ def build_travel_guide():
     card = lambda i, t, x, h: '<a class="rs-card" href="%s"%s><span class="rs-ic">%s</span><span class="rs-t">%s</span><span class="rs-x">%s</span><span class="rs-go">%s</span></a>' % (attr(h), ' target="_blank" rel="noopener"' if h.startswith('http') else '', ic(i, 20), esc(t), esc(x), ic('arrow', 16))
     body += sec('Visas for your trip', 'Arrive with the right visa', '<div class="rs-grid rs-3">%s</div><div class="rs-fine">Topic links open Visit Dubai, the official tourism website of Dubai\'s Department of Economy and Tourism. Brightlink is not affiliated with it.</div>' % ''.join(card(*t) for t in [
         ('passport', 'UAE Tourist Visa', 'Which visit visa fits your stay and how to apply with us.', '/services/tourist-visa-uae/'),
-        ('plane', 'Tourist and transit visas online', '30 and 60-day tourist visas and 48 or 96-hour transit visas on our partner portal.', 'https://dubaivisaportal.ae/visa-types'),
+        ('plane', 'Tourist and transit visas online', '30 and 60-day tourist visas and 48 or 96-hour transit visas, compared side by side.', '/services/dubai-visa-types/'),
         ('crown', 'Staying longer?', 'Residence, Golden Visa and family visas for people moving to Dubai.', '/services/visa-services/')]))
     meta = {'title': 'Dubai Travel Guide: Places, Things to Do & Trip Planning | Brightlink', 'description': 'Explore Dubai, things to do and practical trip planning in one place, with links to the official Dubai tourism guide and help with your UAE visa.'}
     write(path, page_html(path, meta, top + body + CTA))

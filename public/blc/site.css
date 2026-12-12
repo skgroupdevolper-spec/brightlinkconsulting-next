@@ -750,6 +750,8 @@ html.hd-scrolled header nav[aria-label="Main"]{box-shadow:0 18px 40px -22px rgba
 .lg.busy .lg-btn svg:first-child{animation:bl-spin 1s linear infinite}
 .lg-pop{position:absolute;right:0;top:calc(100% + 12px);z-index:80;width:300px;max-width:calc(100vw - 24px);padding:14px;border-radius:22px;background:#fff;border:1px solid rgba(20,16,18,.08);box-shadow:0 40px 80px -30px rgba(20,16,18,.45);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.97);transform-origin:top right;transition:opacity .25s,transform .3s cubic-bezier(.2,.8,.2,1),visibility .3s}
 .lg.open .lg-pop{opacity:1;visibility:visible;transform:none}
+/* Arabic and Urdu: the button sits on the left, so the list opens towards the page */
+html[dir=rtl] .lg-pop{right:auto;left:0;transform-origin:top left}
 .lg-head{display:flex;justify-content:space-between;align-items:baseline;padding:2px 4px 10px}.lg-head b{font-size:15px}.lg-head small{font-size:12px;color:#6B6164}
 .lg-search{display:flex;align-items:center;gap:8px;padding:0 12px;height:42px;border-radius:12px;background:#FAF7F5;color:#9b8f92;margin-bottom:8px}
 .lg-search input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:14px;color:#141012}
@@ -781,7 +783,7 @@ body{top:0!important}font{background:none!important;box-shadow:none!important}
 footer .wm-sweep,[style*="background: #141012"] .wm-sweep{display:none}
 @media (prefers-reduced-motion:reduce){.wm-l{fill-opacity:1!important;stroke-dashoffset:0!important;stroke-opacity:0!important;animation:none!important}.wm-dot{opacity:1!important;animation:none!important}.wm-sweep,header nav[aria-label="Main"]::before,.hd-wa::after,.hd-apply::before{animation:none!important}}
 /* mobile header */
-@media (max-width:760px){header{padding-top:10px!important}header nav[aria-label="Main"]{padding:6px 6px 6px 12px!important}.lg-btn{height:42px;padding:0 10px}.lg-car{display:none}.lg-pop{position:fixed;left:12px;right:12px;top:78px;width:auto}}
+@media (max-width:760px){header{padding-top:10px!important}header nav[aria-label="Main"]{padding:6px 6px 6px 12px!important}.lg-btn{height:42px;padding:0 10px}.lg-car{display:none}.lg-pop,html[dir=rtl] .lg-pop{position:fixed;left:12px;right:12px;top:78px;width:auto}}
 /* fit everything inside the bar */
 header nav[aria-label="Main"]>*{min-width:0}
 .bl-nav{flex:1 1 auto;justify-content:center;flex-wrap:nowrap}
