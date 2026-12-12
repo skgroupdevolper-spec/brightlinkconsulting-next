@@ -29,8 +29,63 @@ export type Profile = {
   adminNote?: string;
   agreedAt?: string;
   createdAt: string;
-  rewards?: Record<string, { amount?: number; status?: RewardStatus }>;
+  rewards?: Record<string, { amount?: number; status?: RewardStatus; paidRef?: string; paidAt?: string }>;
+  /** how this partner earns: a commission from us, or they buy at a partner rate and pay us */
+  model?: 'commission' | 'partner-rate';
+  /** per-partner amounts that replace the programme defaults, by service name */
+  rates?: Record<string, number>;
+  /** where we send this partner's commission */
+  payoutMethod?: PayoutMethod;
+  /** private identity / company documents uploaded at registration */
+  docs?: { label: string; path: string; name: string; at: string }[];
+  /** the written agreement: draft → sent → signed */
+  agreement?: { template: 'Individual' | 'Corporate'; status: 'draft' | 'sent' | 'signed'; ref?: string; signedAt?: string; note?: string };
+  /** money between us: payouts we sent, payments the partner made to us */
+  ledger?: LedgerEntry[];
 };
+export type PayoutMethod = { kind: 'bank' | 'wallet'; accountName?: string; bank?: string; iban?: string; swift?: string; currency?: string; wallet?: string; updatedAt?: string };
+export type LedgerEntry = { id: string; kind: 'payout' | 'receipt'; amount: number; method: string; ref: string; date: string; note?: string; leadIds?: string[] };
+
+/** Programme settings (Admin → Referral partners → Programme settings) */
+export type RefService = { name: string; commission: number; partnerRate: number };
+export type RefSettings = { services: RefService[]; settleDays: number; currency: string; ourBank: { accountName: string; bank: string; iban: string; swift: string }; terms: string };
+const SETTINGS_KEY = 'ref.settings';
+export const DEFAULT_SETTINGS: RefSettings = {
+  // the commission schedule of Brightlink's own corporate partner agreement; every figure can be changed in Admin
+  services: [
+    { name: 'Golden Visa · VIP (1–2 applicants)', commission: 1000, partnerRate: 0 },
+    { name: 'Golden Visa · Standard (1–2 applicants)', commission: 500, partnerRate: 0 },
+    { name: 'Golden Visa · VIP (4+ applicants)', commission: 2000, partnerRate: 0 },
+    { name: 'Golden Visa · Standard (4+ applicants)', commission: 1000, partnerRate: 0 },
+  ],
+  settleDays: 3,
+  currency: 'AED',
+  ourBank: { accountName: '', bank: '', iban: '', swift: '' },
+  terms: 'Commission is earned after successful processing and full payment by the client, and released within the settlement days.',
+};
+export async function getSettings(): Promise<RefSettings> {
+  const row = await prisma.setting.findUnique({ where: { key: SETTINGS_KEY } }).catch(() => null);
+  if (!row) return DEFAULT_SETTINGS;
+  try {
+    return { ...DEFAULT_SETTINGS, ...JSON.parse(row.value) };
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+}
+export async function saveSettings(s: RefSettings) {
+  const value = JSON.stringify(s);
+  await prisma.setting.upsert({ where: { key: SETTINGS_KEY }, update: { value }, create: { key: SETTINGS_KEY, value } });
+}
+/** the agreed amount for a service: the partner's own rate first, then the programme default (0 = to be agreed) */
+export function rateFor(p: Profile, st: RefSettings, service: string | null | undefined, kind: 'commission' | 'partnerRate' = 'commission') {
+  const name = (service || '').trim().toLowerCase();
+  if (!name) return 0;
+  const own = Object.entries(p.rates || {}).find(([k]) => k.toLowerCase() === name);
+  if (own && kind === 'commission') return own[1];
+  const svc = st.services.find((x) => x.name.toLowerCase() === name);
+  return svc ? svc[kind] || 0 : 0;
+}
+export const ledgerId = () => 'BL-' + Date.now().toString(36).toUpperCase() + '-' + crypto.randomBytes(2).toString('hex').toUpperCase();
 
 export const clean = (v: unknown, max = 300) => String(v ?? '').trim().slice(0, max);
 export const validEmail = (e: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
@@ -97,9 +152,12 @@ const initials = (name: string) => {
 };
 
 /** what the partner sees for each referral (no notes of the team) */
-export function partnerRow(l: Lead, p: Profile) {
+export function partnerRow(l: Lead, p: Profile, st?: RefSettings) {
   const rw = p.rewards?.[l.id] || {};
   const rs: RewardStatus = rw.status || (l.status === 'converted' ? 'pending' : 'none');
+  // a completed referral without an amount set by the team takes the agreed rate for its service
+  const auto = st && p.model !== 'partner-rate' ? rateFor(p, st, l.service) : 0;
+  const due = st && p.model === 'partner-rate' ? rateFor(p, st, l.service, 'partnerRate') : 0;
   return {
     id: l.id,
     ref: refNo(l),
@@ -107,8 +165,10 @@ export function partnerRow(l: Lead, p: Profile) {
     client: initials(l.name),
     stage: stageOf(l.status),
     stageKey: l.status === 'converted' ? 'ok' : l.status === 'new' ? 'new' : l.status === 'closed' ? 'off' : 'run',
-    reward: rw.amount || 0,
+    reward: rw.amount || (l.status === 'converted' ? auto : 0),
     rewardStatus: rs,
+    paidRef: rw.paidRef || '',
+    due,
     createdAt: l.createdAt.toISOString(),
   };
 }

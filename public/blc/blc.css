@@ -9018,3 +9018,9 @@ html[dir=rtl] aside.hp-tree.bl-toc.vis{transform:none}
  html[dir=rtl] .bl-toc-btn{left:auto;right:12px}
 }
 body.has-bl-toc .tc-float:not(.hm-rail){display:none!important}
+/* referral: documents at registration, payments page */
+.rf-docs{border:1px dashed #f0cfd3;border-radius:18px;padding:16px 18px;margin:18px 0;background:#fffafa}.rf-docs legend{font-weight:800;padding:0 6px}
+.rf-docs input[type=file]{padding:10px;border:1px solid #eadfe1;border-radius:12px;background:#fff;width:100%}
+.rd-kind{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.rd-bank .rd-prof li b{word-break:break-all}
+.rd [hidden],.rf-form [hidden]{display:none!important}

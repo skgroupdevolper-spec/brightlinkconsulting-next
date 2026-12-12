@@ -4,7 +4,21 @@ import { prisma } from '@/lib/db';
 import { ok, fail } from '@/lib/api';
 import { hashPassword, requireStaff } from '@/lib/auth';
 import crypto from 'crypto';
-import { allProfiles, clean, createProfile, getProfile, KEY, partnerRow, publicUser, referralsOf, saveProfile, summary, validEmail, type PartnerStatus, type RewardStatus } from '@/lib/referral';
+import { allProfiles, clean, createProfile, getProfile, getSettings, KEY, ledgerId, partnerRow, publicUser, referralsOf, saveProfile, saveSettings, summary, validEmail, type PartnerStatus, type Profile, type RewardStatus } from '@/lib/referral';
+import { sendMail } from '@/lib/mail';
+import { emailHtml } from '@/lib/portal/notify';
+import { siteUrl } from '@/lib/portal/files';
+
+/** an email to the partner (never throws) */
+async function tell(to: string, subject: string, text: string) {
+  try {
+    await sendMail({ to, subject, html: emailHtml(text, 'Brightlink partner team', 'Open my dashboard') });
+  } catch (e) {
+    console.error('[referral] email failed:', (e as Error).message);
+  }
+}
+const money = (n: number, c = 'AED') => c + ' ' + (Math.round(n * 100) / 100).toLocaleString('en-AE', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const amountOf = (v: unknown) => Math.round(Math.max(0, Number(v) || 0) * 100) / 100;
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +29,7 @@ const LEAD_STATUS = ['new', 'contacted', 'qualified', 'converted', 'closed'];
 export async function GET() {
   if (!(await requireStaff())) return fail('Unauthorized', 401);
   const profiles = await allProfiles();
+  const st = await getSettings();
   const users = await prisma.user.findMany({ where: { id: { in: profiles.map((x) => x.userId) } } });
   const byId = new Map(users.map((u) => [u.id, u]));
   const partners = [];
@@ -22,11 +37,11 @@ export async function GET() {
     const u = byId.get(userId);
     if (!u) continue;
     const leads = await referralsOf(p.code);
-    const rows = leads.map((l) => ({ ...partnerRow(l, p), client: l.name, phone: l.phone || '', email: l.email || '', leadStatus: l.status, message: l.message || '' }));
-    partners.push({ ...publicUser(u), profile: { ...p, rewards: undefined }, kpis: summary(rows), referrals: rows });
+    const rows = leads.map((l) => ({ ...partnerRow(l, p, st), client: l.name, phone: l.phone || '', email: l.email || '', leadStatus: l.status, message: l.message || '' }));
+    partners.push({ ...publicUser(u), profile: { ...p, rewards: undefined, docs: (p.docs || []).map((d, i) => ({ label: d.label, name: d.name, at: d.at, i })) }, kpis: summary(rows), referrals: rows });
   }
   partners.sort((a, b) => (a.profile.status === 'pending' ? -1 : 0) - (b.profile.status === 'pending' ? -1 : 0) || b.profile.createdAt.localeCompare(a.profile.createdAt));
-  return ok({ partners });
+  return ok({ partners, settings: st });
 }
 
 export async function POST(req: Request) {
@@ -55,13 +70,47 @@ export async function POST(req: Request) {
     return ok({ ok: true, id: user.id });
   }
 
+  if (action === 'saveSettings') {
+    const s0 = b.settings || {};
+    const services = (Array.isArray(s0.services) ? s0.services : [])
+      .map((x: any) => ({ name: clean(x?.name, 120), commission: amountOf(x?.commission), partnerRate: amountOf(x?.partnerRate) }))
+      .filter((x: any) => x.name)
+      .slice(0, 200);
+    const bank = s0.ourBank || {};
+    await saveSettings({
+      services,
+      settleDays: Math.min(90, Math.max(0, Math.round(Number(s0.settleDays) || 0))),
+      currency: clean(s0.currency, 5) || 'AED',
+      ourBank: { accountName: clean(bank.accountName, 120), bank: clean(bank.bank, 120), iban: clean(bank.iban, 40).replace(/\s+/g, '').toUpperCase(), swift: clean(bank.swift, 20).toUpperCase() },
+      terms: clean(s0.terms, 3000),
+    });
+    return ok({ ok: true });
+  }
+
   const p = id ? await getProfile(id) : null;
   if (!p) return fail('Partner not found', 404);
+  const pu = await prisma.user.findUnique({ where: { id } });
+  const st = await getSettings();
+  const dash = `${siteUrl()}/referral/dashboard/`;
 
   if (action === 'updatePartner') {
     const status = STATUSES.includes(b.status) ? (b.status as PartnerStatus) : p.status;
-    const next = { ...p, status, company: b.company !== undefined ? clean(b.company, 120) : p.company, payout: b.payout !== undefined ? clean(b.payout, 500) : p.payout, adminNote: b.adminNote !== undefined ? clean(b.adminNote, 2000) : p.adminNote };
+    const next: Profile = { ...p, status, company: b.company !== undefined ? clean(b.company, 120) : p.company, payout: b.payout !== undefined ? clean(b.payout, 500) : p.payout, adminNote: b.adminNote !== undefined ? clean(b.adminNote, 2000) : p.adminNote };
+    if (b.model === 'commission' || b.model === 'partner-rate') next.model = b.model;
+    if (b.rates && typeof b.rates === 'object') {
+      const r: Record<string, number> = {};
+      for (const [k, v] of Object.entries(b.rates)) if (clean(k, 120) && v !== '' && v !== null) r[clean(k, 120)] = amountOf(v);
+      next.rates = r;
+    }
+    if (b.agreement && typeof b.agreement === 'object') {
+      const a = b.agreement;
+      const status2 = ['draft', 'sent', 'signed'].includes(a.status) ? a.status : 'draft';
+      next.agreement = { template: a.template === 'Corporate' ? 'Corporate' : 'Individual', status: status2, ref: clean(a.ref, 40) || p.agreement?.ref || 'BL-REF-' + new Date().getFullYear() + '-' + p.code.slice(-5), signedAt: status2 === 'signed' ? p.agreement?.signedAt || new Date().toISOString() : undefined, note: clean(a.note, 1000) };
+    }
     await saveProfile(id, next);
+    // the partner hears when the account is approved, and when an agreement is ready to sign
+    if (pu && p.status !== 'active' && status === 'active') void tell(pu.email, 'Your Brightlink partner account is approved', `Hello ${pu.name.split(' ')[0]},\n\nYour referral partner account is now active. Partner code: ${p.code}\n\nYou can refer clients and follow each referral, your commission and your payments in your dashboard:\n${dash}`);
+    if (pu && next.agreement?.status === 'sent' && p.agreement?.status !== 'sent') void tell(pu.email, 'Your Brightlink partner agreement is ready', `Hello ${pu.name.split(' ')[0]},\n\nYour ${next.agreement.template.toLowerCase()} partner agreement (${next.agreement.ref}) is ready for your review and signature. Our partner team will share it with you for signing.\n\nDashboard: ${dash}`);
     const data: Record<string, any> = {};
     if (b.name) data.name = clean(b.name, 100);
     if (b.phone !== undefined) data.phone = clean(b.phone, 40) || null;
@@ -70,6 +119,35 @@ export async function POST(req: Request) {
       data.passwordHash = await hashPassword(String(b.password).slice(0, 200));
     }
     if (Object.keys(data).length) await prisma.user.update({ where: { id }, data });
+    return ok({ ok: true });
+  }
+
+  // commission we paid to the partner (bank transfer done outside the website; this records it)
+  if (action === 'recordPayout' || action === 'recordReceipt') {
+    const amount = amountOf(b.amount);
+    if (!amount) return fail('Please enter the amount');
+    const ref = clean(b.ref, 80);
+    if (!ref) return fail('Please enter the bank or payment reference');
+    if (action === 'recordPayout' && !p.payoutMethod) return fail('This partner has not added payout details yet');
+    const leadIds: string[] = Array.isArray(b.leadIds) ? b.leadIds.map((x: unknown) => clean(x, 40)).filter(Boolean).slice(0, 200) : [];
+    const entry = { id: ledgerId(), kind: action === 'recordPayout' ? 'payout' : 'receipt', amount, method: clean(b.method, 60) || (action === 'recordPayout' ? 'Bank transfer' : 'Bank transfer'), ref, date: clean(b.date, 20) || new Date().toISOString().slice(0, 10), note: clean(b.note, 500), leadIds } as const;
+    const rewards = { ...(p.rewards || {}) };
+    if (action === 'recordPayout') for (const l of leadIds) rewards[l] = { ...(rewards[l] || {}), status: 'paid', paidRef: ref, paidAt: entry.date };
+    await saveProfile(id, { ...p, rewards, ledger: [...(p.ledger || []), { ...entry, leadIds: [...leadIds] }] });
+    if (pu) {
+      if (action === 'recordPayout') void tell(pu.email, `Commission payment ${entry.id} released`, `Hello ${pu.name.split(' ')[0]},\n\nWe have sent your commission payment.\nAmount: ${money(amount, st.currency)}\nMethod: ${entry.method}\nReference: ${ref}\nDate: ${entry.date}\n\nYour statement is in your partner dashboard:\n${dash}`);
+      else void tell(pu.email, `Payment ${entry.id} received`, `Hello ${pu.name.split(' ')[0]},\n\nThank you, we have received your payment.\nAmount: ${money(amount, st.currency)}\nMethod: ${entry.method}\nReference: ${ref}\nDate: ${entry.date}\n\nYour statement is in your partner dashboard:\n${dash}`);
+    }
+    return ok({ ok: true, id: entry.id });
+  }
+
+  if (action === 'deleteLedger') {
+    const lid = clean(b.ledgerId, 40);
+    const e = (p.ledger || []).find((x) => x.id === lid);
+    if (!e) return fail('Entry not found', 404);
+    const rewards = { ...(p.rewards || {}) };
+    if (e.kind === 'payout') for (const l of e.leadIds || []) if (rewards[l]?.paidRef === e.ref) rewards[l] = { amount: rewards[l].amount, status: 'approved' };
+    await saveProfile(id, { ...p, rewards, ledger: (p.ledger || []).filter((x) => x.id !== lid) });
     return ok({ ok: true });
   }
 

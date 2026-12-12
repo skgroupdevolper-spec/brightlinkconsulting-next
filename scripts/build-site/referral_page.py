@@ -86,6 +86,14 @@ def form_html():
         '<div class="rf-co" hidden><h3 class="rf-fh">Company details</h3><div class="rf-grid">%s%s%s%s</div></div>'
         '<div class="rf-grid">%s</div><fieldset class="rf-svcs"><legend>Which services would you like to refer? <i>*</i></legend><div class="rf-chks">%s</div></fieldset>'
         '<div class="rf-grid rf-3">%s%s%s</div><label class="rf-f"><span>Additional information</span><textarea name="notes" rows="3" placeholder="Tell us about your proposed partnership"></textarea></label>'
+        '<fieldset class="rf-docs"><legend>Identity documents <i>*</i></legend><p class="rf-note">PDF, JPG or PNG, up to 15 MB each. They are stored privately and only our partnership team can open them.</p><div class="rf-grid">'
+        '<label class="rf-f"><span>Passport <i>*</i></span><input type="file" name="doc_Passport" accept=".pdf,.jpg,.jpeg,.png" required></label>'
+        '<label class="rf-f"><span>Emirates ID or national ID (both sides) <i>*</i></span><input type="file" name="doc_ID" accept=".pdf,.jpg,.jpeg,.png" multiple required></label>'
+        '<label class="rf-f"><span>UAE residence visa (if you have one)</span><input type="file" name="doc_Residence visa" accept=".pdf,.jpg,.jpeg,.png"></label>'
+        '<label class="rf-f rf-codoc" hidden><span>Trade licence <i>*</i></span><input type="file" name="doc_Trade licence" accept=".pdf,.jpg,.jpeg,.png" required disabled></label>'
+        '<label class="rf-f rf-codoc" hidden><span>Authority to sign (if you are not the owner)</span><input type="file" name="doc_Authority to sign" accept=".pdf,.jpg,.jpeg,.png" disabled></label>'
+        '<label class="rf-f rf-codoc" hidden><span>VAT certificate (if VAT registered)</span><input type="file" name="doc_VAT certificate" accept=".pdf,.jpg,.jpeg,.png" disabled></label>'
+        '</div></fieldset>'
         '<label class="rf-consent"><input type="checkbox" name="consent"><span>I consent to Brightlink contacting me and agree to the <a href="/privacy-policy/">Privacy Policy</a>. Referral rewards are subject to a separate written referral agreement.</span></label>'
         '<p class="rf-err" role="alert" hidden></p><button type="submit" class="rf-btn">Create my partner account</button>'
         '<p class="rf-note">Already a partner? <button type="button" class="rf-link" data-t="login">Log in here</button></p></form></div>'
@@ -135,7 +143,7 @@ def blocks():
 def dashboard():
     nav = [('M3 12l9-8 9 8M5 10v10h14V10', 'Overview', 'ov'), ('M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', 'My referrals', 'rl'),
            ('M12 5v14M5 12h14', 'Submit referral', 'nw'), ('M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2Z', 'Agreement', 'ag'),
-           ('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0', 'Profile', 'pf')]
+           ('M3 7h18v10H3zM3 10h18M7 15h3', 'Payments', 'pm'), ('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0', 'Profile', 'pf')]
     side = ''.join('<button type="button" class="rd-nav%s" data-p="%s">%s<span>%s</span></button>' % (' on' if k == 'ov' else '', k, ic(d, 19), e(t)) for d, t, k in nav)
     rew = ''.join('<li><span class="rf-pill p%d">%s</span><p>%s</p></li>' % (i, e(t), e(p)) for i, (t, p) in enumerate(REWARDS))
     th = '<thead><tr><th>Reference</th><th>Service</th><th>Client</th><th>Status</th><th>Reward</th></tr></thead>'
@@ -165,9 +173,22 @@ def dashboard():
         '<p class="rf-err" role="alert" hidden></p><p class="rd-ok" role="status" hidden>Thank you. The referral is saved and our team will contact the client.</p><button type="submit" class="rf-btn">Submit referral</button></form></div>'
         '<div class="rd-p" data-p="ag"><div class="rd-card"><h4>Referral agreement</h4><p>Your written agreement sets out how rewards are calculated, when they become eligible and how they are paid. Our partnership team shares it with you after reviewing your account.</p>'
         '<ol class="rd-flow" data-f="flow"><li>Registered</li><li>Under review</li><li>Partner contacted</li><li>Agreement signed</li><li>Partner activated</li></ol>'
-        '<p class="rf-note">Questions about your terms? <a href="%s?text=%s" target="_blank" rel="noopener">WhatsApp the partnership team</a>.</p></div></div>'
+        '<p class="rf-note">Questions about your terms? <a href="%s?text=%s" target="_blank" rel="noopener">WhatsApp the partnership team</a>.</p></div>'
+        '<form class="rd-card rd-docs-f" novalidate><h4>Your documents</h4><ul class="rd-prof" data-t="docs"></ul><div class="rf-grid"><label class="rf-f"><span>Document</span><select name="label"><option>Passport</option><option>Emirates ID</option><option>National ID</option><option>Residence visa</option><option>Trade licence</option><option>Authority to sign</option><option>VAT certificate</option><option>Signed agreement</option><option>Other</option></select></label>'
+        '<label class="rf-f"><span>File (PDF, JPG, PNG)</span><input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png"></label></div><p class="rf-err" role="alert" hidden></p><p class="rd-ok" role="status" hidden>Uploaded.</p><button type="submit" class="rf-btn">Upload document</button></form></div>'
+        '<div class="rd-p" data-p="pm"><div class="rd-kpis"><div><small>Paid to you</small><b data-m="paidOut">AED 0</b></div><div><small>Pending for you</small><b data-k="pending2">AED 0</b></div>'
+        '<div class="rd-due"><small>Due from you</small><b data-m="balanceDue">AED 0</b></div><div class="rd-due"><small>Paid by you</small><b data-m="paidIn">AED 0</b></div></div>'
+        '<div class="rd-row"><div class="rd-card"><h4 data-f="rtitle">Your commission per service</h4><div class="rd-tw"><table><thead><tr><th>Service / package</th><th>Amount</th></tr></thead><tbody data-t="rates"></tbody></table></div><p class="rf-note" data-f="terms"></p></div>'
+        '<div class="rd-card rd-bank" hidden><h4>Pay Brightlink</h4><p>For referrals on your partner price, transfer the amount due to our account and send us the bank reference on WhatsApp.</p><ul class="rd-prof" data-t="bank"></ul></div>'
+        '<form class="rd-card rd-pay-f" novalidate><h4>Where we pay your commission</h4><fieldset class="rf-type rd-kind"><label><input type="radio" name="kind" value="bank" checked><span><b>Bank account</b><small>IBAN transfer</small></span></label><label><input type="radio" name="kind" value="wallet"><span><b>Other</b><small>Wallet or other account</small></span></label></fieldset>'
+        '<div class="rf-grid rd-bankf"><label class="rf-f"><span>Account holder name <i>*</i></span><input name="accountName"></label><label class="rf-f"><span>Bank name</span><input name="bank"></label>'
+        '<label class="rf-f"><span>IBAN <i>*</i></span><input name="iban" autocomplete="off"></label><label class="rf-f"><span>SWIFT / BIC</span><input name="swift"></label></div>'
+        '<label class="rf-f rd-walletf" hidden><span>Wallet or account details <i>*</i></span><input name="wallet"></label>'
+        '<p class="rf-note">Use an account in your own name. We confirm changed details with you before the next payment. Never send card numbers or passwords.</p>'
+        '<p class="rf-err" role="alert" hidden></p><p class="rd-ok" role="status" hidden>Saved. Our team will verify the account.</p><button type="submit" class="rf-btn">Save payout details</button></form></div>'
+        '<div class="rd-card"><h4>Statement</h4><div class="rd-tw"><table><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Method · reference</th></tr></thead><tbody data-t="ledger"></tbody></table></div></div></div>'
         '<div class="rd-p" data-p="pf"><form class="rd-card rd-prof-f" novalidate><h4>Profile</h4><ul class="rd-prof"><li><span>Partner code</span><b data-f="code"></b></li><li><span>Partner type</span><b data-f="type"></b></li><li><span>Email</span><b data-f="email"></b></li><li><span>Status</span><b data-f="status"></b></li></ul>'
-        '<div class="rf-grid">%s%s%s%s%s</div><label class="rf-f"><span>Payout details (bank or account name; no card numbers)</span><input name="payout"></label>'
+        '<div class="rf-grid">%s%s%s%s%s</div>'
         '<h4 class="rd-h4">Change password</h4><div class="rf-grid">%s%s</div>'
         '<p class="rf-err" role="alert" hidden></p><p class="rd-ok" role="status" hidden>Saved.</p><button type="submit" class="rf-btn">Save profile</button></form></div>'
         '</div></div></div></section>'
@@ -186,7 +207,7 @@ SCRIPT = r'''<script>(function(){
 var q=function(s,r){return (r||document).querySelector(s)},qa=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
 var lm=location.pathname.match(/^\/([a-z]{2}(?:-[a-z]{2,4})?)\/referral\//i),B=lm?'/'+lm[1]:'';
 function api(body){return fetch('/api/referral',{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},credentials:'same-origin',body:body?JSON.stringify(body):undefined}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'Something went wrong. Please try again.');return d})})}
-function check(f){var bad=null;qa('[required]',f).forEach(function(x){if(x.disabled)return;var ok=x.value.trim()&&(x.type!=='email'||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.value));x.classList.toggle('bad',!ok);if(!ok&&!bad)bad=x});return bad}
+function check(f){var bad=null;qa('[required]',f).forEach(function(x){if(x.disabled)return;var ok=(x.type==='file'?(x.files&&x.files.length?'1':''):x.value.trim())&&(x.type!=='email'||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.value));x.classList.toggle('bad',!ok);if(!ok&&!bad)bad=x});return bad}
 function err(f,t){var p=q('.rf-err',f);if(!p)return;p.textContent=t||'';p.hidden=!t}
 function busy(f,on){var b=q('button[type=submit]',f);if(b){b.disabled=on;b.classList.toggle('is-busy',on)}}
 var dash=B+'/referral/dashboard/';qa('.rf-dash-link').forEach(function(a){a.href=dash});
@@ -194,7 +215,7 @@ var lg=q('#rf-login');if(lg)lg.addEventListener('submit',function(ev){ev.prevent
  api({action:'login',email:q('[name=email]',lg).value,password:q('[name=password]',lg).value}).then(function(){if(q('.rd'))location.reload();else location.href=dash}).catch(function(x){err(lg,x.message);busy(lg,false)})});
 var reg=q('#rf-reg');
 if(reg){
- function tog(){var co=q('input[name=ptype]:checked',reg).value==='Company';var bx=q('.rf-co',reg);bx.hidden=!co;qa('input',bx).forEach(function(x){x.disabled=!co})}
+ function tog(){var co=q('input[name=ptype]:checked',reg).value==='Company';var bx=q('.rf-co',reg);bx.hidden=!co;qa('input',bx).forEach(function(x){x.disabled=!co});qa('.rf-codoc',reg).forEach(function(l){l.hidden=!co;qa('input',l).forEach(function(x){x.disabled=!co})})}
  qa('input[name=ptype]',reg).forEach(function(x){x.addEventListener('change',tog)});tog();
  function tab(t){qa('.rf-tab').forEach(function(x){var on=x.dataset.t===t;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});qa('.rf-pane').forEach(function(p){p.hidden=p.dataset.t!==t})}
  qa('[data-t]').forEach(function(x){if(x.tagName==='BUTTON'||x.tagName==='A')x.addEventListener('click',function(ev){if(x.classList.contains('rf-pane'))return;tab(x.dataset.t);if(x.tagName==='A'){ev.preventDefault();q('#register').scrollIntoView({behavior:'smooth'})}})});
@@ -206,7 +227,9 @@ if(reg){
   var sv=qa('input[name=services]:checked',reg).map(function(x){return x.value});if(!sv.length){err(reg,'Please select at least one service.');return}
   if(!q('input[name=consent]',reg).checked){err(reg,'Please accept the consent to continue.');return}err(reg,'');busy(reg,true);
   var d={action:'register',ptype:q('input[name=ptype]:checked',reg).value,services:sv,consent:true};['first','last','email','phone','password','country','city','company','website','designation','licence','profession','volume','comm','source','notes'].forEach(function(n){d[n]=v(n)});
-  api(d).then(function(){location.href=dash}).catch(function(x){err(reg,x.message);busy(reg,false)})});
+  var big=qa('input[type=file]',reg).some(function(x){return !x.disabled&&[].some.call(x.files||[],function(f){return f.size>15*1024*1024})});if(big){err(reg,'Each document must be 15 MB or smaller.');return}
+  api(d).then(function(){var fd=new FormData(),n=0;qa('input[type=file]',reg).forEach(function(x){if(x.disabled)return;[].forEach.call(x.files||[],function(f,i){fd.append(x.name.replace(/^doc_/,'')+(x.files.length>1?' '+(i+1):''),f);n++})});
+   if(!n){location.href=dash;return}return fetch('/api/referral/docs',{method:'POST',body:fd,credentials:'same-origin'}).then(function(){location.href=dash},function(){location.href=dash})}).catch(function(x){err(reg,x.message);busy(reg,false)})});
  api().then(function(d){if(d.signedIn){location.replace(dash);return;q('.rf-signed').hidden=false;qa('.rf-pane').forEach(function(p){p.hidden=true});q('.rf-tabs').hidden=true}}).catch(function(){});
 }
 var rd=q('.rd');if(!rd)return;
@@ -226,8 +249,19 @@ function fill(d){me=d;var p=d.partner,k=d.kpis;
  q('[data-k=w1]').style.width=pc+'%';q('[data-k=w2]').style.width=(k.total?100-pc:0)+'%';
  q('[data-t=recent]').innerHTML=d.referrals.length?d.referrals.slice(0,5).map(row).join(''):empty();q('[data-t=all]').innerHTML=d.referrals.length?d.referrals.map(row).join(''):empty();
  var fl=qa('[data-f=flow] li'),at=p.status==='active'?4:p.status==='pending'?1:0;fl.forEach(function(li,i){li.classList.toggle('done',i<at);li.classList.toggle('on',i===at)});
- var pf=q('.rd-prof-f');['name','phone','company','city','comm','payout'].forEach(function(f){var x=q('[name='+f+']',pf);if(x)x.value=p[f]||''});var co=q('[name=company]',pf);if(co)co.closest('label').hidden=p.type!=='Company';
+ var pf=q('.rd-prof-f');['name','phone','company','city','comm'].forEach(function(f){var x=q('[name='+f+']',pf);if(x)x.value=p[f]||''});var co=q('[name=company]',pf);if(co)co.closest('label').hidden=p.type!=='Company';
+ var pg=d.programme||{},cur=(pg.currency||'AED')+' ',mo=d.money||{},fm=function(n){return cur+(Math.round((n||0)*100)/100).toLocaleString('en-AE')};
+ qa('[data-m]').forEach(function(x){x.textContent=fm(mo[x.dataset.m])});var p2=q('[data-k=pending2]');if(p2)p2.textContent=aed(k.pending);
+ var pr=pg.model==='partner-rate';qa('.rd-due').forEach(function(x){x.hidden=!pr});q('[data-f=rtitle]').textContent=pr?'Your partner price per service':'Your commission per service';
+ q('[data-t=rates]').innerHTML=(pg.services||[]).length?pg.services.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td><b>'+(x.amount?fm(x.amount):'To be agreed')+'</b></td></tr>'}).join(''):'<tr><td colspan="2" class="rd-empty">Your rates are set in your written agreement.</td></tr>';
+ q('[data-f=terms]').textContent=(pg.terms||'')+(pg.settleDays?' Settlement: '+pg.settleDays+' business days.':'');
+ var bk=q('.rd-bank');bk.hidden=!(pr&&pg.ourBank&&pg.ourBank.iban);if(!bk.hidden)q('[data-t=bank]').innerHTML=[['Account name',pg.ourBank.accountName],['Bank',pg.ourBank.bank],['IBAN',pg.ourBank.iban],['SWIFT',pg.ourBank.swift],['Amount due',fm(mo.balanceDue)]].filter(function(x){return x[1]}).map(function(x){return '<li><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></li>'}).join('');
+ var pm=d.payoutMethod,pyf=q('.rd-pay-f');if(pm){q('input[name=kind][value='+(pm.kind==='wallet'?'wallet':'bank')+']',pyf).checked=true;['accountName','bank','iban','swift','wallet'].forEach(function(f){q('[name='+f+']',pyf).value=pm[f]||''})}kind();
+ q('[data-t=ledger]').innerHTML=(d.ledger||[]).length?d.ledger.map(function(x){return '<tr><td>'+esc(x.date)+'</td><td>'+(x.kind==='payout'?'Paid to you':'Paid by you')+'</td><td><b>'+fm(x.amount)+'</b></td><td>'+esc(x.method)+' · '+esc(x.ref)+'</td></tr>'}).join(''):'<tr><td colspan="4" class="rd-empty">No payments yet.</td></tr>';
+ q('[data-t=docs]').innerHTML=(d.docs||[]).length?d.docs.map(function(x){return '<li><span>'+esc(x.label)+'</span><b>'+esc(x.name)+'</b></li>'}).join(''):'<li><span>No documents yet</span><b>Please upload your passport and ID</b></li>';
+ if(d.agreement){var steps={draft:2,sent:3,signed:4};at=Math.max(at,steps[d.agreement.status]||at);fl.forEach(function(li,i){li.classList.toggle('done',i<at);li.classList.toggle('on',i===at)})}
  rd.hidden=false;q('.rd-wait').hidden=true;q('.rd-auth').hidden=true}
+function kind(){var f=q('.rd-pay-f'),w=q('input[name=kind]:checked',f).value==='wallet';q('.rd-bankf',f).hidden=w;q('.rd-walletf',f).hidden=!w}
 function load(){return api().then(function(d){if(!d.signedIn){q('.rd-wait').hidden=true;q('.rd-auth').hidden=false;rd.hidden=true;return}fill(d)}).catch(function(){q('.rd-wait').textContent='Could not load your dashboard. Please refresh the page.'})}
 load();
 function show(p){qa('.rd-nav[data-p]').forEach(function(x){x.classList.toggle('on',x.dataset.p===p)});qa('.rd-p').forEach(function(x){x.classList.toggle('on',x.dataset.p===p)});if(innerWidth<900)rd.scrollIntoView({behavior:'smooth'})}
@@ -239,7 +273,12 @@ q('.rd-out').addEventListener('click',function(){api({action:'logout'}).finally(
 var nf=q('.rd-new');nf.addEventListener('submit',function(ev){ev.preventDefault();q('.rd-ok',nf).hidden=true;var b=check(nf);if(b){err(nf,'Please fill in the required fields marked *.');b.focus();return}
  if(!q('input[name=ok]',nf).checked){err(nf,'Please confirm the client has agreed.');return}err(nf,'');busy(nf,true);var d={action:'refer',ok:true};['cname','cphone','cemail','cnat','cloc','csvc','req'].forEach(function(n){d[n]=(q('[name='+n+']',nf).value||'').trim()});
  api(d).then(function(){nf.reset();q('.rd-ok',nf).hidden=false;busy(nf,false);load()}).catch(function(x){err(nf,x.message);busy(nf,false)})});
-var pf=q('.rd-prof-f');pf.addEventListener('submit',function(ev){ev.preventDefault();q('.rd-ok',pf).hidden=true;err(pf,'');busy(pf,true);var d={action:'profile'};['name','phone','company','city','comm','payout','password','newPassword'].forEach(function(n){var x=q('[name='+n+']',pf);d[n]=x?x.value.trim():''});
+var pyf=q('.rd-pay-f');qa('input[name=kind]',pyf).forEach(function(x){x.addEventListener('change',kind)});
+pyf.addEventListener('submit',function(ev){ev.preventDefault();q('.rd-ok',pyf).hidden=true;err(pyf,'');busy(pyf,true);var d={action:'payout',kind:q('input[name=kind]:checked',pyf).value};['accountName','bank','iban','swift','wallet'].forEach(function(n){d[n]=q('[name='+n+']',pyf).value.trim()});
+ api(d).then(function(){q('.rd-ok',pyf).hidden=false;busy(pyf,false);load()}).catch(function(x){err(pyf,x.message);busy(pyf,false)})});
+var dcf=q('.rd-docs-f');dcf.addEventListener('submit',function(ev){ev.preventDefault();q('.rd-ok',dcf).hidden=true;var fi=q('[name=file]',dcf);if(!fi.files.length){err(dcf,'Please choose a file.');return}if(fi.files[0].size>15*1024*1024){err(dcf,'The file must be 15 MB or smaller.');return}err(dcf,'');busy(dcf,true);
+ var fd=new FormData();fd.append(q('[name=label]',dcf).value,fi.files[0]);fetch('/api/referral/docs',{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'Upload failed');return j})}).then(function(){dcf.reset();q('.rd-ok',dcf).hidden=false;busy(dcf,false);load()}).catch(function(x){err(dcf,x.message);busy(dcf,false)})});
+var pf=q('.rd-prof-f');pf.addEventListener('submit',function(ev){ev.preventDefault();q('.rd-ok',pf).hidden=true;err(pf,'');busy(pf,true);var d={action:'profile'};['name','phone','company','city','comm','password','newPassword'].forEach(function(n){var x=q('[name='+n+']',pf);d[n]=x?x.value.trim():''});d.payout=me&&me.partner.payout||'';
  api(d).then(function(){q('.rd-ok',pf).hidden=false;q('[name=password]',pf).value='';q('[name=newPassword]',pf).value='';busy(pf,false);load()}).catch(function(x){err(pf,x.message);busy(pf,false)})});
 })();</script>'''
 

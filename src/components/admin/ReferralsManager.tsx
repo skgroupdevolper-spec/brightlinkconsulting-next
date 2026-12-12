@@ -5,10 +5,15 @@ import { Plus, Search, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
 import { formatDateTime } from '@/lib/utils';
 import { api, toast, Btn, Modal, PageTitle, Spinner, confirmDialog, Empty } from './ui';
 
-type Row = { id: string; ref: string; service: string; client: string; phone: string; email: string; stage: string; leadStatus: string; reward: number; rewardStatus: string; createdAt: string; message: string };
+type Row = { id: string; ref: string; service: string; client: string; phone: string; email: string; stage: string; stageKey: string; leadStatus: string; reward: number; rewardStatus: string; paidRef?: string; due?: number; createdAt: string; message: string };
+type Svc = { name: string; commission: number; partnerRate: number };
+type Settings = { services: Svc[]; settleDays: number; currency: string; ourBank: { accountName: string; bank: string; iban: string; swift: string }; terms: string };
+type Ledger = { id: string; kind: 'payout' | 'receipt'; amount: number; method: string; ref: string; date: string; note?: string; leadIds?: string[] };
 type Partner = {
   id: string; name: string; email: string; phone: string; active: boolean; lastLoginAt: string | null; createdAt: string;
-  profile: { code: string; status: 'pending' | 'active' | 'suspended'; type: string; company?: string; country?: string; city?: string; profession?: string; services?: string[]; volume?: string; comm?: string; source?: string; notes?: string; payout?: string; adminNote?: string; createdAt: string };
+  profile: { code: string; status: 'pending' | 'active' | 'suspended'; type: string; company?: string; country?: string; city?: string; profession?: string; services?: string[]; volume?: string; comm?: string; source?: string; notes?: string; payout?: string; adminNote?: string; createdAt: string;
+    model?: 'commission' | 'partner-rate'; rates?: Record<string, number>; payoutMethod?: { kind: string; accountName?: string; bank?: string; iban?: string; swift?: string; currency?: string; wallet?: string; updatedAt?: string };
+    docs?: { label: string; name: string; at: string; i: number }[]; agreement?: { template: string; status: string; ref?: string; signedAt?: string; note?: string }; ledger?: Ledger[] };
   kpis: { total: number; done: number; earned: number; pending: number };
   referrals: Row[];
 };
@@ -68,7 +73,205 @@ function RefRow({ r, pid, reload }: { r: Row; pid: string; reload: () => void })
   );
 }
 
-function PartnerCard({ p, reload }: { p: Partner; reload: () => void }) {
+function SettingsPanel({ st, reload }: { st: Settings; reload: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [v, setV] = useState<Settings>(st);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => setV(st), [st]);
+  const svc = (i: number, k: keyof Svc, val: string) => setV((x) => ({ ...x, services: x.services.map((r, j) => (j === i ? { ...r, [k]: k === 'name' ? val : Number(val.replace(/[^0-9.]/g, '')) || 0 } : r)) }));
+  async function save() {
+    setBusy(true);
+    try {
+      await api('/api/admin/referrals', 'POST', { action: 'saveSettings', settings: v });
+      toast('Programme settings saved');
+      reload();
+    } catch (e: any) {
+      toast(e.message, 'error');
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="mb-5 rounded-2xl bg-white p-5 ring-1 ring-gray-200/70 md:p-6">
+      <button type="button" className="flex w-full items-center justify-between text-left" onClick={() => setOpen(!open)}>
+        <span><b className="text-gray-900">Programme settings</b><span className="block text-sm text-gray-500">Commission per service, partner prices, settlement days and the bank account partners pay into</span></span>
+        {open ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
+      </button>
+      {open && (
+        <div className="mt-5 space-y-5">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[620px] text-left text-sm">
+              <thead><tr className="text-xs uppercase text-gray-500"><th className="pb-2">Service / package</th><th className="pb-2">Commission we pay ({v.currency})</th><th className="pb-2">Partner price, partner pays us ({v.currency})</th><th /></tr></thead>
+              <tbody>
+                {v.services.map((r, i) => (
+                  <tr key={i} className="border-t border-gray-100">
+                    <td className="py-2 pr-2"><input className="admin-input !py-2" value={r.name} onChange={(e) => svc(i, 'name', e.target.value)} aria-label="Service" /></td>
+                    <td className="py-2 pr-2"><input className="admin-input !py-2 !w-[140px]" inputMode="decimal" value={String(r.commission || '')} placeholder="0" onChange={(e) => svc(i, 'commission', e.target.value)} aria-label="Commission" /></td>
+                    <td className="py-2 pr-2"><input className="admin-input !py-2 !w-[140px]" inputMode="decimal" value={String(r.partnerRate || '')} placeholder="0" onChange={(e) => svc(i, 'partnerRate', e.target.value)} aria-label="Partner price" /></td>
+                    <td className="py-2 text-right"><Btn size="sm" variant="danger" onClick={() => setV((x) => ({ ...x, services: x.services.filter((_, j) => j !== i) }))} aria-label="Remove service"><Trash2 className="h-3.5 w-3.5" /></Btn></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <Btn size="sm" variant="outline" onClick={() => setV((x) => ({ ...x, services: [...x.services, { name: '', commission: 0, partnerRate: 0 }] }))}><Plus className="h-3.5 w-3.5" /> Add service</Btn>
+            <p className="mt-2 text-xs text-gray-500">A completed referral takes the commission of its service automatically (the partner's own rate first, if set). 0 means "to be agreed".</p>
+          </div>
+          <div className="grid gap-3 md:grid-cols-3">
+            <label><span className="admin-label">Settlement (business days)</span><input className="admin-input" inputMode="numeric" value={String(v.settleDays)} onChange={(e) => setV({ ...v, settleDays: Number(e.target.value.replace(/[^0-9]/g, '')) || 0 })} /></label>
+            <label><span className="admin-label">Currency</span><input className="admin-input" value={v.currency} onChange={(e) => setV({ ...v, currency: e.target.value.toUpperCase().slice(0, 3) })} /></label>
+          </div>
+          <div>
+            <b className="text-sm text-gray-900">Our bank account (shown to partners who pay us)</b>
+            <div className="mt-2 grid gap-3 md:grid-cols-4">
+              {(['accountName', 'bank', 'iban', 'swift'] as const).map((k) => (
+                <label key={k}><span className="admin-label">{{ accountName: 'Account name', bank: 'Bank', iban: 'IBAN', swift: 'SWIFT' }[k]}</span><input className="admin-input" value={v.ourBank[k]} onChange={(e) => setV({ ...v, ourBank: { ...v.ourBank, [k]: e.target.value } })} /></label>
+              ))}
+            </div>
+          </div>
+          <label className="block"><span className="admin-label">Commission terms shown to partners</span><textarea className="admin-input" rows={3} value={v.terms} onChange={(e) => setV({ ...v, terms: e.target.value })} /></label>
+          <Btn loading={busy} onClick={save}>Save settings</Btn>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Money({ p, st, reload }: { p: Partner; st: Settings; reload: () => void }) {
+  const pr = p.profile;
+  const [m, setM] = useState<'' | 'payout' | 'receipt'>('');
+  const [f, setF] = useState<Record<string, string>>({});
+  const [pick, setPick] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const payable = p.referrals.filter((r) => r.rewardStatus !== 'paid' && r.reward > 0 && r.stageKey === 'ok');
+  const cur = st.currency || 'AED';
+  const fmt = (n: number) => cur + ' ' + (n || 0).toLocaleString('en-AE');
+  function openPayout() {
+    const ids = payable.filter((r) => ['approved', 'eligible'].includes(r.rewardStatus)).map((r) => r.id);
+    setPick(ids);
+    setF({ amount: String(payable.filter((r) => ids.includes(r.id)).reduce((t, r) => t + r.reward, 0) || ''), method: pr.payoutMethod?.kind === 'wallet' ? 'Wallet' : 'Bank transfer', ref: '', date: new Date().toISOString().slice(0, 10), note: '' });
+    setM('payout');
+  }
+  async function save() {
+    setBusy(true);
+    try {
+      await api('/api/admin/referrals', 'POST', { action: m === 'payout' ? 'recordPayout' : 'recordReceipt', id: p.id, ...f, leadIds: m === 'payout' ? pick : [] });
+      toast(m === 'payout' ? 'Payout recorded, partner emailed' : 'Payment recorded, partner emailed');
+      setM('');
+      reload();
+    } catch (e: any) {
+      toast(e.message, 'error');
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function del(id: string) {
+    if (!confirmDialog('Delete this payment entry?')) return;
+    try {
+      await api('/api/admin/referrals', 'POST', { action: 'deleteLedger', id: p.id, ledgerId: id });
+      reload();
+    } catch (e: any) {
+      toast(e.message, 'error');
+    }
+  }
+  const pm = pr.payoutMethod;
+  const led = (pr.ledger || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+  return (
+    <div className="rounded-xl bg-gray-50 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="font-bold text-gray-900">Payments</h4>
+        <div className="flex flex-wrap gap-2">
+          <Btn size="sm" onClick={openPayout} disabled={!pm}>Record payout to partner</Btn>
+          <Btn size="sm" variant="outline" onClick={() => { setF({ amount: '', method: 'Bank transfer', ref: '', date: new Date().toISOString().slice(0, 10), note: '' }); setM('receipt'); }}>Record payment from partner</Btn>
+        </div>
+      </div>
+      <p className="mt-2 text-sm text-gray-600">
+        <b>Payout account:</b>{' '}
+        {pm ? (pm.kind === 'bank' ? `${pm.accountName} · ${pm.bank || 'Bank'} · ${pm.iban}${pm.swift ? ' · ' + pm.swift : ''}` : `Wallet / other: ${pm.wallet}`) + (pm.updatedAt ? ` (updated ${formatDateTime(pm.updatedAt)})` : '') : 'not added by the partner yet'}
+      </p>
+      {led.length ? (
+        <table className="mt-3 w-full text-left text-sm">
+          <thead><tr className="text-xs uppercase text-gray-500"><th className="pb-1">Date</th><th className="pb-1">Type</th><th className="pb-1">Amount</th><th className="pb-1">Method · reference</th><th /></tr></thead>
+          <tbody>
+            {led.map((x) => (
+              <tr key={x.id} className="border-t border-gray-200">
+                <td className="py-1.5">{x.date}</td>
+                <td className="py-1.5">{x.kind === 'payout' ? 'Paid to partner' : 'Received from partner'}</td>
+                <td className="py-1.5 font-bold">{fmt(x.amount)}</td>
+                <td className="py-1.5">{x.method} · {x.ref}{x.note ? ` · ${x.note}` : ''}</td>
+                <td className="py-1.5 text-right"><button type="button" className="text-xs text-red-600" onClick={() => del(x.id)}>Delete</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : <p className="mt-2 text-sm text-gray-500">No payments yet.</p>}
+      <Modal open={!!m} onClose={() => setM('')} title={m === 'payout' ? `Record a payout to ${p.name}` : `Record a payment from ${p.name}`} footer={<Btn loading={busy} onClick={save}>Save and email the partner</Btn>}>
+        <div className="grid gap-3 md:grid-cols-2">
+          <label><span className="admin-label">Amount ({cur}) *</span><input className="admin-input" inputMode="decimal" value={f.amount || ''} onChange={(e) => setF({ ...f, amount: e.target.value.replace(/[^0-9.]/g, '') })} /></label>
+          <label><span className="admin-label">Date</span><input className="admin-input" type="date" value={f.date || ''} onChange={(e) => setF({ ...f, date: e.target.value })} /></label>
+          <label><span className="admin-label">Method</span><input className="admin-input" value={f.method || ''} onChange={(e) => setF({ ...f, method: e.target.value })} /></label>
+          <label><span className="admin-label">Bank / payment reference *</span><input className="admin-input" value={f.ref || ''} onChange={(e) => setF({ ...f, ref: e.target.value })} /></label>
+          <label className="md:col-span-2"><span className="admin-label">Note</span><input className="admin-input" value={f.note || ''} onChange={(e) => setF({ ...f, note: e.target.value })} /></label>
+        </div>
+        {m === 'payout' && (
+          <div className="mt-4">
+            <b className="text-sm">Referrals this payout covers (marked paid)</b>
+            {payable.length ? payable.map((r) => (
+              <label key={r.id} className="mt-2 flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={pick.includes(r.id)} onChange={(e) => setPick((x) => (e.target.checked ? [...x, r.id] : x.filter((y) => y !== r.id)))} />
+                {r.client} · {r.service} · {fmt(r.reward)} · {r.rewardStatus}
+              </label>
+            )) : <p className="text-sm text-gray-500">No completed referrals with an amount yet.</p>}
+            <p className="mt-3 text-xs text-gray-500">Pay from the bank first, then record it here. The website does not move money.</p>
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+}
+
+function Terms({ p, st, reload }: { p: Partner; st: Settings; reload: () => void }) {
+  const pr = p.profile;
+  const [model, setModel] = useState(pr.model || 'commission');
+  const [rates, setRates] = useState<Record<string, string>>(Object.fromEntries(Object.entries(pr.rates || {}).map(([k, v]) => [k, String(v)])));
+  const [ag, setAg] = useState({ template: pr.agreement?.template || (pr.type === 'Company' ? 'Corporate' : 'Individual'), status: pr.agreement?.status || 'draft', ref: pr.agreement?.ref || '', note: pr.agreement?.note || '' });
+  const [busy, setBusy] = useState(false);
+  async function save() {
+    setBusy(true);
+    try {
+      await api('/api/admin/referrals', 'POST', { action: 'updatePartner', id: p.id, model, rates, agreement: ag });
+      toast('Terms saved');
+      reload();
+    } catch (e: any) {
+      toast(e.message, 'error');
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="rounded-xl bg-gray-50 p-4">
+      <h4 className="font-bold text-gray-900">Agreement and earnings</h4>
+      <div className="mt-3 grid gap-3 md:grid-cols-4">
+        <label><span className="admin-label">How the partner earns</span><select className="admin-input" value={model} onChange={(e) => setModel(e.target.value as any)}><option value="commission">Commission from us</option><option value="partner-rate">Partner price (partner pays us)</option></select></label>
+        <label><span className="admin-label">Agreement</span><select className="admin-input" value={ag.template} onChange={(e) => setAg({ ...ag, template: e.target.value })}><option>Individual</option><option>Corporate</option></select></label>
+        <label><span className="admin-label">Agreement status</span><select className="admin-input" value={ag.status} onChange={(e) => setAg({ ...ag, status: e.target.value })}><option value="draft">Draft</option><option value="sent">Sent for signature</option><option value="signed">Signed</option></select></label>
+        <label><span className="admin-label">Agreement number</span><input className="admin-input" placeholder="BL-REF-2026-…" value={ag.ref} onChange={(e) => setAg({ ...ag, ref: e.target.value })} /></label>
+      </div>
+      {model === 'commission' && st.services.length > 0 && (
+        <div className="mt-3">
+          <b className="text-sm">This partner's commission (empty = programme default)</b>
+          <div className="mt-2 grid gap-2 md:grid-cols-2">
+            {st.services.map((x) => (
+              <label key={x.name} className="flex items-center gap-2 text-sm"><span className="min-w-0 flex-1 truncate">{x.name} <span className="text-gray-400">(default {x.commission || '—'})</span></span><input className="admin-input !py-1.5 !w-[110px]" inputMode="decimal" value={rates[x.name] || ''} onChange={(e) => setRates({ ...rates, [x.name]: e.target.value.replace(/[^0-9.]/g, '') })} /></label>
+            ))}
+          </div>
+        </div>
+      )}
+      <div className="mt-3"><Btn size="sm" loading={busy} onClick={save}>Save terms</Btn></div>
+    </div>
+  );
+}
+
+function PartnerCard({ p, st, reload }: { p: Partner; st: Settings; reload: () => void }) {
   const [open, setOpen] = useState(p.profile.status === 'pending');
   const [busy, setBusy] = useState('');
   const [edit, setEdit] = useState(false);
@@ -133,7 +336,12 @@ function PartnerCard({ p, reload }: { p: Partner; reload: () => void }) {
             {pr.payout && <div><b>Payout details:</b> {pr.payout}</div>}
             {pr.notes && <div className="md:col-span-2"><b>Partner notes:</b> {pr.notes}</div>}
             {pr.adminNote && <div className="md:col-span-2"><b>Team note:</b> {pr.adminNote}</div>}
+            <div className="md:col-span-2"><b>Documents:</b>{' '}
+              {pr.docs?.length ? pr.docs.map((d) => <a key={d.i} className="mr-3 font-bold text-[#b8141b] underline" href={`/api/admin/referrals/doc?id=${p.id}&i=${d.i}`} target="_blank" rel="noopener noreferrer">{d.label}</a>) : 'none uploaded yet'}
+            </div>
           </div>
+          <Terms p={p} st={st} reload={reload} />
+          <Money p={p} st={st} reload={reload} />
           <div className="flex items-center justify-between">
             <h4 className="font-bold text-gray-900">Referrals</h4>
             <Btn size="sm" variant="outline" onClick={() => { setF({ name: '', phone: '', email: '', service: '', notes: '' }); setAdd(true); }}><Plus className="h-3.5 w-3.5" /> Add referral</Btn>
@@ -175,6 +383,7 @@ function PartnerCard({ p, reload }: { p: Partner; reload: () => void }) {
 
 export default function ReferralsManager() {
   const [list, setList] = useState<Partner[] | null>(null);
+  const [settings, setSettings] = useState<Settings | null>(null);
   const [q, setQ] = useState('');
   const [st, setSt] = useState('');
   const [add, setAdd] = useState(false);
@@ -182,7 +391,9 @@ export default function ReferralsManager() {
   const [f, setF] = useState<Record<string, string>>({});
   const load = useCallback(async () => {
     try {
-      setList((await api<{ partners: Partner[] }>('/api/admin/referrals')).partners);
+      const r = await api<{ partners: Partner[]; settings: Settings }>('/api/admin/referrals');
+      setList(r.partners);
+      setSettings(r.settings);
     } catch (e: any) {
       toast(e.message, 'error');
       setList([]);
@@ -209,7 +420,7 @@ export default function ReferralsManager() {
     <div>
       <PageTitle
         title="Referral partners"
-        subtitle="Partners who registered on /referral/, their referrals and rewards. New partners wait for your approval."
+        subtitle="Partners who registered on /referral/: approval, agreements, commission per service, documents and payments both ways. New partners wait for your approval."
         actions={<Btn onClick={() => { setF({ type: 'Individual', status: 'active' }); setAdd(true); }}><Plus className="h-4 w-4" /> Add partner</Btn>}
       />
       <div className="mb-5 flex flex-wrap items-center gap-2">
@@ -221,7 +432,8 @@ export default function ReferralsManager() {
           <button key={v} type="button" onClick={() => setSt(v)} className={`rounded-full px-3.5 py-1.5 text-sm font-bold ring-1 ${st === v ? 'bg-[#b8141b] text-white ring-[#b8141b]' : 'bg-white text-gray-700 ring-gray-200'}`}>{l}</button>
         ))}
       </div>
-      {list === null ? <Spinner /> : shown.length ? <div className="space-y-4">{shown.map((p) => <PartnerCard key={p.id} p={p} reload={load} />)}</div> : <Empty text="No referral partners yet." />}
+      {settings && <SettingsPanel st={settings} reload={load} />}
+      {list === null || !settings ? <Spinner /> : shown.length ? <div className="space-y-4">{shown.map((p) => <PartnerCard key={p.id} p={p} st={settings} reload={load} />)}</div> : <Empty text="No referral partners yet." />}
       <Modal open={add} onClose={() => setAdd(false)} title="Add a referral partner" footer={<Btn loading={busy} onClick={create}>Add partner</Btn>}>
         <div className="grid gap-3 md:grid-cols-2">
           <label><span className="admin-label">Full name *</span><input className="admin-input" value={f.name || ''} onChange={set('name')} /></label>

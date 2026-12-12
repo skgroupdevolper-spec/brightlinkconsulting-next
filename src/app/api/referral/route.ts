@@ -7,7 +7,7 @@ import { escapeHtml, notifyAdmin, rowsTable, sendMail } from '@/lib/mail';
 import { emailHtml, notifyTeam } from '@/lib/portal/notify';
 import { sendWhatsApp } from '@/lib/portal/whatsapp';
 import { siteUrl } from '@/lib/portal/files';
-import { clean, createProfile, getProfile, partnerRow, publicUser, referralsOf, saveProfile, summary, validEmail } from '@/lib/referral';
+import { clean, createProfile, getProfile, getSettings, partnerRow, publicUser, referralsOf, saveProfile, summary, validEmail, type PayoutMethod } from '@/lib/referral';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,7 +22,14 @@ export async function GET() {
   const m = await me();
   if (!m) return ok({ signedIn: false });
   const leads = await referralsOf(m.p.code);
-  const rows = leads.map((l) => partnerRow(l, m.p));
+  const st = await getSettings();
+  const rows = leads.map((l) => partnerRow(l, m.p, st));
+  const model = m.p.model || 'commission';
+  const services = st.services.map((x) => ({ name: x.name, amount: model === 'partner-rate' ? x.partnerRate : (m.p.rates?.[x.name] ?? x.commission) }));
+  const ledger = (m.p.ledger || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+  const paidOut = ledger.filter((x) => x.kind === 'payout').reduce((t, x) => t + x.amount, 0);
+  const paidIn = ledger.filter((x) => x.kind === 'receipt').reduce((t, x) => t + x.amount, 0);
+  const dueToUs = rows.filter((r) => r.stageKey === 'ok').reduce((t, r) => t + (r.due || 0), 0);
   return ok({
     signedIn: true,
     partner: {
@@ -43,6 +50,20 @@ export async function GET() {
     },
     kpis: summary(rows),
     referrals: rows,
+    programme: {
+      model,
+      currency: st.currency,
+      settleDays: st.settleDays,
+      terms: st.terms,
+      services,
+      // our bank account is shown only to partners who pay us (partner-rate model)
+      ourBank: model === 'partner-rate' ? st.ourBank : null,
+    },
+    payoutMethod: m.p.payoutMethod || null,
+    docs: (m.p.docs || []).map((d) => ({ label: d.label, name: d.name, at: d.at })),
+    agreement: m.p.agreement || null,
+    ledger,
+    money: { paidOut, paidIn, dueToUs, balanceDue: Math.max(0, dueToUs - paidIn) },
   });
 }
 
@@ -164,6 +185,17 @@ export async function POST(req: Request) {
     );
     void notifyTeam('teamMessage', { name: m.u.name, ref: m.p.code, text: `New client referral: ${name}, ${phone}, for ${service}.` }, undefined, { email: false });
     return ok({ ok: true, id: lead.id });
+  }
+
+  if (action === 'payout') {
+    const kind = b.kind === 'wallet' ? 'wallet' : 'bank';
+    const pm: PayoutMethod = { kind, accountName: clean(b.accountName, 120), bank: clean(b.bank, 120), iban: clean(b.iban, 40).replace(/\s+/g, '').toUpperCase(), swift: clean(b.swift, 20).toUpperCase(), currency: clean(b.currency, 5) || 'AED', wallet: clean(b.wallet, 160), updatedAt: new Date().toISOString() };
+    if (kind === 'bank' && (!pm.accountName || !/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(pm.iban || ''))) return fail('Please enter the account holder name and a valid IBAN.');
+    if (kind === 'wallet' && !pm.wallet) return fail('Please enter the wallet or account details.');
+    await saveProfile(m.u.id, { ...m.p, payoutMethod: pm });
+    // a changed payout account is checked by the team before the next payment
+    notifyAdmin(`Payout details changed: ${m.u.name} (${m.p.code})`, rowsTable([['Partner', `${m.u.name} (${m.p.code})`], ['Method', kind === 'bank' ? `Bank · ${pm.bank} · ${pm.accountName}` : 'Wallet / other'], ['IBAN', pm.iban ? pm.iban.slice(0, 4) + ' •••• ' + pm.iban.slice(-4) : '']]) + '<p>Please verify the new account before the next payout.</p>', undefined, 'accounts');
+    return ok({ ok: true });
   }
 
   if (action === 'profile') {
