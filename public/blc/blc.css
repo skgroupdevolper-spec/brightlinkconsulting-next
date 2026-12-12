@@ -9060,3 +9060,12 @@ body.has-bl-toc .tc-float:not(.hm-rail){display:none!important}
 .rf-btn.rf-btn2{background:#fff;color:#c4121f;border:1.5px solid #c4121f;box-shadow:none}
 .rf-logo small{display:block;margin-top:6px}
 @media (max-width:600px){.rd-logo-row{flex-direction:column;align-items:flex-start}}
+/* blog cards: "Read article" moves under the author on narrow cards instead of being cut */
+html body .blc-post-tile .pt-foot{flex-wrap:wrap;row-gap:8px}
+html body .blc-post-tile .pt-foot>span{min-width:0;white-space:normal}
+/* a note directly on a dark section: dark glass box with light text (it showed pale text on a pale box) */
+html body .dark :is(p.note,small.note):not(:is(article,.panel,.tile,.card,.result) *):not(#_):not(#__):not(#___):not(#____):not(#_____){background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.16)!important;border-left-color:#ff6b76!important;color:#efe6e8!important;box-shadow:none!important}
+/* the service name in the form preview: ends with … instead of being cut mid-word */
+.jx-in{text-overflow:ellipsis}
+/* FAQ numbers a little darker so they read on light cards */
+.kt-fq i{color:#a8969a}

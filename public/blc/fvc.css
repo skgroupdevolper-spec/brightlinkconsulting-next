@@ -198,3 +198,5 @@ html[dir=rtl] .fvc .fvc-acts2 .fvc-b{flex-direction:row-reverse}
 .fvc .fvc-bot a svg{color:#fff}
 .fvc .fvc-bot .fvc-back{color:#fff!important;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 12px}
 .fvc .fvc-bot .fvc-back:hover{background:rgba(255,255,255,.18)}
+/* inside a dark page section the help line kept the section's white text on the white card */
+.fvc p.fvc-help{color:var(--mut)!important}
