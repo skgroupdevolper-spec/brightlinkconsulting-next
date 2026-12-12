@@ -122,6 +122,19 @@ export async function POST(req: Request) {
     return ok({ ok: true });
   }
 
+  // show / hide the partner's logo in the website "Our partners" strip (uses the Partner list)
+  if (action === 'logoShow') {
+    if (!p.logo && b.show) return fail('This partner has not uploaded a logo yet.');
+    const show = !!b.show;
+    const name = clean(p.company || pu?.name || 'Partner', 100);
+    let partnerId = p.partnerId;
+    const ex = partnerId ? await prisma.partner.findUnique({ where: { id: partnerId } }).catch(() => null) : null;
+    if (ex) await prisma.partner.update({ where: { id: ex.id }, data: { active: show, logo: p.logo || ex.logo, name } });
+    else if (show) partnerId = (await prisma.partner.create({ data: { name, logo: p.logo, url: p.website || null, active: true, order: 100 } })).id;
+    await saveProfile(id, { ...p, logoShow: show, partnerId });
+    return ok({ ok: true });
+  }
+
   // commission we paid to the partner (bank transfer done outside the website; this records it)
   if (action === 'recordPayout' || action === 'recordReceipt') {
     const amount = amountOf(b.amount);

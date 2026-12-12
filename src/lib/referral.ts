@@ -40,6 +40,11 @@ export type Profile = {
   docs?: { label: string; path: string; name: string; at: string }[];
   /** the written agreement: draft → sent → signed */
   agreement?: { template: 'Individual' | 'Corporate'; status: 'draft' | 'sent' | 'signed'; ref?: string; signedAt?: string; note?: string };
+  /** optional partner logo (public image); shown on the website only when the team turns logoShow on */
+  logo?: string;
+  logoShow?: boolean;
+  /** the website "Our partners" entry made from this logo */
+  partnerId?: string;
   /** money between us: payouts we sent, payments the partner made to us */
   ledger?: LedgerEntry[];
 };

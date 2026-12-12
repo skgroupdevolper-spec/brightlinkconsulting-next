@@ -127,7 +127,7 @@ for _k, (_f, _c) in _json.load(open(os.path.join(os.path.dirname(os.path.abspath
 SVC_FROM_BLOG = {'check-uae-golden-visa-eligibility-online': ('Golden Visa', '/golden-visa/', 'Eligibility Check')}
 for _k, (_f, _keep, _crumb) in SVC.items():
     PORTS[_k] = (_f, _crumb is not None, _crumb)
-LINKS = {'dubai-travel-guide.html': '/dubai-travel-guide/', 'dubai-things-to-do.html': '/dubai-travel-guide/things-to-do/', 'dubai-plan-your-trip.html': '/dubai-travel-guide/plan-your-trip/'}
+LINKS = {'/services/investor-visa/': '/services/investor-and-partner-visa/', '/business-setup/e-trader-license-dubai-guide-2026/': '/e-trader-license-dubai-guide-2026/', 'dubai-travel-guide.html': '/dubai-travel-guide/', 'dubai-things-to-do.html': '/dubai-travel-guide/things-to-do/', 'dubai-plan-your-trip.html': '/dubai-travel-guide/plan-your-trip/'}
 
 
 def _txt(h):

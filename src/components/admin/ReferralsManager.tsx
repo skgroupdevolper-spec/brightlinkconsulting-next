@@ -11,7 +11,7 @@ type Settings = { services: Svc[]; settleDays: number; currency: string; ourBank
 type Ledger = { id: string; kind: 'payout' | 'receipt'; amount: number; method: string; ref: string; date: string; note?: string; leadIds?: string[] };
 type Partner = {
   id: string; name: string; email: string; phone: string; active: boolean; lastLoginAt: string | null; createdAt: string;
-  profile: { code: string; status: 'pending' | 'active' | 'suspended'; type: string; company?: string; country?: string; city?: string; profession?: string; services?: string[]; volume?: string; comm?: string; source?: string; notes?: string; payout?: string; adminNote?: string; createdAt: string;
+  profile: { code: string; status: 'pending' | 'active' | 'suspended'; type: string; company?: string; country?: string; city?: string; profession?: string; services?: string[]; volume?: string; comm?: string; source?: string; notes?: string; payout?: string; adminNote?: string; createdAt: string; logo?: string; logoShow?: boolean;
     model?: 'commission' | 'partner-rate'; rates?: Record<string, number>; payoutMethod?: { kind: string; accountName?: string; bank?: string; iban?: string; swift?: string; currency?: string; wallet?: string; updatedAt?: string };
     docs?: { label: string; name: string; at: string; i: number }[]; agreement?: { template: string; status: string; ref?: string; signedAt?: string; note?: string }; ledger?: Ledger[] };
   kpis: { total: number; done: number; earned: number; pending: number };
@@ -229,6 +229,34 @@ function Money({ p, st, reload }: { p: Partner; st: Settings; reload: () => void
   );
 }
 
+function LogoRow({ p, reload }: { p: Partner; reload: () => void }) {
+  const pr = p.profile;
+  const [busy, setBusy] = useState(false);
+  async function set(show: boolean) {
+    setBusy(true);
+    try {
+      await api('/api/admin/referrals', 'POST', { action: 'logoShow', id: p.id, show });
+      toast(show ? 'Logo shown in "Our partners" on the website' : 'Logo hidden from the website');
+      reload();
+    } catch (e: any) {
+      toast(e.message, 'error');
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-4 rounded-xl bg-gray-50 p-4">
+      <h4 className="font-bold text-gray-900">Partner logo</h4>
+      {pr.logo ? <img src={pr.logo} alt="" className="h-12 max-w-[160px] rounded bg-white object-contain p-1 ring-1 ring-gray-200" /> : <span className="text-sm text-gray-500">No logo uploaded (optional; the partner can add it from the dashboard)</span>}
+      {pr.logo && (
+        <label className="ml-auto flex items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" disabled={busy} checked={!!pr.logoShow} onChange={(e) => set(e.target.checked)} /> Show logo on website ("Our partners")
+        </label>
+      )}
+    </div>
+  );
+}
+
 function Terms({ p, st, reload }: { p: Partner; st: Settings; reload: () => void }) {
   const pr = p.profile;
   const [model, setModel] = useState(pr.model || 'commission');
@@ -340,6 +368,7 @@ function PartnerCard({ p, st, reload }: { p: Partner; st: Settings; reload: () =
               {pr.docs?.length ? pr.docs.map((d) => <a key={d.i} className="mr-3 font-bold text-[#b8141b] underline" href={`/api/admin/referrals/doc?id=${p.id}&i=${d.i}`} target="_blank" rel="noopener noreferrer">{d.label}</a>) : 'none uploaded yet'}
             </div>
           </div>
+          <LogoRow p={p} reload={reload} />
           <Terms p={p} st={st} reload={reload} />
           <Money p={p} st={st} reload={reload} />
           <div className="flex items-center justify-between">

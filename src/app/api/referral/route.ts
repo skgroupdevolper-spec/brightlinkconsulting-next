@@ -59,6 +59,8 @@ export async function GET() {
       // our bank account is shown only to partners who pay us (partner-rate model)
       ourBank: model === 'partner-rate' ? st.ourBank : null,
     },
+    logo: m.p.logo || null,
+    logoShow: !!m.p.logoShow,
     payoutMethod: m.p.payoutMethod || null,
     docs: (m.p.docs || []).map((d) => ({ label: d.label, name: d.name, at: d.at })),
     agreement: m.p.agreement || null,

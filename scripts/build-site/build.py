@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '401'
+ASSETS_V = '403'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1680,6 +1680,19 @@ FOOT_REF = (
 )
 
 
+PARTNER_STRIP = ('<section class="bl-partners" data-bl-partners hidden aria-label="Our partners"><div class="bl-partners-in">'
+                 '<span class="blc-kicker">Trusted network</span><h2>Our partners</h2><div class="bl-partners-row"></div></div></section>'
+                 '<script src="/blc/blc-partners.js?v=%s" defer></script>')
+
+
+def partner_logos(html, path):
+    """'Our partners' logo strip (logos approved in Admin → Referral partners) above the footer of the home and
+    referral pages; it stays hidden until at least one logo is shown."""
+    if path.strip('/') not in ('', 'referral') or 'data-bl-partners' in html:
+        return html
+    return re.sub(r'(<footer [^>]*>)', lambda m: (PARTNER_STRIP % ASSETS_V) + m.group(1), html, count=1)
+
+
 def footer_fix(html):
     """office landline taken off the footer; the address opens our exact Google Maps pin"""
     # company links: our team instead of careers, and real FAQ and policy pages
@@ -2216,6 +2229,7 @@ def write(path, html):
     html = contact_info_icons(html, path)
     html = card_lists(html, path)
     html = footer_fix(html)
+    html = partner_logos(html, path)
     html = contact_cards(html, path)
     html = prune_template(html)
     html = static_reviews(html, path)

@@ -9010,13 +9010,17 @@ aside.hp-tree.bl-toc li.on a{color:#c4121f!important}
 html[dir=rtl] aside.hp-tree.bl-toc{left:auto;right:12px;transform:translate(12px,-50%)}
 html[dir=rtl] aside.hp-tree.bl-toc.vis{transform:translate(0,-50%)}
 .bl-toc-btn{display:none}
+.bl-toc-x{display:none;place-items:center;width:28px;height:28px;margin-left:8px;padding:0;border:0;border-radius:50%;background:#f6eef0;color:#141012;font-size:20px;line-height:1;cursor:pointer}.bl-toc-x:hover{background:#c4121f;color:#fff}
+aside.hp-tree.bl-toc .hp-tree-h{align-items:center}aside.hp-tree.bl-toc .hp-tree-p{margin-left:auto}
 @media(max-width:1099px){
  aside.hp-tree.bl-toc{top:50%;left:54px;width:min(320px,calc(100vw - 66px))!important;max-height:65vh;padding:14px 12px!important;opacity:0!important;visibility:hidden!important;transform:translate(-8px,-50%)!important}
  aside.hp-tree.bl-toc.open{opacity:1!important;visibility:visible!important;transform:translate(0,-50%)!important}
  aside.hp-tree.bl-toc.open .hp-tree-h{display:flex}
  aside.hp-tree.bl-toc .bl-toc-t{display:block!important;grid-column:2}
  aside.hp-tree.bl-toc a{grid-template-columns:22px auto!important}
- aside.hp-tree.bl-toc .hp-dot{width:22px!important;height:22px!important;flex-basis:22px!important;font-size:0}
+ aside.hp-tree.bl-toc .hp-dot{width:24px!important;height:24px!important;flex-basis:24px!important;font-size:9.5px}
+ aside.hp-tree.bl-toc a{grid-template-columns:24px auto!important}
+ aside.hp-tree.bl-toc.open .bl-toc-x{display:grid}
  aside.hp-tree.bl-toc ol:before{left:17px!important}
  .bl-toc-btn{position:fixed;left:8px;top:50%;transform:translateY(-50%);z-index:46;display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #f0e3e6;border-radius:50%;background:#fff;color:#c4121f;box-shadow:0 10px 26px -14px rgba(60,10,20,.55);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
  .bl-toc-btn.vis{opacity:1;visibility:visible}
@@ -9032,3 +9036,20 @@ body.has-bl-toc .tc-float:not(.hm-rail){display:none!important}
 .rd-kind{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
 .rd-bank .rd-prof li b{word-break:break-all}
 .rd [hidden],.rf-form [hidden]{display:none!important}
+/* "Our partners" logo strip (blc-partners.js) and the partner logo card */
+.bl-partners{padding:56px 20px;background:#faf6f4;border-top:1px solid #efe4e1}
+.bl-partners[hidden]{display:none!important}
+.bl-partners-in{max-width:1180px;margin:0 auto;text-align:center}
+.bl-partners h2{font-size:clamp(24px,3vw,34px);margin:6px 0 26px;color:#141012}
+.bl-partners-row{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.bl-partner{display:grid;place-items:center;width:168px;height:88px;padding:14px;background:#fff;border:1px solid #eee2df;border-radius:16px;transition:box-shadow .2s,transform .2s}
+.bl-partner:hover{box-shadow:0 10px 26px rgba(20,16,18,.08);transform:translateY(-2px)}
+.bl-partner img{max-width:100%;max-height:56px;object-fit:contain;filter:grayscale(.15)}
+@media (max-width:600px){.bl-partner{width:calc(50% - 8px);height:76px}.bl-partners{padding:40px 14px}}
+.rd-logo-row{display:flex;gap:16px;align-items:center;margin:6px 0 12px}
+.rd-logo-b{flex:0 0 140px;height:80px;display:grid;place-items:center;border:1px dashed #d9c7c3;border-radius:14px;background:#fff;color:#8a7f80;font-size:13px;overflow:hidden}
+.rd-logo-b img{max-width:120px;max-height:64px;object-fit:contain}
+.rd-btns{display:flex;flex-wrap:wrap;gap:10px}
+.rf-btn.rf-btn2{background:#fff;color:#c4121f;border:1.5px solid #c4121f;box-shadow:none}
+.rf-logo small{display:block;margin-top:6px}
+@media (max-width:600px){.rd-logo-row{flex-direction:column;align-items:flex-start}}

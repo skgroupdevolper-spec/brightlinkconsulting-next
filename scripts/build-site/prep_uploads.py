@@ -38,7 +38,7 @@ MAP={
  '/services/visa-extension/':'/services/uae-tourist-visa-extension/','/services/saudi-visit-visa/':'/services/saudi-one-year-visa/','/services/travel-assistance/':'/contact-us/',
  '/visa-guide/':'/uae-visa-guide/','/services/family-visa/':'/services/dependent-and-family-visas/','/services/uae-attestation/':'/services/legalization-and-attestation-services/',
  # business
- '/services/company-formation/':'/business-setup/','/services/trademark-registration/':'/services/trademark-registration-in-uae/','/services/retail-ecommerce/':'/business-setup/e-trader-license-dubai-guide-2026/',
+ '/services/company-formation/':'/business-setup/','/services/trademark-registration/':'/services/trademark-registration-in-uae/','/services/retail-ecommerce/':'/e-trader-license-dubai-guide-2026/',
  '/services/business-bank-account/':'/services/corporate-bank-account-opening-uae/','/services/business-bank-account-dubai/':'/services/corporate-bank-account-opening-uae/',
  '/services/tax-audit-compliance/':'/services/tax-and-vat-consultancy/','/services/virtual-office-packages/':'/services/virtual-office-uae/','/services/digital-marketing/':'/services/media-marketing/',
  '/services/website-maintenance/':'/services/website-design/','/services/legal-translation/':'/services/legal-translation-dubai/','/services/mainland-license/':'/business-setup/mainland-company-formation-in-uae/',

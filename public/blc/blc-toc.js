@@ -21,7 +21,7 @@
     if (items.length < 4) return;
     var tick = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
     var nav = d.createElement('aside'); nav.className = 'hp-tree bl-toc'; nav.setAttribute('aria-label', 'On this page');
-    nav.innerHTML = '<div class="hp-tree-h"><b>On this page</b><span class="hp-tree-p">0%</span></div><div class="hp-tree-bar"><i></i></div><ol>' + items.map(function (it, i) {
+    nav.innerHTML = '<div class="hp-tree-h"><b>On this page</b><span class="hp-tree-p">0%</span><button type="button" class="bl-toc-x" aria-label="Close">&times;</button></div><div class="hp-tree-bar"><i></i></div><ol>' + items.map(function (it, i) {
       var n = ('0' + (i + 1)).slice(-2);
       return '<li><a href="#' + it.el.id + '"><span class="hp-dot"><em>' + n + '</em>' + tick + '</span><small>' + n + '</small><span class="bl-toc-t">' + it.t.replace(/</g, '&lt;') + '</span></a></li>';
     }).join('') + '</ol>';
@@ -29,6 +29,7 @@
     btn.setAttribute('aria-label', 'On this page');
     btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><b>0%</b>';
     d.body.appendChild(nav); d.body.appendChild(btn); d.body.classList.add('has-bl-toc');
+    nav.querySelector('.bl-toc-x').addEventListener('click', function () { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); btn.focus(); });
     btn.addEventListener('click', function () { var o = nav.classList.toggle('open'); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); });
     nav.addEventListener('click', function (e) { if (e.target.closest('a') && innerWidth < 1100) { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); } });
     d.addEventListener('keydown', function (e) { if (e.key === 'Escape') nav.classList.remove('open'); });
