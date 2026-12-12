@@ -420,7 +420,7 @@ def section(s, i, name):
     wide = any(x in s for x in WIDE) or len(''.join(body)) > 9000 or len(s.get('cards') or []) > 5
     dark = any(x in s for x in DARK) and not ('tabs' in s)
     return '<section class="fv-s%s" id="%s"><div class="fv-w%s"><div class="fv-head">%s<h2>%s</h2>%s</div><div class="fv-body">%s</div></div></section>' % (
-        ' fv-dark' if dark else '', uid + '-s', '' if wide else ' fv-two', kick(k), h2(s['h']), ('<p class="fv-lead">%s</p>' % e(lead)) if lead else '', ''.join(body))
+        ' fv-dark' if dark else '', uid + '-s', '', kick(k), h2(s['h']), ('<p class="fv-lead">%s</p>' % e(lead)) if lead else '', ''.join(body))
 
 
 CSS = r'''

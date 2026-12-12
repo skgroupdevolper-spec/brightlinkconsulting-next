@@ -351,3 +351,119 @@ html body .hpx .hpx-stepper+:is(.dark,div,article):not(#_):not(#__){border-radiu
 html body .hpx :is(div,fieldset):has(>label>:is(input:not([type=checkbox]):not([type=radio]),select,textarea)):not(.hpx-cards):not(.hpx-checks):not(.hpx-stepper):not(#_):not(#__):not(#___){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important;gap:16px 18px!important;align-items:end!important}
 html body .hpx :is(div,fieldset):has(>label>:is(input:not([type=checkbox]),select,textarea))>:not(label):not(.hpx-fld):not(#_):not(#__){grid-column:1/-1}
 html body .hpx :is(div,fieldset):has(>label>:is(input:not([type=checkbox]),select,textarea))>label:has(>textarea):not(#_):not(#__){grid-column:1/-1}
+
+/* ===== v418: spacing, icons, figures, nets, leaves, rows ===== */
+/* a heading that follows boxes gets clear space above it */
+html body .hpx section.hpx-band>:is(h2,h3):not(:first-child):not(#_):not(#__){margin-top:clamp(40px,5vw,64px)!important}
+html body .hpx section.hpx-band>:is(div,ul,ol,table,.hpx-tw,.hpx-cards)+p:not(#_){margin-top:20px!important}
+html body .hpx section.hpx-band>p+:is(div,ul,ol,.hpx-cards,.hpx-tw,form):not(#_){margin-top:26px!important}
+/* link cards: the text wraps and never runs under the arrow */
+html body .hpx a.hpx-card:not(#_):not(#__):not(#___){white-space:normal!important;overflow:visible!important;text-overflow:clip!important;word-break:normal;overflow-wrap:anywhere;padding-right:18px!important}
+html body .hpx a.hpx-card>*{min-width:0;flex:1 1 auto;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+/* "Show all" buttons: soft outline, gradient only on hover */
+html body .hpx button:is(.bl-more,.hpx-more):not(#_):not(#__):not(#___){background:#fff!important;color:#b8141b!important;border:1.5px solid #f1cfd3!important;border-radius:999px!important;box-shadow:0 14px 30px -22px rgba(184,20,27,.45)!important;max-width:420px;margin:18px auto 0!important;display:flex!important;justify-content:center;font-weight:700!important;padding:13px 26px!important}
+html body .hpx button:is(.bl-more,.hpx-more):hover:not(#_):not(#__):not(#___){background:linear-gradient(135deg,#2a1d20,#141012)!important;color:#fff!important;border-color:transparent!important}
+html body .hpx button:is(.bl-more,.hpx-more)::after{content:none!important}
+/* figure cards: big gradient number that counts up, icon, lift */
+html body .hpx .hpx-stat:not(#_):not(#__){position:relative;padding:24px 22px 22px!important;overflow:hidden}
+html body .hpx .hpx-stat .hpx-fig:not(#_):not(#__){display:block;margin:0 0 6px!important;font:800 clamp(26px,3vw,36px)/1.1 "Actay Wide",Actay,system-ui,sans-serif!important;background:linear-gradient(135deg,#ff4d5a,#EB2433 50%,#8f0c16);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent!important;color:#EB2433!important}
+html body .hpx .hpx-stat img.hpx-stat-ic:not(#_):not(#__):not(#___){position:absolute!important;right:14px;top:14px;margin:0!important;max-width:none!important;width:42px!important;height:42px!important;object-fit:contain;opacity:.95;animation:hpxFloat 4s ease-in-out infinite}
+html body .hpx .hpx-stat::before{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;background:linear-gradient(90deg,#ff4d5a,#EB2433);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+html body .hpx .hpx-in .hpx-stat::before,html body .hpx .hpx-stat:hover::before{width:100%}
+@keyframes hpxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+/* lists inside cards: dotted mini track instead of plain numbers */
+html body .hpx :is(.hpx-card,.fv-card)>:is(ol,ul):not([class]):not(#_):not(#__){list-style:none!important;margin:10px 0 0!important;padding:0 0 0 4px!important;position:relative;counter-reset:hxm}
+html body .hpx :is(.hpx-card,.fv-card)>:is(ol,ul):not([class])>li:not(#_):not(#__){counter-increment:hxm;position:relative;padding:7px 0 7px 38px!important;margin:0!important;line-height:1.5;font-size:15px}
+html body .hpx :is(.hpx-card,.fv-card)>ol:not([class])>li::before{content:counter(hxm);position:absolute;left:0;top:6px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 Geist,system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#ff4d5a,#EB2433 50%,#b80f1c);box-shadow:0 6px 14px -6px rgba(235,36,51,.7)}
+html body .hpx :is(.hpx-card,.fv-card)>ul:not([class])>li::before{content:"";position:absolute;left:8px;top:15px;width:9px;height:9px;border-radius:50%;background:#EB2433;box-shadow:0 0 0 4px #fde3e5}
+html body .hpx :is(.hpx-card,.fv-card)>ol:not([class])>li:not(:last-child)::after{content:"";position:absolute;left:12px;top:34px;bottom:-6px;width:2px;background:linear-gradient(#f3c2c7,transparent)}
+/* tidy field rows (search + dropdown side by side), smaller inputs with soft shadow */
+html body .hpx .hpx-frow:not(#_):not(#__){display:grid!important;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:14px 18px;align-items:end;margin:0 0 18px!important;padding:16px;border:1px solid #f1e4e6;border-radius:20px;background:linear-gradient(180deg,#fff,#fdf7f7);box-shadow:0 18px 40px -30px rgba(60,8,16,.35)}
+html body .hpx .hpx-frow>*{min-width:0;margin:0!important;font-size:13px!important;font-weight:600;color:#3a2e31!important}
+@media (max-width:640px){html body .hpx .hpx-frow:not(#_):not(#__){grid-template-columns:1fr}}
+html body .hpx :is(.hpx-frow,.hpx-fld,form) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select):not(#_):not(#__){height:46px!important;min-height:0!important;padding:0 14px!important;border:1px solid #ead9dc!important;border-radius:14px!important;background-color:#fff!important;box-shadow:0 6px 16px -12px rgba(60,8,16,.35),inset 0 1px 0 #fff!important;font-size:15px!important;color:#141012!important;transition:border-color .2s,box-shadow .2s}
+html body .hpx :is(.hpx-frow,.hpx-fld,form) :is(input,select,textarea):focus:not(#_):not(#__){outline:0!important;border-color:#EB2433!important;box-shadow:0 0 0 4px rgba(235,36,51,.12),0 10px 22px -14px rgba(235,36,51,.5)!important}
+html body .hpx form textarea:not(#_):not(#__){border-radius:14px!important;border:1px solid #ead9dc!important;box-shadow:0 6px 16px -12px rgba(60,8,16,.35)!important;padding:12px 14px!important}
+/* the WhatsApp bar inside its tool box: part of the form, not a separate strip */
+html body .hpx .hpx-send.hpx-send-in:not(#_):not(#__){margin:20px 0 0!important;border-radius:16px!important;border:1px dashed #b9e8cb!important;background:linear-gradient(135deg,#f2fbf5,#fff)!important;box-shadow:none!important}
+/* dark boxes: moving net behind the text, gradient instead of flat black */
+html body .hpx canvas.hpx-netc{position:absolute!important;inset:0;width:100%!important;height:100%!important;pointer-events:none;z-index:0;opacity:.9;-webkit-mask:radial-gradient(120% 90% at 70% 20%,#000 40%,transparent 100%);mask:radial-gradient(120% 90% at 70% 20%,#000 40%,transparent 100%)}
+html body .hpx :is(section.hpx-dark,section.hpx-dkown,.hpx-net)>*:not(canvas):not(.hpx-ic3d){position:relative;z-index:1}
+html body .hpx .hpx-net:not(#_):not(#__):not(#___){background:radial-gradient(120% 140% at 100% 0,rgba(235,36,51,.28),transparent 55%),linear-gradient(135deg,#1d1416 0%,#120d0f 55%,#2a1a1d 100%)!important;color:#fff!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 30px 60px -36px rgba(60,8,16,.7)!important;overflow:hidden}
+html body .hpx .hpx-net :is(p,li,span,small,strong,b):not(#_):not(#__){color:rgba(255,255,255,.9)!important;-webkit-text-fill-color:rgba(255,255,255,.9)!important}
+/* dark card numbers: soft, never full red blocks; text stays readable */
+html body .hpx :is(.hpx-dark,.hpx-dkown) .hpx-card p:not(#_):not(#__){color:rgba(255,255,255,.78)!important;-webkit-text-fill-color:rgba(255,255,255,.78)!important}
+/* timeline: a leaf sprouts on every step the scroll has reached */
+html body .hpx ol.hpx-tl>li>:first-child::before{content:"";display:inline-block;vertical-align:-3px;width:0;height:18px;margin-right:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23EB2433' d='M20 3C10 3 4 8 4 15c0 2 .6 3.6 1.4 5l1.5-1.4C9 14 12 11 17 9c-4 3-7 6-9 10.5 1 .3 2 .5 3 .5 7 0 9-7 9-17z'/%3E%3C/svg%3E") center/contain no-repeat;transition:width .5s cubic-bezier(.2,.8,.2,1),margin .5s}
+html body .hpx ol.hpx-tl>li.hpx-act>:first-child::before{width:18px;margin-right:8px;animation:hpxLeaf .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes hpxLeaf{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25) rotate(8deg)}100%{transform:none}}
+/* familyvisauae body: heading on top, boxes below in a row */
+html body .hpx .fv-w:not(.fv-two)>.fv-head:not(#_){max-width:820px}
+html body .hpx .fv-cards:not(#_):not(#__){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))!important;gap:22px!important}
+html body .hpx .fv-card:not(#_):not(#__){position:relative;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s!important}
+html body .hpx .fv-card:hover:not(#_):not(#__){transform:translateY(-6px);box-shadow:0 34px 60px -34px rgba(196,18,31,.45)!important;border-color:#f3c2c7!important}
+html body .hpx .fv-card>small:not(#_):not(#__){display:inline-flex;align-items:center;gap:6px;width:max-content;max-width:100%;margin:6px 6px 0 0!important;padding:5px 11px;border-radius:999px;background:#fff1f2;color:#b8141b!important;font-size:12.5px!important;font-weight:600}
+html body .hpx .fv-card>small:first-of-type::before{content:"⏱"}
+html body .hpx .fv-card>small+small:not(#_):not(#__){background:#f6f1f2;color:#4a3d40!important}
+html body .hpx .fv-card>h3+small{margin-top:10px!important}
+html body .hpx .fv-card>p{margin-top:12px!important}
+/* small fixes */
+html body .hpx section.hpx-band>p:last-child:not(#_){margin-bottom:0!important}
+/* familyvisauae tabs and route chips: real buttons (card, border, icon dot, hover, selected gradient) */
+html body .hpx .fv-tabbar:not(#_):not(#__){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px!important;width:100%!important;padding:0!important;background:transparent!important;border:0!important}
+html body .hpx :is(.fv-tabbar,.fv-chips) button:not(#_):not(#__){position:relative;display:flex!important;flex-direction:column;align-items:flex-start;gap:4px;min-height:74px;padding:16px 46px 16px 18px!important;border:1px solid #efdfe2!important;border-radius:18px!important;background:linear-gradient(160deg,#fff 55%,#fdf2ef)!important;color:#141012!important;box-shadow:0 14px 30px -24px rgba(60,8,16,.45);cursor:pointer;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s!important}
+html body .hpx :is(.fv-tabbar,.fv-chips) button::after{content:"→";position:absolute;right:14px;top:50%;margin-top:-14px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff1f2;color:#EB2433;font:700 14px/1 system-ui;transition:transform .3s,background .3s,color .3s}
+html body .hpx :is(.fv-tabbar,.fv-chips) button:hover:not(#_):not(#__){transform:translateY(-4px);border-color:#f3c2c7!important;box-shadow:0 26px 46px -28px rgba(196,18,31,.5)}
+html body .hpx :is(.fv-tabbar,.fv-chips) button:hover::after{transform:translateX(3px)}
+html body .hpx :is(.fv-tabbar,.fv-chips) button[aria-selected=true]:not(#_):not(#__),html body .hpx .fv-chips button:is(.on,.is-on,[aria-pressed=true]):not(#_):not(#__){background:linear-gradient(135deg,#1d1416,#120d0f 55%,#3a2427)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 24px 44px -26px rgba(60,8,16,.8)}
+html body .hpx :is(.fv-tabbar,.fv-chips) button[aria-selected=true]::after,html body .hpx .fv-chips button:is(.on,.is-on,[aria-pressed=true])::after{background:linear-gradient(135deg,#ff4d5a,#EB2433 50%,#b80f1c);color:#fff;content:"✓"}
+html body .hpx :is(.fv-tabbar,.fv-chips) button small:not(#_):not(#__){color:#6b5c60!important;font-size:12.5px!important}
+html body .hpx :is(.fv-tabbar,.fv-chips) button[aria-selected=true] small:not(#_):not(#__),html body .hpx .fv-chips button:is(.on,.is-on,[aria-pressed=true]) small:not(#_):not(#__){color:#ffc9ce!important}
+/* price rows: icon, hover, never pale-red full blocks */
+html body .hpx :is(.fv-rows,.fv-card) .fv-row:not(#_):not(#__){transition:background .25s,padding .25s;border-radius:10px}
+html body .hpx :is(.fv-rows,.fv-card) .fv-row:hover:not(#_):not(#__){background:#fff6f7;padding-left:10px!important}
+html body .hpx .fv-rows.fv-hi:not(#_):not(#__),html body .hpx .fv-hl:not(#_):not(#__){background:linear-gradient(160deg,#fff 40%,#fdf0f1)!important;border-color:#f3c2c7!important}
+html body .hpx .fv-rows.fv-hi *:not(b):not(#_),html body .hpx .fv-hl *:not(b):not(#_){color:#141012!important}
+html body .hpx .fv-total:not(#_):not(#__){background:#fff!important;border:1px solid #efdfe2!important;border-left:4px solid #EB2433!important;box-shadow:0 18px 40px -30px rgba(196,18,31,.5)!important}
+html body .hpx .fv-total .fv-row:not(#_):not(#__){color:#141012!important}
+html body .hpx .fv-total .fv-row>:last-child:not(#_):not(#__){color:#EB2433!important;font-weight:800}
+html body .hpx .fv-mini li::before{background:linear-gradient(135deg,#ff4d5a,#EB2433 50%,#b80f1c)!important;color:#fff!important;border-radius:50%!important}
+/* timeline pieces */
+html body .hpx ol.hpx-tl>li>.hpx-when:not(#_):not(#__){display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:4px 11px;border-radius:999px;background:#fff1f2;color:#b8141b!important;font-size:12.5px;font-weight:700}
+html body .hpx ol.hpx-tl>li>.hpx-when::before{content:"⏱"}
+html body .hpx ol.hpx-tl>li>h3 .fv-tag{margin-left:8px;vertical-align:2px}
+html body .hpx ol.hpx-tl .fv-sub:not(#_):not(#__){margin:10px 0 0!important;padding:0!important;list-style:none}
+html body .hpx ol.hpx-tl .fv-sub li{font-size:14px;color:var(--hx-mut);padding:3px 0}
+/* dark boxes: clear text everywhere, no red-on-black; numbers are glass, red only as a thin glow */
+html body .hpx :is(.hpx-dark,.hpx-dkown) :is(h3,h4,b,strong,li,label,span:not(.hpx-when):not([class*=badge])):not(.hpx-formcard *):not(a *):not(button *):not(.hpx-tw *):not(#_):not(#__):not(#___){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .hpx :is(.hpx-dark,.hpx-dkown) :is(p,small,li p,.fv-small):not(.hpx-formcard *):not(a *):not(.hpx-tw *):not(#_):not(#__):not(#___){color:rgba(255,255,255,.8)!important;-webkit-text-fill-color:rgba(255,255,255,.8)!important}
+html body .hpx :is(.hpx-dark,.hpx-dkown) ol.hpx-tl>li::before{background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;backdrop-filter:blur(6px)}
+html body .hpx :is(.hpx-dark,.hpx-dkown) ol.hpx-tl>li.hpx-act::before{background:#fff!important;color:#141012!important;box-shadow:0 0 0 6px rgba(255,255,255,.08),0 0 24px rgba(255,90,103,.55)!important}
+html body .hpx :is(.hpx-dark,.hpx-dkown) ol.hpx-tl::before{background:rgba(255,255,255,.14)!important}
+html body .hpx :is(.hpx-dark,.hpx-dkown) ol.hpx-tl::after{background:linear-gradient(180deg,#fff,#ffb3b9)!important;box-shadow:0 0 14px rgba(255,255,255,.35)!important}
+html body .hpx :is(.hpx-dark,.hpx-dkown) ol.hpx-tl>li>.hpx-when:not(#_):not(#__){background:rgba(255,255,255,.1);color:#ffd5d9!important}
+html body .hpx :is(.hpx-dark,.hpx-dkown) :is(.hpx-card-ic+*,.hpx-badge):not(#_):not(#__){background:rgba(255,255,255,.1)!important;color:#fff!important}
+html body .hpx :is(.hpx-dark,.hpx-dkown) .hpx-card.hpx-hot :is(.hpx-badge):not(#_):not(#__){background:#fff!important;color:#141012!important}
+html body .hpx :is(.hpx-dark,.hpx-dkown) :is(.fv-ticks,.fv-docs) li::before{filter:none}
+html body .hpx :is(.hpx-dark,.hpx-dkown) .fv-tabbar button:not([aria-selected=true]):not(#_):not(#__){background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.14)!important;color:#fff!important}
+/* timelines in narrow columns: one side, line on the left */
+html body .hpx ol.hpx-tl.hpx-tl-1::before{left:22px}
+html body .hpx ol.hpx-tl.hpx-tl-1::after{left:22px}
+html body .hpx ol.hpx-tl.hpx-tl-1>li:not(#_):not(#__):not(#___){width:auto;margin:0 0 16px 58px!important;padding:18px 18px!important}
+html body .hpx ol.hpx-tl.hpx-tl-1>li::before{left:-58px!important;right:auto!important;top:14px;width:40px;height:40px;font-size:13px}
+html body .hpx ol.hpx-tl.hpx-tl-1>li::after{display:none}
+/* document lists: small cards with a document badge, hover and a tick when ready */
+html body .hpx ol.fv-docs:not(#_):not(#__){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px!important}
+html body .hpx ol.fv-docs>li:not(#_):not(#__){position:relative;display:grid!important;grid-template-columns:40px 1fr;gap:12px;align-items:center;padding:14px 16px!important;border:1px solid #efdfe2;border-radius:16px;background:linear-gradient(160deg,#fff 55%,#fdf4f2);box-shadow:0 12px 28px -24px rgba(60,8,16,.45);transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
+html body .hpx ol.fv-docs>li:hover:not(#_):not(#__){transform:translateY(-3px);border-color:#f3c2c7;box-shadow:0 22px 40px -26px rgba(196,18,31,.45)}
+html body .hpx ol.fv-docs .fv-n:not(#_):not(#__){position:relative;width:40px!important;height:40px!important;min-width:0!important;border-radius:12px!important;background:linear-gradient(135deg,#1d1416,#3a2427)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:13px!important;margin:0!important;box-shadow:0 10px 20px -12px rgba(20,10,12,.8)}
+html body .hpx ol.fv-docs .fv-n::after{content:"";position:absolute;right:-5px;bottom:-5px;width:16px;height:16px;border-radius:50%;background:#EB2433 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='3.5' d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/10px no-repeat;border:2px solid #fff}
+html body .hpx ol.fv-docs b:not(#_):not(#__){color:#141012!important;font-size:15px}
+html body .hpx ol.fv-docs small:not(#_):not(#__){display:block;color:#6b5c60!important;font-size:13px;margin-top:2px}
+html body .hpx :is(.hpx-dark,.hpx-dkown) ol.fv-docs>li:not(#_):not(#__){background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+html body .hpx :is(.hpx-dark,.hpx-dkown) ol.fv-docs b:not(#_):not(#__){color:#fff!important}
+html body .hpx :is(.hpx-dark,.hpx-dkown) ol.fv-docs small:not(#_):not(#__){color:rgba(255,255,255,.75)!important}
+/* no browser-blue links anywhere in page bodies */
+html body .hpx a:not([class]):not(#_){color:#c4121f;text-decoration-color:rgba(196,18,31,.35);text-underline-offset:3px}
+html body .hpx :is(.hpx-dark,.hpx-dkown) a:not([class]):not(#_){color:#ff9aa2}
+.bl-page a:not([class]):is(:link,:visited){color:#c4121f}

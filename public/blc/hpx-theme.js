@@ -35,6 +35,61 @@
       }
     });
 
+    // figure cards ("24/7", "AED 5,000", "18+"): a large gradient figure that counts up, and an icon
+    function statCard(c) {
+      var f = c.querySelector('.metric,.big') || c.firstElementChild; if (!f) return;
+      c.classList.add('hpx-stat'); f.classList.add('hpx-fig');
+      var t = txt(f), m = t.match(/^([^\d]*)([\d,]+(?:\.\d+)?)(.*)$/);
+      if (m && !/\d\s+\d/.test(t) && t.length < 14) {
+        var to = parseFloat(m[2].replace(/,/g, '')), dec = (m[2].split('.')[1] || '').length, done = false;
+        if (to > 1 && to < 1e7 && 'IntersectionObserver' in window) {
+          new IntersectionObserver(function (es, o) {
+            if (!es[0].isIntersecting || done) return; done = true; o.disconnect();
+            var t0 = performance.now();
+            (function step(n) { var k = Math.min(1, (n - t0) / 1100), v = to * (1 - Math.pow(1 - k, 3));
+              f.textContent = m[1] + v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + m[3];
+              if (k < 1) requestAnimationFrame(step); })(t0);
+          }, { threshold: .4 }).observe(c);
+        }
+      }
+      var lab = txt(c).replace(t, '').trim(), nm = pick(lab);
+      if (nm && !c.querySelector('img')) c.appendChild(img(nm, 'hpx-stat-ic'));
+    }
+    // a run of numbered small headings ("1. Assessment", "2. Scope"…) with their text: a timeline
+    root.querySelectorAll('section, section > div, .hpx-card').forEach(function (box) {
+      var hs = [].filter.call(box.children, function (h) { return /^H[34]$/.test(h.tagName) && /^\s*0?\d{1,2}\s*[.)·:–-]\s+\S/.test(txt(h)); });
+      if (hs.length < 3) return;
+      if (!hs.every(function (h, i) { return +/\d+/.exec(txt(h))[0] === i + 1; })) return;
+      var ol = document.createElement('ol'); ol.className = 'hpx-steps-from-cards';
+      box.insertBefore(ol, hs[0]);
+      hs.forEach(function (h, i) {
+        var li = document.createElement('li'), b = document.createElement('b');
+        b.textContent = txt(h).replace(/^\s*0?\d{1,2}\s*[.)·:–-]\s*/, ''); li.appendChild(b);
+        var n = h.nextElementSibling; h.remove();
+        while (n && n !== hs[i + 1] && !/^H[1-4]$/.test(n.tagName) && n.tagName !== 'SECTION') { var nx = n.nextElementSibling; li.appendChild(n); n = nx; }
+        ol.appendChild(li);
+      });
+    });
+    function net(box) {
+      if (box.querySelector(':scope>canvas.hpx-netc') || !window.IntersectionObserver) return;
+      var cv = document.createElement('canvas'); cv.className = 'hpx-netc'; cv.setAttribute('aria-hidden', 'true');
+      if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+      box.insertBefore(cv, box.firstChild);
+      var cx = cv.getContext('2d'), pts = [], W = 0, H = 0, on = false, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function size() { var r = box.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
+        var n = Math.min(70, Math.round(W * H / 16000)); pts = []; for (var i = 0; i < n; i++) pts.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35 }); }
+      function draw() {
+        cx.clearRect(0, 0, W, H);
+        for (var i = 0; i < pts.length; i++) { var a = pts[i]; if (!still) { a.x += a.vx; a.y += a.vy; if (a.x < 0 || a.x > W) a.vx *= -1; if (a.y < 0 || a.y > H) a.vy *= -1; }
+          for (var j = i + 1; j < pts.length; j++) { var b = pts[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+            if (d2 < 15000) { cx.strokeStyle = 'rgba(255,120,130,' + (0.16 * (1 - d2 / 15000)) + ')'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke(); } }
+          cx.fillStyle = i % 5 ? 'rgba(255,255,255,.28)' : 'rgba(255,77,90,.7)'; cx.beginPath(); cx.arc(a.x, a.y, i % 5 ? 1.4 : 2.2, 0, 7); cx.fill(); }
+        if (on && !still) requestAnimationFrame(draw);
+      }
+      size(); addEventListener('resize', function () { size(); if (!on) draw(); });
+      new IntersectionObserver(function (es) { var v = es[0].isIntersecting; if (v && !on) { on = true; draw(); } else if (!v) on = false; }).observe(box);
+      draw();
+    }
     // a 3D icon for every section, picked from its heading
     var IC = [
       [/faq|question/i, 'mm-res-faqs'], [/refund|payment|cancell|reject/i, 'mm-bank-account'], [/track|status|framework|after.?care|aftercare/i, 'mm-res-track'],
@@ -97,7 +152,7 @@
     });
 
     // card grids
-    if (!isFV) root.querySelectorAll('.grid, .cards, .two, .three').forEach(function (g) {
+    root.querySelectorAll('.grid, .cards, .two, .three, .fv-cards').forEach(function (g) {
       var kids = [].filter.call(g.children, function (c) { return /^(ARTICLE|DIV|A|LI)$/.test(c.tagName) && !c.matches('.result,.tablewrap,.scroll,form,[hidden]') && !c.querySelector('input,select,textarea,table'); });
       if (kids.length < 2 || kids.length !== g.children.length) return;
       var n = kids.length, cols = n <= 4 ? n : (n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : n === 5 ? 3 : n === 7 ? 4 : 4);
@@ -105,7 +160,9 @@
       g.classList.add('hpx-cards');
       g.style.setProperty('--cols', cols);
       var cardIc = kids.map(function (c) { if (c.firstElementChild && /^\s*\d{1,2}\s*$/.test(c.firstElementChild.textContent)) return ''; var t = txt(c.querySelector('h3,h4,b')); return t && !c.querySelector('svg,img,.flag,.metric,.big,.price,.amount') ? pick(t) : ''; });
-      var allIc = n <= 6 && cardIc.every(Boolean) && new Set(cardIc).size === cardIc.length;
+      var FALL = ['mm-why-the-uae', 'mm-res-resources', 'mm-pro-services', 'mm-res-eligibility', 'mm-document-clearing', 'mm-res-track'];
+      cardIc = cardIc.map(function (x, k) { return x || FALL[k % FALL.length]; });
+      var allIc = true;
       kids.forEach(function (c, k) {
         c.classList.add('hpx-card', 'hpx-rv');
         c.style.transitionDelay = (k % 4) * 70 + 'ms';
@@ -116,7 +173,9 @@
         links.forEach(function (a) { if (!a.classList.contains('btn') && !a.classList.contains('cta') && a.closest('p,div,article') === c || (a.parentNode.tagName === 'P' && txt(a.parentNode) === txt(a))) a.classList.add('hpx-chip'); });
         // a number badge for cards that have no icon of their own, in grids of three or more
         // 3D icons only when every card of the row gets one; otherwise all get numbers, so a row looks even
-        if (allIc && cardIc[k]) { c.insertBefore(img(cardIc[k], 'hpx-card-ic'), c.firstChild); return; }
+        var fe = c.firstElementChild, numbered = fe && /^\s*\d{1,2}\s*$/.test(fe.textContent) && !fe.children.length;
+        if (c.querySelector('.metric,.big') || !g.classList.contains('fv-numbered') && !/^\s*0?\d{1,2}\s*$/.test(txt(fe)) && !/^\s*0?\d{1,2}\s*[.\/)·:–-]?\s*[A-Za-z]/.test(txt(fe)) && /^\s*[\d+.,%]+/.test(txt(fe)) && txt(fe).length < 14 && fe !== c.querySelector('h3,h4')) { statCard(c); return; }
+        if (!numbered && allIc && cardIc[k] && !c.querySelector('img,svg')) { c.insertBefore(img(cardIc[k], 'hpx-card-ic'), c.firstChild); return; }
         // the card already starts with its own number ("01"): that number becomes the badge
         var first = c.firstElementChild;
         if (first && /^\s*\d{1,2}\s*$/.test(first.textContent) && !first.children.length) { first.classList.add('hpx-badge'); return; }
@@ -172,13 +231,26 @@
       b.classList.add(/reset|print|clear|previous|back|cancel|remove|close/i.test(txt(b)) ? 'secondary' : 'hpx-btn');
     });
 
+    // familyvisauae step lists and day-by-day lists: real scroll timelines
+    if (isFV) root.querySelectorAll('ol.fv-steps, ol.fv-time').forEach(function (ol) {
+      if (ol.closest('.fv-card,.fv-route') && ol.children.length < 3) return;
+      var time = ol.classList.contains('fv-time');
+      [].forEach.call(ol.children, function (li) {
+        li.className = '';
+        var n = li.querySelector(':scope>.fv-n'); if (n) n.remove();
+        var d = li.querySelector(':scope>div'); if (d && !time) { while (d.firstChild) li.insertBefore(d.firstChild, d); d.remove(); }
+        if (time) { var sp = li.querySelector(':scope>span'), b = li.querySelector(':scope>b'); if (sp && b) { li.insertBefore(b, li.firstChild); sp.className = 'hpx-when'; b.after(sp); } }
+      });
+      ol.className = 'hpx-steps-from-cards hpx-fvtl';
+    });
     // timelines: numbered lists of steps
-    root.querySelectorAll(isFV ? 'ol.hpx-steps-from-cards' : 'section > ol, section > div > ol, ol.steps, ol.timeline, ol.journey, ol.hpx-steps-from-cards').forEach(function (ol) {
+    root.querySelectorAll(isFV ? 'ol.hpx-steps-from-cards, ol.hpx-fvtl' : 'section > ol, section > div > ol, ol.steps, ol.timeline, ol.journey, ol.hpx-steps-from-cards').forEach(function (ol) {
       if (ol.classList.contains('hpx-tl') || ol.closest('form,details,table,nav,.hp-tree')) return;
       var lis = [].filter.call(ol.children, function (l) { return l.tagName === 'LI'; });
       if (lis.length < 3) return;
       ol.classList.add('hpx-tl');
-      if (lis.length <= 4) { ol.classList.add('hpx-tl-row'); ol.style.setProperty('--n', lis.length); }
+      if (ol.offsetWidth && ol.offsetWidth < 760) ol.classList.add('hpx-tl-1');
+      else if (lis.length <= 4) { ol.classList.add('hpx-tl-row'); ol.style.setProperty('--n', lis.length); }
       lis.forEach(function (l) {
         l.classList.add('hpx-rv');
         // "Title — text" in one line: the title becomes a heading
@@ -276,9 +348,11 @@
       if (s.querySelector('a[href*="wa.me"],.hpx-send')) return;
       var boxes = [].filter.call(s.querySelectorAll('input[type=checkbox],input[type=radio],select,input:not([type]),input[type=text],input[type=number],input[type=date],button[aria-pressed],[role=tab]'), function (x) { return !x.closest('form.hpx-formcard,.hpx-policy,details,nav'); });
       if (boxes.length < 2) return;
-      var bar = document.createElement('div'); bar.className = 'hpx-send';
+      var host = s, kidsWith = [].filter.call(s.children, function (c) { return boxes.some(function (b) { return c.contains(b); }); });
+      if (kidsWith.length === 1 && kidsWith[0].tagName !== 'H2') host = kidsWith[0];
+      var bar = document.createElement('div'); bar.className = 'hpx-send' + (host !== s ? ' hpx-send-in' : '');
       bar.innerHTML = '<a class="btn hpx-wa" href="#" role="button">Send this to WhatsApp</a><small>Your choices from this section go to our advisor as a WhatsApp message. Nothing is sent until you press send in WhatsApp.</small>';
-      s.appendChild(bar);
+      host.appendChild(bar);
       bar.firstChild.addEventListener('click', function (ev) {
         ev.preventDefault();
         var out = [txt(document.querySelector('h1')), txt(s.querySelector('h2'))];
@@ -339,6 +413,28 @@
       g.addEventListener('mouseenter', stop); g.addEventListener('mouseleave', start);
       if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es[0].isIntersecting ? start() : stop(); }, { threshold: 0.25 }).observe(g); else start();
     });
+    root.querySelectorAll('.hpx-band div, .hpx-band aside, .hpx-band article').forEach(function (e) {
+      if (e.closest('.hpx-dark,.hpx-dkown,form,.hpx-card') || e.offsetWidth < 240 || e.offsetHeight < 90) return;
+      var m = (getComputedStyle(e).backgroundColor || '').match(/[\d.]+/g), gi = getComputedStyle(e).backgroundImage;
+      var dark = m && (m[3] === undefined || +m[3] > .6) && (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) < 70;
+      if (!dark && /gradient/.test(gi)) { var c = gi.match(/rgba?\([^)]*\)/g) || []; dark = c.length && c.every(function (x) { var n = x.match(/[\d.]+/g); return (0.299 * n[0] + 0.587 * n[1] + 0.114 * n[2]) < 80; }); }
+      if (dark) e.classList.add('hpx-net');
+    });
+    // search box + dropdown + other single fields sitting one under another: one tidy row
+    root.querySelectorAll('section div, section form').forEach(function (box) {
+      if (box.classList.contains('hpx-frow') || box.closest('.hpx-frow,.hpx-checks')) return;
+      var kids = [].filter.call(box.children, function (c) {
+        if (c.tagName === 'LABEL') return c.querySelector('input:not([type=checkbox]):not([type=radio]),select') || c.htmlFor;
+        return c.classList.contains('hpx-fld');
+      });
+      if (kids.length >= 2 && kids.length <= 4 && kids.length === [].filter.call(box.children, function (c) { return c.tagName === 'LABEL' || c.classList.contains('hpx-fld'); }).length
+          && !box.querySelector('textarea')) {
+        var wrap = document.createElement('div'); wrap.className = 'hpx-frow'; wrap.style.setProperty('--n', kids.length);
+        box.insertBefore(wrap, kids[0]); kids.forEach(function (k) { wrap.appendChild(k); });
+      }
+    });
+    // dark boxes: a moving net of points in the background (behind the text)
+    root.querySelectorAll('section.hpx-dark, section.hpx-dkown, .hpx-net').forEach(net);
     root.classList.add('hpx-ready');
     // reveal on scroll
     var els = root.querySelectorAll('.hpx-rv,.hpx-box-rv');
