@@ -13,7 +13,7 @@
       if (h.closest(SKIP)) return;
       var hid = h.closest('section') || h; if (getComputedStyle(hid).display === 'none') return;
       var t = h.textContent.replace(/\s+/g, ' ').trim(); if (!t || t.length > 110) return;
-      var box = h.closest('.blc-chap') ? h : (h.closest('section') || h);
+      var sec = h.closest('section'); var box = h.closest('.blc-chap') || (sec && sec.querySelectorAll('h2').length > 1) ? h : (sec || h);
       if (seen.indexOf(box) >= 0) return; seen.push(box);
       if (!box.id) box.id = (h.id || 'sec') + '-t' + items.length;
       items.push({ el: box, t: t });
@@ -27,7 +27,7 @@
     }).join('') + '</ol>';
     var btn = d.createElement('button'); btn.type = 'button'; btn.className = 'bl-toc-btn'; btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-label', 'On this page');
-    btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><b>0%</b>';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><b>0%</b>';
     d.body.appendChild(nav); d.body.appendChild(btn); d.body.classList.add('has-bl-toc');
     nav.querySelector('.bl-toc-x').addEventListener('click', function () { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); btn.focus(); });
     btn.addEventListener('click', function () { var o = nav.classList.toggle('open'); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); });

@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '403'
+ASSETS_V = '405'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1681,8 +1681,7 @@ FOOT_REF = (
 
 
 PARTNER_STRIP = ('<section class="bl-partners" data-bl-partners hidden aria-label="Our partners"><div class="bl-partners-in">'
-                 '<span class="blc-kicker">Trusted network</span><h2>Our partners</h2><div class="bl-partners-row"></div></div></section>'
-                 '<script src="/blc/blc-partners.js?v=%s" defer></script>')
+                 '<span class="blc-kicker">Trusted network</span><h2>Our partners</h2><div class="bl-partners-row"></div></div></section>')
 
 
 def partner_logos(html, path):
@@ -1690,7 +1689,9 @@ def partner_logos(html, path):
     referral pages; it stays hidden until at least one logo is shown."""
     if path.strip('/') not in ('', 'referral') or 'data-bl-partners' in html:
         return html
-    return re.sub(r'(<footer [^>]*>)', lambda m: (PARTNER_STRIP % ASSETS_V) + m.group(1), html, count=1)
+    # the home page is drawn again from its template, so the strip goes before every footer (template and page)
+    html = re.sub(r'(<footer [^>]*>)', lambda m: PARTNER_STRIP + m.group(1), html)
+    return html.replace('</body>', '<script src="/blc/blc-partners.js?v=%s" defer></script></body>' % ASSETS_V, 1)
 
 
 def footer_fix(html):
@@ -1771,6 +1772,9 @@ def mobile_submenus(html):
         if not t:
             continue
         links = ''.join('<a href="%s">%s</a>' % (h, H.escape(n)) for _, _, items in t[3] for n, h, _ in items)
+        # links that otherwise sit only in the desktop menu's picture tiles
+        extra = {'golden': [('Property Valuation', '/golden-visa/property-valuation/')], 'company': [('Top Business Sectors', '/business-setup/top-business-sectors-uae/')], 'visa': [('Emirates ID &amp; Medical', '/services/emirates-id-and-medical-typing/')]}.get(key, [])
+        links += ''.join('<a href="%s">%s</a>' % (h, n) for n, h in extra if 'href="%s"' % h not in links)
         if key == 'tax':  # Services: every family of the menu
             links = ''.join('<p class="mob-sub-h">%s</p>' % H.escape(tt[1]) + ''.join('<a href="%s">%s</a>' % (h, H.escape(n)) for _, _, items in tt[3] for n, h, _ in items) for tt in TABS) + '<a class="mob-sub-all" href="/services/">All services →</a>'
         def rep(m, links=links, label=None):

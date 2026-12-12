@@ -1,7 +1,10 @@
 /* "Our partners": logos the team approved in Admin → Referral partners. Hidden while there are none. */
 (function () {
+  if (!window.fetch) return;
+  function run() {
   var box = document.querySelector('[data-bl-partners]');
-  if (!box || !window.fetch) return;
+  if (!box || box.dataset.done) return;
+  box.dataset.done = '1';
   fetch('/api/partners', { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : { partners: [] }; }).then(function (d) {
     var list = (d && d.partners) || [];
     if (!list.length) return;
@@ -19,4 +22,8 @@
     });
     if (row.children.length) box.hidden = false;
   }).catch(function () {});
+  }
+  // the home page draws its sections a moment after loading
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(run, 400); }); else setTimeout(run, 400);
+  setTimeout(run, 2000);
 })();
