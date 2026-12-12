@@ -87,7 +87,7 @@
         if (e.classList.contains('hpx-grad') || e.closest('.hp-tree,.v2-jr,.v2-dash,svg')) return;
         var cs = getComputedStyle(e);
         if (cs.backgroundImage !== 'none' || !dark(cs.backgroundColor) || e.offsetWidth < 30) return;
-        if (e.tagName === 'TH') { var tr = e.parentNode; if (!tr.classList.contains('hpx-grad')) tr.classList.add('hpx-grad'); e.classList.add('hpx-th'); return; }
+        if (e.tagName === 'TH') { var tr = e.parentNode; if ([].some.call(tr.children, function (c) { return c.tagName === 'TD'; })) { e.classList.add('hpx-rowh'); return; } if (!tr.classList.contains('hpx-grad')) tr.classList.add('hpx-grad'); e.classList.add('hpx-th'); return; }
         if (e.tagName === 'BUTTON' || e.tagName === 'A') return; /* pressed buttons: handled in the style sheet */
         e.classList.add('hpx-grad', e.offsetHeight > 260 ? 'hpx-grad-big' : 'hpx-grad-box');
       });

@@ -8978,3 +8978,6 @@ html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link:hover>span{transform:sc
 html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link>span::after{content:"";flex:none;width:7px;height:7px;margin-left:8px;border-top:1.8px solid currentColor;border-right:1.8px solid currentColor;transform:translateX(-4px) rotate(45deg);opacity:0;transition:opacity .2s,transform .2s}
 html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link:hover>span::after{opacity:1;transform:translateX(0) rotate(45deg)}
 @media (hover:none){html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link>span::after{display:none}}
+
+/* tables whose rows start with a heading cell: the heading stays light, in bold */
+.hpx th.hpx-rowh{background:#faf6f5!important;color:#141012!important;font-weight:700}

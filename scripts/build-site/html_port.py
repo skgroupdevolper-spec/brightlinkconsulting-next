@@ -119,6 +119,10 @@ SVC = {
     'services/dubai-visa-types': ('visatypes.html', _JD, ('Travel Visas', '/services/tourist-visa-uae/')),
     'medical-emirates-id-centres': ('fv_centres.html', _JD, ('Visas & Immigration', '/services/visa-services/')),
 }
+# free zones directory (index, compare, 7 emirates, 47 zones), generated from the client's set by prep
+import json as _json
+for _k, (_f, _c) in _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fz_ports.json'))).items():
+    SVC[_k] = (_f, _JD, tuple(_c))
 # blog posts rebuilt as service pages: service body class, no date / author / reading time, service crumbs
 SVC_FROM_BLOG = {'check-uae-golden-visa-eligibility-online': ('Golden Visa', '/golden-visa/', 'Eligibility Check')}
 for _k, (_f, _keep, _crumb) in SVC.items():
