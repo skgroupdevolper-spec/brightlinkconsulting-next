@@ -29,7 +29,11 @@
 
   /* cost calculator: pick the option that fits, then your contact details, then send on WhatsApp.
      Prices are only shown when this page's own fee table has them; otherwise the option asks for a fixed quote. */
-  var CK = /gift|hiba/.test(p) ? 'gift' : /golden/.test(p) ? 'golden' : /family|dependent|marriage-and-birth|newborn/.test(p) ? 'family' : /emirates-id|medical/.test(p) ? 'eid'
+  var CK = /amer-transaction/.test(p) ? 'visa' : /degree-equivalency/.test(p) ? 'att' : /difc-wills|wills/.test(p) ? 'wills' : /esr-guidance|tax-residency|trc-uae/.test(p) ? 'ctax'
+    : /establishment-card/.test(p) ? 'estc' : /government-approvals/.test(p) ? 'pro' : /hr-payroll|payroll/.test(p) ? 'hr' : /media-marketing|website-design|marketing/.test(p) ? 'mkt'
+    : /police-clearance/.test(p) ? 'pcc' : /remote-notari/.test(p) ? 'legal' : /tax-refund/.test(p) ? 'vat' : /local-sponsor/.test(p) ? 'setup'
+    : /virtual-office|office-space/.test(p) ? 'office' : /ejari/.test(p) ? 'ejari'
+    : /saudi/.test(p) ? 'saudi' : /tourist|transit|visit-visa|dubai-visa-types|types-of-visas/.test(p) ? 'tour' : /gift|hiba/.test(p) ? 'gift' : /golden/.test(p) ? 'golden' : /family|dependent|marriage-and-birth|newborn/.test(p) ? 'family' : /emirates-id|medical/.test(p) ? 'eid'
     : /domestic-worker|employment-visa|labor|labour|job-seeker|iloe|involuntary/.test(p) ? 'work' : /visa|residen|sponsor/.test(p) ? 'visa'
     : /bank-reconciliation|bookkeeping|financial-statements/.test(p) ? 'acc' : /bank/.test(p) ? 'bank' : /trademark/.test(p) ? 'tm' : /intellectual|patent|copyright/.test(p) ? 'ip' : /liquidation/.test(p) ? 'liq' : /vat/.test(p) ? 'vat'
     : /corporate-tax|tax-residency|trc|tax-and|fta-tax|regulations-legal/.test(p) ? 'ctax' : /audit|accounting|aml|ubo/.test(p) ? 'acc'
@@ -37,6 +41,15 @@
     : /pro-|document-clearance|government-liaison|ejari|office|amendment|renewal/.test(p) ? 'pro' : 'setup';
   var OPT = {
     golden: [['Property owner', 'Ready or off-plan property'], ['Company owner or investor', 'Your UAE company or investment'], ['Skilled professional', 'Salary and degree route'], ['Talent or creative', 'Nominated by an authority'], ['Family of a holder', 'Spouse, children or parents']],
+    wills: [['Full will', 'All your UAE assets'], ['Property will', 'Real estate only'], ['Guardianship will', 'For your children'], ['Business owners will', 'Company shares']],
+    estc: [['New establishment card', 'For a new company'], ['Card renewal', 'Renew before expiry'], ['Card amendment', 'Update company details'], ['Card cancellation', 'Close the file']],
+    hr: [['Payroll and WPS', 'Monthly salary runs'], ['Employee onboarding', 'Contracts, permits and visas'], ['HR administration', 'Records and policies'], ['End of service', 'Gratuity and cancellation']],
+    mkt: [['Website design', 'New website or redesign'], ['Digital marketing', 'SEO, ads and social media'], ['Brand and content', 'Logo, copy and media'], ['Not sure yet', 'Tell us your goal']],
+    pcc: [['UAE police clearance', 'Good conduct certificate'], ['Home country certificate', 'Issued in your own country'], ['Attestation of the certificate', 'MOFA and embassy'], ['Not sure', 'Tell us what it is for']],
+    office: [['Virtual office', 'Business address and mail'], ['Flexi desk', 'Shared desk with Ejari'], ['Serviced office', 'Private furnished office'], ['Not sure yet', 'We help you choose']],
+    ejari: [['New Ejari', 'Register a tenancy'], ['Ejari renewal', 'Renew the registration'], ['Ejari cancellation', 'End a tenancy'], ['Commercial Ejari', 'For a trade licence']],
+    saudi: [['1-year multiple entry eVisa', 'Many trips in one year'], ['90-day visit visa', 'One trip or a short season'], ['GCC resident eVisa', 'For UAE and GCC residents'], ['Not sure which visa', 'We check the right route for you']],
+    tour: [['30-day tourist visa', 'Single or multiple entry'], ['60-day tourist visa', 'Single or multiple entry'], ['48 or 96-hour transit visa', 'For a stopover in the UAE'], ['Tourist visa extension', 'Stay longer without leaving']],
     family: [['Spouse', 'Husband or wife'], ['Children', 'Sons and daughters'], ['Parents', 'Mother or father'], ['Newborn', 'Baby born in the UAE']],
     eid: [['New Emirates ID', 'With a new residence visa'], ['Emirates ID renewal', 'Renew with your visa'], ['Medical fitness test', 'Booked at an approved centre'], ['Lost or damaged card', 'Replacement card']],
     work: [['New employment visa', 'Work permit, medical and EID'], ['Visa renewal', 'Renew before expiry'], ['Visa cancellation', 'Cancel and close the file'], ['Domestic worker visa', 'For your household staff']],
@@ -88,9 +101,9 @@
     if (lows.length) PAGE_FROM = Math.min.apply(null, lows);
   }
   var priced = OPT.some(function (o) { return o[2]; }) || PAGE_FROM > 0;
-  var short = { golden: 'Golden Visa', family: 'Family visa', eid: 'Emirates ID & medical', work: 'Work visa', visa: 'Visa', bank: 'Bank account', tm: 'Trademark', ip: 'Copyright & patent', liq: 'Company closure', vat: 'VAT', ctax: 'Tax', acc: 'Accounting', att: 'Attestation', legal: 'Legal documents', pro: 'PRO services', setup: 'Company setup', gift: 'Gift / Hiba transfer' }[CK];
+  var short = { wills: 'DIFC will', estc: 'Establishment card', hr: 'HR & payroll', mkt: 'Website & marketing', pcc: 'Police clearance', office: 'Office space', ejari: 'Ejari', saudi: 'Saudi visa', tour: 'UAE tourist visa', golden: 'Golden Visa', family: 'Family visa', eid: 'Emirates ID & medical', work: 'Work visa', visa: 'Visa', bank: 'Bank account', tm: 'Trademark', ip: 'Copyright & patent', liq: 'Company closure', vat: 'VAT', ctax: 'Tax', acc: 'Accounting', att: 'Attestation', legal: 'Legal documents', pro: 'PRO services', setup: 'Company setup', gift: 'Gift / Hiba transfer' }[CK];
   /* step 2 differs by service */
-  var PEOPLE = /golden|family|visa|eid|work/.test(CK), ITEMS = /att|legal|tm|ip/.test(CK);
+  var PEOPLE = /golden|family|visa|eid|work|saudi|tour|wills|pcc/.test(CK), ITEMS = /att|legal|tm|ip/.test(CK);
   var perUnit = (function () { var t = (d.querySelector('.bl-page table tr') || {}).textContent || ''; return /applicant|per person|each|per document|per class/i.test(t); })();
   var S2 = PEOPLE ? { t: 'Who is applying?', s: 'Add everyone who needs a visa in this application.', c: [['adults', 'Adults', 'Main applicant and adult family', 1, 1, 8], ['kids', 'Children', 'Under 18', 0, 0, 8]] }
     : ITEMS ? { t: CK === 'tm' ? 'How many classes?' : CK === 'ip' ? 'How many works or inventions?' : 'How many documents?', s: CK === 'tm' ? 'Each class covers a group of goods or services.' : CK === 'ip' ? 'Each work or invention is filed as its own application.' : 'Count every certificate or page that needs the service.', c: [['qty', CK === 'tm' ? 'Classes' : CK === 'ip' ? 'Works' : 'Documents', CK === 'tm' ? 'Goods or services groups' : 'Certificates or papers', 1, 1, 12]] }
@@ -98,6 +111,15 @@
     : CK === 'setup' ? { t: 'Tell us about your company', s: 'This shapes your licence, office and visa quota.', c: [['visas', 'Visas needed', 'For you and your staff', 1, 0, 12], ['partners', 'Shareholders', 'Owners of the company', 1, 1, 10]] }
     : { t: 'Tell us about your company', s: 'So your advisor can fix the price in writing.', c: [['size', 'Employees', 'People on your payroll', 1, 0, 200]] };
   var EX = {
+    wills: ['Mirror will for spouse', 'Remote signing', 'Translation of documents', 'Will review later'],
+    estc: ['Immigration file opening', 'E-signature card', 'Document typing', 'Delivery'],
+    hr: ['WPS set-up', 'Labour contracts', 'Health insurance', 'Gratuity calculation'],
+    mkt: ['Hosting and domain', 'SEO set-up', 'Social media pages', 'Content writing'],
+    pcc: ['Fingerprinting', 'Legal translation', 'Courier', 'Express handling'],
+    office: ['Ejari tenancy', 'Mail handling', 'Meeting room hours', 'Telephone answering'],
+    ejari: ['Tenancy contract typing', 'DEWA connection', 'Document check', 'Express handling'],
+    saudi: ['Document and photo check', 'Travel insurance', 'Umrah guidance', 'Express handling'],
+    tour: ['Express processing', 'Travel insurance', 'Hotel and flight documents', 'Visa change or extension later'],
     golden: ['Medical fitness test', 'Emirates ID & biometrics', 'Visa stamping', 'Health insurance', 'Document attestation'],
     family: ['Entry permit', 'Medical fitness test', 'Emirates ID & biometrics', 'Visa stamping', 'Health insurance'],
     visa: ['Entry permit', 'Medical fitness test', 'Emirates ID & biometrics', 'Visa stamping', 'Health insurance'],

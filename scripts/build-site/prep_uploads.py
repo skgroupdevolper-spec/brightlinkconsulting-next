@@ -65,6 +65,9 @@ def fix_links(s):
         tag,body=m.group(1),m.group(2)
         href=re.search(r'href="([^"]*)"',tag).group(1)
         if 'wa.me' in href: return m.group(0)
+        # official government and authority websites stay linked, as buttons that open a new tab
+        if re.match(r'^https?://(?:[a-z0-9-]+\.)*(?:[a-z0-9-]+\.gov\.(?:ae|sa)|u\.ae|gov\.ae|gov\.sa|visitsaudi\.com|nusuk\.sa|ksavisa\.sa|difc\.ae|difccourts\.ae|adgm\.com|centralbank\.ae|tamm\.abudhabi|abudhabi\.ae|dubai\.ae|ajman\.ae|sharjah\.ae|rak\.ae)(?:/|$)',href,re.I):
+            return '<a href="%s" target="_blank" rel="noopener" class="hpx-chip">%s</a>'%(href,re.sub(r'\s*[↗]\s*$','',body))
         cls=re.search(r'class="([^"]*)"',tag)
         return '<span%s>%s</span>'%((' class="%s"'%cls.group(1)) if cls and 'btn' not in cls.group(1) and 'cta' not in cls.group(1) else '', re.sub(r'\s*[↗]\s*$','',body))
     s=re.sub(r'(<a\b[^>]*href="https?://[^"]*"[^>]*>)(.*?)</a>',unlink,s,flags=re.S)
@@ -124,7 +127,7 @@ for f,(out,root) in FILES.items():
         assert m,f
     # links the page script builds later: old slugs go to the site's pages, other websites lose their link
     import json
-    fixer=('\n;(function(){var M=%s,R=__hpR||document;function fx(){[].forEach.call(R.querySelectorAll("a[href]"),function(a){var h=a.getAttribute("href");if(M[h])a.setAttribute("href",M[h]);else if(/^https?:/.test(h)&&!/wa\\.me|brightlink/.test(h)){a.removeAttribute("href");a.removeAttribute("target")}})}fx();new MutationObserver(fx).observe(R,{childList:true,subtree:true})})();' % json.dumps(MAP))
+    fixer=('\n;(function(){var M=%s,R=__hpR||document;function fx(){[].forEach.call(R.querySelectorAll("a[href]"),function(a){var h=a.getAttribute("href");if(M[h])a.setAttribute("href",M[h]);else if(/^https?:/.test(h)&&!/wa\\.me|brightlink|\\.gov\\.(ae|sa)|\\bu\\.ae|visitsaudi|nusuk\\.sa|ksavisa|difc|adgm\\.com|centralbank\\.ae|tamm\\.abudhabi|abudhabi\\.ae|dubai\\.ae|ajman\\.ae|sharjah\\.ae|rak\\.ae/.test(h)){a.removeAttribute("href");a.removeAttribute("target")}})}fx();new MutationObserver(fx).observe(R,{childList:true,subtree:true})})();' % json.dumps(MAP))
     k=s.rfind('</body>')
     s=s[:k]+'<script>'+fixer+'</script>'+s[k:]
     s=s.replace("'https://wa.me/","'https://wa.me/")

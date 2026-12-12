@@ -244,6 +244,23 @@ def parse(key):
     if key in SVC:
         rest = re.sub(r'<script\b[^>]*>.*?</script>', '', rest, flags=re.S)  # they run once, from the page script below
         rest = _balance(rest)
+        # the application status / tracking framework belongs to the client portal, not to the public page
+        pos = 0
+        while True:
+            mm = re.compile(r'<section\b[^>]*>').search(rest, pos)
+            if not mm:
+                break
+            pos = mm.end()
+            el = _element(rest, mm.start())
+            h2 = re.search(r'<h2[^>]*>(.*?)</h2>', el, re.S)
+            if h2 and (re.search(r'status framework|tracking status|application tracking|application status|track(?:ing)? your application|CRM status|status journey|statuses', _txt(h2.group(1)), re.I) or re.search(r'Proposed CRM|not live tracking|future portal integration|Proposed workflow, not live|no live tracking', _txt(el), re.I) and re.search(r'status|track|workflow', _txt(h2.group(1)), re.I)):
+                rest = rest[:mm.start()] + rest[mm.start() + len(el):]
+                pos = mm.start()
+                sid = re.search(r'\bid="([^"]+)"', mm.group(0))
+                if sid:
+                    rest = re.sub(r'<a\b[^>]*href="#%s"[^>]*>.*?</a>' % re.escape(sid.group(1)), '', rest, flags=re.S)
+        # FAQ answers about the proposed status framework go with it
+        rest = re.sub(r'<details>(?:(?!</details>).)*?(?:status framework|live tracking|track online)(?:(?!</details>).)*</details>', '', rest, flags=re.S | re.I)
         # plain disclaimer lines ("Illustrative scenarios...", "These are ... estimates...") read as notes
         rest = re.sub(r'<p>(?=(?:Illustrative|These are|This is an|Published|Do not|No documents|No data|Enter confirmed|Enter quoted|Requirements vary|Requirements and|Brightlink is an independent|Independent consultancy|Not a live|Suggested|Government references|Sources consulted|Guidance reviewed|Opens WhatsApp|Appointment and result|Attestation verifies|Confirm the visa|Preliminary|Planning estimate|Illustrative)\b)', '<p class="note">', rest)
         rest = re.sub(r'<small>(?=(?:Illustrative|Independent consultancy|Brightlink is an independent|Government references|Guidance reviewed|Suggested|Do not|Assumes)\b)', '<small class="note">', rest)
@@ -270,7 +287,9 @@ def parse(key):
         names = [n for n in sorted(called) if re.search(r'(?:function\s+%s\s*\(|(?:const|let|var)\s+%s\s*=)' % (re.escape(n), re.escape(n)), scripts) and 'window.%s=' % n not in scripts]
         scripts += ''.join('\ntry{window.%s=%s}catch(e){}' % (n, n) for n in names)
     scripts = scripts.replace('document.getElementById(', '__hpG(')
-    js = ('<script class="hp-js">(function(){var __hpR=document.getElementById(%r);function __hpG(i){return (__hpR&&__hpR.querySelector("#"+CSS.escape(i)))||document.getElementById(i)}\n%s\n})();</script>'
+    # helpers like $=id=>r.querySelector('#'+id): an element the page no longer has must not stop the script
+    scripts = re.sub(r"\b(\w+)\.querySelector\((['\"])#\2\+(\w+)\)", lambda m: "(%s.querySelector(%s#%s+%s)||document.createElement('div'))" % (m.group(1), m.group(2), m.group(2), m.group(3)), scripts)
+    js = ('<script class="hp-js">(function(){var __hpR=document.getElementById(%r);function __hpG(i){return (__hpR&&__hpR.querySelector("#"+CSS.escape(i)))||document.getElementById(i)||document.createElement("div")}\n%s\n})();</script>'
           % (root, scripts))
     keep = (' data-keep="%s"' % SVC[key][1]) if key in SVC else (' data-keep="jr dash"' if key in SERVICE_LIKE_STEPS else '')
     if key in SVC:
@@ -327,7 +346,9 @@ def apply(path, html):
             he = html.find(h2) + len(h2)
             ends = [i for i in (html.find(t, he) for t in ('<section class="blc-dir blc-rel"', '<section class="rv-sec', '<section class="blc-cta-s"')) if i > 0]
         html = html[:he] + p['body'] + html[min(ends):]
-        return html.replace('</body>', p['js'] + '<script src="/blc/blc-hp.js?v=%s" defer></script></body>' % V, 1)
+        # the site's theme for these pages: bands, boxes, cards, timelines, tables, forms, 3D icons
+        html = html.replace('</head>', '<link rel="stylesheet" href="/blc/hpx-theme.css?v=%s"></head>' % V, 1)
+        return html.replace('</body>', p['js'] + '<script src="/blc/blc-hp.js?v=%s" defer></script><script src="/blc/hpx-theme.js?v=%s" defer></script></body>' % (V, V), 1)
     new_hero = re.sub(r'(<h1 class="blc-h1"[^>]*>).*?(</h1>)', lambda m: m.group(1) + p['h1'] + m.group(2), hero, count=1, flags=re.S)
     btns = '<div class="blc-btns">%s<a class="blc-btn blc-btn-2" href="https://wa.me/971566556645" target="_blank" rel="noopener">Talk to an advisor</a></div>' % (
         ('<a class="blc-btn" href="%s">%s %s</a>' % (p['btn'][0], H.escape(p['btn'][1].rstrip(' →')), '↓' if p['btn'][0].startswith('#') else '→')) if p['btn'] else '')

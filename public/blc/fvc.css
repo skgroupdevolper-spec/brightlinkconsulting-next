@@ -200,3 +200,9 @@ html[dir=rtl] .fvc .fvc-acts2 .fvc-b{flex-direction:row-reverse}
 .fvc .fvc-bot .fvc-back:hover{background:rgba(255,255,255,.18)}
 /* inside a dark page section the help line kept the section's white text on the white card */
 .fvc p.fvc-help{color:var(--mut)!important}
+/* text on the calculator's white card keeps its own colours inside dark page sections */
+.fvc .fvc-body p.fvc-miss{color:#a2101b!important}
+.fvc .fvc-body :is(p.fvc-muted,p.fvc-sub,p.fvc-src,.fvc-small){color:var(--mut)!important}
+.fvc .fvc-body :is(p.fvc-ageis,.fvc-tag){color:#137a3a!important}
+.fvc .fvc-body .fvc-ni{color:#4a4044!important}
+.fvc .fvc-body p:not([class]){color:#3a3034!important}

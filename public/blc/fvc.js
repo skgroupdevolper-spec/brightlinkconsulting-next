@@ -1348,7 +1348,7 @@ const PAGE_MAP = [
  [/\/golden-visa\/(rak-golden-visa|ras-al-khaimah-property-golden-visa)\/$/, 'res:rakgolden'],
  [/\/golden-visa\/(property-golden-visa|property-visa|five-year-retirement-visa|property-investor-visa)\/$|\/(resale-property-golden-visa-dubai|uae-golden-visa-off-plan[^/]*|hotel-apartments-golden-visa-uae)\/$/, 'property'],
  [/\/(uae-golden-visa-for-dependents|golden-visa-for-dependents[^/]*)\/$/, 'res:familygolden'],
- [/\/golden-visa\/(dubai-golden-visa\/)?$|\/(golden-visa-[^/]+|uae-golden-visa-[^/]+|renewal-of-golden-visa-uae|outstanding-student-golden-visa|uae-cultural-creative-visa|golden-visa-cost-calculator)\/$/, 'res:golden'],
+ [/\/golden-visa\/(dubai-golden-visa\/)?$|\/(golden-residency-uae|golden-visa-[^/]+|uae-golden-visa-[^/]+|renewal-of-golden-visa-uae|outstanding-student-golden-visa|uae-cultural-creative-visa|golden-visa-cost-calculator)\/$/, 'res:golden'],
  [/\/services\/(dependent-and-family-visas|marriage-and-birth-certificate-attestation)\/$|\/uae-family-visa-sponsorship\/$/, 'res:family'],
  [/\/services\/investor-and-partner-visa\/$/, 'investor'],
  [/\/services\/domestic-worker-visa-uae\/$/, 'maid'],
