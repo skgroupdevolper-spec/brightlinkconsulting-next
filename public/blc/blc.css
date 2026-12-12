@@ -9087,3 +9087,12 @@ html body .dark :is(p.note,small.note):not(:is(article,.panel,.tile,.card,.resul
 /* a drop-down arrow on every select of the site */
 html body .bl-page select:not([multiple]):not(#_):not(#__):not(#___),html body footer select:not([multiple]):not(#_):not(#__){-webkit-appearance:none!important;appearance:none!important;padding-right:42px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EB2433' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 15px center!important;background-size:14px!important;cursor:pointer}
 html body .bl-page select:not([multiple]):hover:not(:focus):not(#_):not(#__):not(#___){border-color:#f0b9be!important;box-shadow:0 0 0 3px rgba(235,36,51,.08)!important}
+/* phone menu: smaller, tidy rows so the whole menu fits on one screen */
+@media (max-width:1024px){
+html body .blc-mpanel :is(.mob-dd>a,.mob-dd+a,a.mob-top,>div>a):not(.bl-btn):not(#_){font-size:18px!important;line-height:1.25!important;padding-top:13px!important;padding-bottom:13px!important;min-height:0!important}
+html body .blc-mpanel a:not([class*=btn]):not(.mob-sub a):not([aria-label]):not(#_){font-size:18px!important;padding-top:13px!important;padding-bottom:13px!important}
+html body .blc-mpanel .mob-dd>a:not(#_){font-size:18px!important;padding-top:13px!important;padding-bottom:13px!important}
+html body .blc-mpanel .mob-tg:not(#_){width:36px!important;height:36px!important;top:50%!important;margin-top:-18px!important}
+html body .blc-mpanel .mob-dd.open .mob-tg:not(#_){top:22px!important;margin-top:-18px!important}
+html body .blc-mpanel .mob-sub a:not(#_){font-size:15px!important;padding:9px 4px!important}
+}

@@ -206,3 +206,8 @@ html[dir=rtl] .fvc .fvc-acts2 .fvc-b{flex-direction:row-reverse}
 .fvc .fvc-body :is(p.fvc-ageis,.fvc-tag){color:#137a3a!important}
 .fvc .fvc-body .fvc-ni{color:#4a4044!important}
 .fvc .fvc-body p:not([class]){color:#3a3034!important}
+/* dock: the whole calculator scrolls inside the panel (nothing clipped on phones) */
+.w-calc .wc-body.wc-fvc{display:block!important;overflow-y:auto!important;min-height:0;flex:1 1 auto}
+.w-calc .fvc-dockcalc,.w-calc .fvc-dockcalc .fvc{flex:none!important;min-height:0!important;height:auto!important;overflow:visible!important;display:block!important}
+.w-calc .fvc-dockcalc .fvc-body{overflow:visible!important;height:auto!important}
+@media (max-width:640px){.w-calc{top:auto!important;bottom:0!important;right:0!important;left:0!important;width:100%!important;height:88vh;height:88dvh;border-radius:24px 24px 0 0!important}}

@@ -34,6 +34,7 @@
       sc = document.createElement('script'); sc.src = '/blc/fvc.js' + (v ? '?v=' + v[1] : ''); sc.setAttribute('data-fvc-js', ''); document.head.appendChild(sc);
     }
     sc.addEventListener('load', () => cb());
+    sc.addEventListener('error', () => { const b = document.querySelector('.w-calc .wc-fvc'); if (b) b.innerHTML = '<p class="wc-load">Could not load the calculator. <a href="/golden-visa-cost-calculator/">Open the calculator page</a></p>'; });
   }
   function calc() {
     const tab = document.createElement('button');
@@ -56,6 +57,11 @@
     addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
     window.__openCalc = () => open(true);
     // pages with their own visa calculator get it on the page too
+    const pathCalc = /visa|golden|medical|emirates-id|famil|dependent|marriage-and-birth|labor|iloe|domestic|dld-trustee|mortgage-registration|property-valuation|gift-hiba|driving-license|change-of-status/.test(location.pathname);
+    if (!pathCalc) {
+      const pre = () => loadFvc(() => {});
+      addEventListener('load', () => { if ('requestIdleCallback' in window) requestIdleCallback(pre, { timeout: 4000 }); else setTimeout(pre, 2500); });
+    }
     if (/visa|golden|medical|emirates-id|famil|dependent|marriage-and-birth|labor|iloe|domestic|dld-trustee|mortgage-registration|property-valuation|gift-hiba|driving-license|change-of-status/.test(location.pathname)) {
       loadFvc(() => {});
     }
