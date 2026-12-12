@@ -35,6 +35,9 @@ async function tr(text, tries = 0) {
   }
 }
 
+// any script's digits to a number
+const toNum = (d) => +[...d].map((c) => { const n = c.codePointAt(0); for (const z of [0x30, 0x660, 0x6f0, 0x966, 0x9e6, 0xa66, 0xe50, 0xff10]) if (n >= z && n < z + 10) return n - z; return c; }).join('');
+let lastLog = Date.now();
 const todo = strings.filter((s) => !done[s]);
 console.log(tl, 'to translate', todo.length, 'of', strings.length);
 let n = 0;
@@ -58,8 +61,9 @@ for (let i = 0; i < todo.length; ) {
   }
   const got = {};
   for (const line of out.split('\n')) {
-    const m = line.match(/^\s*<\s*(\d+)\s*>\s?(.*)$/);
-    if (m) got[+m[1]] = m[2].trim();
+    // the translator may write the line numbers in the language's own digits (Bengali ০১২, Hindi ०१२, Persian ۰۱۲)
+    const m = line.match(/^\s*[<‹〈＜]\s*(\p{Nd}+)\s*[>›〉＞]\s?(.*)$/u);
+    if (m) got[toNum(m[1])] = m[2].trim();
   }
   for (let k = 0; k < batch.length; k++) {
     let t = got[k];
@@ -72,7 +76,8 @@ for (let i = 0; i < todo.length; ) {
     done[batch[k]] = t;
   }
   n += batch.length;
-  if (n % 300 < batch.length) { save(); if (n % 1200 < batch.length) console.log(tl, n, '/', todo.length); }
+  if (n % 300 < batch.length) save();
+  if (n % 1200 < batch.length || Date.now() - lastLog > 300000) { lastLog = Date.now(); console.log(tl, n, '/', todo.length); }
   await sleep(1200);
 }
 save();
