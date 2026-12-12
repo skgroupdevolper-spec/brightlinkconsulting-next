@@ -70,6 +70,51 @@
         ol.appendChild(li);
       });
     });
+    // every text keeps a readable colour against what is really behind it (dark text on light, white on dark)
+    function fixContrast(rt) {
+      function rgbs(v) { var m, r = [], re = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/g; while ((m = re.exec(v || ''))) r.push([+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]]); return r; }
+      function L(c) { function f(v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); } return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); }
+      var cache = new Map();
+      function bgOf(e) {
+        var chain = [];
+        for (var a = e; a && a !== document.documentElement; a = a.parentElement) {
+          if (cache.has(a)) { var v = cache.get(a); chain.forEach(function (x) { cache.set(x, v); }); return v; }
+          chain.push(a);
+          var c = getComputedStyle(a), res;
+          if (/text/.test(c.webkitBackgroundClip || '')) res = 'skip';
+          else if (a.tagName === 'CANVAS') res = undefined;
+          else if (c.backgroundImage && c.backgroundImage !== 'none') {
+            if (/url\(/.test(c.backgroundImage)) res = 'skip';
+            else { var cl = rgbs(c.backgroundImage).filter(function (x) { return x[3] > .85; }); if (cl.length) res = cl.reduce(function (s, x) { return [s[0] + x[0] / cl.length, s[1] + x[1] / cl.length, s[2] + x[2] / cl.length]; }, [0, 0, 0]);
+              else { var b0 = rgbs(c.backgroundColor)[0]; if (b0 && b0[3] > .85) res = b0; } }
+          } else { var b = rgbs(c.backgroundColor)[0]; if (b && b[3] > .85) res = b; }
+          if (res !== undefined) { chain.forEach(function (x) { cache.set(x, res); }); return res; }
+        }
+        return [250, 246, 244];
+      }
+      rt.querySelectorAll('h1,h2,h3,h4,h5,p,li,span,small,b,strong,em,i,label,a,td,th,div,article,summary,dt,dd,figcaption').forEach(function (e) {
+        if (e.closest('.w-calc,.blc-mpanel,[aria-hidden=true],select,option,button,.hpx-btn,.hpx-chip,.hpx-send,.hpx-more,.bl-more') || /\bhpx-(badge|fig|when)\b/.test(e.className)) return;
+        if (![].some.call(e.childNodes, function (n) { return n.nodeType === 3 && /\S\S/.test(n.textContent); })) return;
+        var cs = getComputedStyle(e); if (/text/.test(cs.webkitBackgroundClip || '')) return;
+        var fg = rgbs(cs.webkitTextFillColor)[0] || rgbs(cs.color)[0]; if (!fg || fg[3] < .35) return;
+        var bg = bgOf(e); if (bg === 'skip') return;
+        var l1 = L(fg), l2 = L(bg), r = (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05);
+        if (r >= 3) return;
+        var lightBg = l2 > .35, col = lightBg ? (e.tagName === 'A' && L([196, 18, 31]) < .2 ? '#b8141b' : '#1d1517') : '#ffffff';
+        if (lightBg && /^(SMALL|SPAN|P|LI|DD|TD)$/.test(e.tagName) && !/^(H|B|S)/.test(e.tagName) && (cs.fontWeight | 0) < 600) col = e.tagName === 'A' ? col : '#4a3d40';
+        e.style.setProperty('color', col, 'important'); e.style.setProperty('-webkit-text-fill-color', col, 'important');
+      });
+    }
+    // checklists: ticks are remembered on this device
+    (function () {
+      var boxes = [].filter.call(root.querySelectorAll("section input[type=checkbox]"), function (c) { return !c.closest('.bl-policy,.hpx-policy,.hpx-refund,form.hpx-formcard,.w-calc'); });
+      boxes.forEach(function (c, i) {
+        if (c.__hk) return; c.__hk = 1;
+        var k = 'hpxck:' + location.pathname + ':' + i;
+        try { if (localStorage.getItem(k) === '1' && !c.checked) { c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); } } catch (e) {}
+        c.addEventListener('change', function () { try { localStorage.setItem(k, c.checked ? '1' : '0'); } catch (e) {} });
+      });
+    })();
     function net(box) {
       if (box.querySelector(':scope>canvas.hpx-netc') || !window.IntersectionObserver) return;
       var cv = document.createElement('canvas'); cv.className = 'hpx-netc'; cv.setAttribute('aria-hidden', 'true');
@@ -436,6 +481,8 @@
     // dark boxes: a moving net of points in the background (behind the text)
     root.querySelectorAll('section.hpx-dark, section.hpx-dkown, .hpx-net').forEach(net);
     root.classList.add('hpx-ready');
+    fixContrast(root); setTimeout(function () { fixContrast(root); }, 1200); setTimeout(function () { fixContrast(root); }, 3500);
+    if (!root.__hxc) { root.__hxc = 1; var ct; root.addEventListener('click', function () { clearTimeout(ct); ct = setTimeout(function () { fixContrast(root); }, 350); }); }
     // reveal on scroll
     var els = root.querySelectorAll('.hpx-rv,.hpx-box-rv');
     if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('hpx-in'); }); return; }
@@ -495,6 +542,26 @@
     var sec = b.closest('section'); if (!sec) return;
     ev.preventDefault(); ev.stopImmediatePropagation();
     printSection(sec);
+  }, true);
+
+  // a WhatsApp button inside a checklist section sends what is ticked (✓) and what is still missing (✗)
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('.hpx a[href*="wa.me"], .hpx a[href*="whatsapp"]'); if (!a) return;
+    var sec = a.closest('section'); if (!sec) return;
+    var cks = [].filter.call(sec.querySelectorAll('input[type=checkbox]'), function (c) { return !c.closest('.bl-policy,.hpx-policy,.hpx-refund,form'); });
+    if (cks.length < 2) return;
+    var groups = [], cur = null;
+    cks.forEach(function (c) {
+      var card = c.closest('.fv-card,.hpx-card,fieldset') || sec, h = card === sec ? '' : txt(card.querySelector('h3,h4,legend'));
+      if (!cur || cur.card !== card) { cur = { card: card, h: h, it: [] }; groups.push(cur); }
+      var l = c.closest('label') || c.parentNode; cur.it.push((c.checked ? '✓ ' : '✗ ') + txt(l));
+    });
+    var done = cks.filter(function (c) { return c.checked; }).length;
+    var msg = ['Hello Brightlink, here is my document checklist from ' + txt(document.querySelector('h1')) + ' (' + done + ' / ' + cks.length + ' ready):'];
+    groups.forEach(function (g) { msg.push(''); if (g.h) msg.push('*' + g.h + '*'); msg.push.apply(msg, g.it); });
+    msg.push('', '✓ = I have it   ✗ = still missing');
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(msg.join('\n')), '_blank', 'noopener');
   }, true);
 
   function go() { document.querySelectorAll('.hp-root').forEach(function (r) { r.classList.add('hpx'); }); document.querySelectorAll('.hpx').forEach(run); }

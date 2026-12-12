@@ -372,10 +372,10 @@ html body .hpx .hpx-stat::before{content:"";position:absolute;left:0;bottom:0;he
 html body .hpx .hpx-in .hpx-stat::before,html body .hpx .hpx-stat:hover::before{width:100%}
 @keyframes hpxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 /* lists inside cards: dotted mini track instead of plain numbers */
-html body .hpx :is(.hpx-card,.fv-card)>:is(ol,ul):not([class]):not(#_):not(#__){list-style:none!important;margin:10px 0 0!important;padding:0 0 0 4px!important;position:relative;counter-reset:hxm}
-html body .hpx :is(.hpx-card,.fv-card)>:is(ol,ul):not([class])>li:not(#_):not(#__){counter-increment:hxm;position:relative;padding:7px 0 7px 38px!important;margin:0!important;line-height:1.5;font-size:15px}
-html body .hpx :is(.hpx-card,.fv-card)>ol:not([class])>li::before{content:counter(hxm);position:absolute;left:0;top:6px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 Geist,system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#ff4d5a,#EB2433 50%,#b80f1c);box-shadow:0 6px 14px -6px rgba(235,36,51,.7)}
-html body .hpx :is(.hpx-card,.fv-card)>ul:not([class])>li::before{content:"";position:absolute;left:8px;top:15px;width:9px;height:9px;border-radius:50%;background:#EB2433;box-shadow:0 0 0 4px #fde3e5}
+html body .hpx :is(.hpx-card,.fv-card)>:is(ol,ul):not([class]):not(:has(input)):not(#_):not(#__){list-style:none!important;margin:10px 0 0!important;padding:0 0 0 4px!important;position:relative;counter-reset:hxm}
+html body .hpx :is(.hpx-card,.fv-card)>:is(ol,ul):not([class]):not(:has(input))>li:not(#_):not(#__){counter-increment:hxm;position:relative;padding:7px 0 7px 38px!important;margin:0!important;line-height:1.5;font-size:15px}
+html body .hpx :is(.hpx-card,.fv-card)>ol:not([class]):not(:has(input))>li::before{content:counter(hxm);position:absolute;left:0;top:6px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 Geist,system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#ff4d5a,#EB2433 50%,#b80f1c);box-shadow:0 6px 14px -6px rgba(235,36,51,.7)}
+html body .hpx :is(.hpx-card,.fv-card)>ul:not([class]):not(:has(input))>li::before{content:"";position:absolute;left:8px;top:15px;width:9px;height:9px;border-radius:50%;background:#EB2433;box-shadow:0 0 0 4px #fde3e5}
 html body .hpx :is(.hpx-card,.fv-card)>ol:not([class])>li:not(:last-child)::after{content:"";position:absolute;left:12px;top:34px;bottom:-6px;width:2px;background:linear-gradient(#f3c2c7,transparent)}
 /* tidy field rows (search + dropdown side by side), smaller inputs with soft shadow */
 html body .hpx .hpx-frow:not(#_):not(#__){display:grid!important;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:14px 18px;align-items:end;margin:0 0 18px!important;padding:16px;border:1px solid #f1e4e6;border-radius:20px;background:linear-gradient(180deg,#fff,#fdf7f7);box-shadow:0 18px 40px -30px rgba(60,8,16,.35)}
@@ -435,8 +435,6 @@ html body .hpx ol.hpx-tl>li>h3 .fv-tag{margin-left:8px;vertical-align:2px}
 html body .hpx ol.hpx-tl .fv-sub:not(#_):not(#__){margin:10px 0 0!important;padding:0!important;list-style:none}
 html body .hpx ol.hpx-tl .fv-sub li{font-size:14px;color:var(--hx-mut);padding:3px 0}
 /* dark boxes: clear text everywhere, no red-on-black; numbers are glass, red only as a thin glow */
-html body .hpx :is(.hpx-dark,.hpx-dkown) :is(h3,h4,b,strong,li,label,span:not(.hpx-when):not([class*=badge])):not(.hpx-formcard *):not(a *):not(button *):not(.hpx-tw *):not(#_):not(#__):not(#___){color:#fff!important;-webkit-text-fill-color:#fff!important}
-html body .hpx :is(.hpx-dark,.hpx-dkown) :is(p,small,li p,.fv-small):not(.hpx-formcard *):not(a *):not(.hpx-tw *):not(#_):not(#__):not(#___){color:rgba(255,255,255,.8)!important;-webkit-text-fill-color:rgba(255,255,255,.8)!important}
 html body .hpx :is(.hpx-dark,.hpx-dkown) ol.hpx-tl>li::before{background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;backdrop-filter:blur(6px)}
 html body .hpx :is(.hpx-dark,.hpx-dkown) ol.hpx-tl>li.hpx-act::before{background:#fff!important;color:#141012!important;box-shadow:0 0 0 6px rgba(255,255,255,.08),0 0 24px rgba(255,90,103,.55)!important}
 html body .hpx :is(.hpx-dark,.hpx-dkown) ol.hpx-tl::before{background:rgba(255,255,255,.14)!important}
@@ -467,3 +465,10 @@ html body .hpx :is(.hpx-dark,.hpx-dkown) ol.fv-docs small:not(#_):not(#__){color
 html body .hpx a:not([class]):not(#_){color:#c4121f;text-decoration-color:rgba(196,18,31,.35);text-underline-offset:3px}
 html body .hpx :is(.hpx-dark,.hpx-dkown) a:not([class]):not(#_){color:#ff9aa2}
 .bl-page a:not([class]):is(:link,:visited){color:#c4121f}
+/* dark boxes: timeline cards are glass (never white cards with white text) */
+html body .hpx :is(.hpx-dark,.hpx-dkown) ol.hpx-tl>li:not(#_):not(#__):not(#___){background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.14)!important;box-shadow:none!important;backdrop-filter:blur(4px)}
+html body .hpx :is(.hpx-dark,.hpx-dkown) ol.hpx-tl>li.hpx-act:not(#_):not(#__):not(#___){border-color:rgba(255,138,147,.55)!important;background:rgba(255,255,255,.09)!important}
+html body .hpx :is(.hpx-dark,.hpx-dkown) ol.hpx-tl>li::before{-webkit-text-fill-color:currentColor!important}
+html body .hpx :is(.hpx-dark,.hpx-dkown) ol.hpx-tl>li.hpx-act::before{color:#141012!important;-webkit-text-fill-color:#141012!important}
+html body .hpx :is(.hpx-dark,.hpx-dkown) ol.hpx-tl>li>:first-child:not(#_):not(#__){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .hpx .hpx-send.hpx-send-in :is(small,span,p):not(#_):not(#__):not(#___){color:#4a3d40!important;-webkit-text-fill-color:#4a3d40!important}
