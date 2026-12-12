@@ -21,6 +21,8 @@ async function tr(text, tries = 0) {
       method: 'POST',
       headers: { 'user-agent': 'Mozilla/5.0', 'content-type': 'application/x-www-form-urlencoded;charset=UTF-8' },
       body,
+      // a request that never answers would hold the whole job until GitHub stops it: give up and retry
+      signal: AbortSignal.timeout(45000),
     });
     if (r.status === 429 || r.status >= 500) throw new Error('busy ' + r.status);
     const j = await r.json();
@@ -70,7 +72,7 @@ for (let i = 0; i < todo.length; ) {
     done[batch[k]] = t;
   }
   n += batch.length;
-  if (n % 1200 < batch.length) { save(); console.log(tl, n, '/', todo.length); }
+  if (n % 300 < batch.length) { save(); if (n % 1200 < batch.length) console.log(tl, n, '/', todo.length); }
   await sleep(1200);
 }
 save();

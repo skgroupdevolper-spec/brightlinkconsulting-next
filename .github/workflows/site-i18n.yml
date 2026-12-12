@@ -45,12 +45,25 @@ jobs:
           path: /tmp/i18n
           pattern: i18n-*
       - name: Save
+        # each language file is merged into the newest one on main (new translations win), so a run that
+        # overlaps another never loses its work to a merge conflict
         run: |
-          mkdir -p site/i18n
-          for f in /tmp/i18n/*/*.json; do cp "$f" site/i18n/; done
           git config user.name "${{ github.actor }}"
           git config user.email "${{ github.actor }}@users.noreply.github.com"
-          git add site/i18n
-          git commit -m "Website pages in 20 languages" || echo "nothing new"
-          git pull --rebase -q origin main || true
-          git push origin HEAD:main
+          for attempt in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            mkdir -p site/i18n
+            node -e '
+              const fs = require("fs"), path = require("path");
+              for (const d of fs.readdirSync("/tmp/i18n")) for (const f of fs.readdirSync(path.join("/tmp/i18n", d))) {
+                const dst = path.join("site/i18n", f);
+                const cur = fs.existsSync(dst) ? JSON.parse(fs.readFileSync(dst, "utf8")) : {};
+                const add = JSON.parse(fs.readFileSync(path.join("/tmp/i18n", d, f), "utf8"));
+                fs.writeFileSync(dst, JSON.stringify(Object.assign(cur, add)));
+              }'
+            git add site/i18n
+            git commit -q -m "Website pages in 20 languages" || { echo "nothing new"; exit 0; }
+            git push -q origin HEAD:main && exit 0
+            sleep $((attempt * 10))
+          done
+          exit 1
