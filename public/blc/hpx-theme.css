@@ -284,3 +284,70 @@ html body .hpx .fv-dir .fv-search input:not(#_):not(#__):not(#___):not(#____){bo
 html body .hpx>section.hpx-band:is(.hpx-dkown,.hpx-dark) h2:not(.hpx-card *):not(.hpx-formcard *):not(#_):not(#__):not(#___){color:#fff!important;-webkit-text-fill-color:#fff!important}
 html body .hpx>section.hpx-band:is(.hpx-dkown,.hpx-dark) h2 :is(em,span,i):not(#_):not(#__):not(#___){color:#ff8a93!important;-webkit-text-fill-color:#ff8a93!important}
 html body .hpx>section.hpx-band.hpx-dkown p:not([class]):not(.hpx-card *):not(#_):not(#__){color:rgba(255,255,255,.82)!important;-webkit-text-fill-color:rgba(255,255,255,.82)!important}
+
+/* ---------- fields line up: the label text on top, the box at the bottom of the row ---------- */
+html body .hpx label:has(>input:not([type=checkbox]):not([type=radio]),>select,>textarea):not(.hpx-policy):not(.bl-policy):not(#_):not(#__){display:flex!important;flex-direction:column;justify-content:flex-end;gap:7px;margin:0!important;font-weight:600;font-size:14px;line-height:1.35;color:#2b2326}
+html body .hpx label:has(>input:not([type=checkbox]):not([type=radio]),>select,>textarea)>:is(input,select,textarea):not(#_):not(#__){margin-top:auto!important;width:100%!important;box-sizing:border-box}
+html body .hpx :is(.grid,.fields,.inputs,.two,.three,.studio,.tool,.calc,form,fieldset):has(>label>:is(input,select,textarea)):not(.hpx-cards):not(#_):not(#__){gap:16px 18px!important;align-items:end}
+html body .hpx .hpx-dark label:has(>input:not([type=checkbox]),>select,>textarea):not(.hpx-formcard *):not(#_):not(#__){color:#fff}
+/* more room between blocks and lines everywhere */
+html body .hpx>section.hpx-band p:not(#_):not(#__){line-height:1.7}
+html body .hpx>section.hpx-band :is(ul,ol):not(.hpx-tl):not(.dk-l):not(nav *) li:not(#_):not(#__){margin-bottom:8px;line-height:1.6}
+html body .hpx>section.hpx-band>:is(p,div,ul,table,form,details,aside)+:is(p,div,ul,ol,table,form,aside,h3):not(#_){margin-top:18px}
+
+/* a card that is itself a link (related services): white box, title, round arrow */
+html body .hpx a.hpx-card:not(#_):not(#__):not(#___){display:flex!important;align-items:center;justify-content:space-between;gap:14px;min-height:76px;padding:20px 22px!important;background:#fff!important;color:#141012!important;font:700 16px/1.35 "Actay Wide",Actay,system-ui,sans-serif!important;text-decoration:none!important;border-radius:20px!important}
+html body .hpx a.hpx-card::after{content:"→"!important;position:static!important;flex:0 0 36px;display:grid!important;place-items:center;width:36px;height:36px;border-radius:50%;background:#fff1f2;color:#EB2433;font:700 16px/1 system-ui;transform:none!important;opacity:1!important;transition:background .25s,color .25s,transform .25s!important}
+html body .hpx a.hpx-card:hover::after{background:linear-gradient(135deg,#ff4d5a,#EB2433 45%,#b80f1c);color:#fff;transform:translateX(3px)!important}
+html body .hpx .hpx-dark a.hpx-card:not(#_):not(#__):not(#___){background:rgba(255,255,255,.06)!important;color:#fff!important}
+html body .hpx a.hpx-card .hpx-badge{display:none!important}
+/* a grid or list inside a card keeps a normal, readable width */
+html body .hpx .hpx-card :is(.grid,.two,.three):not(#_):not(#__){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important;gap:12px 20px!important}
+html body .hpx .hpx-card ul:not(#_):not(#__){padding-left:20px!important;margin:8px 0!important}
+html body .hpx .hpx-card ul li:not(#_):not(#__){word-break:normal;overflow-wrap:normal}
+/* "link — what it is" lines: the button and its text on one tidy line */
+html body .hpx>section.hpx-band :is(li,p):has(>a.hpx-chip:first-child):not(#_):not(#__){display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 10px!important;list-style:none}
+
+/* long lists: the rest opens with "Show all" */
+html body .hpx .hpx-more-h:not(#_):not(#__){display:none!important}
+html body .hpx .hpx-more-open>.hpx-more-h:not(#_):not(#__){display:revert!important}
+html body .hpx .hpx-more-open.hpx-cards>.hpx-more-h:not(#_):not(#__){display:block!important}
+html body .hpx button.hpx-more:not(#_):not(#__):not(#___){margin:18px auto 0!important;display:flex!important}
+html body .hpx button.hpx-more::after{content:"↓";font-weight:700;margin-left:4px}
+html body .hpx button.hpx-more[aria-expanded=true]::after{content:"↑"}
+/* every go-button has its arrow */
+html body .hpx form.hpx-formcard button:not([type=button]):not([type=reset])::after{content:"→";font-weight:700;margin-left:2px;transition:transform .25s}
+html body .hpx form.hpx-formcard button:not([type=button]):not([type=reset]):hover::after{transform:translateX(4px)}
+html body .hpx a.secondary:not(.hpx-more)::after{content:"→";font-weight:700;transition:transform .25s}
+html body .hpx a.secondary[target=_blank]::after{content:"↗"}
+html body .hpx a.secondary:hover::after{transform:translateX(3px)}
+
+/* label + field blocks line up at the bottom of their row */
+html body .hpx .hpx-fld{display:flex;flex-direction:column;justify-content:flex-end;gap:7px;min-width:0}
+html body .hpx .hpx-fld>label:not(#_):not(#__){margin:0!important;font-weight:600;font-size:14px;line-height:1.35}
+html body .hpx .hpx-fld>:is(input,select,textarea):not(#_):not(#__){width:100%!important;margin:0!important;box-sizing:border-box}
+html body .hpx :is(div,form,fieldset):has(>.hpx-fld):not(.hpx-cards):not(#_):not(#__){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important;gap:16px 18px!important;align-items:end!important}
+html body .hpx :is(div,form,fieldset):has(>.hpx-fld)>:not(.hpx-fld):not(#_):not(#__){grid-column:1/-1}
+/* tick boxes: a grid of tick cards, never squeezed */
+html body .hpx .hpx-checks:not(#_):not(#__){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important;gap:10px!important;flex-wrap:initial}
+html body .hpx .hpx-checks>label:not(#_):not(#__){width:auto!important;min-width:0;flex:initial!important}
+
+/* ---------- step chooser as a numbered track ---------- */
+@media (min-width:760px){
+html body .hpx .hpx-stepper:not(#_):not(#__):not(#___){position:relative;display:grid!important;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))!important;gap:6px!important;padding:22px 18px 18px!important;border-radius:24px}
+html body .hpx .hpx-stepper::before{content:"";position:absolute;left:calc(100%/(var(--n,4)*2));right:calc(100%/(var(--n,4)*2));top:43px;height:3px;border-radius:3px;background:#f1e4e6}
+html body .hpx .hpx-stepper::after{content:"";position:absolute;left:calc(100%/(var(--n,4)*2));top:43px;height:3px;border-radius:3px;width:calc((100% - 100%/var(--n,4)) * var(--p,0));background:linear-gradient(90deg,#ff5a67,#EB2433);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+html body .hpx .hpx-stepper>button:not(#_):not(#__):not(#___){position:relative;z-index:1;flex-direction:column;gap:10px;min-height:0;padding:0 4px 6px!important;background:transparent!important;border:0!important;color:#5d5155!important;font-size:13.5px!important;text-align:center;transform:none!important;box-shadow:none!important}
+html body .hpx .hpx-stepper>button::before{content:attr(data-n);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid #f3c2c7;color:#EB2433;font:700 15px/1 Geist,system-ui,sans-serif;box-shadow:0 0 0 5px #fff;transition:background .35s,color .35s,border-color .35s,transform .35s}
+html body .hpx .hpx-stepper>button:is(.hpx-on,.hpx-done)::before{background:linear-gradient(135deg,#ff4d5a,#EB2433 45%,#b80f1c);border-color:transparent;color:#fff}
+html body .hpx .hpx-stepper>button.hpx-on::before{transform:scale(1.12);box-shadow:0 0 0 5px #fff,0 0 0 9px rgba(235,36,51,.16),0 10px 20px -8px rgba(235,36,51,.8)}
+html body .hpx .hpx-stepper>button.hpx-on:not(#_):not(#__):not(#___){color:#141012!important;font-weight:700!important;background:transparent!important}
+html body .hpx .hpx-stepper>button:hover:not(#_):not(#__):not(#___){color:#EB2433!important;background:transparent!important}
+html body .hpx .hpx-dark .hpx-stepper>button::before{background:#2a2225;box-shadow:0 0 0 5px #1d1618}
+}
+/* the detail under the track: a clean card with a little heading line */
+html body .hpx .hpx-stepper+:is(.dark,div,article):not(#_):not(#__){border-radius:22px!important;padding:26px 30px!important}
+/* a group of labelled fields: a tidy grid, two or more to a row with room between them */
+html body .hpx :is(div,fieldset):has(>label>:is(input:not([type=checkbox]):not([type=radio]),select,textarea)):not(.hpx-cards):not(.hpx-checks):not(.hpx-stepper):not(#_):not(#__):not(#___){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important;gap:16px 18px!important;align-items:end!important}
+html body .hpx :is(div,fieldset):has(>label>:is(input:not([type=checkbox]),select,textarea))>:not(label):not(.hpx-fld):not(#_):not(#__){grid-column:1/-1}
+html body .hpx :is(div,fieldset):has(>label>:is(input:not([type=checkbox]),select,textarea))>label:has(>textarea):not(#_):not(#__){grid-column:1/-1}

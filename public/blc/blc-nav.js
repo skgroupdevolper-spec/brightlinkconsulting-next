@@ -219,7 +219,7 @@ window.BL_NAV={"menus": [{"t": "Business Setup", "h": "/business-setup/", "g": [
   if (!/\/services\/|visa|golden|business-setup|attestation|licen/.test(P) || /\/(blog|category|insights)\//.test(P)) return;
   function go() {
     if (d.querySelector('.dk, .blc-doccheck')) return;
-    var hs = [].filter.call(d.querySelectorAll('.bl-page h2, .bl-page h3'), function (h) { return (h.hasAttribute('data-docs') || /document|requirement|what you need|checklist|paperwork/i.test(h.textContent)) && !h.closest('header,footer,.fvc,.v2-guide .v2-gl,.dk,.kt-faq,.blc-acc,.rv-sec,.mm2'); });
+    var hs = [].filter.call(d.querySelectorAll('.bl-page h2, .bl-page h3'), function (h) { return (h.hasAttribute('data-docs') || /document|requirement|what you need|checklist|paperwork/i.test(h.textContent)) && !h.closest('header,footer,.fvc,.v2-guide .v2-gl,.dk,.kt-faq,.blc-acc,.rv-sec,.mm2,.hpx,.hp-root,.hpx-sec,.hp-sec'); });
     for (var i = 0; i < hs.length; i++) {
       var h = hs[i], n = h.nextElementSibling, k = 0, ul = null;
       while (n && k < 4) { if (/^(UL|OL)$/.test(n.tagName)) { ul = n; break; } var inner = n.querySelector && n.querySelector(':scope > ul, :scope > ol'); if (inner) { ul = inner; break; } if (/^H[1-4]$/.test(n.tagName)) break; n = n.nextElementSibling; k++; }

@@ -70,12 +70,15 @@
       if (kids.length < 3 || kids.length !== g.children.length) return;
       var rx = /^\s*(?:step\s*)?0?(\d{1,2})\s*(?:[\/.)·:–-]|\s)\s*/i;
       // a "STEP 01" label above the title counts too
-      var lab = function (c) { var f = c.firstElementChild; return f && f.children.length === 0 && /^\s*step\s*0?(\d{1,2})\s*$/i.exec(txt(f)) ? f : null; };
       // "Day 0", "Days 1 to 3", "Week 2", "Stage 3": a sequence in time
       var timeRx = /^\s*(day|days|week|weeks|month|months|stage|phase)\b/i;
       var timed = kids.every(function (c) { var h = (c.querySelector('h3,h4') || c.querySelector('b:not(.hp-node b),strong')); return h && timeRx.test(txt(h)) && !c.querySelector('input,select,button,table'); });
+      var sec0 = g.closest('section'), hd = sec0 ? txt(sec0.querySelector('h2')) : '';
+      var stepsy = kids.every(function (c) { return /step|stage|journey|timeline|phase/i.test(c.className); }) || /process|steps?\b|journey|how (it|we|brightlink)|timeline|from .+ to |stages|workflow|roadmap|checkpoints|coordinat/i.test(hd);
+      // a "STEP 01" label above the title, or a bare "01" when the section is a process
+      var lab = function (c) { var f = c.firstElementChild; return f && f.children.length === 0 && (/^\s*step\s*0?(\d{1,2})\s*$/i.test(txt(f)) || (stepsy && /^\s*0?\d{1,2}\s*$/.test(txt(f)))) ? f : null; };
       if (isFV && !timed) return;
-      if (!/\b(grid|steps|cards|fv-grid|fv-cards)\b/.test(g.className) && !timed) return;
+      if (!/\b(grid|steps|cards|fv-grid|fv-cards)\b/.test(g.className) && !timed && !(stepsy && kids.every(lab))) return;
       var ok = timed || kids.every(function (c, i) {
         if (c.querySelector('input,select,button,table')) return false;
         var l = lab(c); if (l) return +/(\d+)/.exec(txt(l))[1] === i + 1;
@@ -98,7 +101,7 @@
       var kids = [].filter.call(g.children, function (c) { return /^(ARTICLE|DIV|A|LI)$/.test(c.tagName) && !c.matches('.result,.tablewrap,.scroll,form,[hidden]') && !c.querySelector('input,select,textarea,table'); });
       if (kids.length < 2 || kids.length !== g.children.length) return;
       var n = kids.length, cols = n <= 4 ? n : (n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : n === 5 ? 3 : n === 7 ? 4 : 4);
-      if (g.closest('.hpx-tl')) return;
+      if (g.closest('.hpx-tl') || g.closest('.hpx-card')) return;
       g.classList.add('hpx-cards');
       g.style.setProperty('--cols', cols);
       var cardIc = kids.map(function (c) { if (c.firstElementChild && /^\s*\d{1,2}\s*$/.test(c.firstElementChild.textContent)) return ''; var t = txt(c.querySelector('h3,h4,b')); return t && !c.querySelector('svg,img,.flag,.metric,.big,.price,.amount') ? pick(t) : ''; });
@@ -106,6 +109,7 @@
       kids.forEach(function (c, k) {
         c.classList.add('hpx-card', 'hpx-rv');
         c.style.transitionDelay = (k % 4) * 70 + 'ms';
+        if (c.tagName === 'A') return; // the card is the link itself
         var links = c.querySelectorAll('a[href]');
         var onlyLink = links.length === 1 && txt(c).length - txt(links[0]).length < 4;
         if (onlyLink) { c.classList.add('hpx-linkcard'); return; }
@@ -116,6 +120,8 @@
         // the card already starts with its own number ("01"): that number becomes the badge
         var first = c.firstElementChild;
         if (first && /^\s*\d{1,2}\s*$/.test(first.textContent) && !first.children.length) { first.classList.add('hpx-badge'); return; }
+        // no extra badge when the card already says its number ("01 / AML programme")
+        if (/^\s*0?\d{1,2}\s*[\/.·:–-]/.test(txt(c.querySelector('h3,h4,.eyebrow,.num,small')))) return;
         if (n >= 3 && !c.querySelector('svg,img,.num,.number,.icon,.ico,.symbol,.flag,.metric,.big,.price,.amount') && c.querySelector('h3,h4,b')) {
           var b = document.createElement('span'); b.className = 'hpx-badge'; b.setAttribute('aria-hidden', 'true');
           b.textContent = (k + 1 < 10 ? '0' : '') + (k + 1);
@@ -124,12 +130,26 @@
       });
     });
 
+    // a label and its field that sit side by side in a grid become one block, so the fields line up
+    root.querySelectorAll('label[for]').forEach(function (l) {
+      var f = l.nextElementSibling;
+      if (!f || !f.matches('input:not([type=checkbox]):not([type=radio]),select,textarea') || l.closest('.hpx-fld')) return;
+      var w = document.createElement('div'); w.className = 'hpx-fld';
+      l.parentNode.insertBefore(w, l); w.appendChild(l); w.appendChild(f);
+      var o = w.nextElementSibling; if (o && o.tagName === 'OUTPUT') w.appendChild(o);
+    });
+    // a row of tick boxes: a grid of tick cards
+    root.querySelectorAll('div,fieldset').forEach(function (g) {
+      var ls = [].filter.call(g.children, function (c) { return c.tagName === 'LABEL' && c.querySelector('input[type=checkbox]'); });
+      if (ls.length >= 3 && !g.closest('form.hpx-formcard') && !g.classList.contains('hpx-checks')) g.classList.add('hpx-checks');
+    });
     // step choosers: a row of three or more buttons that switch what is shown below
     if (!isFV) root.querySelectorAll('div,nav').forEach(function (g) {
       var bs = [].filter.call(g.children, function (c) { return c.tagName === 'BUTTON'; });
       if (bs.length < 3 || bs.length !== g.children.length || g.closest('form,.hpx-send')) return;
-      g.classList.remove('hpx-cards'); g.classList.add('hpx-stepper');
-      var on = function (b) { bs.forEach(function (x) { x.classList.toggle('hpx-on', x === b); }); };
+      g.classList.remove('hpx-cards'); g.classList.add('hpx-stepper'); g.style.setProperty('--n', bs.length);
+      bs.forEach(function (b, k) { b.setAttribute('data-n', k + 1); b.textContent = txt(b).replace(/^\s*0?\d{1,2}\s*[.·:)–-]?\s*/, ''); });
+      var on = function (b) { var k = bs.indexOf(b); bs.forEach(function (x, j) { x.classList.toggle('hpx-on', x === b); x.classList.toggle('hpx-done', j < k); }); g.style.setProperty('--p', bs.length > 1 ? k / (bs.length - 1) : 1); };
       bs.forEach(function (b) { b.addEventListener('click', function () { on(b); }); });
       var cur = bs.filter(function (b) { return b.matches('[aria-pressed=true],[aria-selected=true],[aria-current],.active,.on,.is-active,.selected,.sel'); })[0];
       on(cur || bs[0]);
@@ -275,6 +295,19 @@
       });
     });
 
+    // very long grids and lists: the first 12, then "Show all"
+    root.querySelectorAll('.grid,.cards,.hpx-cards,ul,.countries,.chips,div').forEach(function (g) {
+      if (g.closest('nav,form,.hpx-tl,.hp-tree,header,footer,.dk,select') || g.__hxLong) return;
+      var kids = [].filter.call(g.children, function (c) { return !c.matches('script,style,[hidden]'); });
+      if (kids.length <= 16 || kids.some(function (c) { return c.querySelector('input,select,textarea,details'); })) return;
+      if (kids.some(function (c) { return c.offsetHeight > 400; })) return;
+      g.__hxLong = 1;
+      kids.slice(12).forEach(function (c) { c.classList.add('hpx-more-h'); });
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'secondary hpx-more';
+      b.textContent = 'Show all ' + kids.length; b.setAttribute('aria-expanded', 'false');
+      b.addEventListener('click', function () { var open = g.classList.toggle('hpx-more-open'); b.setAttribute('aria-expanded', open); b.textContent = open ? 'Show fewer' : 'Show all ' + kids.length; });
+      g.parentNode.insertBefore(b, g.nextSibling);
+    });
     // timelines fill as you scroll: the line grows and each number turns red when it is reached
     var tls = [].slice.call(root.querySelectorAll('ol.hpx-tl'));
     if (tls.length) {
@@ -317,6 +350,57 @@
     // anything still hidden after a while (printing, odd browsers) shows anyway
     setTimeout(function () { els.forEach(function (e) { e.classList.add('hpx-in'); }); }, 6000);
   }
+  // Print buttons: a branded page with the checklist (✓ ticked, ✗ not yet) that saves as a PDF, and a WhatsApp button
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function printSection(sec) {
+    var title = txt(document.querySelector('h1')), h = txt(sec.querySelector('h2')) || 'Checklist';
+    var items = [];
+    sec.querySelectorAll('input[type=checkbox]').forEach(function (x) {
+      if (x.closest('.hpx-policy,.bl-policy,.hpx-refund')) return;
+      var l = x.closest('label') || x.parentNode; var t = txt(l); if (t) items.push([t, x.checked]);
+    });
+    sec.querySelectorAll('.dk-i').forEach(function (b) { items.push([txt(b), b.classList.contains('on') || b.getAttribute('aria-pressed') === 'true']); });
+    var fields = [];
+    sec.querySelectorAll('select,input:not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea').forEach(function (x) {
+      if (x.closest('.hpx-policy,.bl-policy')) return;
+      var v = x.tagName === 'SELECT' ? (x.options[x.selectedIndex] || {}).text : x.value; if (!v) return;
+      var l = x.closest('label'); var lab = l ? txt(l).replace(x.tagName === 'SELECT' ? txt(x) : '', '').trim() : (x.labels && x.labels[0] ? txt(x.labels[0]) : (x.placeholder || ''));
+      fields.push([lab, v]);
+    });
+    var done = items.filter(function (i) { return i[1]; }).length;
+    var wa = 'https://wa.me/' + WA + '?text=' + encodeURIComponent([title, h].concat(fields.map(function (f) { return f[0] + ': ' + f[1]; })).concat(items.map(function (i) { return (i[1] ? '✓ ' : '✗ ') + i[0]; })).join('\n'));
+    var d = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    var html = '<!doctype html><html><head><meta charset="utf-8"><title>' + esc(h + ' · Brightlink') + '</title><style>' +
+      '@page{size:A4;margin:16mm}*{box-sizing:border-box}body{margin:0;font:14px/1.55 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#141012;background:#f6f1ef}' +
+      '.pg{max-width:800px;margin:24px auto;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 20px 60px -30px rgba(60,10,20,.4)}' +
+      '.hd{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 28px;background:#fff;color:#141012}.hd img{height:38px}.hd small{color:#5d5155;font-size:12px;text-align:right}' +
+      '.bar{height:4px;background:linear-gradient(90deg,#ff4d5a,#EB2433,#b80f1c)}.bd{padding:26px 28px}.k{color:#EB2433;font-weight:700;font-size:11px;letter-spacing:.16em;text-transform:uppercase}h1{margin:4px 0 2px;font-size:22px}h2{margin:0 0 18px;font-size:16px;color:#5d5155;font-weight:600}' +
+      '.sum{display:flex;align-items:center;gap:12px;margin:0 0 18px;padding:12px 16px;border-radius:12px;background:#fff6f7;border:1px solid #f6d9dd}.sum b{font-size:20px;color:#EB2433}' +
+      'ul{list-style:none;margin:0;padding:0}li{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;margin:0 0 8px;border:1px solid #efe3e5;border-radius:12px}li i{flex:0 0 24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff}li.y i{background:#13a74e}li.n i{background:#EB2433}li.n span{color:#5d5155}' +
+      'table{width:100%;border-collapse:collapse;margin:0 0 18px}td{padding:9px 12px;border-bottom:1px solid #efe3e5}td:first-child{color:#5d5155;width:45%}' +
+      '.ft{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 28px;background:#faf6f4;font-size:12px;color:#5d5155}.act{display:flex;gap:10px;justify-content:center;margin:18px}.act a,.act button{padding:12px 22px;border-radius:999px;border:0;font:600 14px sans-serif;cursor:pointer;text-decoration:none}.act button{background:#EB2433;color:#fff}.act a{background:#13a74e;color:#fff}' +
+      '@media print{body{background:#fff}.pg{margin:0;box-shadow:none;border-radius:0}.act{display:none}}</style></head><body>' +
+      '<div class="act"><button onclick="print()">Save as PDF / Print</button><a href="' + esc(wa) + '" target="_blank" rel="noopener">Send to WhatsApp</a></div>' +
+      '<div class="pg"><div class="hd"><img src="' + location.origin + '/blc/img/bl-wordmark.png" alt="BRIGHTLINK" style="font:800 22px sans-serif;color:#EB2433"><small>Brightlink Management Consultancy<br>' + esc(d) + '</small></div><div class="bar"></div><div class="bd">' +
+      '<div class="k">' + esc(title) + '</div><h1>' + esc(h) + '</h1><h2>Prepared on brightlinkconsulting.ae</h2>' +
+      (items.length ? '<div class="sum"><b>' + done + ' / ' + items.length + '</b> ready</div>' : '') +
+      (fields.length ? '<table>' + fields.map(function (f) { return '<tr><td>' + esc(f[0]) + '</td><td><b>' + esc(f[1]) + '</b></td></tr>'; }).join('') + '</table>' : '') +
+      '<ul>' + items.map(function (i) { return '<li class="' + (i[1] ? 'y' : 'n') + '"><i>' + (i[1] ? '✓' : '✗') + '</i><span>' + esc(i[0]) + '</span></li>'; }).join('') + '</ul>' +
+      '</div><div class="ft"><span>+971 56 655 6645 · info@brightlinkconsulting.ae</span><span>brightlinkconsulting.ae</span></div></div>' +
+      '<div class="act"><button onclick="print()">Save as PDF / Print</button><a href="' + esc(wa) + '" target="_blank" rel="noopener">Send to WhatsApp</a></div>' +
+      '<script>window.onload=function(){setTimeout(function(){print()},400)}<\/script></body></html>';
+    var w = window.open('', '_blank');
+    if (!w) { window.print(); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('.hpx button, .hpx a');
+    if (!b || !/print/i.test(txt(b)) || b.closest('.hpx-send')) return;
+    var sec = b.closest('section'); if (!sec) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    printSection(sec);
+  }, true);
+
   function go() { document.querySelectorAll('.hp-root').forEach(function (r) { r.classList.add('hpx'); }); document.querySelectorAll('.hpx').forEach(run); }
   if (document.readyState === 'complete') setTimeout(go, 30); else window.addEventListener('load', function () { setTimeout(go, 30); });
   // a slow page still gets its theme
