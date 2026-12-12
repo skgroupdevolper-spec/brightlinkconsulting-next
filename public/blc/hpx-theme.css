@@ -230,3 +230,57 @@ html body .hpx:not(.hpx-ready)>section{opacity:0;animation:hpxShow .3s 3s forwar
 html body .hpx>section.hpx-band.hpx-dkown:not(#_):not(#__):not(#___){background:var(--hx-dark)!important;padding:clamp(52px,6vw,84px) clamp(22px,5vw,64px)!important;border:0!important}
 /* step numbers on their white boxes keep dark ink even where the page paints text light */
 html body .hpx .fv-n:not(#_):not(#__){-webkit-text-fill-color:currentColor!important;color:#141012!important}
+
+/* ---------- timeline that fills on scroll ---------- */
+html body .hpx ol.hpx-tl::before{background:#f1e4e6!important}
+html body .hpx ol.hpx-tl::after{content:"";position:absolute;top:0;left:50%;width:3px;margin-left:-1.5px;height:calc(var(--hxp,0)*100%);border-radius:3px;background:linear-gradient(180deg,#ff5a67,#EB2433,#b80f1c);box-shadow:0 0 14px rgba(235,36,51,.45);transition:height .25s linear;z-index:0}
+html body .hpx .hpx-dark ol.hpx-tl::before{background:rgba(255,255,255,.14)!important}
+html body .hpx ol.hpx-tl>li::before{background:#fff!important;color:var(--hx-red)!important;border:2px solid #f3c2c7;box-shadow:0 0 0 6px #fff!important;transition:background .45s,color .45s,border-color .45s,transform .5s cubic-bezier(.34,1.56,.64,1),box-shadow .45s}
+html body .hpx .hpx-dark ol.hpx-tl>li::before{background:#2a2225!important;color:#ff8a93!important;border-color:rgba(255,255,255,.2);box-shadow:0 0 0 6px #1d1618!important}
+html body .hpx ol.hpx-tl>li.hpx-act::before{background:var(--hx-grad)!important;color:#fff!important;border-color:transparent;transform:scale(1.08);box-shadow:0 0 0 6px #fff,0 0 0 10px rgba(235,36,51,.16),0 12px 24px -10px rgba(235,36,51,.8)!important}
+html body .hpx .hpx-dark ol.hpx-tl>li.hpx-act::before{box-shadow:0 0 0 6px #1d1618,0 0 0 10px rgba(235,36,51,.25),0 12px 24px -10px rgba(235,36,51,.8)!important}
+html body .hpx ol.hpx-tl>li.hpx-act:not(#_):not(#__){border-color:#f3c2c7!important}
+html body .hpx ol.hpx-tl>li.hpx-act::after{background:var(--hx-red)}
+@media (min-width:900px){html body .hpx ol.hpx-tl.hpx-tl-row::after{top:31px;left:8%;width:calc(var(--hxp,0)*84%);height:3px;margin:0;transition:width .4s}}
+@media (max-width:899px){html body .hpx ol.hpx-tl::after{left:22px}}
+
+/* ---------- numbered boxes light up one by one ---------- */
+html body .hpx .hpx-cycle .hpx-badge:not(#_):not(#__):not(#___){background:#141012!important;box-shadow:0 10px 20px -12px rgba(20,16,18,.6)!important;transition:background .4s,transform .4s,box-shadow .4s}
+html body .hpx .hpx-dark .hpx-cycle .hpx-badge:not(#_):not(#__):not(#___){background:rgba(255,255,255,.14)!important}
+html body .hpx .hpx-cycle>.hpx-hot .hpx-badge:not(#_):not(#__):not(#___){background:var(--hx-grad)!important;transform:scale(1.1) rotate(-4deg);box-shadow:0 12px 24px -10px rgba(235,36,51,.85)!important}
+html body .hpx .hpx-cycle>.hpx-hot:not(#_):not(#__){border-color:#f3c2c7!important;transform:translateY(-6px);box-shadow:0 34px 60px -34px rgba(196,18,31,.45)!important}
+html body .hpx .hpx-cycle>.hpx-hot::after{transform:scaleX(1)}
+html body .hpx .hpx-dark .hpx-cycle>.hpx-hot:not(#_):not(#__){border-color:rgba(255,107,118,.55)!important;background:rgba(255,255,255,.1)!important}
+
+/* ---------- drop-down arrow on every select ---------- */
+html body .bl-page select:not([multiple]):not(#_):not(#__):not(#___),html body .hpx select:not([multiple]):not(#_):not(#__):not(#___){-webkit-appearance:none!important;appearance:none!important;padding-right:42px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EB2433' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 15px center!important;background-size:14px!important;cursor:pointer}
+html body .hpx :is(.hpx-dark,.dark) select:not([multiple]):not(.hpx-formcard *):not(#_):not(#__):not(#___){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important}
+
+/* ---------- medical & Emirates ID centres: the familyvisauae.com card ---------- */
+html body .hpx .fv-ctrs:not(#_):not(#__){display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important;margin-top:16px}
+@media (max-width:1023px){html body .hpx .fv-ctrs:not(#_):not(#__){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (max-width:639px){html body .hpx .fv-ctrs:not(#_):not(#__){grid-template-columns:1fr!important}}
+html body .hpx a.fvx-ctr:not(#_):not(#__):not(#___){display:flex!important;flex-direction:column;gap:0;padding:20px!important;border-radius:22px!important;background:linear-gradient(160deg,#fff 55%,#fdf2ef)!important;border:1px solid #e6dad6!important;box-shadow:0 22px 44px -30px rgba(120,40,30,.5),0 2px 6px -3px rgba(120,40,30,.12)!important;color:#141012!important;text-decoration:none!important;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s}
+html body .hpx a.fvx-ctr:hover:not(#_):not(#__):not(#___){transform:translateY(-4px);border-color:#f0c3c8!important;box-shadow:0 30px 54px -30px rgba(160,30,40,.55),0 2px 6px -3px rgba(120,40,30,.12)!important}
+html body .hpx .fvx-ctr .fvx-top{display:flex;align-items:flex-start;gap:14px}
+html body .hpx .fvx-ctr .fvx-ic{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:12px;background:#fde3e2;color:#EB2433;transition:transform .3s}
+html body .hpx .fvx-ctr:hover .fvx-ic{transform:rotate(-6deg) scale(1.06)}
+html body .hpx .fvx-ctr .fvx-tt{min-width:0}
+html body .hpx .fvx-ctr h3:not(#_):not(#__):not(#___){margin:0!important;font:700 16.5px/1.3 "Actay Wide",Actay,system-ui,sans-serif!important;color:#141012!important}
+html body .hpx .fvx-ctr .fvx-k:not(#_):not(#__){display:block;margin-top:3px;font:600 12.5px/1.3 Geist,system-ui,sans-serif;color:#EB2433!important}
+html body .hpx .fvx-ctr .fvx-row:not(#_):not(#__):not(#___){display:flex;align-items:center;gap:8px;margin:12px 0 0!important;font-size:14px!important;color:#5d5155!important}
+html body .hpx .fvx-ctr .fvx-row+.fvx-row:not(#_):not(#__):not(#___){margin-top:6px!important}
+html body .hpx .fvx-ctr .fvx-row svg{flex:none;color:#9a8b8f}
+html body .hpx .fvx-ctr .fvx-go:not(#_):not(#__){display:inline-flex;align-items:center;gap:6px;margin-top:auto;padding-top:16px;font:600 14px/1.2 Geist,system-ui,sans-serif;color:#EB2433!important}
+html body .hpx .fvx-ctr:hover .fvx-go svg{transform:translate(2px,-2px)}
+html body .hpx .fvx-ctr .fvx-go svg{transition:transform .25s}
+/* the filter row and search, as on familyvisauae.com */
+html body .hpx .fv-dir .fv-tabbar:not(#_):not(#__){display:flex;flex-wrap:wrap;gap:8px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body .hpx .fv-dir .fv-tabbar>button:not(#_):not(#__):not(#___){padding:9px 16px!important;border-radius:999px!important;border:1px solid #efe3e5!important;background:#fff!important;color:#141012!important;font:600 14px/1.2 Geist,system-ui,sans-serif!important;box-shadow:0 4px 10px -8px rgba(60,10,20,.3)!important;transition:background .25s,color .25s,border-color .25s}
+html body .hpx .fv-dir .fv-tabbar>button[aria-selected=true]:not(#_):not(#__):not(#___){background:#EB2433!important;border-color:#EB2433!important;color:#fff!important;box-shadow:0 10px 20px -12px rgba(235,36,51,.8)!important}
+html body .hpx .fv-dir .fv-search:not(#_):not(#__){border-radius:999px!important;background:#fff!important;border:1px solid #efe3e5!important;padding:0 16px!important}
+html body .hpx .fv-dir .fv-search input:not(#_):not(#__):not(#___):not(#____){border:0!important;background:transparent!important;box-shadow:none!important;border-radius:999px!important}
+/* headings on a dark box always read white (the coloured word keeps its colour) */
+html body .hpx>section.hpx-band:is(.hpx-dkown,.hpx-dark) h2:not(.hpx-card *):not(.hpx-formcard *):not(#_):not(#__):not(#___){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .hpx>section.hpx-band:is(.hpx-dkown,.hpx-dark) h2 :is(em,span,i):not(#_):not(#__):not(#___){color:#ff8a93!important;-webkit-text-fill-color:#ff8a93!important}
+html body .hpx>section.hpx-band.hpx-dkown p:not([class]):not(.hpx-card *):not(#_):not(#__){color:rgba(255,255,255,.82)!important;-webkit-text-fill-color:rgba(255,255,255,.82)!important}

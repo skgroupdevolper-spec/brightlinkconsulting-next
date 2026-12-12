@@ -73,21 +73,21 @@
       var lab = function (c) { var f = c.firstElementChild; return f && f.children.length === 0 && /^\s*step\s*0?(\d{1,2})\s*$/i.exec(txt(f)) ? f : null; };
       // "Day 0", "Days 1 to 3", "Week 2", "Stage 3": a sequence in time
       var timeRx = /^\s*(day|days|week|weeks|month|months|stage|phase)\b/i;
-      var timed = kids.every(function (c) { var h = c.querySelector('h3,h4,b,strong'); return h && timeRx.test(txt(h)) && !c.querySelector('input,select,button,table'); });
+      var timed = kids.every(function (c) { var h = (c.querySelector('h3,h4') || c.querySelector('b:not(.hp-node b),strong')); return h && timeRx.test(txt(h)) && !c.querySelector('input,select,button,table'); });
       if (isFV && !timed) return;
       if (!/\b(grid|steps|cards|fv-grid|fv-cards)\b/.test(g.className) && !timed) return;
       var ok = timed || kids.every(function (c, i) {
         if (c.querySelector('input,select,button,table')) return false;
         var l = lab(c); if (l) return +/(\d+)/.exec(txt(l))[1] === i + 1;
-        var h = c.querySelector('h3,h4,b,strong'); var m = h && rx.exec(txt(h)); return m && +m[1] === i + 1;
+        var h = (c.querySelector('h3,h4') || c.querySelector('b:not(.hp-node b),strong')); var m = h && rx.exec(txt(h)); return m && +m[1] === i + 1;
       });
       if (!ok) return;
       var ol = document.createElement('ol'); ol.className = 'hpx-steps-from-cards';
       kids.forEach(function (c) {
-        var li = document.createElement('li'), l = lab(c), h = c.querySelector('h3,h4,b,strong'), b = document.createElement('b');
+        var li = document.createElement('li'), l = lab(c), h = (c.querySelector('h3,h4') || c.querySelector('b:not(.hp-node b),strong')), b = document.createElement('b');
         b.textContent = (l || timed) ? txt(h) : txt(h).replace(rx, '');
         li.appendChild(b);
-        [].forEach.call(c.childNodes, function (n) { if (n !== h && n !== l && !(n.nodeType === 1 && n.contains(h))) li.appendChild(n.cloneNode(true)); });
+        [].forEach.call(c.childNodes, function (n) { if (n !== h && n !== l && !(n.nodeType === 1 && (n.contains(h) || n.classList.contains('hp-node')))) li.appendChild(n.cloneNode(true)); });
         ol.appendChild(li);
       });
       g.parentNode.replaceChild(ol, g);
@@ -275,6 +275,37 @@
       });
     });
 
+    // timelines fill as you scroll: the line grows and each number turns red when it is reached
+    var tls = [].slice.call(root.querySelectorAll('ol.hpx-tl'));
+    if (tls.length) {
+      var tick = function () {
+        var vh = innerHeight;
+        tls.forEach(function (ol) {
+          var r = ol.getBoundingClientRect(), row = ol.classList.contains('hpx-tl-row') && innerWidth >= 900;
+          var pr = Math.max(0, Math.min(1, (vh * 0.62 - r.top) / Math.max(1, r.height)));
+          [].forEach.call(ol.children, function (li, k) {
+            var lr = li.getBoundingClientRect();
+            var on = row ? pr > 0 && (k / ol.children.length) <= pr + 0.02 : lr.top < vh * 0.62;
+            li.classList.toggle('hpx-act', on);
+          });
+          if (row) { var n = ol.querySelectorAll('.hpx-act').length; pr = n / ol.children.length; }
+          ol.style.setProperty('--hxp', pr.toFixed(3));
+        });
+      };
+      var raf = 0; addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; tick(); }); }, { passive: true });
+      addEventListener('resize', tick); tick();
+    }
+    // numbered boxes light up one after another while they are on screen, then start again
+    root.querySelectorAll('.hpx-cards').forEach(function (g) {
+      var cards = [].filter.call(g.children, function (c) { return c.querySelector('.hpx-badge'); });
+      if (cards.length < 3) return;
+      g.classList.add('hpx-cycle');
+      var i = -1, tm = 0;
+      var step = function () { cards.forEach(function (c) { c.classList.remove('hpx-hot'); }); i = (i + 1) % cards.length; cards[i].classList.add('hpx-hot'); };
+      var start = function () { if (!tm) { step(); tm = setInterval(step, 1500); } }, stop = function () { clearInterval(tm); tm = 0; };
+      g.addEventListener('mouseenter', stop); g.addEventListener('mouseleave', start);
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es[0].isIntersecting ? start() : stop(); }, { threshold: 0.25 }).observe(g); else start();
+    });
     root.classList.add('hpx-ready');
     // reveal on scroll
     var els = root.querySelectorAll('.hpx-rv,.hpx-box-rv');
@@ -286,7 +317,7 @@
     // anything still hidden after a while (printing, odd browsers) shows anyway
     setTimeout(function () { els.forEach(function (e) { e.classList.add('hpx-in'); }); }, 6000);
   }
-  function go() { document.querySelectorAll('.hpx').forEach(run); }
+  function go() { document.querySelectorAll('.hp-root').forEach(function (r) { r.classList.add('hpx'); }); document.querySelectorAll('.hpx').forEach(run); }
   if (document.readyState === 'complete') setTimeout(go, 30); else window.addEventListener('load', function () { setTimeout(go, 30); });
   // a slow page still gets its theme
   setTimeout(go, 2500);

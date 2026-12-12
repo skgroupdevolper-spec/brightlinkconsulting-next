@@ -9069,3 +9069,21 @@ html body .dark :is(p.note,small.note):not(:is(article,.panel,.tile,.card,.resul
 .jx-in{text-overflow:ellipsis}
 /* FAQ numbers a little darker so they read on light cards */
 .kt-fq i{color:#a8969a}
+
+/* policy checkbox before every send button (blc-policy.js) */
+.bl-policy{display:flex!important;align-items:flex-start;gap:10px;flex:1 1 100%;width:100%;box-sizing:border-box;margin:14px 0 12px!important;padding:12px 14px!important;border:1px dashed #f0c3c8!important;border-radius:12px!important;background:#fff8f9!important;font:400 13.5px/1.5 Geist,system-ui,sans-serif!important;color:#3a3034!important;text-align:left;text-transform:none!important;letter-spacing:0!important;cursor:pointer}
+.bl-policy span{color:#3a3034!important;-webkit-text-fill-color:#3a3034!important}
+.bl-policy a{color:#C4121F!important;-webkit-text-fill-color:#C4121F!important;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.bl-policy input{flex:0 0 auto;width:18px!important;height:18px!important;min-height:0!important;margin:2px 0 0!important;padding:0!important;accent-color:#EB2433;-webkit-appearance:checkbox!important;appearance:checkbox!important;opacity:1!important;position:static!important;pointer-events:auto!important}
+.bl-policy.bl-need{border-color:#EB2433!important;background:#fff1f2!important;animation:blNeed .4s}
+@keyframes blNeed{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+:is(footer,.dark,[class*=dark],.v2-dash) .bl-policy:not(.hpx-formcard *){background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.28)!important}
+:is(footer,.dark,[class*=dark],.v2-dash) .bl-policy:not(.hpx-formcard *) span{color:rgba(255,255,255,.85)!important;-webkit-text-fill-color:rgba(255,255,255,.85)!important}
+:is(footer,.dark,[class*=dark],.v2-dash) .bl-policy:not(.hpx-formcard *) a{color:#ff8a93!important;-webkit-text-fill-color:#ff8a93!important}
+.sh-calc .bl-policy,.fvc .bl-policy{background:#fff8f9!important;border-color:#f0c3c8!important}
+.sh-calc .bl-policy span,.fvc .bl-policy span{color:#3a3034!important;-webkit-text-fill-color:#3a3034!important}
+.sh-calc .bl-policy a,.fvc .bl-policy a{color:#C4121F!important;-webkit-text-fill-color:#C4121F!important}
+
+/* a drop-down arrow on every select of the site */
+html body .bl-page select:not([multiple]):not(#_):not(#__):not(#___),html body footer select:not([multiple]):not(#_):not(#__){-webkit-appearance:none!important;appearance:none!important;padding-right:42px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23EB2433' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 15px center!important;background-size:14px!important;cursor:pointer}
+html body .bl-page select:not([multiple]):hover:not(:focus):not(#_):not(#__):not(#___){border-color:#f0b9be!important;box-shadow:0 0 0 3px rgba(235,36,51,.08)!important}

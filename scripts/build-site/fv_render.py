@@ -256,8 +256,15 @@ def p_cattabs(v, label, uid):
 def p_centres(cs, uid):
     kinds = ['All centres', 'Medical fitness', 'Emirates ID biometrics', 'Medical + Emirates ID']
     bar = ''.join('<button type="button" role="tab" aria-selected="%s" data-k="%s">%s</button>' % ('true' if i == 0 else 'false', '' if i == 0 else e(k), e(k.replace(' biometrics', '')).replace('Medical + Emirates ID', 'Medical + ID')) for i, k in enumerate(kinds))
-    cards = ''.join('<a class="fv-card fv-ctr" data-k="%s" data-q="%s" href="%s" target="_blank" rel="noopener"><span class="fv-chip">%s</span><h3>%s</h3><p>%s, Dubai</p>%s<span class="fv-more">Open in Google Maps →</span></a>' % (
-        e(t), e((n + ' ' + a).lower()), e(u), e(t), e(n), e(a), ('<small class="fv-x">%s</small>' % e(x)) if x else '') for n, t, a, x, u in cs)
+    I = lambda d, sz=20: '<svg viewBox="0 0 24 24" width="%d" height="%d" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>' % (sz, sz, d)
+    steth = I('<path d="M11 2v2M5 2v2M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>')
+    idc = I('<path d="M16 10h2M16 14h2"/><path d="M6.17 15a3 3 0 0 1 5.66 0"/><circle cx="9" cy="11" r="2"/><rect x="2" y="5" width="20" height="14" rx="2"/>')
+    pin = I('<path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>', 15)
+    clk = I('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', 15)
+    ext = I('<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>', 14)
+    # the same card as familyvisauae.com: icon tile, name and type, area and hours with icons, Google Maps link
+    cards = ''.join('<a class="fv-card fv-ctr fvx-ctr" data-k="%s" data-q="%s" href="%s" target="_blank" rel="noopener"><div class="fvx-top"><span class="fvx-ic">%s</span><div class="fvx-tt"><h3>%s</h3><span class="fvx-k">%s</span></div></div><p class="fvx-row">%s<span>%s, Dubai</span></p>%s<span class="fvx-go">Open in Google Maps %s</span></a>' % (
+        e(t), e((n + ' ' + a).lower()), e(u), idc if t.startswith('Emirates ID') else steth, e(n), e(t), pin, e(a), ('<p class="fvx-row">%s<span>%s</span></p>' % (clk, e(x))) if x else '', ext) for n, t, a, x, u in cs)
     return ('<div class="fv-dir" id="%s"><div class="fv-dirbar"><div class="fv-tabbar" role="tablist">%s</div><label class="fv-in fv-search"><span>⌕</span><input type="search" placeholder="Search by area or name" aria-label="Search by area or name"></label></div>'
             '<p class="fv-tl"><b data-n>%d</b> centres</p><div class="fv-cards fv-ctrs">%s</div><p class="fv-small" data-none hidden>No centre matches that search.</p></div>') % (uid, bar, len(cs), cards)
 

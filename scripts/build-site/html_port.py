@@ -373,7 +373,8 @@ def apply(path, html):
         html = re.sub(r'(<body[^>]*class="[^"]*)\bb-art b-posts\b', r'\1b-svc', html, count=1)
         html = html.replace('</body>', '<script src="/blc/blc-hero3d.js?v=%s" defer></script></body>' % V, 1)
         html = html.replace('"@type":"BlogPosting"', '"@type":"Service"').replace('"@type": "BlogPosting"', '"@type": "Service"')
-    html = html.replace('</body>', p['js'] + '<script src="/blc/blc-hp.js?v=%s" defer></script></body>' % V, 1)
+    html = html.replace('</head>', '<link rel="stylesheet" href="/blc/hpx-theme.css?v=%s"></head>' % V, 1)
+    html = html.replace('</body>', p['js'] + '<script src="/blc/blc-hp.js?v=%s" defer></script><script src="/blc/hpx-theme.js?v=%s" defer></script></body>' % (V, V), 1)
     return html
 
 
