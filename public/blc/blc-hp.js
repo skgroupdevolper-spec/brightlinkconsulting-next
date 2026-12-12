@@ -40,7 +40,8 @@
     if (h && !s.querySelector('.hp-no')) { var n = d.createElement('span'); n.className = 'hp-no'; n.textContent = ('0' + (i + 1)).slice(-2); h.parentNode.insertBefore(n, h); }
     if (h && !h.querySelector('em')) { var w = h.textContent.trim().split(' '); if (w.length > 3) h.innerHTML = w.slice(0, -2).join(' ') + ' <em>' + w.slice(-2).join(' ') + '</em>'; }
   });
-  if (secs.length > 3) {
+  if (secs.length > 3 && X) [].forEach.call(R.querySelectorAll('nav'), function (n) { if (n.querySelectorAll('a[href^="#"]').length >= 4) n.style.display = 'none'; });
+  if (false) {
     var nav = d.createElement('aside'); nav.className = 'hp-tree'; nav.setAttribute('aria-label', 'On this page');
     nav.innerHTML = '<div class="hp-tree-h"><b>On this page</b><span class="hp-tree-p">0%</span></div><div class="hp-tree-bar"><i></i></div><ol>' + secs.map(function (s, i) {
       var t = s.querySelector('h2').textContent.trim(); return '<li><a href="#' + s.id + '"><span class="hp-dot">' + svg('tick', 12) + '</span><small>' + ('0' + (i + 1)).slice(-2) + '</small>' + t.replace(/</g, '&lt;') + '</a></li>';

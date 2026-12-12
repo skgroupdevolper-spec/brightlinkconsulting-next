@@ -1,11 +1,11 @@
 /* "On this page" on every content page that does not already have one (client pages build their own in blc-hp.js).
-   A slim numbered rail on the left that ticks as you read; it opens to the full list on hover or tap, and stays open
-   on screens wide enough to hold it beside the content. Phones get a small "On this page" button that opens it. */
+   A slim rail of numbers on the left that ticks as you read; hovering it shows the section titles. Phones get a small
+   icon on the left that opens the list. */
 (function () {
   var d = document;
   function run() {
     if (location.pathname === '/' || /^\/(ar|ur|hi|fr|ru|zh|de|es|tr|fa|bn|ml|ta|tl|it|pt|ja|ko|id|nl)\/$/.test(location.pathname)) return; /* home */
-    if (d.querySelector('.hpx,.hp-root,.hp-tree,.bl-toc') || d.body.hasAttribute('data-notoc')) return;
+    if (d.querySelector('.bl-toc') || d.body.hasAttribute('data-notoc')) return;
     [].forEach.call(d.querySelectorAll('.tc-float:not(.hm-rail)'), function (e) { e.style.display = 'none'; });
     var SKIP = 'header,footer,nav,aside,dialog,.hx,.blc-hero,.sh-hero,.rv-sec,.blc-cta-s,.blc-dir,.blc-pn,.mm,.lg-pop,.lg-toc,.ft-g,[hidden],.v2-jr,.v2-dash,.wc-panel,.bl-chat';
     var seen = [], items = [];
@@ -26,16 +26,14 @@
       return '<li><a href="#' + it.el.id + '"><span class="hp-dot"><em>' + n + '</em>' + tick + '</span><small>' + n + '</small><span class="bl-toc-t">' + it.t.replace(/</g, '&lt;') + '</span></a></li>';
     }).join('') + '</ol>';
     var btn = d.createElement('button'); btn.type = 'button'; btn.className = 'bl-toc-btn'; btn.setAttribute('aria-expanded', 'false');
-    btn.innerHTML = '<span>On this page</span><b>0%</b>';
+    btn.setAttribute('aria-label', 'On this page');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><b>0%</b>';
     d.body.appendChild(nav); d.body.appendChild(btn); d.body.classList.add('has-bl-toc');
     btn.addEventListener('click', function () { var o = nav.classList.toggle('open'); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); });
     nav.addEventListener('click', function (e) { if (e.target.closest('a') && innerWidth < 1100) { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); } });
     d.addEventListener('keydown', function (e) { if (e.key === 'Escape') nav.classList.remove('open'); });
+    d.addEventListener('click', function (e) { if (nav.classList.contains('open') && !nav.contains(e.target) && !btn.contains(e.target)) { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); } });
     var lis = [].slice.call(nav.querySelectorAll('li')), first = items[0].el, last = items[items.length - 1].el;
-    function wide() { /* room beside the content for the full list */
-      var c = first.querySelector('.wrap,.blc-w,.container,[class*=wrap]') || first, r = c.getBoundingClientRect();
-      nav.classList.toggle('wide', innerWidth >= 1100 && r.left >= 320);
-    }
     function onScroll() {
       var y = innerHeight * .35, cur = -1;
       items.forEach(function (it, i) { if (it.el.getBoundingClientRect().top < y) cur = i; });
@@ -49,8 +47,8 @@
       nav.classList.toggle('vis', show); btn.classList.toggle('vis', show);
     }
     addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('resize', function () { wide(); onScroll(); });
-    wide(); onScroll();
+    addEventListener('resize', onScroll);
+    onScroll();
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { setTimeout(run, 400); }); else setTimeout(run, 400);
 })();
