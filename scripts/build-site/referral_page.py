@@ -256,7 +256,7 @@ function fill(d){me=d;var p=d.partner,k=d.kpis;
  var fl=qa('[data-f=flow] li'),at=p.status==='active'?4:p.status==='pending'?1:0;fl.forEach(function(li,i){li.classList.toggle('done',i<at);li.classList.toggle('on',i===at)});
  var pf=q('.rd-prof-f');['name','phone','company','city','comm'].forEach(function(f){var x=q('[name='+f+']',pf);if(x)x.value=p[f]||''});var co=q('[name=company]',pf);if(co)co.closest('label').hidden=p.type!=='Company';
  var pg=d.programme||{},cur=(pg.currency||'AED')+' ',mo=d.money||{},fm=function(n){return cur+(Math.round((n||0)*100)/100).toLocaleString('en-AE')};
- qa('[data-m]').forEach(function(x){x.textContent=fm(mo[x.dataset.m])});var p2=q('[data-k=pending2]');if(p2)p2.textContent=aed(k.pending);
+ [].forEach.call(rd.querySelectorAll('[data-m=paidOut],[data-m=paidIn],[data-m=balanceDue],[data-m=dueToUs]'),function(x){x.textContent=fm(mo[x.dataset.m])});var p2=q('[data-k=pending2]');if(p2)p2.textContent=aed(k.pending);
  var pr=pg.model==='partner-rate';qa('.rd-due').forEach(function(x){x.hidden=!pr});q('[data-f=rtitle]').textContent=pr?'Your partner price per service':'Your commission per service';
  q('[data-t=rates]').innerHTML=(pg.services||[]).length?pg.services.map(function(x){return '<tr><td>'+esc(x.name)+'</td><td><b>'+(x.amount?fm(x.amount):'To be agreed')+'</b></td></tr>'}).join(''):'<tr><td colspan="2" class="rd-empty">Your rates are set in your written agreement.</td></tr>';
  q('[data-f=terms]').textContent=(pg.terms||'')+(pg.settleDays?' Settlement: '+pg.settleDays+' business days.':'');
