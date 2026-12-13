@@ -670,6 +670,14 @@
         f.classList.add(a >= .5 && l > 160 ? 'hpx-inlight' : 'hpx-indark');
       });
     });
+    // family-visa style cards: a drawn icon above each title, different per card
+    root.querySelectorAll('.fv-cards').forEach(function (g) {
+      if (g.closest('.fv-dir,.fvx-ctr,form') || g.__fvIc) return; g.__fvIc = 1;
+      var cs = [].filter.call(g.children, function (c) { return c.matches('.fv-card') && c.querySelector('h3,h4') && !c.querySelector('img,svg,.hpx-ico,.fv-num,.num,.flag'); });
+      if (cs.length < 2) return;
+      var used = {};
+      cs.forEach(function (c) { var h = c.querySelector('h3,h4'); var ic = svgTile(iconPick(txt(h), txt(c).slice(0, 200), used), 'hpx-card-ic hpx-fv-ic'); h.parentNode.insertBefore(ic, h); });
+    });
     // chips draw their own arrow: drop an arrow already typed in the text, external links get the ↗ one
     root.querySelectorAll('a.hpx-chip').forEach(function (a) {
       var tn = a.lastChild; if (tn && tn.nodeType === 3 && /[↗→›»]\s*$/.test(tn.nodeValue)) tn.nodeValue = tn.nodeValue.replace(/\s*[↗→›»]+\s*$/, '');

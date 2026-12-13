@@ -901,3 +901,15 @@ html body :is(.hpx,.hp-root) section .metrics:not(#_):not(#__){display:grid!impo
 html body :is(.hpx,.hp-root) section .metrics>:is(article,div):not(#_):not(#__){display:flex;flex-direction:column;gap:4px;padding:20px 22px!important;border:1px solid rgba(20,16,18,.08)!important;border-radius:18px!important;background:#fff!important;box-shadow:0 10px 28px -20px rgba(20,16,18,.35);position:relative;overflow:hidden;font-size:14.5px;color:#3d3437}
 html body :is(.hpx,.hp-root) section .metrics>:is(article,div)::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(#EB2433,#b8141b)}
 html body :is(.hpx,.hp-root) section .metrics>:is(article,div)>:is(strong,b):first-child:not(#_):not(#__):not(#___){display:block;font:700 34px/1.05 Geist,system-ui,sans-serif!important;color:#EB2433!important;-webkit-text-fill-color:#EB2433!important}
+
+html body .hpx .fv-card .hpx-fv-ic:not(#_):not(#__){display:grid!important;margin:0 0 12px!important}
+/* four cards: one row of four on wide screens, two by two on tablets (no lone card) */
+@media (min-width:1100px){html body .hpx .fv-cards:has(>.fv-card:nth-child(4):last-child):not(#_):not(#__):not(#___){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media (min-width:701px) and (max-width:1099px){html body .hpx .fv-cards:has(>.fv-card:nth-child(4):last-child):not(#_):not(#__):not(#___){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* icons at rest: the drawn icon only, no box, border or background; the red tile shows only when active (hover / highlighted card) */
+html body :is(.hpx,.hp-root) .hpx-ico:not(.hpx-secic):not(#_):not(#__):not(#___){background:none!important;border:0!important;box-shadow:none!important;color:#EB2433}
+html body :is(.hpx,.hp-root) :is(.hpx-dark,.hpx-dkown,.hpx-grad-big,.hpx-net) .hpx-ico:not(.hpx-secic):not(#_):not(#__):not(#___){color:#ff8a93}
+html body :is(.hpx,.hp-root) :is(.hpx-card,.fv-card,a.hpx-lcard):hover .hpx-ico:not(.hpx-secic):not(#_):not(#__):not(#___):not(#____),
+html body :is(.hpx,.hp-root) .hpx-cycle>.hpx-hot .hpx-ico:not(.hpx-secic):not(#_):not(#__):not(#___):not(#____){background:linear-gradient(135deg,#ff4d5a,#EB2433 50%,#b80f1c)!important;color:#fff!important;box-shadow:0 10px 22px -10px rgba(235,36,51,.7)!important}
+@keyframes hpxDraw{to{stroke-dashoffset:0}}
+html body :is(.hpx,.hp-root) :is(.fv-card,.hpx-lcard,.hpx-flag) .hpx-ico svg,html body :is(.hpx,.hp-root) .hpx-ico svg{animation:hpxDraw 1.1s cubic-bezier(.4,0,.2,1) .2s forwards}
