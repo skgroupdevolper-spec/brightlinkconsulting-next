@@ -225,7 +225,7 @@ html body .hpx ol.hpx-steps-from-cards>li>b:first-child{display:block}
 html body .hpx>section.hpx-band.hpx-dkown:not(#_):not(#__){margin:clamp(20px,3vw,36px) auto!important;width:min(1280px,calc(100% - 32px));border-radius:32px!important;overflow:hidden;box-shadow:0 40px 80px -50px rgba(60,8,16,.65)!important}
 html body .hpx>section.hpx-band.hpx-dkown::before{content:none}
 /* the body sections wait for the theme (never more than 3 seconds) so the old look does not flash */
-html body :is(.hpx,.hp-root):not(.hpx-ready)>section{opacity:0;animation:hpxShow .3s 2s forwards}
+html body :is(.hpx,.hp-root):not(.hpx-ready)>section{opacity:0;animation:hpxShow .3s 3.5s forwards}
 @keyframes hpxShow{to{opacity:1}}
 html body .hpx>section.hpx-band.hpx-dkown:not(#_):not(#__):not(#___){background:var(--hx-dark)!important;padding:clamp(52px,6vw,84px) clamp(22px,5vw,64px)!important;border:0!important}
 /* step numbers on their white boxes keep dark ink even where the page paints text light */
@@ -328,7 +328,7 @@ html body .hpx .hpx-checks:not(#_):not(#__){display:grid!important;grid-template
 html body .hpx .hpx-checks>label:not(#_):not(#__){width:auto!important;min-width:0;flex:initial!important}
 
 /* ---------- step chooser as a numbered track ---------- */
-@media (min-width:760px){
+@media all{
 html body .hpx .hpx-stepper:not(#_):not(#__):not(#___){position:relative;display:grid!important;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))!important;gap:6px!important;padding:22px 18px 18px!important;border-radius:24px}
 html body .hpx .hpx-stepper::before{content:"";position:absolute;left:calc(100%/(var(--n,4)*2));right:calc(100%/(var(--n,4)*2));top:43px;height:3px;border-radius:3px;background:#f1e4e6}
 html body .hpx .hpx-stepper::after{content:"";position:absolute;left:calc(100%/(var(--n,4)*2));top:43px;height:3px;border-radius:3px;width:calc((100% - 100%/var(--n,4)) * var(--p,0));background:linear-gradient(90deg,#ff5a67,#EB2433);transition:width .45s cubic-bezier(.2,.8,.2,1)}
@@ -740,3 +740,44 @@ html body .hpx a.hpx-card:not(:has(>*+*)):not(#_):not(#__):not(#___){align-items
 /* cards that are only one link: the link is text, not a red pill */
 html body .hpx .hpx-linkcard a.hpx-chip:not(#_):not(#__):not(#___),html body .hpx .hpx-linkcard a.hpx-chip:hover:not(#_):not(#__):not(#___){background:none!important;border:0!important;padding:0!important;box-shadow:none!important;color:#141012!important;-webkit-text-fill-color:#141012!important;font-weight:700}
 html body .hpx .hpx-linkcard:hover a.hpx-chip:not(#_):not(#__):not(#___){color:#c4121f!important;-webkit-text-fill-color:#c4121f!important}
+/* old reveal classes never keep a heading or box hidden */
+html body .hpx .hp-rv:not(#_):not(#__){opacity:1!important;transform:none!important;filter:none!important}
+/* field rows fill the width */
+html body .hpx .hpx-frow:not(#_):not(#__):not(#___){grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important;width:100%!important;box-sizing:border-box}
+html body .hpx .hpx-frow>:is(.hpx-fld,.hpx-field,label):not(#_):not(#__):not(#___){display:flex!important;flex-direction:column;gap:6px;width:auto!important;max-width:none!important}
+html body .hpx .hpx-frow :is(input,select):not(#_):not(#__):not(#___):not(#____){width:100%!important;max-width:none!important}
+/* WhatsApp bar: wraps cleanly in narrow columns */
+html body .hpx .hpx-send.hpx-send-ck:not(#_):not(#__):not(#___){display:flex!important;flex-wrap:wrap;align-items:center;gap:10px 18px}
+html body .hpx .hpx-send.hpx-send-ck>a{flex:0 0 auto}
+html body .hpx .hpx-send.hpx-send-ck>.hpx-meter{flex:1 1 220px;min-width:0}
+html body .hpx .hpx-send.hpx-send-ck>small{flex:1 1 100%}
+html body .hpx .hpx-send:not(.hpx-send-ck):not(#_):not(#__){display:flex!important;flex-wrap:wrap;align-items:center;gap:10px 18px}
+html body .hpx .hpx-send:not(.hpx-send-ck)>small{flex:1 1 240px}
+/* step track: the active step has no card or shadow behind it, only the glowing circle */
+html body .hpx .hpx-stepper>button:not(#_):not(#__):not(#___):not(#____){background:transparent!important;box-shadow:none!important;border:0!important}
+/* phones */
+@media (max-width:640px){
+ html body .hpx .hpx-tabs:not(#_){width:100%;max-width:100%;overflow:hidden;gap:6px}
+ html body .hpx .hpx-tabs>.hpx-tlist:not(#_):not(#__):not(#___){flex:1 1 0;min-width:0}
+ html body .hpx .hpx-tabs>.hpx-tarr:not(#_):not(#__){position:static!important;flex:0 0 30px;width:30px;height:30px;font-size:14px;background:#fff!important;color:#141012!important;border:1px solid #e4d9db!important;box-shadow:none!important;transform:none!important}
+ html body .hpx .fv-dirbar:not(#_):not(#__):not(#___):not(#____):not(#_____){border-radius:22px!important;padding:10px!important}
+ html body .hpx .fv-dirbar .fv-tabbar:not(#_):not(#__){width:100%;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
+ html body .hpx .fv-dirbar .fv-tabbar button:not(#_):not(#__):not(#___){flex:0 0 auto!important;width:auto!important;height:38px!important;font-size:13.5px!important}
+ html body .hpx a.hpx-chip:not(#_):not(#__):not(#___){border-radius:14px!important;max-width:100%;white-space:normal;line-height:1.35;text-decoration:none!important;padding:9px 14px!important}
+ html body .hpx .hpx-btn:not(#_):not(#__),html body .hpx a.btn:not(#_):not(#__){font-size:15px!important;padding:12px 20px!important}
+ html body .hpx :is(h2):not(#_):not(#__){font-size:clamp(26px,7.4vw,34px)!important;line-height:1.12!important;overflow-wrap:break-word}
+}
+@media (max-width:760px){html body .hpx .hpx-stepper:not(#_):not(#__):not(#___):not(#____){grid-template-columns:repeat(var(--n,4),minmax(84px,1fr))!important;overflow-x:auto;padding:18px 10px 12px!important}
+html body .hpx .hpx-stepper::before,html body .hpx .hpx-stepper::after{display:none}
+html body .hpx .hpx-stepper>button:not(#_):not(#__):not(#___){font-size:12px!important}}
+/* text inside dark blocks is always light (white cards inside them keep their own colours) */
+html body .hpx :is(.hpx-grad,.hpx-grad-big,.hpx-grad-box,.hpx-net) :is(p,span,small,li,b,strong,h3,h4,div,dd,dt):not(:is(.hpx-card,form,.hpx-formcard,.panel,input,select,button,a,table) *):not(button):not(a):not(.hpx-badge):not(#_):not(#__):not(#___){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .hpx :is(.hpx-grad,.hpx-grad-big,.hpx-grad-box,.hpx-net) :is(p,small,dd):not(:is(.hpx-card,form,.hpx-formcard,.panel,table) *):not(#_):not(#__):not(#___){color:rgba(255,255,255,.82)!important;-webkit-text-fill-color:rgba(255,255,255,.82)!important}
+html body .hpx .hpx-btnrow.hpx-btnrow-sec:not(#_):not(#__){margin:16px 0!important;padding-top:0}
+/* the WhatsApp bar always uses the full width of its box */
+html body .hpx .hpx-send:not(#_):not(#__):not(#___){grid-column:1 / -1!important;width:100%!important;max-width:none!important;box-sizing:border-box}
+/* fields: left aligned, full width of their cell, no stretched rows */
+html body .hpx :is(.hpx-fld,.hpx-field):not(#_):not(#__):not(#___){text-align:left!important;align-items:stretch!important;justify-items:stretch!important;justify-content:flex-start!important}
+html body .hpx :is(.hpx-fld,.hpx-field)>:is(input,select,textarea,label):not(#_):not(#__):not(#___){width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+html body .hpx :is(.hpx-form2,.hpx-frow,.hpx-fields):not(#_):not(#__):not(#___){align-content:start!important;grid-auto-rows:auto!important}
+html body .hpx :is(.split,.two,.hpx-split)>*:not(#_):not(#__){align-self:start}

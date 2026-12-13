@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '435'
+ASSETS_V = '436'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1415,7 +1415,7 @@ BOOT_HEAD = ('<style id="bl-boot-css">.bl-boot{position:fixed;inset:0;z-index:21
              'var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.target==="_blank"||a.hasAttribute("download"))return;'
              'var u=new URL(a.href,location.href);if(u.origin!==location.origin||u.pathname===location.pathname)return;'
              'if(/\\.(pdf|png|jpe?g|webp|svg|zip)$/i.test(u.pathname))return;'
-             'clearTimeout(T);T=setTimeout(function(){if(B)return;B=document.createElement("div");B.className="bl-boot";B.setAttribute("aria-hidden","true");'
+             'clearTimeout(T);T=setTimeout(function(){if(B||e.defaultPrevented||a.matches(".tb-calc,[data-no-boot],[role=button]"))return;B=document.createElement("div");B.className="bl-boot";B.setAttribute("aria-hidden","true");'
              'B.innerHTML=\'<i><img src="/wp-content/uploads/2026/09/cropped-brightlink-consulting-web-icon-192x192.png" alt="" width="50" height="50"></i>\';'
              'document.body.appendChild(B);requestAnimationFrame(function(){B&&B.classList.add("on")});setTimeout(hide,12000)},700)});})();</script>')
 BOOT_BODY = ''

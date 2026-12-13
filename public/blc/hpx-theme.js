@@ -164,7 +164,7 @@
           chain.push(a);
           var c = getComputedStyle(a), res;
           if (/text/.test(c.webkitBackgroundClip || '')) res = 'skip';
-          else if (a.tagName === 'CANVAS') res = undefined;
+          else if (a.tagName === 'CANVAS' || c.display === 'inline') res = undefined; // inline links draw underlines with gradients: not a background
           else if (c.backgroundImage && c.backgroundImage !== 'none') {
             if (/url\(/.test(c.backgroundImage)) res = 'skip';
             else { var cl = rgbs(c.backgroundImage).filter(function (x) { return x[3] > .85; }); if (cl.length) res = cl.reduce(function (s, x) { return [s[0] + x[0] / cl.length, s[1] + x[1] / cl.length, s[2] + x[2] / cl.length]; }, [0, 0, 0]);
@@ -664,6 +664,24 @@
       if (dark) netW.push(e);
     });
     netW.forEach(function (e) { e.classList.add('hpx-net'); });
+    // a loose label followed by its field (outside forms too): one block
+    root.querySelectorAll('section label:not([for])').forEach(function (l) {
+      var f = l.nextElementSibling;
+      if (l.closest('form,.hpx-fld,.hpx-field') || l.querySelector('input,select,textarea') || !f || !f.matches('input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea')) return;
+      var w = document.createElement('div'); w.className = 'hpx-fld'; l.parentNode.insertBefore(w, l); w.appendChild(l); w.appendChild(f);
+    });
+    // runs of two or more fields one under another (outside forms): one row of fields that fills the width
+    root.querySelectorAll('section div, section aside, section article, section').forEach(function (box) {
+      if (box.closest('form,.hpx-frow,.hpx-form2,.hpx-checks,.hpx-inline')) return;
+      var isF = function (k) { return k && (k.matches('.hpx-fld,.hpx-field') || (k.tagName === 'LABEL' && k.querySelector('input:not([type=checkbox]):not([type=radio]),select'))) && !k.querySelector('textarea'); };
+      var kids = [].slice.call(box.children), i = 0;
+      while (i < kids.length) {
+        if (!isF(kids[i])) { i++; continue; }
+        var run = [kids[i]]; while (isF(kids[i + run.length])) run.push(kids[i + run.length]);
+        if (run.length >= 2 && run.length <= 6) { var wr = document.createElement('div'); wr.className = 'hpx-frow'; wr.style.setProperty('--n', Math.min(run.length, 3)); box.insertBefore(wr, run[0]); run.forEach(function (r) { wr.appendChild(r); }); }
+        i += run.length;
+      }
+    });
     // search box + dropdown + other single fields sitting one under another: one tidy row
     root.querySelectorAll('section div, section form').forEach(function (box) {
       if (box.classList.contains('hpx-frow') || box.closest('.hpx-frow,.hpx-checks')) return;
@@ -686,6 +704,15 @@
         if (n.nodeType === 3 && /\S/.test(n.textContent)) { var sp = document.createElement('span'); sp.className = 'hpx-lk-sub'; sp.textContent = n.textContent.replace(/\s*[→›»]\s*$/, '').trim(); a.replaceChild(sp, n); }
       });
       a.querySelectorAll(':scope>span,:scope>small,:scope>p').forEach(function (x) { if (/[→›»]\s*$/.test(x.textContent)) x.textContent = x.textContent.replace(/\s*[→›»]\s*$/, ''); });
+    });
+    // buttons that sit one under another anywhere in a section: one row
+    root.querySelectorAll('section div, section').forEach(function (c) {
+      if (c.closest('form,.hpx-btnrow,.hpx-stepper,.hpx-tlist,.hpx-choicegrid,.hpx-flags,.hpx-send,nav') || c.matches('.hpx-card,.fv-card')) return;
+      var isB = function (el) { return el && el.matches('button:not([role=tab]):not(.hpx-tarr):not(.hpx-flag),a.hpx-btn,a.btn,a.secondary') && txt(el).length < 40; };
+      var kids = [].slice.call(c.children), i = 0;
+      while (i < kids.length) { if (!isB(kids[i])) { i++; continue; } var run = [kids[i]]; while (isB(kids[i + run.length])) run.push(kids[i + run.length]);
+        if (run.length >= 2) { var row = document.createElement('div'); row.className = 'hpx-btnrow hpx-btnrow-sec'; c.insertBefore(row, run[0]); run.forEach(function (b) { row.appendChild(b); }); }
+        i += run.length; }
     });
     // card buttons sitting one under another: one row at the bottom of the card
     root.querySelectorAll('.hpx-card, .fv-card').forEach(function (c) {
@@ -772,7 +799,7 @@
         var a = k[0].getBoundingClientRect(), b = k[1].getBoundingClientRect();
         if (Math.abs(a.top - b.top) > 30 || a.width < 220 || b.width < 220) return;
         var sh = a.height < b.height ? k[0] : k[1], lg = sh === k[0] ? k[1] : k[0];
-        if (lg.offsetHeight - sh.offsetHeight < 140 || sh.offsetHeight > innerHeight - 130) { sh.classList.remove('hpx-stick'); return; }
+        if (lg.offsetHeight - sh.offsetHeight < 80 || sh.offsetHeight > innerHeight - 120) { sh.classList.remove('hpx-stick'); return; }
         sh.classList.add('hpx-stick'); g.classList.add('hpx-stickrow');
       });
     };

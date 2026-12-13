@@ -9102,3 +9102,7 @@ footer .bl-fref-btn{position:relative;z-index:2;transition:background .3s,color 
 footer .bl-fref-btn:hover{background:#fff!important;color:#c4121f!important;filter:none!important;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 34px rgba(235,36,51,.55)!important}
 footer .bl-fref-btn:hover span{transform:translateX(4px)}
 footer .bl-fref-btn span{display:inline-block;transition:transform .3s}
+/* buttons never take the phone's default blue */
+:where(button){color:inherit}
+/* right-to-left menu: arrows point the reading way */
+html[dir=rtl] .blc-mpanel a>span:last-child,[dir=rtl] .blc-mpanel a>span:last-child{display:inline-block;transform:scaleX(-1)}
