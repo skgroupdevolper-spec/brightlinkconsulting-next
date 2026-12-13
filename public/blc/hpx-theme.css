@@ -860,3 +860,21 @@ html body :is(.hpx,.hp-root) :is(.hpx-grad,.hpx-grad-big,.hpx-grad-box,.hpx-net,
 /* card rows placed straight in the page (outside a section): keep them inside the page width */
 html body .hpx>:is(.grid,.cards,.stats,.strip,.badges):not(#_):not(#__){max-width:1200px;margin:22px auto!important;padding:0 24px!important;box-sizing:border-box}
 @media (max-width:700px){html body .hpx>:is(.grid,.cards,.stats,.strip,.badges):not(#_):not(#__){padding:0 16px!important}}
+html body :is(.hpx,.hp-root) .hpx-checks:not(#_):not(#__){max-width:none!important;width:100%!important;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))!important}
+html body :is(.hpx,.hp-root) :is(.hpx-checks~progress,.hpx-checks+.bar,.hpx-checks~.hpx-meter):not(#_):not(#__){max-width:none!important;width:100%!important}
+html body :is(.hpx,.hp-root) .hpx-checks>:not(label):not(#_){grid-column:1/-1}
+html body :is(.hpx,.hp-root) section progress:not(.hpx-ring *):not(#_):not(#__){width:100%!important;max-width:none!important}
+
+/* a light box inside a dark section keeps dark, readable text */
+html body .hpx-lightin :is(p,span,small,li,label,output,b,strong,h3,h4,dd,dt,div,td,th):not(.btn):not(.hpx-btn):not(.hpx-wa):not(.btn *):not(.hpx-wa *):not(button *):not(.hpx-ico *):not(#_):not(#__):not(#___){color:#2a2326!important;-webkit-text-fill-color:#2a2326!important}
+html body .hpx-lightin:is(output):not(#_):not(#__):not(#___),html body .hpx-lightin :is(select,input,textarea,output):not(#_):not(#__):not(#___){color:#1a1416!important;-webkit-text-fill-color:#1a1416!important}
+html body .hpx-lightin :is(input,textarea)::placeholder{color:#9a8f93!important;-webkit-text-fill-color:#9a8f93!important}
+/* WhatsApp bar inside a dark section: dark glass, light text */
+html body :is(.hpx-dark,.hpx-grad-big,.hpx-grad-box,.hpx-grad,.hpx-net,section.dark) .hpx-send:not(.hpx-lightin .hpx-send):not(#_):not(#__):not(#___){background:rgba(255,255,255,.06)!important;background-image:none!important;border:1px solid rgba(255,255,255,.18)!important}
+html body :is(.hpx-dark,.hpx-grad-big,.hpx-grad-box,.hpx-grad,.hpx-net,section.dark) .hpx-send:not(.hpx-lightin .hpx-send) :is(small,span):not(.hpx-wa *):not(#_):not(#__):not(#___){color:rgba(255,255,255,.78)!important;-webkit-text-fill-color:rgba(255,255,255,.78)!important}
+
+html body :is(input,select,textarea).hpx-inlight:not(#_):not(#__):not(#___){color:#1a1416!important;-webkit-text-fill-color:#1a1416!important}
+html body :is(input,textarea).hpx-inlight::placeholder{color:#9a8f93!important;-webkit-text-fill-color:#9a8f93!important}
+html body select.hpx-inlight option{color:#1a1416;background:#fff}
+html body :is(input,select,textarea).hpx-indark:not(#_):not(#__):not(#___){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body select.hpx-indark option{color:#1a1416;background:#fff}

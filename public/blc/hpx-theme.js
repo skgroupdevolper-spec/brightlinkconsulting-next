@@ -123,12 +123,12 @@
       var t = txt(f), m = t.match(/^([^\d]*)([\d,]+(?:\.\d+)?)(.*)$/);
       if (m && !/\d\s+\d/.test(t) && t.length < 14) {
         var to = parseFloat(m[2].replace(/,/g, '')), dec = (m[2].split('.')[1] || '').length, done = false;
-        if (to > 1 && to < 1e7 && 'IntersectionObserver' in window) {
+        if (to > 1 && to < 1e7 && !(/^(19|20)\d\d$/.test(m[2]) && !m[1].trim()) && 'IntersectionObserver' in window) {
           new IntersectionObserver(function (es, o) {
             if (!es[0].isIntersecting || done) return; done = true; o.disconnect();
             var t0 = performance.now();
             (function step(n) { var k = Math.min(1, (n - t0) / 1100), v = to * (1 - Math.pow(1 - k, 3));
-              f.textContent = m[1] + v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + m[3];
+              f.textContent = m[1] + (m[2].indexOf(',') >= 0 ? v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) : v.toFixed(dec)) + m[3];
               if (k < 1) requestAnimationFrame(step); })(t0);
           }, { threshold: .4 }).observe(c);
         }
@@ -410,7 +410,9 @@
       var countryish = bs.filter(function (b) { return /^[A-Z][a-z]+(?: [A-Z][a-z]+)*$/.test(txt(b)) && txt(b).split(' ').length <= 3; }).length > bs.length * .6 && !/step|stage|checkpoint|phase|process|journey|operation/i.test(txt(g.closest('section') && g.closest('section').querySelector('h2')));
       if (bs.length > 12 || (bs.length > 8 && countryish)) { g.classList.remove('hpx-cards', 'hpx-tl-row'); g.classList.add('hpx-choicegrid'); bs.forEach(function (b) { if (!b.children.length && /^\s*0?\d{1,2}\s*[.·:)–-]\s*/.test(txt(b))) b.textContent = txt(b).replace(/^\s*0?\d{1,2}\s*[.·:)–-]?\s*/, ''); }); return; }
       // filters ("All", "Activities", "Ownership"): bordered filter pills, not a numbered track
-      if (/^all\b/i.test(txt(bs[0]))) {
+      var secS = g.closest('section'), headS = secS ? txt(secS.querySelector('h2')) + ' ' + txt(secS.querySelector('.ey,.eyebrow,.hpx-tag,small')) : '';
+      var isSeq = /step|stage|phase|journey|process|workflow|timeline|sequence|roadmap|pathway to|from .+ to |how it works|checkpoint|lifecycle|before you|onboarding|issuance|delivery|submission/i.test(headS) || (secS && [].some.call(secS.querySelectorAll('button'), function (b) { return bs.indexOf(b) < 0 && /^(next|prev|back)/i.test(txt(b)); })) || bs.every(function (b) { return /^\s*0?\d{1,2}\s*$/.test(txt(b)) || !txt(b); });
+      if (/^all\b/i.test(txt(bs[0])) || !isSeq) {
         g.classList.remove('hpx-cards'); g.classList.add('hpx-fbar');
         var fon = function (b) { bs.forEach(function (x) { x.classList.toggle('hpx-on', x === b); }); };
         bs.forEach(function (b) { b.addEventListener('click', function () { fon(b); }); });
@@ -647,6 +649,23 @@
       });
     });
 
+    // light boxes (panels, forms, WhatsApp bar) inside dark sections: dark text inside them
+    root.querySelectorAll('.hpx-dark,.hpx-grad-big,.hpx-net,section.dark').forEach(function (d) {
+      d.querySelectorAll('.panel,form,.hpx-send,.hpx-formcard,.card,.box,output,aside').forEach(function (b) {
+        if (b.closest('.hpx-lightin') && b.closest('.hpx-lightin') !== b) return;
+        var bg = getComputedStyle(b).backgroundColor, m = bg.match(/\d+(\.\d+)?/g); if (!m) return;
+        var a = m.length > 3 ? +m[3] : 1; if (a < .6) return;
+        if (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2] > 205) b.classList.add('hpx-lightin');
+      });
+    });
+    // fields inside dark areas: text colour follows the field's own background
+    root.querySelectorAll('.hpx-dark,.hpx-grad-big,.hpx-grad-box,.hpx-grad,.hpx-net,section.dark').forEach(function (d) {
+      d.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea').forEach(function (f) {
+        var m = getComputedStyle(f).backgroundColor.match(/\d+(\.\d+)?/g); if (!m) return;
+        var a = m.length > 3 ? +m[3] : 1, l = 0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2];
+        f.classList.add(a >= .5 && l > 160 ? 'hpx-inlight' : 'hpx-indark');
+      });
+    });
     // chips draw their own arrow: drop an arrow already typed in the text, external links get the ↗ one
     root.querySelectorAll('a.hpx-chip').forEach(function (a) {
       var tn = a.lastChild; if (tn && tn.nodeType === 3 && /[↗→›»]\s*$/.test(tn.nodeValue)) tn.nodeValue = tn.nodeValue.replace(/\s*[↗→›»]+\s*$/, '');
