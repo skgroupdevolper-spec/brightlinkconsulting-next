@@ -225,7 +225,7 @@ html body .hpx ol.hpx-steps-from-cards>li>b:first-child{display:block}
 html body .hpx>section.hpx-band.hpx-dkown:not(#_):not(#__){margin:clamp(20px,3vw,36px) auto!important;width:min(1280px,calc(100% - 32px));border-radius:32px!important;overflow:hidden;box-shadow:0 40px 80px -50px rgba(60,8,16,.65)!important}
 html body .hpx>section.hpx-band.hpx-dkown::before{content:none}
 /* the body sections wait for the theme (never more than 3 seconds) so the old look does not flash */
-html body .hpx:not(.hpx-ready)>section{opacity:0;animation:hpxShow .3s 3s forwards}
+html body :is(.hpx,.hp-root):not(.hpx-ready)>section{opacity:0;animation:hpxShow .3s 2s forwards}
 @keyframes hpxShow{to{opacity:1}}
 html body .hpx>section.hpx-band.hpx-dkown:not(#_):not(#__):not(#___){background:var(--hx-dark)!important;padding:clamp(52px,6vw,84px) clamp(22px,5vw,64px)!important;border:0!important}
 /* step numbers on their white boxes keep dark ink even where the page paints text light */
@@ -500,7 +500,7 @@ html body .hpx .hpx-tag::before{content:"";width:6px;height:6px;border-radius:50
 html body .hpx .hpx-redtxt:not(#_):not(#__):not(#___){color:#3a2e31!important;-webkit-text-fill-color:#3a2e31!important;border-left:3px solid #EB2433;padding-left:12px!important}
 html body .hpx section a:not([class]):not(#_):not(#__){text-decoration:underline!important;text-decoration-thickness:1.5px!important}
 /* cards: buttons sit together at the bottom, same line, never stretched */
-html body .hpx :is(.hpx-card,.fv-card):not(a):not(#_):not(#__){display:flex!important;flex-direction:column}
+html body .hpx .hpx-card:not(a):not(#_):not(#__){display:flex!important;flex-direction:column}
 html body .hpx :is(.hpx-card,.fv-card):not(a)>:is(a.hpx-btn,.hpx-btn,a.hpx-chip,.fv-btns,.btns,.actions,.cta):not(#_):not(#__){align-self:flex-start;width:auto!important}
 html body .hpx :is(.hpx-card,.fv-card):not(a)>:is(a.hpx-btn,.hpx-btn,.fv-btns,.btns,.actions,.cta):first-of-type:not(#_):not(#__){margin-top:auto!important;padding-top:0}
 html body .hpx :is(.hpx-card,.fv-card) :is(.btns,.actions,.fv-btns,.cta):not(#_):not(#__){display:flex!important;flex-wrap:wrap;gap:10px;align-items:center}
@@ -621,10 +621,6 @@ html body .hpx section.hpx-dark2:not(#_):not(#__):not(#___){background:radial-gr
 /* chips on dark: one style */
 html body .hpx :is(.hpx-dark,.hpx-dkown) a.hpx-chip:not(#_):not(#__):not(#___){background:rgba(255,255,255,.06)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid rgba(255,255,255,.28)!important;text-decoration:none!important}
 html body .hpx :is(.hpx-dark,.hpx-dkown) a.hpx-chip:hover:not(#_):not(#__):not(#___){background:#fff!important;color:#c4121f!important;-webkit-text-fill-color:#c4121f!important}
-/* forms: fields two per row on wide screens, compact */
-@media (min-width:760px){html body .hpx form.hpx-formcard:not(#_):not(#__){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;align-items:end}
-html body .hpx form.hpx-formcard>*:not(#_):not(#__){margin:0!important;min-width:0}
-html body .hpx form.hpx-formcard>:is(label:has(textarea),.hpx-fld:has(textarea),textarea,button,.bl-policy,.hpx-policy,label:has(input[type=checkbox]),p,small,h3,h4,.btns,div:has(>button)):not(#_):not(#__){grid-column:1 / -1}}
 html body .hpx form.hpx-formcard:not(#_):not(#__):not(#___){padding:24px!important}
 html body .hpx form.hpx-formcard label:not(#_):not(#__){font-size:13px!important;font-weight:600}
 /* checkbox rows: all the same width */
@@ -660,12 +656,28 @@ html body .hpx section [style*="grid-column"]:not(#_){grid-column:auto!important
 html body .hpx .hpx-choicegrid:not(#_):not(#__):not(#___){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px!important}
 html body .hpx :is(.split,.two,.hpx-split):has(form):not(#_):not(#__){align-items:start!important}
 html body .hpx form.hpx-formcard .hpx-fld:not(#_):not(#__){display:flex!important;flex-direction:column;gap:6px;margin:0!important}
-@media (min-width:760px){html body .hpx form.hpx-formcard:not(#_):not(#__):not(#___):not(#____):not(#_____){grid-template-columns:repeat(2,minmax(0,1fr))!important}
-html body .hpx form.hpx-formcard>.hpx-field:not(:has(textarea)):not(#_):not(#__):not(#___):not(#____){grid-column:auto!important}
-html body .hpx form.hpx-formcard>.hpx-fld:not(:has(textarea)):not(#_):not(#__):not(#___):not(#____){grid-column:auto!important}}
 html body .hpx .hpx-flags:not(#_):not(#__):not(#___):not(#____):not(#_____){grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))!important}
 html body .hpx .hpx-flag:not(#_):not(#__):not(#___){word-break:normal!important;overflow-wrap:normal!important;hyphens:none}
 @media (max-width:640px){html body .hpx .hpx-flags:not(#_):not(#__):not(#___):not(#____):not(#_____){grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 html body .hpx .hpx-inline>:is(.hpx-field,.hpx-fld,label):not(#_):not(#__):not(#___){display:flex!important;flex-direction:column;gap:6px;grid-template-columns:none!important}
 html body .hpx .hpx-inline>:is(.hpx-field,.hpx-fld,label) :is(input,select):not(#_):not(#__):not(#___){width:100%!important;max-width:none!important}
 html body .hpx .hpx-inline>button:not(#_):not(#__):not(#___){border-radius:999px!important;padding:0 24px!important;background:linear-gradient(135deg,#ff4d5a,#EB2433 50%,#b80f1c)!important;color:#fff!important;border:0!important;font-weight:700!important;box-shadow:0 14px 26px -16px rgba(235,36,51,.8)!important}
+
+/* familyvisauae card rows: their own grid, never squeezed */
+html body .hpx .fv-cards:not(#_):not(#__):not(#___){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))!important;gap:20px!important}
+html body .hpx .fv-cards>.fv-card:not(#_):not(#__):not(#___){min-width:0;width:auto!important;max-width:none!important;flex:none!important}
+
+/* forms: the box that holds the fields is two columns; boxes around it are plain blocks */
+html body .hpx .hpx-form-blk:not(#_):not(#__):not(#___):not(#____){display:block!important}
+html body .hpx .hpx-form-blk>*+*:not(#_):not(#__){margin-top:14px!important}
+html body .hpx .hpx-form2:not(#_):not(#__):not(#___):not(#____){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 18px!important;align-items:end;width:100%!important}
+html body .hpx .hpx-form2>*:not(#_):not(#__):not(#___){min-width:0;margin:0!important;width:auto!important;grid-column:auto!important}
+html body .hpx .hpx-form2>:is(:has(textarea),.hpx-wide):not(#_):not(#__):not(#___){grid-column:1 / -1!important}
+html body .hpx .hpx-form2 :is(.hpx-fld,.hpx-field,label):not(#_):not(#__):not(#___){display:flex!important;flex-direction:column;gap:6px;grid-template-columns:none!important}
+html body .hpx form :is(input:not([type=checkbox]):not([type=radio]),select,textarea):not(#_):not(#__):not(#___){width:100%!important;max-width:100%!important;box-sizing:border-box}
+@media (max-width:640px){html body .hpx .hpx-form2:not(#_):not(#__):not(#___):not(#____){grid-template-columns:1fr!important}}
+html body .hpx .hpx-form2 :is(.hpx-fld,.hpx-field,label):not(#_):not(#__):not(#___):not(#____){align-items:stretch!important;justify-content:flex-start!important;justify-items:stretch!important;text-align:left!important;width:100%!important;margin:0!important}
+html body .hpx .hpx-form2 :is(.hpx-fld,.hpx-field,label)>*:not(#_):not(#__):not(#___):not(#____){width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;justify-self:stretch!important;align-self:stretch!important}
+html body .hpx form :is(label,.hpx-fld,.hpx-field):has(textarea):not(#_):not(#__):not(#___):not(#____){grid-column:1 / -1!important;width:100%!important;max-width:none!important;display:flex!important;flex-direction:column;align-items:stretch!important}
+html body .hpx form :is(div,fieldset):has(>:is(label,.hpx-fld,.hpx-field):has(textarea)):not(.hpx-form2):not(#_):not(#__):not(#___){display:block!important}
+html body .hpx form textarea:not(#_):not(#__):not(#___):not(#____){width:100%!important;min-height:110px}

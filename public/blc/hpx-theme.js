@@ -274,8 +274,8 @@
     });
 
     // card grids
-    root.querySelectorAll('.grid, .cards, .two, .three, .fv-cards').forEach(function (g) {
-      if (g.querySelector('.fvx-ctr') || g.closest('.fv-dir')) return;
+    root.querySelectorAll('.grid, .cards, .two, .three').forEach(function (g) {
+      if (g.querySelector('.fvx-ctr') || g.closest('.fv-dir') || g.classList.contains('fv-cards')) return;
       var kids = [].filter.call(g.children, function (c) { return /^(ARTICLE|DIV|A|LI)$/.test(c.tagName) && !c.matches('.result,.tablewrap,.scroll,form,[hidden]') && !c.querySelector('input,select,textarea,table'); });
       if (kids.length < 2 || kids.length !== g.children.length) return;
       var n = kids.length, cols = n <= 4 ? n : (n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : n === 5 ? 3 : n === 7 ? 4 : 4);
@@ -641,6 +641,22 @@
     // two dark sections in a row: the second one gets the deep-red dark, so each section reads on its own
     var bands = [].slice.call(root.querySelectorAll(':scope>section.hpx-band, :scope section.hpx-band'));
     bands.forEach(function (b, i) { var p = bands[i - 1]; if (p && p.matches('.hpx-dark,.hpx-dkown') && b.matches('.hpx-dark,.hpx-dkown') && !p.classList.contains('hpx-dark2')) b.classList.add('hpx-dark2'); });
+    // forms: find the box that directly holds the fields; it becomes two columns, boxes between it and the form become plain blocks
+    root.querySelectorAll('form').forEach(function (f) {
+      if (f.closest('.w-calc') || f.__f2) return; f.__f2 = 1;
+      var isF = function (k) { return k.matches('label,.hpx-fld,.hpx-field') && k.querySelector('input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea'); };
+      var hosts = [];
+      [f].concat([].slice.call(f.querySelectorAll('div,fieldset'))).forEach(function (c) {
+        if (c.matches('.hpx-fld,.hpx-field') || c.closest('.bl-policy,.hpx-policy')) return;
+        var n = [].filter.call(c.children, isF).length;
+        if (n >= 2) hosts.push(c);
+      });
+      hosts.forEach(function (h) {
+        h.classList.add('hpx-form2');
+        for (var a = h.parentElement; a && a !== f.parentElement; a = a.parentElement) { if (a === f) { if (h !== f) a.classList.add('hpx-form-blk'); break; } var d = getComputedStyle(a).display; if (/grid|flex/.test(d)) a.classList.add('hpx-form-blk'); }
+        [].forEach.call(h.children, function (k) { if (!isF(k) && !k.matches('input,select')) k.classList.add('hpx-wide'); });
+      });
+    });
     // a single field with its "Add" button: one row
     root.querySelectorAll('section label, section .hpx-fld, section .hpx-field').forEach(function (l) {
       var f = l, nb = f.nextElementSibling;
@@ -658,7 +674,7 @@
       rf.insertBefore(d, rf.firstChild);
     });
     root.classList.add('hpx-ready');
-    fixContrast(root); setTimeout(function () { fixContrast(root); }, 1200); setTimeout(function () { fixContrast(root); }, 3500);
+    fixContrast(root); var idl = window.requestIdleCallback || function (f) { return setTimeout(f, 1500); }; setTimeout(function () { idl(function () { fixContrast(root); }); }, 1800);
     if (!root.__hxc) { root.__hxc = 1; var ct; root.addEventListener('click', function () { clearTimeout(ct); ct = setTimeout(function () { fixContrast(root); }, 350); }); }
     // reveal on scroll
     var els = root.querySelectorAll('.hpx-rv,.hpx-box-rv');
@@ -742,7 +758,8 @@
   }, true);
 
   function go() { document.querySelectorAll('.hp-root').forEach(function (r) { r.classList.add('hpx'); }); document.querySelectorAll('.hpx').forEach(run); }
-  if (document.readyState === 'complete') setTimeout(go, 30); else window.addEventListener('load', function () { setTimeout(go, 30); });
+  // start as soon as the page is parsed (not after every image has loaded), so the old look never shows
+  if (document.readyState !== 'loading') setTimeout(go, 0); else document.addEventListener('DOMContentLoaded', function () { setTimeout(go, 0); });
   // a slow page still gets its theme
   setTimeout(go, 2500);
 })();
