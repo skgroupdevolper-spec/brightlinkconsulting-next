@@ -318,7 +318,7 @@
       var timeRx = /^\s*(day|days|week|weeks|month|months|stage|phase)\b/i;
       var timed = kids.every(function (c) { var h = (c.querySelector('h3,h4') || c.querySelector('b:not(.hp-node b),strong')); return h && timeRx.test(txt(h)) && !c.querySelector('input,select,button,table'); });
       var sec0 = g.closest('section'), hd = sec0 ? txt(sec0.querySelector('h2')) : '';
-      var stepsy = kids.every(function (c) { return /step|stage|journey|timeline|phase/i.test(c.className); }) || /process|steps?\b|journey|how (it|we|brightlink)|timeline|from .+ to |stages|workflow|roadmap|checkpoints|coordinat/i.test(hd);
+      var stepsy = g.classList.contains('steps') || kids.every(function (c) { return /step|stage|journey|timeline|phase/i.test(c.className); }) || /operations|lifecycle|cycle|sequence/i.test(hd) || /process|steps?\b|journey|how (it|we|brightlink)|timeline|from .+ to |stages|workflow|roadmap|checkpoints|coordinat/i.test(hd);
       // a "STEP 01" label above the title, or a bare "01" when the section is a process
       var lab = function (c) { var f = c.firstElementChild; return f && f.children.length === 0 && (/^\s*step\s*0?(\d{1,2})\s*$/i.test(txt(f)) || (stepsy && /^\s*0?\d{1,2}\s*$/.test(txt(f)))) ? f : null; };
       if (isFV && !timed) return;
@@ -677,6 +677,16 @@
       if (cs.length < 2) return;
       var used = {};
       cs.forEach(function (c) { var h = c.querySelector('h3,h4'); var ic = svgTile(iconPick(txt(h), txt(c).slice(0, 200), used), 'hpx-card-ic hpx-fv-ic'); h.parentNode.insertBefore(ic, h); });
+    });
+    // text blocks that are really a numbered list ("01 Verify\n02 Confirm\n03 Apply"): small numbered steps with a line
+    root.querySelectorAll('output,p,pre,div').forEach(function (e) {
+      if (e.children.length || e.closest('form,ol,ul,.hpx-tl,.hpx-ministeps') || e.__ms) return;
+      var lines = (e.textContent || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      if (lines.length < 3 || !lines.every(function (x, i) { var m = /^0?(\d{1,2})[.)]?\s+\S/.exec(x); return m && +m[1] === i + 1; })) return;
+      e.__ms = 1;
+      var ol = document.createElement('ol'); ol.className = 'hpx-ministeps';
+      lines.forEach(function (x) { var li = document.createElement('li'); li.textContent = x.replace(/^0?\d{1,2}[.)]?\s+/, ''); ol.appendChild(li); });
+      e.textContent = ''; e.appendChild(ol);
     });
     // chips draw their own arrow: drop an arrow already typed in the text, external links get the ↗ one
     root.querySelectorAll('a.hpx-chip').forEach(function (a) {
