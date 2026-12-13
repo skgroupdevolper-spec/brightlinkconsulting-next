@@ -159,29 +159,6 @@
         });
       });
     })();
-    // country lists: a flag, centred name, and a real tap target (asks us on WhatsApp for that passport)
-    (function () {
-      var FL = {"Albania":"al","Andorra":"ad","Australia":"au","Austria":"at","Azerbaijan":"az","Bahamas":"bs","Barbados":"bb","Belgium":"be","Bosnia and Herzegovina":"ba","Brazil":"br","Brunei":"bn","Bulgaria":"bg","Canada":"ca","China":"cn","Croatia":"hr","Cyprus":"cy","Czech Republic":"cz","Czechia":"cz","Denmark":"dk","Estonia":"ee","Finland":"fi","France":"fr","Georgia":"ge","Germany":"de","Greece":"gr","Grenada":"gd","Guyana":"gy","Hungary":"hu","Iceland":"is","Ireland":"ie","Italy":"it","Japan":"jp","Kazakhstan":"kz","Kosovo":"xk","Kyrgyzstan":"kg","Latvia":"lv","Liechtenstein":"li","Lithuania":"lt","Luxembourg":"lu","Malaysia":"my","Maldives":"mv","Malta":"mt","Mauritius":"mu","Mexico":"mx","Monaco":"mc","Montenegro":"me","Netherlands":"nl","New Zealand":"nz","North Macedonia":"mk","Norway":"no","Panama":"pa","Poland":"pl","Portugal":"pt","Romania":"ro","Russia":"ru","Saint Kitts and Nevis":"kn","San Marino":"sm","Serbia":"rs","Seychelles":"sc","Singapore":"sg","Slovakia":"sk","Slovenia":"si","South Africa":"za","South Korea":"kr","Spain":"es","Sweden":"se","Switzerland":"ch","Tajikistan":"tj","Thailand":"th","Türkiye":"tr","Turkey":"tr","Ukraine":"ua","United Kingdom":"gb","UK":"gb","United States":"us","USA":"us","Uzbekistan":"uz","Hong Kong SAR":"hk","Macau SAR":"mo","Macao":"mo","Republic of Korea":"kr","Korea":"kr","Vatican":"va","Czech":"cz","India":"in","Pakistan":"pk","Bangladesh":"bd","Philippines":"ph","Nepal":"np","Sri Lanka":"lk","Egypt":"eg","Saudi Arabia":"sa","Qatar":"qa","Kuwait":"kw","Oman":"om","Bahrain":"bh","Jordan":"jo","Lebanon":"lb","Nigeria":"ng","Kenya":"ke","Indonesia":"id","Vietnam":"vn","Argentina":"ar","Chile":"cl","Colombia":"co","Peru":"pe","Israel":"il","Hong Kong":"hk","Macau":"mo","Taiwan":"tw","Iran":"ir","Iraq":"iq","Syria":"sy","Yemen":"ye","Morocco":"ma","Tunisia":"tn","Algeria":"dz","Ethiopia":"et","Ghana":"gh","Uganda":"ug","Tanzania":"tz","Afghanistan":"af","Armenia":"am","Belarus":"by","Moldova":"md","Mongolia":"mn","Myanmar":"mm","Cambodia":"kh","Laos":"la","Uruguay":"uy","Paraguay":"py","Bolivia":"bo","Ecuador":"ec","Venezuela":"ve","Costa Rica":"cr","Fiji":"fj","Vatican City":"va","Holy See":"va","Antigua and Barbuda":"ag","Dominica":"dm","Saint Lucia":"lc","Saint Vincent and the Grenadines":"vc","Trinidad and Tobago":"tt","Jamaica":"jm","El Salvador":"sv","Honduras":"hn","Nicaragua":"ni","Guatemala":"gt","Dominican Republic":"do","Cuba":"cu","Haiti":"ht","Belize":"bz","Suriname":"sr","Libya":"ly","Sudan":"sd","Somalia":"so","Zimbabwe":"zw","Zambia":"zm","Namibia":"na","Botswana":"bw","Rwanda":"rw","Cameroon":"cm","Senegal":"sn","United Arab Emirates":"ae","UAE":"ae","Turkmenistan":"tm","Brunei Darussalam":"bn","Solomon Islands":"sb","Tonga":"to","Tuvalu":"tv","Palau":"pw","Samoa":"ws","Nauru":"nr","Kiribati":"ki","Marshall Islands":"mh","Micronesia":"fm","Papua New Guinea":"pg","Vanuatu":"vu","Timor-Leste":"tl"};
-      function iso(t) { t = t.replace(/\s*\(.*\)\s*$/, '').replace(/\s+SAR$/, '').trim(); return FL[t]; }
-      function nm(c) { var f = c.firstElementChild; var t = f && txt(f) && c.children.length >= 1 && !f.matches('img') ? txt(f) : txt(c); return iso(t) ? t : (iso(txt(c)) ? txt(c) : ''); }
-      root.querySelectorAll('.countries, section div, section ul').forEach(function (box) {
-        if (box.classList.contains('hpx-flags')) return;
-        var kids = [].filter.call(box.children, function (c) { return /^(SPAN|LI|A|BUTTON|DIV|ARTICLE)$/.test(c.tagName) && c.children.length <= 3 && nm(c); });
-        if (kids.length < 8 || kids.length < box.children.length * .7) return;
-        box.classList.add('hpx-flags'); box.style.removeProperty('grid-template-columns'); box.style.removeProperty('--cols');
-        kids.forEach(function (c) {
-          var name = nm(c), code = iso(name);
-          if (c.children.length && !c.querySelector('.hpx-flt')) { var tw = document.createElement('span'); tw.className = 'hpx-flt'; while (c.firstChild) tw.appendChild(c.firstChild); c.appendChild(tw); }
-          c.classList.add('hpx-flag');
-          if (!c.querySelector('img.hpx-fl')) { var im = document.createElement('img'); im.className = 'hpx-fl'; im.alt = ''; im.loading = 'lazy'; im.width = 28; im.height = 20; im.src = 'https://flagcdn.com/w40/' + code + '.png'; im.onerror = function () { im.remove(); }; c.insertBefore(im, c.firstChild); }
-          if (!/^(A|BUTTON)$/.test(c.tagName) && !c.__fl) {
-            c.__fl = 1; c.setAttribute('role', 'button'); c.tabIndex = 0;
-            var go = function () { window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent('Hello Brightlink, I hold a ' + name + ' passport. Can you check ' + txt(document.querySelector('h1')) + ' for me?'), '_blank', 'noopener'); };
-            c.addEventListener('click', go); c.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
-          }
-        });
-      });
-    })();
     // link chips that sit one under another: one wrapped row
     root.querySelectorAll('section').forEach(function (sec) {
       var only = function (el) { return el && /^(P|LI|DIV)$/.test(el.tagName) && el.children.length === 1 && el.firstElementChild.matches('a.hpx-chip') && !txt(el).replace(txt(el.firstElementChild), '').trim(); };
@@ -364,7 +341,7 @@
       var bs = [].filter.call(g.children, function (c) { return c.tagName === 'BUTTON'; });
       if (bs.length < 3 || bs.length !== g.children.length || g.closest('form,.hpx-send')) return;
       // long lists of choices (countries, routes): tidy chips that wrap, not a step track
-      if (bs.length > 8) { g.classList.remove('hpx-cards', 'hpx-tl-row'); g.classList.add('hpx-choicegrid'); bs.forEach(function (b) { b.textContent = txt(b).replace(/^\s*0?\d{1,2}\s*[.·:)–-]?\s*/, ''); }); return; }
+      if (bs.length > 8) { g.classList.remove('hpx-cards', 'hpx-tl-row'); g.classList.add('hpx-choicegrid'); bs.forEach(function (b) { if (!b.children.length && /^\s*0?\d{1,2}\s*[.·:)–-]\s*/.test(txt(b))) b.textContent = txt(b).replace(/^\s*0?\d{1,2}\s*[.·:)–-]?\s*/, ''); }); return; }
       g.classList.remove('hpx-cards'); g.classList.add('hpx-stepper'); g.style.setProperty('--n', bs.length);
       bs.forEach(function (b, k) { b.setAttribute('data-n', k + 1); b.textContent = txt(b).replace(/^\s*0?\d{1,2}\s*[.·:)–-]?\s*/, ''); });
       var on = function (b) { var k = bs.indexOf(b); bs.forEach(function (x, j) { x.classList.toggle('hpx-on', x === b); x.classList.toggle('hpx-done', j < k); }); g.style.setProperty('--p', bs.length > 1 ? k / (bs.length - 1) : 1); };
