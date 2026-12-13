@@ -9096,3 +9096,9 @@ html body .blc-mpanel .mob-tg:not(#_){width:36px!important;height:36px!important
 html body .blc-mpanel .mob-dd.open .mob-tg:not(#_){top:22px!important;margin-top:-18px!important}
 html body .blc-mpanel .mob-sub a:not(#_){font-size:15px!important;padding:9px 4px!important}
 }
+/* footer: decorative layers never block taps; referral button fills on hover */
+footer>[aria-hidden=true]{pointer-events:none!important}
+footer .bl-fref-btn{position:relative;z-index:2;transition:background .3s,color .3s,box-shadow .3s,transform .3s!important}
+footer .bl-fref-btn:hover{background:#fff!important;color:#c4121f!important;filter:none!important;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 34px rgba(235,36,51,.55)!important}
+footer .bl-fref-btn:hover span{transform:translateX(4px)}
+footer .bl-fref-btn span{display:inline-block;transition:transform .3s}

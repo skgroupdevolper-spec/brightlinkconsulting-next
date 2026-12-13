@@ -126,6 +126,27 @@
         });
       });
     })();
+    // link chips that sit one under another: one wrapped row
+    root.querySelectorAll('section').forEach(function (sec) {
+      var only = function (el) { return el && /^(P|LI|DIV)$/.test(el.tagName) && el.children.length === 1 && el.firstElementChild.matches('a.hpx-chip') && !txt(el).replace(txt(el.firstElementChild), '').trim(); };
+      [].slice.call(sec.querySelectorAll('p, li, div')).forEach(function (el) {
+        if (!only(el) || el.parentNode.classList.contains('hpx-chiprow') || el.__chk) return;
+        var run = [el], n = el.nextElementSibling; while (only(n)) { run.push(n); n = n.nextElementSibling; }
+        run.forEach(function (x) { x.__chk = 1; });
+        if (run.length < 2) return;
+        if (el.tagName === 'LI' && run.length === el.parentNode.children.length) { el.parentNode.classList.add('hpx-chiprow'); return; }
+        var row = document.createElement('div'); row.className = 'hpx-chiprow'; el.parentNode.insertBefore(row, el);
+        run.forEach(function (x) { row.appendChild(x.firstElementChild); x.remove(); });
+      });
+    });
+    root.querySelectorAll('section :is(span,small,p,b,strong,div,em)').forEach(function (e) {
+      if (e.closest('a,button,h1,h2,h3,.hpx-btn,.hpx-chip,.hpx-tag,.hpx-badge,.hpx-fig,.hpx-dark,.hpx-dkown,.hpx-net,form,label') || e.children.length > 1) return;
+      if (![].some.call(e.childNodes, function (n) { return n.nodeType === 3 && /\S\S/.test(n.textContent); })) return;
+      var m = (getComputedStyle(e).color.match(/[\d.]+/g) || []).map(Number);
+      if (!(m[0] > 170 && m[1] < 90 && m[2] < 100)) return;
+      var t = txt(e);
+      if (t.length <= 48 && !/[.!?]$/.test(t)) e.classList.add('hpx-tag'); else e.classList.add('hpx-redtxt');
+    });
     // checklists: ticks are remembered on this device
     (function () {
       var boxes = [].filter.call(root.querySelectorAll("section input[type=checkbox]"), function (c) { return !c.closest('.bl-policy,.hpx-policy,.hpx-refund,form.hpx-formcard,.w-calc'); });
@@ -470,13 +491,15 @@
       addEventListener('resize', tick); tick();
     }
     // numbered boxes light up one after another while they are on screen, then start again
-    root.querySelectorAll('.hpx-cards').forEach(function (g) {
-      var cards = [].filter.call(g.children, function (c) { return c.querySelector('.hpx-badge'); });
+    root.querySelectorAll('.hpx-cards, .fv-cards').forEach(function (g) {
+      if (g.closest('.fv-dir') || g.querySelector('.fvx-ctr')) return;
+      var cards = [].filter.call(g.children, function (c) { return c.matches('.hpx-card,.fv-card') && !c.matches('a'); });
+      if (cards.length > 8) return;
       if (cards.length < 3) return;
       g.classList.add('hpx-cycle');
       var i = -1, tm = 0;
       var step = function () { cards.forEach(function (c) { c.classList.remove('hpx-hot'); }); i = (i + 1) % cards.length; cards[i].classList.add('hpx-hot'); };
-      var start = function () { if (!tm) { step(); tm = setInterval(step, 1500); } }, stop = function () { clearInterval(tm); tm = 0; };
+      var start = function () { if (!tm) { step(); tm = setInterval(step, 1800); } }, stop = function () { clearInterval(tm); tm = 0; };
       g.addEventListener('mouseenter', stop); g.addEventListener('mouseleave', start);
       if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es[0].isIntersecting ? start() : stop(); }, { threshold: 0.25 }).observe(g); else start();
     });

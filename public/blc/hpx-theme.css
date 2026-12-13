@@ -499,3 +499,26 @@ html body .hpx ol.hpx-tl::before,html body .hpx ol.hpx-tl::after{z-index:0!impor
 html body .hpx ol.hpx-tl>li{z-index:1}
 html body .hpx ol.hpx-tl>li::before{z-index:3!important}
 html body .hpx :is(.hpx-dark,.hpx-dkown) ol.hpx-tl>li:not(.hpx-act)::before{background:#211a1c!important;backdrop-filter:none}
+/* chips that were stacked: one row that wraps */
+html body .hpx .hpx-chiprow:not(#_):not(#__){display:flex!important;flex-wrap:wrap;gap:10px 12px;align-items:center;list-style:none!important;padding:0!important;margin:14px 0!important}
+html body .hpx ul.hpx-chiprow>li:not(#_):not(#__){margin:0!important;padding:0!important;display:contents}
+html body .hpx ul.hpx-chiprow>li::before{content:none!important}
+/* red labels that are not links: small tag pills (links stay red and underlined) */
+html body .hpx .hpx-tag:not(#_):not(#__):not(#___){display:inline-flex!important;align-items:center;gap:6px;width:max-content;max-width:100%;padding:4px 11px!important;border-radius:999px;background:#fff1f2!important;color:#8f1220!important;-webkit-text-fill-color:#8f1220!important;font-size:12.5px!important;font-weight:700!important;letter-spacing:.02em;text-decoration:none!important;line-height:1.3!important}
+html body .hpx .hpx-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:#EB2433}
+html body .hpx .hpx-redtxt:not(#_):not(#__):not(#___){color:#3a2e31!important;-webkit-text-fill-color:#3a2e31!important;border-left:3px solid #EB2433;padding-left:12px!important}
+html body .hpx section a:not([class]):not(#_):not(#__){text-decoration:underline!important;text-decoration-thickness:1.5px!important}
+/* cards: buttons sit together at the bottom, same line, never stretched */
+html body .hpx :is(.hpx-card,.fv-card):not(a):not(#_):not(#__){display:flex!important;flex-direction:column}
+html body .hpx :is(.hpx-card,.fv-card):not(a)>:is(a.hpx-btn,.hpx-btn,a.hpx-chip,.fv-btns,.btns,.actions,.cta):not(#_):not(#__){align-self:flex-start;width:auto!important}
+html body .hpx :is(.hpx-card,.fv-card):not(a)>:is(a.hpx-btn,.hpx-btn,.fv-btns,.btns,.actions,.cta):first-of-type:not(#_):not(#__){margin-top:auto!important;padding-top:0}
+html body .hpx :is(.hpx-card,.fv-card) :is(.btns,.actions,.fv-btns,.cta):not(#_):not(#__){display:flex!important;flex-wrap:wrap;gap:10px;align-items:center}
+html body .hpx :is(.hpx-card,.fv-card) :is(a.hpx-btn,button.hpx-btn):not(#_):not(#__){width:auto!important;display:inline-flex!important}
+html body .hpx :is(.hpx-card,.fv-card)>a.hpx-btn+a:not(#_):not(#__){margin-top:10px!important}
+/* the box that is "on" draws a glowing line around itself, then the next box takes over */
+@property --hxa{syntax:'<angle>';initial-value:0deg;inherits:false}
+html body .hpx .hpx-cycle>:is(.hpx-card,.fv-card){position:relative}
+html body .hpx .hpx-cycle>:is(.hpx-card,.fv-card)::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:2px;pointer-events:none;z-index:2;background:conic-gradient(from -90deg,#ff4d5a 0deg,#EB2433 var(--hxa),transparent var(--hxa));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .3s}
+html body .hpx .hpx-cycle>.hpx-hot::before{opacity:1;animation:hpxRing 1.8s linear forwards}
+@keyframes hpxRing{from{--hxa:0deg}to{--hxa:360deg}}
+html body .hpx .hpx-cycle>.fv-card.hpx-hot:not(#_):not(#__){transform:translateY(-6px);box-shadow:0 0 30px -6px rgba(235,36,51,.35),0 30px 56px -34px rgba(196,18,31,.45)!important}

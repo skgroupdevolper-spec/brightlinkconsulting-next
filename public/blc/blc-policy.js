@@ -18,7 +18,7 @@
     return true;
   }
   function skipForm(f) {
-    return f.closest('header,nav,.mm,.bl-ddm,.lg-pop,[role=search],.bl-chat,.bl-toc') || f.matches('[role=search],.search,[action*=search]') ||
+    return f.closest('header,nav,footer,.bl-foot,.ft,.mm,.bl-ddm,.lg-pop,[role=search],.bl-chat,.bl-toc') || f.matches('[role=search],.search,[action*=search]') ||
       !f.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea,select') ||
       (f.querySelectorAll('input:not([type=hidden])').length === 1 && f.querySelector('input[type=search]'));
   }
