@@ -404,7 +404,8 @@
       var bs = [].filter.call(g.children, function (c) { return c.tagName === 'BUTTON'; });
       if (bs.length < 3 || bs.length !== g.children.length || g.closest('form,.hpx-send')) return;
       // long lists of choices (countries, routes): tidy chips that wrap, not a step track
-      if (bs.length > 8) { g.classList.remove('hpx-cards', 'hpx-tl-row'); g.classList.add('hpx-choicegrid'); bs.forEach(function (b) { if (!b.children.length && /^\s*0?\d{1,2}\s*[.·:)–-]\s*/.test(txt(b))) b.textContent = txt(b).replace(/^\s*0?\d{1,2}\s*[.·:)–-]?\s*/, ''); }); return; }
+      var countryish = bs.filter(function (b) { return /^[A-Z][a-z]+(?: [A-Z][a-z]+)*$/.test(txt(b)) && txt(b).split(' ').length <= 3; }).length > bs.length * .6 && !/step|stage|checkpoint|phase|process|journey|operation/i.test(txt(g.closest('section') && g.closest('section').querySelector('h2')));
+      if (bs.length > 12 || (bs.length > 8 && countryish)) { g.classList.remove('hpx-cards', 'hpx-tl-row'); g.classList.add('hpx-choicegrid'); bs.forEach(function (b) { if (!b.children.length && /^\s*0?\d{1,2}\s*[.·:)–-]\s*/.test(txt(b))) b.textContent = txt(b).replace(/^\s*0?\d{1,2}\s*[.·:)–-]?\s*/, ''); }); return; }
       g.classList.remove('hpx-cards'); g.classList.add('hpx-stepper'); g.style.setProperty('--n', bs.length);
       bs.forEach(function (b, k) { b.setAttribute('data-n', k + 1); b.textContent = txt(b).replace(/^\s*0?\d{1,2}\s*[.·:)–-]?\s*/, ''); });
       var on = function (b) { var k = bs.indexOf(b); bs.forEach(function (x, j) { x.classList.toggle('hpx-on', x === b); x.classList.toggle('hpx-done', j < k); }); g.style.setProperty('--p', bs.length > 1 ? k / (bs.length - 1) : 1); };
@@ -545,6 +546,18 @@
     // checklists and choosers that only sit on the page get a "Send to WhatsApp" button
     secs.forEach(function (s) {
       if (s.querySelector('a[href*="wa.me"],.hpx-send')) return;
+      // the section already has its own request button: no second WhatsApp bar; the ticks show as a small progress line beside that button
+      var own = [].filter.call(s.querySelectorAll('button,a.btn,a.hpx-btn'), function (b) { return !b.closest('form.hpx-formcard,.hpx-tlist,.hpx-stepper,nav') && /request|send|enquir|review|whatsapp|apply|consult|quote|book|submit|continue/i.test(txt(b)) && !/reset|clear|print|previous|next/i.test(txt(b)); })[0];
+      if (own) {
+        var ck2 = [].filter.call(s.querySelectorAll('input[type=checkbox]'), function (x) { return !x.closest('form.hpx-formcard,.hpx-policy,.bl-policy,.hpx-refund'); });
+        if (ck2.length >= 2 && !s.querySelector('.hpx-meter,progress,[role=progressbar],[class*=prog]') && !/\d+\s+of\s+\d+\s+(reviewed|ready|complete|done|checked|selected)/i.test(txt(s))) {
+          var mt2 = document.createElement('div'); mt2.className = 'hpx-meter hpx-meter-solo'; mt2.innerHTML = '<span class="hpx-meter-t"></span><span class="hpx-meter-b"><i></i></span>';
+          var rowp = own.parentNode; rowp.parentNode.insertBefore(mt2, rowp.matches('section') ? own : rowp);
+          var u2 = function () { var n = ck2.filter(function (x) { return x.checked; }).length; mt2.querySelector('.hpx-meter-t').textContent = n + ' of ' + ck2.length + ' ready' + (n === ck2.length ? ' ✓' : ''); mt2.querySelector('i').style.width = (n / ck2.length * 100) + '%'; mt2.classList.toggle('hpx-meter-all', n === ck2.length); };
+          ck2.forEach(function (x) { x.addEventListener('change', u2); }); u2(); setTimeout(u2, 600);
+        }
+        return;
+      }
       var boxes = [].filter.call(s.querySelectorAll('input[type=checkbox],input[type=radio],select,input:not([type]),input[type=text],input[type=number],input[type=date],button[aria-pressed],[role=tab]'), function (x) { return !x.closest('form.hpx-formcard,.hpx-policy,details,nav'); });
       if (boxes.length < 2) return;
       var host = s, kidsWith = [].filter.call(s.children, function (c) { return boxes.some(function (b) { return c.contains(b); }); });
@@ -554,7 +567,8 @@
       host.appendChild(bar);
       // ticking a box fills the WhatsApp bar: count, progress and a pulse on the button
       var cks = [].filter.call(s.querySelectorAll('input[type=checkbox]'), function (x) { return !x.closest('.hpx-send,form.hpx-formcard,.hpx-policy,.bl-policy,.hpx-refund'); });
-      if (cks.length) {
+      var ownProg = s.querySelector('progress,[role=progressbar],[class*=prog],[class*=meter]:not(.hpx-meter)') || /\d+\s+of\s+\d+\s+(reviewed|ready|complete|done|checked|selected)/i.test(txt(s));
+      if (cks.length && !ownProg) {
         bar.classList.add('hpx-send-ck');
         var mt = document.createElement('div'); mt.className = 'hpx-meter'; mt.innerHTML = '<span class="hpx-meter-t"></span><span class="hpx-meter-b"><i></i></span>';
         bar.insertBefore(mt, bar.children[1]);
@@ -655,7 +669,7 @@
       }
     });
     // dark boxes: a moving net of points in the background (behind the text)
-    if ('IntersectionObserver' in window) { var nio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { nio.unobserve(e.target); requestAnimationFrame(function () { net(e.target); }); } }); }, { rootMargin: '200px' }); root.querySelectorAll('section.hpx-dark, section.hpx-dkown, .hpx-net').forEach(function (b) { nio.observe(b); }); }
+    if ('IntersectionObserver' in window) { var nio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { nio.unobserve(e.target); requestAnimationFrame(function () { net(e.target); }); } }); }, { rootMargin: '200px' }); root.querySelectorAll('section.hpx-dark, section.hpx-dkown, .hpx-net, .hpx-grad-big').forEach(function (b) { nio.observe(b); }); }
     // link cards: loose text under the title becomes a small line, no double arrow, not a chip
     root.querySelectorAll('a.hpx-card').forEach(function (a) {
       a.classList.remove('hpx-chip');

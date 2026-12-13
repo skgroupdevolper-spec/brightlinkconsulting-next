@@ -713,3 +713,19 @@ html body .hpx form :is(.bl-policy,.hpx-policy,label:has(>input[type=checkbox]))
 /* country cards with a flag beside the name */
 html body .hpx .hpx-flagcards :is(h3,h4) img.hpx-fl:not(#_):not(#__){display:inline-block;vertical-align:-3px;width:26px!important;height:18px!important;object-fit:cover;border-radius:4px;margin:0 10px 0 0!important;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 3px 8px -3px rgba(0,0,0,.3)}
 html body .hpx .hpx-flagcards>*:not(#_):not(#__):not(#___){text-align:left!important;align-items:flex-start!important}
+/* progress line beside a section's own request button */
+html body .hpx .hpx-meter.hpx-meter-solo:not(#_):not(#__){display:flex;align-items:center;gap:12px;max-width:520px;margin:16px 0 12px!important}
+html body .hpx .hpx-meter-solo .hpx-meter-t:not(#_):not(#__){color:#3a2e31!important;-webkit-text-fill-color:#3a2e31!important;font-weight:700;font-size:13.5px}
+html body .hpx .hpx-meter-solo .hpx-meter-b{background:#f6e3e6}
+html body .hpx .hpx-meter-solo .hpx-meter-b i{background:linear-gradient(90deg,#ff4d5a,#EB2433)}
+html body .hpx .hpx-meter-solo.hpx-meter-all .hpx-meter-b i{background:linear-gradient(90deg,#25d366,#13a74e)}
+/* long step tracks (9 to 12 steps): one line that scrolls sideways on small screens */
+@media (max-width:900px){html body .hpx .hpx-stepper:not(#_):not(#__):not(#___):not(#____){grid-template-columns:repeat(var(--n,4),minmax(96px,1fr))!important;overflow-x:auto;scrollbar-width:none}}
+/* dark blocks: wine-charcoal gradient with a red glow, never flat black */
+html body .hpx :is(.hpx-grad,.hpx-grad-big,.hpx-grad-box,.hpx-net):not(#_):not(#__):not(#___){background:radial-gradient(120% 120% at 100% 0,rgba(235,36,51,.34),transparent 55%),radial-gradient(90% 90% at 0 100%,rgba(235,36,51,.16),transparent 60%),linear-gradient(140deg,#2b1519 0%,#1c1215 50%,#33171d 100%)!important}
+html body .hpx section:is(.hpx-dark,.hpx-dkown):not(.hpx-dark2):not(#_):not(#__):not(#___){background:radial-gradient(900px 420px at 88% -10%,rgba(235,36,51,.38),transparent 60%),radial-gradient(700px 380px at -5% 110%,rgba(235,36,51,.2),transparent 60%),linear-gradient(140deg,#2a1418 0%,#1b1215 55%,#2f171c 100%)!important}
+/* a page's own progress bar: brand colours, visible track */
+html body .hpx section progress:not(#_){-webkit-appearance:none;appearance:none;height:8px;border:0;border-radius:99px;background:#f6e3e6;overflow:hidden}
+html body .hpx section progress::-webkit-progress-bar{background:#f6e3e6;border-radius:99px}
+html body .hpx section progress::-webkit-progress-value{background:linear-gradient(90deg,#ff4d5a,#EB2433);border-radius:99px;transition:width .4s}
+html body .hpx section progress::-moz-progress-bar{background:linear-gradient(90deg,#ff4d5a,#EB2433);border-radius:99px}
