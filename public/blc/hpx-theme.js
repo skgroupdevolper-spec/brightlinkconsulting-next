@@ -323,6 +323,16 @@
       var lab = function (c) { var f = c.firstElementChild; return f && f.children.length === 0 && (/^\s*step\s*0?(\d{1,2})\s*$/i.test(txt(f)) || (stepsy && /^\s*0?\d{1,2}\s*$/.test(txt(f)))) ? f : null; };
       if (isFV && !timed) return;
       if (!/\b(grid|steps|cards|fv-grid|fv-cards)\b/.test(g.className) && !timed && !(stepsy && kids.every(lab))) return;
+      // a "From enquiry to delivery" / "journey" section of plain title cards: an ordered process too
+      var flow = !timed && /^\s*from .+ to |roadmap|step by step|how it works|how we work|our process/i.test(hd) && kids.length >= 3 && kids.length <= 9 && /\b(grid|steps|cards|fv-grid|fv-cards)\b/.test(g.className) && kids.every(function (c) { return c.querySelector('h3,h4') && !c.querySelector('input,select,button,table,a.btn,img,.price,.amount') && txt(c).length < 260; });
+      if (flow) timed = true;
+      // choices and categories ("Choose your processing option", "One visa. Multiple journeys", "Official references and next steps") stay cards
+      var choiceHd = /^\s*(choose|select|pick|official|regulated|one |two |three |four |five |which )|journeys\b|references|resources|option/i.test(hd);
+      var numTitles = kids.some(function (c) { var h = c.querySelector('h3,h4,b,strong'); return h && /^\s*0?\d/.test(txt(h)) || lab(c); });
+      if (choiceHd && !numTitles) return;
+      // reference lists and category sets never become timelines, even when numbered
+      if (/references|resources|links/i.test(hd) || choiceHd && !/steps?\b|process|from .+ to |stages?\b|roadmap|sequence|checkpoints for/i.test(hd)) return;
+      if (kids.some(function (c) { return c.querySelector('a[href^="http"]'); }) && !numTitles) return;
       var ok = timed || kids.every(function (c, i) {
         if (c.querySelector('input,select,button,table')) return false;
         var l = lab(c); if (l) return +/(\d+)/.exec(txt(l))[1] === i + 1;
