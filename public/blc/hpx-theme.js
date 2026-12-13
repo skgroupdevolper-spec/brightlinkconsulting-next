@@ -296,7 +296,7 @@
     function img(name, cls) { var m = document.createElement('img'); m.src = '/blc/img/' + name + '.webp'; m.alt = ''; m.className = cls; m.loading = 'lazy'; m.decoding = 'async'; m.width = 96; m.height = 96; m.setAttribute('aria-hidden', 'true'); return m; }
     var used = {};
     secs.forEach(function (s) {
-      var h = s.querySelector(':scope > h2'); if (!h) return;
+      var h = s.querySelector(':scope > h2, :scope > div > h2, :scope > header > h2, :scope > .wrap > h2'); if (!h) return;
       var nm2 = iconPick(txt(h), txt(s.querySelector(':scope > p')).slice(0, 200), used);
       s.classList.add('hpx-has-ic');
       var badge = svgTile(nm2, 'hpx-secic'); s.appendChild(badge);
