@@ -810,7 +810,7 @@
       a.querySelectorAll(':scope>span,:scope>small,:scope>p').forEach(function (x) { if (/[→›»]\s*$/.test(x.textContent)) x.textContent = x.textContent.replace(/\s*[→›»]\s*$/, ''); });
     });
     // buttons that sit one under another anywhere in a section: one row
-    root.querySelectorAll('section div, section').forEach(function (c) {
+    root.querySelectorAll('section div, section aside, section').forEach(function (c) {
       if (c.closest('form,.hpx-btnrow,.hpx-stepper,.hpx-tlist,.hpx-choicegrid,.hpx-flags,.hpx-send,nav') || c.matches('.hpx-card,.fv-card')) return;
       var isB = function (el) { return el && el.matches('button:not([role=tab]):not(.hpx-tarr):not(.hpx-flag),a.hpx-btn,a.btn,a.secondary') && txt(el).length < 40; };
       var kids = [].slice.call(c.children), i = 0;
@@ -988,16 +988,20 @@
   document.addEventListener('click', function (ev) {
     var a = ev.target.closest && ev.target.closest('.hpx a[href*="wa.me"], .hpx a[href*="whatsapp"]'); if (!a) return;
     var sec = a.closest('section'); if (!sec) return;
-    var cks = [].filter.call(sec.querySelectorAll('input[type=checkbox]'), function (c) { return !c.closest('.bl-policy,.hpx-policy,.hpx-refund,form'); });
+    var okCk = function (c) { return !c.closest('.bl-policy,.hpx-policy,.hpx-refund,form,[hidden]') && c.getClientRects().length; };
+    // only the checklist this button belongs to (the open tab / its own card), never the hidden tabs
+    var box = a.parentElement, cks = [];
+    while (box && box !== sec.parentElement) { cks = [].filter.call(box.querySelectorAll('input[type=checkbox]'), okCk); if (cks.length >= 2) break; box = box.parentElement; }
     if (cks.length < 2) return;
+    var tab = sec.querySelector('[role=tab][aria-selected=true],.fv-tabbar .on,.fv-tabbar .active');
     var groups = [], cur = null;
     cks.forEach(function (c) {
       var card = c.closest('.fv-card,.hpx-card,fieldset') || sec, h = card === sec ? '' : txt(card.querySelector('h3,h4,legend'));
       if (!cur || cur.card !== card) { cur = { card: card, h: h, it: [] }; groups.push(cur); }
-      var l = c.closest('label') || c.parentNode; cur.it.push((c.checked ? '✓ ' : '✗ ') + txt(l));
+      var l = c.closest('label') || c.parentNode, bt = l.querySelector('b,strong'); cur.it.push((c.checked ? '✓ ' : '✗ ') + (bt ? txt(bt) : txt(l)));
     });
     var done = cks.filter(function (c) { return c.checked; }).length;
-    var msg = ['Hello Brightlink, here is my document checklist from ' + txt(document.querySelector('h1')) + ' (' + done + ' / ' + cks.length + ' ready):'];
+    var msg = ['Hello Brightlink, here is my document checklist from ' + txt(document.querySelector('h1')) + (tab ? ' - ' + txt(tab) : '') + ' (' + done + ' / ' + cks.length + ' ready):'];
     groups.forEach(function (g) { msg.push(''); if (g.h) msg.push('*' + g.h + '*'); msg.push.apply(msg, g.it); });
     msg.push('', '✓ = I have it   ✗ = still missing');
     ev.preventDefault(); ev.stopImmediatePropagation();

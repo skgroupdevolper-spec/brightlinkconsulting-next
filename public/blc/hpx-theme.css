@@ -928,3 +928,13 @@ html body :is(.hpx,.hp-root) .grid:has(>article.card:only-child)>article.card>im
 html body :is(.hpx,.hp-root) .grid:has(>article.card:only-child)>article.card>:not(img):not(#_):not(#__){overflow:hidden;margin-top:0!important}
 html body :is(.hpx,.hp-root) .grid:has(>article.card:only-child)>article.card>p:not(#_):not(#__){margin:0 0 8px!important}
 }
+
+/* phones: two or three buttons share one row in equal parts (no half-width buttons stacked with empty space beside) */
+@media (max-width:640px){
+html body :is(.hpx,.hp-root) .hpx-btnrow:has(>:nth-child(2)):not(:has(>:nth-child(4))):not(#_):not(#__):not(#___){display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px!important;width:100%}
+html body :is(.hpx,.hp-root) .hpx-btnrow:has(>:nth-child(2)):not(:has(>:nth-child(4)))>:is(button,a):not(#_):not(#__):not(#___):not(#____){width:100%!important;min-width:0!important;margin:0!important;height:auto!important;min-height:42px;padding:8px 10px!important;white-space:normal!important;line-height:1.2!important;text-align:center;justify-content:center;font-size:13.5px!important}
+}
+@media (max-width:700px){html body :is(.hpx,.hp-root) .metrics:not(#_):not(#__):not(#___){grid-template-columns:repeat(2,minmax(0,1fr))!important}html body :is(.hpx,.hp-root) .metrics>*{min-width:0;overflow-wrap:break-word;word-break:normal}}
+html body :is(.hpx,.hp-root) .metrics>*>:is(strong,b):first-child:not(#_):not(#__):not(#___):not(#____){display:block!important;background:none!important;border:0!important;padding:0!important;margin:0 0 4px!important;font:700 clamp(24px,2.4vw,32px)/1.1 Geist,system-ui,sans-serif!important;color:#EB2433!important;-webkit-text-fill-color:#EB2433!important;letter-spacing:-.01em!important;text-transform:none!important;border-radius:0!important}
+html body :is(.hpx,.hp-root) .metrics>*>:is(strong,b):first-child:is(.hpx-tag,.hpx-redtxt)::before{display:none!important}
+@media (max-width:700px){html body :is(.hpx,.hp-root) .metrics>*>:is(strong,b):first-child:not(#_):not(#__):not(#___):not(#____):not(#_____){font-size:21px!important}}
