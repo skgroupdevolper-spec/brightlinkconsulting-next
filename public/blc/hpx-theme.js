@@ -443,6 +443,15 @@
       });
       ol.className = 'hpx-steps-from-cards hpx-fvtl';
     });
+    // step lists built from boxes (.steps > .step): the same scroll timeline
+    root.querySelectorAll('section div').forEach(function (g) {
+      if (g.closest('form,.hpx-card,.hpx-tl,.hpx-stepper,table,nav') || g.children.length < 3) return;
+      var kids = [].slice.call(g.children);
+      if (!kids.every(function (k) { return /^(DIV|ARTICLE|LI)$/.test(k.tagName) && /(^|\s)(step|stage|phase|milestone)(\s|$)/.test(k.className) && k.querySelector('h3,h4,strong,b') && !k.querySelector('input,select,button,form'); })) return;
+      var ol = document.createElement('ol'); ol.className = 'hpx-steps-from-cards';
+      kids.forEach(function (k) { var li = document.createElement('li'); while (k.firstChild) li.appendChild(k.firstChild); var h = li.querySelector(':scope>h3,:scope>h4,:scope>strong,:scope>b'); if (h && h !== li.firstElementChild) li.insertBefore(h, li.firstChild); ol.appendChild(li); });
+      g.parentNode.replaceChild(ol, g);
+    });
     // timelines: numbered lists of steps
     root.querySelectorAll(isFV ? 'ol.hpx-steps-from-cards, ol.hpx-fvtl' : 'section > ol, section > div > ol, ol.steps, ol.timeline, ol.journey, ol.hpx-steps-from-cards').forEach(function (ol) {
       if (ol.classList.contains('hpx-tl') || ol.closest('form,details,table,nav,.hp-tree')) return;

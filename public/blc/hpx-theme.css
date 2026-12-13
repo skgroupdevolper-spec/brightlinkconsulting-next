@@ -729,3 +729,14 @@ html body .hpx section progress:not(#_){-webkit-appearance:none;appearance:none;
 html body .hpx section progress::-webkit-progress-bar{background:#f6e3e6;border-radius:99px}
 html body .hpx section progress::-webkit-progress-value{background:linear-gradient(90deg,#ff4d5a,#EB2433);border-radius:99px;transition:width .4s}
 html body .hpx section progress::-moz-progress-bar{background:linear-gradient(90deg,#ff4d5a,#EB2433);border-radius:99px}
+/* number badges: fixed small size, never a giant digit */
+html body .hpx .hpx-badge:not(#_):not(#__):not(#___):not(#____){font:700 14px/1 Geist,system-ui,sans-serif!important;letter-spacing:0!important;white-space:nowrap!important;width:44px!important;height:44px!important;min-width:0!important;display:grid!important;place-items:center!important;padding:0!important;overflow:hidden}
+/* buttons inside field grids: their own size, at the start of the row */
+html body .hpx section :is(div,fieldset,form)>button:not(.hpx-tarr):not(.hpx-flag):not([role=tab]):not(#_):not(#__):not(#___){justify-self:start!important;align-self:end!important;width:auto!important;max-width:100%!important;height:auto!important;min-height:44px;flex:0 0 auto!important}
+html body .hpx :is(.hpx-stepper,.hpx-tlist,.hpx-choicegrid,.hpx-flags)>button:not(#_){justify-self:auto!important;align-self:auto!important}
+/* link cards: title centred with the arrow */
+html body .hpx a.hpx-card::after{grid-row:1 / -1!important}
+html body .hpx a.hpx-card:not(:has(>*+*)):not(#_):not(#__):not(#___){align-items:center!important}
+/* cards that are only one link: the link is text, not a red pill */
+html body .hpx .hpx-linkcard a.hpx-chip:not(#_):not(#__):not(#___),html body .hpx .hpx-linkcard a.hpx-chip:hover:not(#_):not(#__):not(#___){background:none!important;border:0!important;padding:0!important;box-shadow:none!important;color:#141012!important;-webkit-text-fill-color:#141012!important;font-weight:700}
+html body .hpx .hpx-linkcard:hover a.hpx-chip:not(#_):not(#__):not(#___){color:#c4121f!important;-webkit-text-fill-color:#c4121f!important}
