@@ -494,3 +494,8 @@ html body .hpx .hpx-flag::after{content:"→";position:absolute;right:10px;top:5
 html body .hpx .hpx-flag:hover:not(#_):not(#__):not(#___),html body .hpx .hpx-flag:focus-visible:not(#_):not(#__):not(#___){transform:translateY(-3px);border-color:rgba(235,36,51,.45)!important;box-shadow:0 0 0 1px rgba(235,36,51,.15),0 0 24px -4px rgba(235,36,51,.3),0 18px 34px -24px rgba(60,8,16,.5);outline:0}
 html body .hpx .hpx-flag:hover::after{opacity:1;transform:translateX(2px);background:#EB2433;color:#fff}
 html body .hpx .hpx-flag[hidden]{display:none!important}
+/* timeline: the line runs behind the numbers, never across them */
+html body .hpx ol.hpx-tl::before,html body .hpx ol.hpx-tl::after{z-index:0!important}
+html body .hpx ol.hpx-tl>li{z-index:1}
+html body .hpx ol.hpx-tl>li::before{z-index:3!important}
+html body .hpx :is(.hpx-dark,.hpx-dkown) ol.hpx-tl>li:not(.hpx-act)::before{background:#211a1c!important;backdrop-filter:none}

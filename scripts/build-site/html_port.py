@@ -262,7 +262,7 @@ def parse(key):
         # the warning line under a form ("Do not submit passport numbers...") is not shown
         rest = re.sub(r'(</form>)\s*<(aside|p|small|div)\b[^>]*>(?:(?!</\2>).)*?(?:passport number|confidential|authentication code|Do not (?:enter|submit|include|send|share)|nothing is (?:sent|stored)|not stored by this page)(?:(?!</\2>).)*</\2>', r'\1', rest, flags=re.S | re.I)
         # status chains ("Enquiry received → Documents under review → ...") and exception status lists belong to the portal
-        rest = re.sub(r'<(p|div|small)\b[^>]*>(?:(?!</\1>).)*?(?:→(?:(?!</\1>).)*?){5,}</\1>', '', rest, flags=re.S)
+        rest = re.sub(r'<(p|div|small)\b[^>]*>(?:[^<]|<(?!/?(?:a|div|p|section)\b)[^>]*>)*?(?:→(?:[^<]|<(?!/?(?:a|div|p|section)\b)[^>]*>)*?){5,}</\1>', '', rest)
         rest = re.sub(r'<(p|div|small)\b[^>]*>\s*(?:<[^>]+>)*\s*Exception statuses(?:(?!</\1>).)*</\1>', '', rest, flags=re.S | re.I)
         # FAQ answers about the proposed status framework go with it
         rest = re.sub(r'<details>(?:(?!</details>).)*?(?:status framework|live tracking|track online)(?:(?!</details>).)*</details>', '', rest, flags=re.S | re.I)
