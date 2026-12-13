@@ -123,7 +123,8 @@
   });
 
   /* 3. icon badges on plain cards */
-  [].forEach.call(R.querySelectorAll('article, .tile, .panel, .card'), function (c) {
+  /* the new theme (hpx-theme.js) gives every box its own coded icon: no second set here */
+  if (window.__hpxIcons !== false) { } else [].forEach.call(R.querySelectorAll('article, .tile, .panel, .card'), function (c) {
     if (c.classList.contains('hp-step') || c.querySelector('.hp-ic,svg,input,select,textarea,form,progress') || c.closest('.dark') || !c.querySelector('h3')) return;
     var h = c.querySelector('h3'); var i = d.createElement('span'); i.className = 'hp-ic'; i.innerHTML = svg(iconFor(h.textContent + ' ' + c.textContent.slice(0, 120)));
     c.insertBefore(i, c.firstChild); c.classList.add('hp-card');

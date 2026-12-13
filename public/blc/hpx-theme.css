@@ -801,3 +801,16 @@ html body .hpx section small:not(#_):not(#__),html body .hpx section .hpx-onred-
 html body .hpx .hpx-send small:not(#_):not(#__):not(#___){font-size:12.5px!important}
 html body .hpx :is(.hpx-dark,.hpx-dkown,.hpx-grad,.hpx-grad-big,.hpx-net) .hpx-onred:not(#_):not(#__):not(#___){color:#fff!important;-webkit-text-fill-color:#fff!important}
 @media (max-width:640px){html body .hpx .hpx-btnrow>:is(button,a):not(#_):not(#__):not(#___){padding:0 16px!important;height:42px;font-size:14px!important}}
+/* result rows with a ring: label left, ring right, a line between rows */
+html body .hpx :is(.result,#bars) div:has(>.hp-ring):not(#_):not(#__){display:flex!important;align-items:center;justify-content:space-between;gap:14px;padding:10px 0!important;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px}
+html body .hpx div:has(>.hp-ring)>.hp-ring:not(#_):not(#__){order:2;flex:0 0 auto;display:inline-flex!important;align-items:center;gap:8px;margin:0!important;width:auto!important;height:auto!important;position:static!important}
+html body .hpx div:has(>.hp-ring)>.hp-ring svg{width:34px!important;height:34px!important}
+html body .hpx div:has(>.hp-ring)>.hp-ring b{position:static!important;font-size:13px}
+html body .hpx div:has(>.hp-ring)>progress.hp-prog{display:none!important}
+html body .hpx .hp-ring circle.a{stroke:#ff6b78!important}
+html body .hpx .hp-ring circle.t{stroke:rgba(255,255,255,.18)!important}
+html body .hpx .result>strong:first-child:not(#_):not(#__){display:block;font:800 clamp(28px,3vw,38px)/1.1 "Actay Wide",system-ui,sans-serif!important;margin-bottom:4px}
+/* link pills inside sections (guide navigation): no underline; the current page is white on red */
+html body .hpx section nav a:not(#_):not(#__){text-decoration:none!important}
+html body .hpx section nav a[aria-current=page]:not(#_):not(#__):not(#___){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .hpx section a[aria-current=page]:not(#_):not(#__):not(#___){color:#fff!important;-webkit-text-fill-color:#fff!important;text-decoration:none!important}
