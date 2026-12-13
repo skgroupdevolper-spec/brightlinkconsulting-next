@@ -781,3 +781,10 @@ html body .hpx :is(.hpx-fld,.hpx-field):not(#_):not(#__):not(#___){text-align:le
 html body .hpx :is(.hpx-fld,.hpx-field)>:is(input,select,textarea,label):not(#_):not(#__):not(#___){width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
 html body .hpx :is(.hpx-form2,.hpx-frow,.hpx-fields):not(#_):not(#__):not(#___){align-content:start!important;grid-auto-rows:auto!important}
 html body .hpx :is(.split,.two,.hpx-split)>*:not(#_):not(#__){align-self:start}
+/* tabs: every tab has a light border so it reads as clickable */
+html body .hpx .hpx-tabs>.hpx-tlist>button:not([aria-selected=true]):not(.active):not(.on):not(.is-active):not([aria-pressed=true]):not(#_):not(#__):not(#___){border:1px solid #e4d9db!important;background:#fff!important;box-shadow:0 3px 8px -6px rgba(60,8,16,.35)!important}
+html body .hpx .hpx-tabs>.hpx-tlist>button:not([aria-selected=true]):hover:not(#_):not(#__):not(#___){border-color:#f0b9bf!important;background:#fff6f7!important}
+html body .hpx .hpx-tabs>.hpx-tarr:not(#_):not(#__){align-self:center!important;margin:0!important;top:auto!important;transform:none}
+/* tables: only the header row is dark; row titles stay light and bold */
+html body .hpx table :is(tr:not(:first-child) th,th.hpx-rowh,thead+tbody th):not(#_):not(#__):not(#___){background:transparent!important;color:#141012!important;-webkit-text-fill-color:#141012!important;font-weight:700}
+html body .hpx table thead th:not(#_):not(#__){background:linear-gradient(135deg,#1d1416,#3a2427)!important;color:#fff!important}
