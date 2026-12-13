@@ -275,6 +275,8 @@ def parse(key):
         # FAQ answers about the proposed status framework go with it
         rest = re.sub(r'<details>(?:(?!</details>).)*?(?:status framework|live tracking|track online)(?:(?!</details>).)*</details>', '', rest, flags=re.S | re.I)
         # plain disclaimer lines ("Illustrative scenarios...", "These are ... estimates...") read as notes
+        # options without a value take their English text as value, so the page script still works when the text is translated
+        rest = re.sub(r'<option(?![^>]*\bvalue=)([^>]*)>([^<]*)</option>', lambda m: '<option value="%s"%s>%s</option>' % (H.escape(H.unescape(m.group(2).strip()), quote=True), m.group(1), m.group(2)), rest)
         rest = re.sub(r'<p>(?=(?:Illustrative|These are|This is an|Published|Do not|No documents|No data|Enter confirmed|Enter quoted|Requirements vary|Requirements and|Brightlink is an independent|Independent consultancy|Not a live|Suggested|Government references|Sources consulted|Guidance reviewed|Opens WhatsApp|Appointment and result|Attestation verifies|Confirm the visa|Preliminary|Planning estimate|Illustrative)\b)', '<p class="note">', rest)
         rest = re.sub(r'<small>(?=(?:Illustrative|Independent consultancy|Brightlink is an independent|Government references|Guidance reviewed|Suggested|Do not|Assumes)\b)', '<small class="note">', rest)
         # a section that shares its id with a field or list: the page script means the field, so the section is renamed
@@ -381,7 +383,8 @@ def apply(path, html):
             new_hero = new_hero[:li + 4] + btns + new_hero[li + 4:]
     if key in SERVICE_LIKE:
         new_hero = _as_service(key, new_hero, p, btns)
-    html = html[:hs] + new_hero + p['body'] + html[min(ends):]
+    body = re.sub(r'<option(?![^>]*\bvalue=)([^>]*)>([^<]*)</option>', lambda m: '<option value="%s"%s>%s</option>' % (H.escape(H.unescape(m.group(2).strip()), quote=True), m.group(1), m.group(2)), p['body'])
+    html = html[:hs] + new_hero + body + html[min(ends):]
     if key in SERVICE_LIKE:
         html = re.sub(r'(<body[^>]*class="[^"]*)\bb-art b-posts\b', r'\1b-svc', html, count=1)
         html = html.replace('</body>', '<script src="/blc/blc-hero3d.js?v=%s" defer></script></body>' % V, 1)
