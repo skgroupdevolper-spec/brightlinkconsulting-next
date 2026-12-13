@@ -921,3 +921,10 @@ html body :is(.hpx,.hp-root) ol.hpx-ministeps>li::before{content:counter(ms,deci
 html body :is(.hpx,.hp-root) ol.hpx-ministeps>li:not(:last-child)::after{content:"";position:absolute;left:15px;top:36px;bottom:-2px;width:2px;background:linear-gradient(rgba(235,36,51,.6),rgba(235,36,51,.15))}
 
 html body :is(.hpx,.hp-root) .hpx-tray-empty:not(#_):not(#__){display:none!important}
+/* a directory with a single entry: one wide card, picture on the left, details on the right */
+@media (min-width:800px){
+html body :is(.hpx,.hp-root) .grid:has(>article.card:only-child)>article.card:has(>img):not(#_):not(#__){display:flow-root!important;max-width:none!important;width:100%!important}
+html body :is(.hpx,.hp-root) .grid:has(>article.card:only-child)>article.card>img:not(#_):not(#__){float:left;width:52%!important;height:auto!important;max-width:none!important;margin:0 32px 0 0!important;border-radius:16px}
+html body :is(.hpx,.hp-root) .grid:has(>article.card:only-child)>article.card>:not(img):not(#_):not(#__){overflow:hidden;margin-top:0!important}
+html body :is(.hpx,.hp-root) .grid:has(>article.card:only-child)>article.card>p:not(#_):not(#__){margin:0 0 8px!important}
+}
