@@ -105,6 +105,27 @@
         e.style.setProperty('color', col, 'important'); e.style.setProperty('-webkit-text-fill-color', col, 'important');
       });
     }
+    // country lists: a flag, centred name, and a real tap target (asks us on WhatsApp for that passport)
+    (function () {
+      var FL = {"Albania":"al","Andorra":"ad","Australia":"au","Austria":"at","Azerbaijan":"az","Bahamas":"bs","Barbados":"bb","Belgium":"be","Bosnia and Herzegovina":"ba","Brazil":"br","Brunei":"bn","Bulgaria":"bg","Canada":"ca","China":"cn","Croatia":"hr","Cyprus":"cy","Czech Republic":"cz","Czechia":"cz","Denmark":"dk","Estonia":"ee","Finland":"fi","France":"fr","Georgia":"ge","Germany":"de","Greece":"gr","Grenada":"gd","Guyana":"gy","Hungary":"hu","Iceland":"is","Ireland":"ie","Italy":"it","Japan":"jp","Kazakhstan":"kz","Kosovo":"xk","Kyrgyzstan":"kg","Latvia":"lv","Liechtenstein":"li","Lithuania":"lt","Luxembourg":"lu","Malaysia":"my","Maldives":"mv","Malta":"mt","Mauritius":"mu","Mexico":"mx","Monaco":"mc","Montenegro":"me","Netherlands":"nl","New Zealand":"nz","North Macedonia":"mk","Norway":"no","Panama":"pa","Poland":"pl","Portugal":"pt","Romania":"ro","Russia":"ru","Saint Kitts and Nevis":"kn","San Marino":"sm","Serbia":"rs","Seychelles":"sc","Singapore":"sg","Slovakia":"sk","Slovenia":"si","South Africa":"za","South Korea":"kr","Spain":"es","Sweden":"se","Switzerland":"ch","Tajikistan":"tj","Thailand":"th","Türkiye":"tr","Turkey":"tr","Ukraine":"ua","United Kingdom":"gb","UK":"gb","United States":"us","USA":"us","Uzbekistan":"uz","India":"in","Pakistan":"pk","Bangladesh":"bd","Philippines":"ph","Nepal":"np","Sri Lanka":"lk","Egypt":"eg","Saudi Arabia":"sa","Qatar":"qa","Kuwait":"kw","Oman":"om","Bahrain":"bh","Jordan":"jo","Lebanon":"lb","Nigeria":"ng","Kenya":"ke","Indonesia":"id","Vietnam":"vn","Argentina":"ar","Chile":"cl","Colombia":"co","Peru":"pe","Israel":"il","Hong Kong":"hk","Macau":"mo","Taiwan":"tw","Iran":"ir","Iraq":"iq","Syria":"sy","Yemen":"ye","Morocco":"ma","Tunisia":"tn","Algeria":"dz","Ethiopia":"et","Ghana":"gh","Uganda":"ug","Tanzania":"tz","Afghanistan":"af","Armenia":"am","Belarus":"by","Moldova":"md","Mongolia":"mn","Myanmar":"mm","Cambodia":"kh","Laos":"la","Uruguay":"uy","Paraguay":"py","Bolivia":"bo","Ecuador":"ec","Venezuela":"ve","Costa Rica":"cr","Fiji":"fj","Vatican City":"va","Holy See":"va","Antigua and Barbuda":"ag","Dominica":"dm","Saint Lucia":"lc","Saint Vincent and the Grenadines":"vc","Trinidad and Tobago":"tt","Jamaica":"jm","El Salvador":"sv","Honduras":"hn","Nicaragua":"ni","Guatemala":"gt","Dominican Republic":"do","Cuba":"cu","Haiti":"ht","Belize":"bz","Suriname":"sr","Libya":"ly","Sudan":"sd","Somalia":"so","Zimbabwe":"zw","Zambia":"zm","Namibia":"na","Botswana":"bw","Rwanda":"rw","Cameroon":"cm","Senegal":"sn","United Arab Emirates":"ae","UAE":"ae","Turkmenistan":"tm","Brunei Darussalam":"bn","Solomon Islands":"sb","Tonga":"to","Tuvalu":"tv","Palau":"pw","Samoa":"ws","Nauru":"nr","Kiribati":"ki","Marshall Islands":"mh","Micronesia":"fm","Papua New Guinea":"pg","Vanuatu":"vu","Timor-Leste":"tl"};
+      function iso(t) { t = t.replace(/\s*\(.*\)\s*$/, '').trim(); return FL[t]; }
+      root.querySelectorAll('.countries, section div, section ul').forEach(function (box) {
+        if (box.classList.contains('hpx-flags')) return;
+        var kids = [].filter.call(box.children, function (c) { return /^(SPAN|LI|A|BUTTON|DIV)$/.test(c.tagName) && c.children.length <= 2 && iso(txt(c)); });
+        if (kids.length < 8 || kids.length < box.children.length * .7) return;
+        box.classList.add('hpx-flags');
+        kids.forEach(function (c) {
+          var name = txt(c), code = iso(name);
+          c.classList.add('hpx-flag');
+          if (!c.querySelector('img.hpx-fl')) { var im = document.createElement('img'); im.className = 'hpx-fl'; im.alt = ''; im.loading = 'lazy'; im.width = 28; im.height = 20; im.src = 'https://flagcdn.com/w40/' + code + '.png'; im.onerror = function () { im.remove(); }; c.insertBefore(im, c.firstChild); }
+          if (!/^(A|BUTTON)$/.test(c.tagName) && !c.__fl) {
+            c.__fl = 1; c.setAttribute('role', 'button'); c.tabIndex = 0;
+            var go = function () { window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent('Hello Brightlink, I hold a ' + name + ' passport. Can you check ' + txt(document.querySelector('h1')) + ' for me?'), '_blank', 'noopener'); };
+            c.addEventListener('click', go); c.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+          }
+        });
+      });
+    })();
     // checklists: ticks are remembered on this device
     (function () {
       var boxes = [].filter.call(root.querySelectorAll("section input[type=checkbox]"), function (c) { return !c.closest('.bl-policy,.hpx-policy,.hpx-refund,form.hpx-formcard,.w-calc'); });
@@ -198,6 +219,7 @@
 
     // card grids
     root.querySelectorAll('.grid, .cards, .two, .three, .fv-cards').forEach(function (g) {
+      if (g.querySelector('.fvx-ctr') || g.closest('.fv-dir')) return;
       var kids = [].filter.call(g.children, function (c) { return /^(ARTICLE|DIV|A|LI)$/.test(c.tagName) && !c.matches('.result,.tablewrap,.scroll,form,[hidden]') && !c.querySelector('input,select,textarea,table'); });
       if (kids.length < 2 || kids.length !== g.children.length) return;
       var n = kids.length, cols = n <= 4 ? n : (n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : n === 5 ? 3 : n === 7 ? 4 : 4);
