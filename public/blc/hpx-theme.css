@@ -854,3 +854,9 @@ html body .hpx>.metrics>div>strong.hpx-tag::before{display:none!important}
 html body .hpx>.metrics>div>span:not(#_):not(#__){font-size:14.5px;color:#3d3437}
 @media (max-width:700px){html body .hpx>.metrics:not(#_):not(#__){grid-template-columns:1fr 1fr;padding:0 16px!important}html body .hpx>.metrics>div>strong:not(#_):not(#__):not(#___){font-size:26px!important}}
 html body :is(.hpx,.hp-root) .hpx-stepper~progress:not(#_):not(#__){width:100%!important;max-width:none!important}
+
+html body :is(.hpx,.hp-root) :is(.hpx-grad,.hpx-grad-big,.hpx-grad-box,.hpx-net,.hpx-dark) a.hpx-chip:not(#_):not(#__):not(#___){background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.35)!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body :is(.hpx,.hp-root) :is(.hpx-grad,.hpx-grad-big,.hpx-grad-box,.hpx-net,.hpx-dark) a.hpx-chip:hover:not(#_):not(#__):not(#___){background:#EB2433!important;border-color:#EB2433!important}
+/* card rows placed straight in the page (outside a section): keep them inside the page width */
+html body .hpx>:is(.grid,.cards,.stats,.strip,.badges):not(#_):not(#__){max-width:1200px;margin:22px auto!important;padding:0 24px!important;box-sizing:border-box}
+@media (max-width:700px){html body .hpx>:is(.grid,.cards,.stats,.strip,.badges):not(#_):not(#__){padding:0 16px!important}}

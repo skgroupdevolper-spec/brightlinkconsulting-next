@@ -347,7 +347,7 @@
       g.style.setProperty('--cols', cols);
       // every card starts with a short value: step numbers in order become badges, other values (48h, 1, 0, AED 500) become figures
       var firsts = kids.map(function (c) { var f = c.firstElementChild; return f && !f.children.length && f !== c.querySelector('h3,h4') ? txt(f) : ''; });
-      var allShort = firsts.every(function (x) { return x && x.length <= 14 && /\d/.test(x); });
+      var allShort = firsts.every(function (x) { return x && x.length <= 14 && /^\s*(AED|USD|EUR|\$|€|£|~|<|>|\+)?\s*\d/i.test(x); });
       var seq = allShort && firsts.every(function (x, i) { return +x.replace(/^0/, '') === i + 1 && /^\s*0?\d{1,2}\s*$/.test(x); });
       var statGrid = allShort && !seq;
       var cardIc = kids.map(function (c) { if (c.firstElementChild && /^\s*\d{1,2}\s*$/.test(c.firstElementChild.textContent)) return ''; var t = txt(c.querySelector('h3,h4,b')); return t && !c.querySelector('svg,img,.flag,.metric,.big,.price,.amount') ? pick(t) : ''; });
@@ -356,6 +356,8 @@
       var allIc = true;
       kids.forEach(function (c, k) {
         c.classList.add('hpx-card', 'hpx-rv');
+        // a typed symbol used as the card icon (▤ ◉ ✚): replaced by a drawn icon below
+        [].slice.call(c.children, 0, 2).forEach(function (e) { if (!e.children.length && !/^(A|BUTTON|H\d)$/.test(e.tagName) && /^[^\p{L}\p{N}\s]{1,3}$/u.test(txt(e))) e.remove(); });
         c.style.transitionDelay = (k % 4) * 70 + 'ms';
         if (c.tagName === 'A') return; // the card is the link itself
         var links = c.querySelectorAll('a[href]');
@@ -645,6 +647,11 @@
       });
     });
 
+    // chips draw their own arrow: drop an arrow already typed in the text, external links get the ↗ one
+    root.querySelectorAll('a.hpx-chip').forEach(function (a) {
+      var tn = a.lastChild; if (tn && tn.nodeType === 3 && /[↗→›»]\s*$/.test(tn.nodeValue)) tn.nodeValue = tn.nodeValue.replace(/\s*[↗→›»]+\s*$/, '');
+      if (/^https?:/.test(a.getAttribute('href') || '') && a.hostname !== location.hostname && !a.target) { a.target = '_blank'; a.rel = 'noopener'; }
+    });
     // three or more one-link lines in a row (official sites, related services): a grid of link cards
     root.querySelectorAll('section').forEach(function (sec) {
       var run = [], runs = [];
