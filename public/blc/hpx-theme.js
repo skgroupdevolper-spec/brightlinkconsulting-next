@@ -698,6 +698,19 @@
       lines.forEach(function (x) { var li = document.createElement('li'); li.textContent = x.replace(/^0?\d{1,2}[.)]?\s+/, ''); ol.appendChild(li); });
       e.textContent = ''; e.appendChild(ol);
     });
+    // timeline steps whose title is only the number ("01"): the next bold line becomes the title (the circle already shows the number)
+    root.querySelectorAll('ol.hpx-steps-from-cards>li').forEach(function (li) {
+      var b = li.firstElementChild; if (!b || !/^\s*(step\s*)?0?\d{1,2}\s*$/i.test(txt(b))) return;
+      var nx = b.nextElementSibling;
+      if (nx && /^(STRONG|B|H3|H4|SPAN)$/.test(nx.tagName) && txt(nx) && txt(nx).length < 60) { var nb = document.createElement('b'); nb.textContent = txt(nx); li.replaceChild(nb, b); nx.remove(); }
+      else b.remove();
+    });
+    // compare trays ("0 / 3 selected"): shown only once something is selected
+    root.querySelectorAll('.tray,[class*=compare-bar],[class*=tray]').forEach(function (tr) {
+      var c = tr.querySelector('#count,[id*=count],strong'); if (!c || !/\d+\s*\/\s*\d+\s*selected/i.test(txt(c)) || tr.__tray) return; tr.__tray = 1;
+      var up = function () { tr.classList.toggle('hpx-tray-empty', /^\s*0\s*\//.test(txt(c))); };
+      up(); new MutationObserver(up).observe(c, { childList: true, characterData: true, subtree: true });
+    });
     // chips draw their own arrow: drop an arrow already typed in the text, external links get the ↗ one
     root.querySelectorAll('a.hpx-chip').forEach(function (a) {
       var tn = a.lastChild; if (tn && tn.nodeType === 3 && /[↗→›»]\s*$/.test(tn.nodeValue)) tn.nodeValue = tn.nodeValue.replace(/\s*[↗→›»]+\s*$/, '');
