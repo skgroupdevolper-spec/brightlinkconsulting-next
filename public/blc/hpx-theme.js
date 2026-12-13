@@ -672,45 +672,19 @@
         if (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2] > 205) b.classList.add('hpx-lightin');
       });
     });
-    // fields inside dark areas: text colour follows the field's own background
-    root.querySelectorAll('.hpx-dark,.hpx-grad-big,.hpx-grad-box,.hpx-grad,.hpx-net,section.dark').forEach(function (d) {
-      d.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea').forEach(function (f) {
-        var m = getComputedStyle(f).backgroundColor.match(/\d+(\.\d+)?/g); if (!m) return;
-        var a = m.length > 3 ? +m[3] : 1, l = 0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2];
-        f.classList.add(a >= .5 && l > 160 ? 'hpx-inlight' : 'hpx-indark');
+    // fields inside dark areas: text colour follows the colour actually behind the text (the field, or the box it sits in)
+    var fieldTone = function () {
+      root.querySelectorAll('.hpx-dark,.hpx-grad-big,.hpx-grad-box,.hpx-grad,.hpx-net,section.dark').forEach(function (d) {
+        d.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea').forEach(function (f) {
+          var e = f, m = null, a = 0;
+          while (e && e !== document.body) { m = getComputedStyle(e).backgroundColor.match(/\d+(\.\d+)?/g); a = m ? (m.length > 3 ? +m[3] : 1) : 0; if (a >= .5) break; e = e.parentElement; }
+          if (!m || a < .5) return;
+          var light = 0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2] > 160;
+          f.classList.toggle('hpx-inlight', light); f.classList.toggle('hpx-indark', !light);
+        });
       });
-    });
-    // family-visa style cards: a drawn icon above each title, different per card
-    root.querySelectorAll('.fv-cards').forEach(function (g) {
-      if (g.closest('.fv-dir,.fvx-ctr,form') || g.__fvIc) return; g.__fvIc = 1;
-      var cs = [].filter.call(g.children, function (c) { return c.matches('.fv-card') && c.querySelector('h3,h4') && !c.querySelector('img,svg,.hpx-ico,.fv-num,.num,.flag'); });
-      if (cs.length < 2) return;
-      var used = {};
-      cs.forEach(function (c) { var h = c.querySelector('h3,h4'); var ic = svgTile(iconPick(txt(h), txt(c).slice(0, 200), used), 'hpx-card-ic hpx-fv-ic'); h.parentNode.insertBefore(ic, h); });
-    });
-    // text blocks that are really a numbered list ("01 Verify\n02 Confirm\n03 Apply"): small numbered steps with a line
-    root.querySelectorAll('output,p,pre,div').forEach(function (e) {
-      if (e.children.length || e.closest('form,ol,ul,.hpx-tl,.hpx-ministeps') || e.__ms) return;
-      var lines = (e.textContent || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
-      if (lines.length < 3 || !lines.every(function (x, i) { var m = /^0?(\d{1,2})[.)]?\s+\S/.exec(x); return m && +m[1] === i + 1; })) return;
-      e.__ms = 1;
-      var ol = document.createElement('ol'); ol.className = 'hpx-ministeps';
-      lines.forEach(function (x) { var li = document.createElement('li'); li.textContent = x.replace(/^0?\d{1,2}[.)]?\s+/, ''); ol.appendChild(li); });
-      e.textContent = ''; e.appendChild(ol);
-    });
-    // timeline steps whose title is only the number ("01"): the next bold line becomes the title (the circle already shows the number)
-    root.querySelectorAll('ol.hpx-steps-from-cards>li').forEach(function (li) {
-      var b = li.firstElementChild; if (!b || !/^\s*(step\s*)?0?\d{1,2}\s*$/i.test(txt(b))) return;
-      var nx = b.nextElementSibling;
-      if (nx && /^(STRONG|B|H3|H4|SPAN)$/.test(nx.tagName) && txt(nx) && txt(nx).length < 60) { var nb = document.createElement('b'); nb.textContent = txt(nx); li.replaceChild(nb, b); nx.remove(); }
-      else b.remove();
-    });
-    // compare trays ("0 / 3 selected"): shown only once something is selected
-    root.querySelectorAll('.tray,[class*=compare-bar],[class*=tray]').forEach(function (tr) {
-      var c = tr.querySelector('#count,[id*=count],strong'); if (!c || !/\d+\s*\/\s*\d+\s*selected/i.test(txt(c)) || tr.__tray) return; tr.__tray = 1;
-      var up = function () { tr.classList.toggle('hpx-tray-empty', /^\s*0\s*\//.test(txt(c))); };
-      up(); new MutationObserver(up).observe(c, { childList: true, characterData: true, subtree: true });
-    });
+    };
+    fieldTone(); setTimeout(fieldTone, 1500); setTimeout(fieldTone, 4000);
     // chips draw their own arrow: drop an arrow already typed in the text, external links get the ↗ one
     root.querySelectorAll('a.hpx-chip').forEach(function (a) {
       var tn = a.lastChild; if (tn && tn.nodeType === 3 && /[↗→›»]\s*$/.test(tn.nodeValue)) tn.nodeValue = tn.nodeValue.replace(/\s*[↗→›»]+\s*$/, '');
