@@ -569,8 +569,11 @@
       }
       var boxes = [].filter.call(s.querySelectorAll('input[type=checkbox],input[type=radio],select,input:not([type]),input[type=text],input[type=number],input[type=date],button[aria-pressed],[role=tab]'), function (x) { return !x.closest('form.hpx-formcard,.hpx-policy,details,nav'); });
       if (boxes.length < 2) return;
+      // search boxes and filters only: nothing to send
+      if (boxes.every(function (x) { return x.matches('input[type=search],select,input[type=text],input:not([type])') && (/search|filter|find|type to/i.test((x.placeholder || '') + ' ' + (x.getAttribute('aria-label') || '') + ' ' + (x.id || '')) || x.tagName === 'SELECT' && /^all\b/i.test((x.options[0] || {}).text || '')); })) return;
       var host = s, kidsWith = [].filter.call(s.children, function (c) { return boxes.some(function (b) { return c.contains(b); }); });
       if (kidsWith.length === 1 && kidsWith[0].tagName !== 'H2') host = kidsWith[0];
+      var hcs = getComputedStyle(host); if (host !== s && /flex/.test(hcs.display) && !/column/.test(hcs.flexDirection)) host = host.parentElement || s;
       var bar = document.createElement('div'); bar.className = 'hpx-send' + (host !== s ? ' hpx-send-in' : '');
       bar.innerHTML = '<a class="btn hpx-wa" href="#" role="button">Send this to WhatsApp</a><small>Your choices from this section go to our advisor as a WhatsApp message. Nothing is sent until you press send in WhatsApp.</small>';
       host.appendChild(bar);
@@ -790,6 +793,18 @@
         '<ol class="hpx-rej-f"><li><b>Returned or rejected</b><span>We read the authority’s reason with you</span></li><li><b>Correct</b><span>Fix or replace the document</span></li><li><b>Resubmit or refund</b><span>Resubmit, or a refund under the Refund Policy</span></li></ol>';
       rf.insertBefore(d, rf.firstChild);
     });
+    // grids with fewer boxes than columns: the boxes share the full width (no empty half)
+    var gfix = [];
+    root.querySelectorAll('section div, section ul, section form').forEach(function (g) {
+      if (g.closest('.hpx-tl,.hpx-stepper,.hpx-tlist,table,nav,.hpx-flags,.hpx-choicegrid,.hpx-checks')) return;
+      var cs = getComputedStyle(g); if (cs.display !== 'grid') return;
+      var cols = cs.gridTemplateColumns.split(' ').filter(Boolean).length;
+      var kids = [].filter.call(g.children, function (k) { return k.offsetParent !== null && getComputedStyle(k).position !== 'absolute'; });
+      var auto = kids.filter(function (k) { var gc = getComputedStyle(k); return gc.gridColumnStart === 'auto' && gc.gridColumnEnd === 'auto' && !k.matches('.hpx-send,.hpx-btnrow,.hpx-meter'); });
+      var spanning = kids.length - auto.length, full = kids.filter(function (k) { return !auto.includes(k); }).every(function (k) { return k.matches('.hpx-send,.hpx-btnrow,.hpx-meter') || getComputedStyle(k).gridColumnEnd === '-1'; });
+      if (auto.length && cols > auto.length && full) gfix.push([g, auto.length]);
+    });
+    gfix.forEach(function (x) { x[0].style.setProperty('--gf', x[1]); x[0].classList.add('hpx-gfill'); });
     // two columns side by side: the shorter one stays in view (sticky) while the longer one scrolls
     var stick = function () {
       if (innerWidth < 900) return;

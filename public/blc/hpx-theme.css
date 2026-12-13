@@ -788,3 +788,16 @@ html body .hpx .hpx-tabs>.hpx-tarr:not(#_):not(#__){align-self:center!important;
 /* tables: only the header row is dark; row titles stay light and bold */
 html body .hpx table :is(tr:not(:first-child) th,th.hpx-rowh,thead+tbody th):not(#_):not(#__):not(#___){background:transparent!important;color:#141012!important;-webkit-text-fill-color:#141012!important;font-weight:700}
 html body .hpx table thead th:not(#_):not(#__){background:linear-gradient(135deg,#1d1416,#3a2427)!important;color:#fff!important}
+html body .hpx input[type=checkbox],html body .hpx input[type=radio]{accent-color:#EB2433}
+html body .hpx .hpx-gfill:not(#_):not(#__):not(#___):not(#____):not(#_____){grid-template-columns:repeat(var(--gf,2),minmax(0,1fr))!important}
+@media (max-width:640px){html body .hpx .hpx-gfill:not(#_):not(#__):not(#___):not(#____):not(#_____){grid-template-columns:1fr!important}}
+/* rows of controls: fields keep their own height */
+html body .hpx section :is(.controls,.filters,.toolbar,.search-row):not(#_):not(#__){align-items:flex-end!important}
+html body .hpx section :is(input:not([type=checkbox]):not([type=radio]),select):not(#_):not(#__):not(#___){max-height:52px}
+/* tick grids: the ticks share the full width */
+html body .hpx .hpx-checks:not(#_):not(#__):not(#___){grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}
+/* smallest text 12.5px */
+html body .hpx section small:not(#_):not(#__),html body .hpx section .hpx-onred-soft:not(#_):not(#__){font-size:max(12.5px,1em)!important}
+html body .hpx .hpx-send small:not(#_):not(#__):not(#___){font-size:12.5px!important}
+html body .hpx :is(.hpx-dark,.hpx-dkown,.hpx-grad,.hpx-grad-big,.hpx-net) .hpx-onred:not(#_):not(#__):not(#___){color:#fff!important;-webkit-text-fill-color:#fff!important}
+@media (max-width:640px){html body .hpx .hpx-btnrow>:is(button,a):not(#_):not(#__):not(#___){padding:0 16px!important;height:42px;font-size:14px!important}}
