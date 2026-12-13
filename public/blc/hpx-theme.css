@@ -814,3 +814,43 @@ html body .hpx .result>strong:first-child:not(#_):not(#__){display:block;font:80
 html body .hpx section nav a:not(#_):not(#__){text-decoration:none!important}
 html body .hpx section nav a[aria-current=page]:not(#_):not(#__):not(#___){color:#fff!important;-webkit-text-fill-color:#fff!important}
 html body .hpx section a[aria-current=page]:not(#_):not(#__):not(#___){color:#fff!important;-webkit-text-fill-color:#fff!important;text-decoration:none!important}
+
+/* numbered cards: icon first, the number as a light corner mark */
+.hpx-card.hpx-hasnum{position:relative}
+html body :is(.hpx,.hp-root) .hpx-card .hpx-cnum:not(#_):not(#__){position:absolute!important;top:16px!important;inset-inline-end:18px!important;display:block!important;font:700 13px/1 Geist,system-ui,sans-serif!important;letter-spacing:.08em!important;color:#EB2433!important;opacity:.5;background:none!important;border:0!important;width:auto!important;height:auto!important;min-width:0!important;padding:0!important;margin:0!important;box-shadow:none!important}
+html body :is(.hpx-dark,.hpx-net,.hpx-grad,.hpx-grad-big,.hpx-dkown) .hpx-card .hpx-cnum:not(#_):not(#__):not(#___){color:#ff8a93!important;opacity:.85}
+
+html body :is(.hpx,.hp-root) aside.hpx-grad-box:not(#_):not(#__):not(#___){color:#fff!important;-webkit-text-fill-color:#fff!important;padding:18px 22px!important;border-radius:16px!important;font-size:15px;line-height:1.55}
+
+/* filter pills: bordered, the chosen one filled red */
+html body :is(.hpx,.hp-root) .hpx-fbar:not(#_):not(#__){display:flex!important;flex-wrap:wrap;gap:8px!important;justify-content:flex-start;margin:14px 0 22px!important;padding:0!important;background:none!important;border:0!important}
+html body :is(.hpx,.hp-root) .hpx-fbar button:not(#_):not(#__){flex:0 0 auto!important;width:auto!important;min-height:38px;padding:8px 16px!important;border:1px solid rgba(20,16,18,.16)!important;border-radius:999px!important;background:#fff!important;color:#2a2326!important;font:600 13.5px/1.2 Geist,system-ui,sans-serif!important;box-shadow:0 1px 2px rgba(20,16,18,.05)!important;cursor:pointer;transition:border-color .2s,box-shadow .2s,background .2s,color .2s}
+html body :is(.hpx,.hp-root) .hpx-fbar button:hover:not(#_):not(#__){border-color:#EB2433!important;box-shadow:0 6px 16px -8px rgba(235,36,51,.5)!important}
+html body :is(.hpx,.hp-root) .hpx-fbar button.hpx-on:not(#_):not(#__){background:linear-gradient(135deg,#EB2433,#b8141b)!important;border-color:#EB2433!important;color:#fff!important}
+@media (max-width:700px){html body :is(.hpx,.hp-root) .hpx-fbar:not(#_):not(#__){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px!important}}
+
+/* link cards (official sites, related services) */
+html body :is(.hpx,.hp-root) .hpx-lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:18px 0 8px}
+html body :is(.hpx,.hp-root) a.hpx-lcard:not(#_):not(#__){display:flex!important;align-items:center;gap:12px;padding:14px 16px!important;border:1px solid rgba(20,16,18,.1)!important;border-radius:16px!important;background:#fff!important;color:#1a1416!important;text-decoration:none!important;box-shadow:0 1px 2px rgba(20,16,18,.04);transition:border-color .25s,box-shadow .25s,transform .25s;min-width:0}
+html body :is(.hpx,.hp-root) a.hpx-lcard:hover:not(#_):not(#__){border-color:rgba(235,36,51,.5)!important;box-shadow:0 14px 30px -16px rgba(235,36,51,.55);transform:translateY(-2px)}
+html body :is(.hpx,.hp-root) a.hpx-lcard .hpx-lcard-ic{flex:0 0 auto;width:38px;height:38px;margin:0!important}
+html body :is(.hpx,.hp-root) a.hpx-lcard .hpx-lcard-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html body :is(.hpx,.hp-root) a.hpx-lcard .hpx-lcard-t b:not(#_){font:600 14.5px/1.3 Geist,system-ui,sans-serif;color:#1a1416!important;-webkit-text-fill-color:#1a1416!important}
+html body :is(.hpx,.hp-root) a.hpx-lcard .hpx-lcard-t small:not(#_){font-size:12.5px;color:#7a6f73!important;-webkit-text-fill-color:#7a6f73!important}
+html body :is(.hpx,.hp-root) a.hpx-lcard .hpx-lcard-ar{flex:0 0 auto;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(235,36,51,.08);color:#EB2433;font-size:14px;transition:background .25s,color .25s}
+html body :is(.hpx,.hp-root) a.hpx-lcard:hover .hpx-lcard-ar{background:#EB2433;color:#fff}
+html body :is(.hpx-dark,.hpx-net,.hpx-grad-big) a.hpx-lcard:not(#_):not(#__){background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.14)!important}
+html body :is(.hpx-dark,.hpx-net,.hpx-grad-big) a.hpx-lcard .hpx-lcard-t b:not(#_){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body :is(.hpx-dark,.hpx-net,.hpx-grad-big) a.hpx-lcard .hpx-lcard-t small:not(#_){color:rgba(255,255,255,.7)!important;-webkit-text-fill-color:rgba(255,255,255,.7)!important}
+html body :is(.hpx,.hp-root) .hpx-fbar>.hpx-btnrow:not(#_):not(#__){display:contents!important}
+html body :is(.hpx,.hp-root) a.hpx-lcard .hpx-lcard-t :is(b,small):not(#_){letter-spacing:0!important;white-space:normal}
+/* stat strips (".metrics"): three even stat cards inside the page width */
+html body .hpx>.metrics:not(#_):not(#__){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;max-width:1200px;margin:22px auto!important;padding:0 24px!important;background:none!important;box-sizing:border-box}
+html body .hpx>.metrics>div:not(#_):not(#__){display:flex;flex-direction:column;gap:4px;padding:20px 22px;border:1px solid rgba(20,16,18,.08);border-radius:18px;background:#fff;box-shadow:0 10px 28px -20px rgba(20,16,18,.35);position:relative;overflow:hidden;transition:transform .3s,box-shadow .3s}
+html body .hpx>.metrics>div::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(#EB2433,#b8141b)}
+html body .hpx>.metrics>div:hover{transform:translateY(-3px);box-shadow:0 18px 34px -20px rgba(235,36,51,.45)}
+html body .hpx>.metrics>div>strong:not(#_):not(#__):not(#___){display:block!important;font:700 34px/1.05 Geist,system-ui,sans-serif!important;color:#EB2433!important;-webkit-text-fill-color:#EB2433!important;background:none!important;padding:0!important;border:0!important;letter-spacing:-.01em!important;text-transform:none!important}
+html body .hpx>.metrics>div>strong.hpx-tag::before{display:none!important}
+html body .hpx>.metrics>div>span:not(#_):not(#__){font-size:14.5px;color:#3d3437}
+@media (max-width:700px){html body .hpx>.metrics:not(#_):not(#__){grid-template-columns:1fr 1fr;padding:0 16px!important}html body .hpx>.metrics>div>strong:not(#_):not(#__):not(#___){font-size:26px!important}}
+html body :is(.hpx,.hp-root) .hpx-stepper~progress:not(#_):not(#__){width:100%!important;max-width:none!important}

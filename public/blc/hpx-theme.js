@@ -359,7 +359,7 @@
         c.style.transitionDelay = (k % 4) * 70 + 'ms';
         if (c.tagName === 'A') return; // the card is the link itself
         var links = c.querySelectorAll('a[href]');
-        var onlyLink = links.length === 1 && txt(c).length - txt(links[0]).length < 4;
+        var onlyLink = links.length === 1 && txt(c).length - txt(links[0]).length < 4 && !(c.querySelector('h3,h4') && !links[0].contains(c.querySelector('h3,h4')));
         if (onlyLink) { c.classList.add('hpx-linkcard'); return; }
         links.forEach(function (a) { if (!a.classList.contains('btn') && !a.classList.contains('cta') && a.closest('p,div,article') === c || (a.parentNode.tagName === 'P' && txt(a.parentNode) === txt(a))) a.classList.add('hpx-chip'); });
         // a number badge for cards that have no icon of their own, in grids of three or more
@@ -370,13 +370,14 @@
         if (!numbered && !seq && !c.querySelector('img,svg,.hpx-ico') && c.querySelector('h3,h4,b')) { g.__icu = g.__icu || {}; var ik = iconPick(txt(c.querySelector('h3,h4,b')), txt(c).slice(0, 200), g.__icu); c.insertBefore(svgTile(ik, 'hpx-card-ic'), c.firstChild); return; }
         // the card already starts with its own number ("01"): that number becomes the badge
         var first = c.firstElementChild;
-        if (first && /^\s*\d{1,2}\s*$/.test(first.textContent) && !first.children.length) { first.classList.add('hpx-badge'); return; }
+        var numIc = function (nb) { if (c.querySelector('img,svg,.hpx-ico') || !c.querySelector('h3,h4,b')) { nb.classList.add('hpx-badge'); return; } g.__icu = g.__icu || {}; var ik = iconPick(txt(c.querySelector('h3,h4,b')), txt(c).slice(0, 200), g.__icu); nb.classList.add('hpx-cnum'); c.classList.add('hpx-hasnum'); c.insertBefore(svgTile(ik, 'hpx-card-ic'), c.firstChild); };
+        if (first && /^\s*\d{1,2}\s*$/.test(first.textContent) && !first.children.length) { numIc(first); return; }
         // no extra badge when the card already says its number ("01 / AML programme")
         if (/^\s*0?\d{1,2}\s*[\/.·:–-]/.test(txt(c.querySelector('h3,h4,.eyebrow,.num,small')))) return;
         if (n >= 3 && !c.querySelector('svg,img,.num,.number,.icon,.ico,.symbol,.flag,.metric,.big,.price,.amount') && c.querySelector('h3,h4,b')) {
           var b = document.createElement('span'); b.className = 'hpx-badge'; b.setAttribute('aria-hidden', 'true');
           b.textContent = (k + 1 < 10 ? '0' : '') + (k + 1);
-          c.insertBefore(b, c.firstChild);
+          c.insertBefore(b, c.firstChild); b.className = ''; numIc(b);
         }
       });
     });
@@ -406,22 +407,52 @@
       // long lists of choices (countries, routes): tidy chips that wrap, not a step track
       var countryish = bs.filter(function (b) { return /^[A-Z][a-z]+(?: [A-Z][a-z]+)*$/.test(txt(b)) && txt(b).split(' ').length <= 3; }).length > bs.length * .6 && !/step|stage|checkpoint|phase|process|journey|operation/i.test(txt(g.closest('section') && g.closest('section').querySelector('h2')));
       if (bs.length > 12 || (bs.length > 8 && countryish)) { g.classList.remove('hpx-cards', 'hpx-tl-row'); g.classList.add('hpx-choicegrid'); bs.forEach(function (b) { if (!b.children.length && /^\s*0?\d{1,2}\s*[.·:)–-]\s*/.test(txt(b))) b.textContent = txt(b).replace(/^\s*0?\d{1,2}\s*[.·:)–-]?\s*/, ''); }); return; }
+      // filters ("All", "Activities", "Ownership"): bordered filter pills, not a numbered track
+      if (/^all\b/i.test(txt(bs[0]))) {
+        g.classList.remove('hpx-cards'); g.classList.add('hpx-fbar');
+        var fon = function (b) { bs.forEach(function (x) { x.classList.toggle('hpx-on', x === b); }); };
+        bs.forEach(function (b) { b.addEventListener('click', function () { fon(b); }); });
+        fon(bs.filter(function (b) { return b.matches('[aria-pressed=true],[aria-selected=true],.active,.on,.is-active,.selected'); })[0] || bs[0]);
+        return;
+      }
       g.classList.remove('hpx-cards'); g.classList.add('hpx-stepper'); g.style.setProperty('--n', bs.length);
-      bs.forEach(function (b, k) { b.setAttribute('data-n', k + 1); b.textContent = txt(b).replace(/^\s*0?\d{1,2}\s*[.·:)–-]?\s*/, ''); });
-      var on = function (b) { var k = bs.indexOf(b); bs.forEach(function (x, j) { x.classList.toggle('hpx-on', x === b); x.classList.toggle('hpx-done', j < k); }); g.style.setProperty('--p', bs.length > 1 ? k / (bs.length - 1) : 1); };
-      bs.forEach(function (b) { b.addEventListener('click', function () { on(b); }); });
-      var cur = bs.filter(function (b) { return b.matches('[aria-pressed=true],[aria-selected=true],[aria-current],.active,.on,.is-active,.selected,.sel'); })[0];
-      on(cur || bs[0]);
+      var BTN = function () { return [].filter.call(g.children, function (c) { return c.tagName === 'BUTTON'; }); };
+      var lbl = bs.map(function (b) { return txt(b).replace(/^\s*0?\d{1,2}\s*[.·:)–-]?\s*/, ''); });
+      // steps with only a number: read each step's name from the box it fills ("1 / 6 — Profile review: ..." or its heading)
+      if (lbl.every(function (x) { return !x; })) {
+        var sx = g.closest('section'), outEl = sx && (sx.querySelector('[id*=title]:not(h2)') || sx.querySelector('aside,output,[aria-live],[id$=out],[id*=detail],.result') || (g.parentElement !== sx && g.parentElement.querySelector('h3,h4') ? g.parentElement : null));
+        if (outEl) {
+          for (var q = 0; q < bs.length; q++) {
+            var bq = BTN()[q]; if (!bq) break; try { bq.click(); } catch (e) {}
+            var hh = outEl.matches('h3,h4,[id*=title]') ? outEl : outEl.querySelector('h3,h4,strong,b');
+            var t = (hh ? txt(hh) : txt(outEl).replace(/^\s*(stage\s*)?\d+\s*\/\s*\d+\s*/i, '').replace(/^[\s—–:-]+/, '').split(/[:.—–]/)[0]).trim();
+            if (t && t.length <= 34) lbl[q] = t;
+          }
+          try { BTN()[0].click(); } catch (e) {}
+        }
+      }
+      var cur = bs.findIndex(function (b) { return b.matches('[aria-pressed=true],[aria-selected=true],[aria-current],.active,.on,.is-active,.selected,.sel'); });
+      if (cur < 0) { var odd = bs.filter(function (b) { return bs.filter(function (x) { return x.className === b.className; }).length === 1; }); cur = odd.length === 1 && bs.length > 2 ? bs.indexOf(odd[0]) : 0; }
+      var paint = function () {
+        var b2 = BTN();
+        b2.forEach(function (x, j) {
+          if (x.getAttribute('data-n') !== String(j + 1)) x.setAttribute('data-n', j + 1);
+          var want = lbl[j] || ''; if (x.textContent !== want) x.textContent = want;
+          if (x.classList.contains('hpx-on') !== (j === cur)) x.classList.toggle('hpx-on', j === cur);
+          if (x.classList.contains('hpx-done') !== (j < cur)) x.classList.toggle('hpx-done', j < cur);
+        });
+        g.style.setProperty('--p', b2.length > 1 ? cur / (b2.length - 1) : 1);
+      };
+      paint();
+      g.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (!b || b.parentNode !== g) return; cur = BTN().indexOf(b); setTimeout(paint, 0); });
+      // the page may redraw its own step buttons: put names, numbers and the highlight back
+      new MutationObserver(function () { setTimeout(paint, 0); }).observe(g, { childList: true });
       // "Next" / "Previous" buttons elsewhere in the section move the highlight too
       var sec = g.closest('section');
-      if (sec) sec.querySelectorAll('button').forEach(function (b) {
-        if (bs.indexOf(b) >= 0) return;
+      if (sec) sec.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('button'); if (!b || g.contains(b)) return;
         var t = txt(b);
-        if (/^next/i.test(t) || /^prev|^back/i.test(t)) b.addEventListener('click', function () {
-          var i = bs.findIndex(function (x) { return x.classList.contains('hpx-on'); });
-          i = Math.max(0, Math.min(bs.length - 1, i + (/^next/i.test(t) ? 1 : -1)));
-          on(bs[i]);
-        });
+        if (/^next/i.test(t) || /^prev|^back/i.test(t)) { cur = Math.max(0, Math.min(BTN().length - 1, cur + (/^next/i.test(t) ? 1 : -1))); setTimeout(paint, 0); }
       });
     });
     // every other plain button: the site's pill style, a light one for reset / print / back
@@ -538,7 +569,7 @@
     // refund / cancellation sections: read-and-agree box with the policy and a button to go ahead
     secs.forEach(function (s) {
       var h = txt(s.querySelector('h2'));
-      if (!/refund|cancell|rejection|payment terms/i.test(h) || s.querySelector('.hpx-refund')) return;
+      if (!/refund|rejection|rejected|payment terms|cancell\w*\s+(policy|terms|and refund|fees?)/i.test(h) || s.querySelector('.hpx-refund') || document.querySelector('.hpx-refund')) return;
       var box = document.createElement('div'); box.className = 'hpx-refund';
       box.innerHTML = '<label class="hpx-policy"><input type="checkbox"> <span>I have read and accept the <a href="/refund-policy/" target="_blank">Refund Policy</a> and the <a href="/terms-and-conditions/" target="_blank">Terms</a>: government fees are not refundable once submitted.</span></label>' +
         '<div class="hpx-refund-b"><a class="secondary" href="/refund-policy/" target="_blank">Read the refund policy</a><a class="btn hpx-go" href="#" aria-disabled="true">Continue on WhatsApp</a></div>';
@@ -569,6 +600,8 @@
       }
       var boxes = [].filter.call(s.querySelectorAll('input[type=checkbox],input[type=radio],select,input:not([type]),input[type=text],input[type=number],input[type=date],button[aria-pressed],[role=tab]'), function (x) { return !x.closest('form.hpx-formcard,.hpx-policy,details,nav'); });
       if (boxes.length < 2) return;
+      // steps or tabs you only click through to read: nothing to send
+      if (boxes.every(function (x) { return x.matches('button[aria-pressed],[role=tab]'); })) return;
       // search boxes and filters only: nothing to send
       if (boxes.every(function (x) { return x.matches('input[type=search],select,input[type=text],input:not([type])') && (/search|filter|find|type to/i.test((x.placeholder || '') + ' ' + (x.getAttribute('aria-label') || '') + ' ' + (x.id || '')) || x.tagName === 'SELECT' && /^all\b/i.test((x.options[0] || {}).text || '')); })) return;
       var host = s, kidsWith = [].filter.call(s.children, function (c) { return boxes.some(function (b) { return c.contains(b); }); });
@@ -612,11 +645,34 @@
       });
     });
 
+    // three or more one-link lines in a row (official sites, related services): a grid of link cards
+    root.querySelectorAll('section').forEach(function (sec) {
+      var run = [], runs = [];
+      [].forEach.call(sec.children, function (c) {
+        var a = c.tagName === 'P' && c.children.length === 1 && c.firstElementChild.tagName === 'A' && txt(c) === txt(c.firstElementChild) ? c.firstElementChild : null;
+        if (a) run.push(c); else { if (run.length >= 3) runs.push(run); run = []; }
+      });
+      if (run.length >= 3) runs.push(run);
+      runs.forEach(function (r) {
+        var g = document.createElement('div'); g.className = 'hpx-lgrid'; r[0].parentNode.insertBefore(g, r[0]);
+        var used = {};
+        r.forEach(function (p) {
+          var a = p.firstElementChild; a.classList.remove('hpx-chip'); a.classList.add('hpx-lcard');
+          var ext = /^https?:/.test(a.getAttribute('href') || '') && a.hostname !== location.hostname;
+          var t = txt(a); a.textContent = '';
+          a.appendChild(svgTile(iconPick(t, t, used), 'hpx-lcard-ic'));
+          var w = document.createElement('span'); w.className = 'hpx-lcard-t'; w.innerHTML = '<b></b><small></small>'; w.firstChild.textContent = t; w.lastChild.textContent = ext ? 'Official website' : 'Brightlink service'; a.appendChild(w);
+          var ar = document.createElement('span'); ar.className = 'hpx-lcard-ar'; ar.setAttribute('aria-hidden', 'true'); ar.textContent = ext ? '↗' : '→'; a.appendChild(ar);
+          if (ext) { a.target = '_blank'; a.rel = 'noopener'; }
+          g.appendChild(a); p.remove();
+        });
+      });
+    });
     // very long grids and lists: the first 12, then "Show all"
     root.querySelectorAll('.grid,.cards,.hpx-cards,ul,.countries,.chips,div').forEach(function (g) {
       if (g.closest('nav,form,.hpx-tl,.hp-tree,header,footer,.dk,select') || g.__hxLong) return;
       var kids = [].filter.call(g.children, function (c) { return !c.matches('script,style,[hidden]'); });
-      if (kids.length <= 16 || kids.some(function (c) { return c.querySelector('input,select,textarea,details'); })) return;
+      if (kids.length <= 16 || kids.some(function (c) { return c.tagName === 'DETAILS' || c.matches('.bl-more,.hpx-more') || c.querySelector('input,select,textarea,details'); })) return;
       if (kids.some(function (c) { return c.offsetHeight > 400; })) return;
       g.__hxLong = 1;
       kids.slice(12).forEach(function (c) { c.classList.add('hpx-more-h'); });
@@ -786,7 +842,7 @@
     });
     // rejection and refund boxes: what usually causes a rejection and what happens next
     root.querySelectorAll('.hpx-refund').forEach(function (rf) {
-      if (rf.querySelector('.hpx-rej')) return;
+      if (rf.querySelector('.hpx-rej') || document.querySelector('.hpx-rej')) return; // once per page
       var d = document.createElement('div'); d.className = 'hpx-rej';
       d.innerHTML = '<div class="hpx-rej-h"><b>Common reasons an application is returned or rejected</b><span>Most can be corrected and resubmitted</span></div>' +
         '<ul class="hpx-rej-l">' + [['doc', 'Missing, unclear or unsigned documents'], ['id', 'Names or numbers that do not match the passport'], ['clock', 'Expired passport, visa or certificate'], ['shield', 'Not eligible for the selected route or category'], ['chat', 'A request from the authority not answered in time']].map(function (x) { return '<li>' + svgTile(x[0], 'hpx-rej-ic').outerHTML + '<span>' + x[1] + '</span></li>'; }).join('') + '</ul>' +
