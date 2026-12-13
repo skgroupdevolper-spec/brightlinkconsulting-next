@@ -878,3 +878,20 @@ html body :is(input,textarea).hpx-inlight::placeholder{color:#9a8f93!important;-
 html body select.hpx-inlight option{color:#1a1416;background:#fff}
 html body :is(input,select,textarea).hpx-indark:not(#_):not(#__):not(#___){color:#fff!important;-webkit-text-fill-color:#fff!important}
 html body select.hpx-indark option{color:#1a1416;background:#fff}
+
+html body :is(.hpx,.hp-root) .hpx-flag :is(.hpx-flt,.hpx-lk-sub):has(.hpx-fl-n){display:flex!important;flex-direction:column;gap:2px;min-width:0}
+html body :is(.hpx,.hp-root) .hpx-flag .hpx-fl-n:not(#_){font-weight:700;font-size:14.5px;line-height:1.25;word-break:normal;overflow-wrap:normal;hyphens:none}
+html body :is(.hpx,.hp-root) .hpx-flag .hpx-fl-a:not(#_){font-size:12.5px;opacity:.75;font-weight:500}
+html body :is(.hpx,.hp-root) .hpx-flags:has(.hpx-fl-n):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important;gap:12px!important}
+html body :is(.hpx,.hp-root) .hpx-flags:has(.hpx-fl-n)>*:not(#_):not(#__){width:auto!important;max-width:none!important;flex:none!important}
+html body :is(.hpx,.hp-root) .hpx-flag:not(#_) *{word-break:normal!important;overflow-wrap:normal!important;hyphens:none!important}
+/* step numbers count up even when the page's own list style resets them */
+html body .hpx ol.hpx-tl:not(#_):not(#__){counter-reset:hxs!important}
+html body .hpx ol.hpx-tl>li:not(#_):not(#__){counter-increment:hxs!important;counter-reset:none!important}
+html body .hpx :is(.hpx-card,.fv-card)>:is(ol,ul):not([class]):not(:has(input)):not(#_):not(#__){counter-reset:hxm!important}
+html body .hpx :is(.hpx-card,.fv-card)>:is(ol,ul):not([class]):not(:has(input))>li:not(#_):not(#__){counter-increment:hxm!important;counter-reset:none!important}
+/* stat figures keep clear of the corner icon */
+html body :is(.hpx,.hp-root) .hpx-stat .hpx-fig:not(#_):not(#__){padding-inline-end:46px!important;overflow-wrap:anywhere}
+html body .hpx ol.hpx-tl>li:not(#_):not(#__)::before{content:counter(hxs,decimal-leading-zero)!important}
+html body .hpx :is(.hpx-card,.fv-card)>ol:not([class]):not(:has(input))>li:not(#_):not(#__)::before{content:counter(hxm)!important}
+html body :is(.hpx,.hp-root) .hpx-stat .hpx-fig:not(#_):not(#__):not(#___):not(#____):not(#_____){padding-inline-end:44px!important;font-size:clamp(24px,2.3vw,32px)!important;line-height:1.1!important}
