@@ -681,3 +681,19 @@ html body .hpx .hpx-form2 :is(.hpx-fld,.hpx-field,label)>*:not(#_):not(#__):not(
 html body .hpx form :is(label,.hpx-fld,.hpx-field):has(textarea):not(#_):not(#__):not(#___):not(#____){grid-column:1 / -1!important;width:100%!important;max-width:none!important;display:flex!important;flex-direction:column;align-items:stretch!important}
 html body .hpx form :is(div,fieldset):has(>:is(label,.hpx-fld,.hpx-field):has(textarea)):not(.hpx-form2):not(#_):not(#__):not(#___){display:block!important}
 html body .hpx form textarea:not(#_):not(#__):not(#___):not(#____){width:100%!important;min-height:110px}
+/* shorter column stays in view */
+html body .hpx .hpx-stickrow:not(#_):not(#__){align-items:start!important}
+html body .hpx .hpx-stick:not(#_):not(#__):not(#___){position:sticky!important;top:110px;align-self:start!important}
+/* buttons: words never split */
+html body .hpx :is(a.btn,a.hpx-btn,button,.hpx-wa,a.hpx-chip):not(#_):not(#__){word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important}
+html body .hpx .hpx-wa:not(#_):not(#__){white-space:nowrap!important}
+html body .hpx :is(.hpx-tlist,.hpx-tabs) button:not(#_){white-space:nowrap!important}
+/* notes and questions: inner space so text never sits on the border */
+html body .hpx p.note:not(#_):not(#__):not(#___){padding:12px 16px 12px 18px!important}
+html body .hpx details>summary:not(#_):not(#__){padding-left:18px!important}
+html body .hpx details>:not(summary):not(#_):not(#__){padding-left:18px!important;padding-right:18px!important}
+html body .hpx article.sector:not(#_):not(#__):not(#___){padding:22px!important}
+/* chips and buttons that stack: a gap between them */
+html body .hpx :is(a.hpx-chip,a.hpx-btn)+:is(a.hpx-chip,a.hpx-btn):not(#_){margin-top:8px}
+html body .hpx :is(p,div,li)>:is(a.hpx-chip,a.hpx-btn):only-child{margin-bottom:4px}
+html body .hpx :is(p,div):has(>a.hpx-chip)+:is(p,div):has(>a.hpx-chip):not(#_){margin-top:10px!important}

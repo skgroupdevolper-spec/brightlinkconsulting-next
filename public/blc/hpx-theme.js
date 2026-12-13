@@ -673,6 +673,20 @@
         '<ol class="hpx-rej-f"><li><b>Returned or rejected</b><span>We read the authority’s reason with you</span></li><li><b>Correct</b><span>Fix or replace the document</span></li><li><b>Resubmit or refund</b><span>Resubmit, or a refund under the Refund Policy</span></li></ol>';
       rf.insertBefore(d, rf.firstChild);
     });
+    // two columns side by side: the shorter one stays in view (sticky) while the longer one scrolls
+    var stick = function () {
+      if (innerWidth < 900) return;
+      root.querySelectorAll('section :is(.split,.two,.fv-w,.fv-route,.hpx-split,div)').forEach(function (g) {
+        var k = [].filter.call(g.children, function (c) { return c.offsetHeight > 0 && getComputedStyle(c).position !== 'absolute'; });
+        if (k.length !== 2 || !/grid|flex/.test(getComputedStyle(g).display)) return;
+        var a = k[0].getBoundingClientRect(), b = k[1].getBoundingClientRect();
+        if (Math.abs(a.top - b.top) > 30 || a.width < 220 || b.width < 220) return;
+        var sh = a.height < b.height ? k[0] : k[1], lg = sh === k[0] ? k[1] : k[0];
+        if (sh.offsetHeight > lg.offsetHeight * 0.75 || lg.offsetHeight < 500 || sh.offsetHeight > innerHeight - 140) { sh.classList.remove('hpx-stick'); return; }
+        sh.classList.add('hpx-stick'); g.classList.add('hpx-stickrow');
+      });
+    };
+    stick(); setTimeout(stick, 1500); root.addEventListener('click', function () { setTimeout(stick, 300); });
     root.classList.add('hpx-ready');
     fixContrast(root); var idl = window.requestIdleCallback || function (f) { return setTimeout(f, 1500); }; setTimeout(function () { idl(function () { fixContrast(root); }); }, 1800);
     if (!root.__hxc) { root.__hxc = 1; var ct; root.addEventListener('click', function () { clearTimeout(ct); ct = setTimeout(function () { fixContrast(root); }, 350); }); }
