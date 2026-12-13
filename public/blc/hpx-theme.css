@@ -543,3 +543,22 @@ html body .hpx .hpx-send.hpx-send-all .hpx-meter-b i{box-shadow:0 0 12px rgba(37
 html body .hpx .hpx-wa.hpx-pulse{animation:hpxPulse .6s ease}
 @keyframes hpxPulse{0%{transform:scale(1)}40%{transform:scale(1.07);box-shadow:0 0 0 8px rgba(37,211,102,.25)}100%{transform:scale(1)}}
 @media (max-width:640px){html body .hpx .hpx-send.hpx-send-ck:not(#_):not(#__){grid-template-columns:1fr;grid-template-areas:"meter" "btn" "note"}}
+/* link cards: title on top, small line under it, arrow on the right; words never split */
+html body .hpx a.hpx-card:not(#_):not(#__):not(#___):not(#____){display:grid!important;grid-template-columns:minmax(0,1fr) 36px;grid-auto-flow:row;column-gap:14px;row-gap:4px;align-items:center;align-content:center;overflow-wrap:normal!important;word-break:normal!important;hyphens:none;padding:18px 18px 18px 22px!important}
+html body .hpx a.hpx-card>*:not(#_):not(#__){grid-column:1;margin:0!important;flex:none}
+html body .hpx a.hpx-card::after{grid-column:2!important;grid-row:1 / span 3!important;align-self:center}
+html body .hpx a.hpx-card>*+*:not(#_):not(#__){font:600 13px/1.4 Geist,system-ui,sans-serif!important;color:#b8141b!important;-webkit-text-fill-color:#b8141b!important}
+html body .hpx :is(.hpx-dark,.hpx-dkown) a.hpx-card>*+*:not(#_):not(#__){color:#ffb3b9!important;-webkit-text-fill-color:#ffb3b9!important}
+/* space between a box grid and what follows it */
+html body .hpx :is(.hpx-cards,.grid,.cards)+*:not(#_):not(#__){margin-top:24px!important}
+html body .hpx .hpx-chiprow,html body .hpx p:has(>a.hpx-chip){row-gap:10px}
+html body .hpx p:has(>a.hpx-chip+a.hpx-chip):not(#_){display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}
+@media (max-width:640px){
+ html body .hpx :is(h1,h2,h3,h4,p,li,a,span,b,strong):not(#_){overflow-wrap:break-word;word-break:normal;hyphens:manual}
+ html body .hpx a.hpx-card:not(#_):not(#__):not(#___):not(#____){min-height:64px;padding:14px 14px 14px 16px!important}
+ html body .hpx .hpx-btn:not(#_):not(#__),html body .hpx a.btn:not(#_):not(#__){white-space:normal;text-align:center}
+}
+html body .hpx a.hpx-card .hpx-lk-sub:not(#_):not(#__):not(#___){display:block;font:600 13px/1.4 Geist,system-ui,sans-serif!important;color:#b8141b!important;-webkit-text-fill-color:#b8141b!important}
+html body .hpx :is(.hpx-dark,.hpx-dkown) a.hpx-card .hpx-lk-sub:not(#_):not(#__):not(#___){color:#ffb3b9!important;-webkit-text-fill-color:#ffb3b9!important}
+html body .hpx :is(.hpx-cards,.grid,.cards)+:is(p,div,ul,small,.bl-chips):not(#_):not(#__):not(#___):not(#____){margin-top:24px!important}
+html body .hpx p.bl-chips:not(#_):not(#__){display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px}

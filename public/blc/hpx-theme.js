@@ -544,6 +544,14 @@
     });
     // dark boxes: a moving net of points in the background (behind the text)
     root.querySelectorAll('section.hpx-dark, section.hpx-dkown, .hpx-net').forEach(net);
+    // link cards: loose text under the title becomes a small line, no double arrow, not a chip
+    root.querySelectorAll('a.hpx-card').forEach(function (a) {
+      a.classList.remove('hpx-chip');
+      [].slice.call(a.childNodes).forEach(function (n) {
+        if (n.nodeType === 3 && /\S/.test(n.textContent)) { var sp = document.createElement('span'); sp.className = 'hpx-lk-sub'; sp.textContent = n.textContent.replace(/\s*[→›»]\s*$/, '').trim(); a.replaceChild(sp, n); }
+      });
+      a.querySelectorAll(':scope>span,:scope>small,:scope>p').forEach(function (x) { if (/[→›»]\s*$/.test(x.textContent)) x.textContent = x.textContent.replace(/\s*[→›»]\s*$/, ''); });
+    });
     root.classList.add('hpx-ready');
     fixContrast(root); setTimeout(function () { fixContrast(root); }, 1200); setTimeout(function () { fixContrast(root); }, 3500);
     if (!root.__hxc) { root.__hxc = 1; var ct; root.addEventListener('click', function () { clearTimeout(ct); ct = setTimeout(function () { fixContrast(root); }, 350); }); }
