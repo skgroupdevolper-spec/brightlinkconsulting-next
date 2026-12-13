@@ -84,14 +84,16 @@
     /* flat near-black blocks of the supplied designs take the brand gradient; text on them turns white */
     var dark = function (c) { var m = (c || '').match(/\d+/g); return m && m.length >= 3 && (m.length < 4 || +m[3] > 0.5) && (+m[0] + +m[1] + +m[2]) / 3 < 70; };
     var shade = function () {
+      var gw = [];
       [].forEach.call(R.querySelectorAll('*'), function (e) {
         if (e.classList.contains('hpx-grad') || e.closest('.hp-tree,.v2-jr,.v2-dash,svg')) return;
         var cs = getComputedStyle(e);
         if (cs.backgroundImage !== 'none' || !dark(cs.backgroundColor) || e.offsetWidth < 30) return;
         if (e.tagName === 'TH') { var tr = e.parentNode; if ([].some.call(tr.children, function (c) { return c.tagName === 'TD'; })) { e.classList.add('hpx-rowh'); return; } if (!tr.classList.contains('hpx-grad')) tr.classList.add('hpx-grad'); e.classList.add('hpx-th'); return; }
         if (e.tagName === 'BUTTON' || e.tagName === 'A') return; /* pressed buttons: handled in the style sheet */
-        e.classList.add('hpx-grad', e.offsetHeight > 260 ? 'hpx-grad-big' : 'hpx-grad-box');
+        gw.push(e);
       });
+      gw.forEach(function (e) { e.classList.add('hpx-grad', e.offsetHeight > 260 ? 'hpx-grad-big' : 'hpx-grad-box'); });
       [].forEach.call(R.querySelectorAll('.hpx-grad'), function (g) {
         [].forEach.call(g.querySelectorAll('*'), function (e) {
           if (e.closest('svg')) return;
@@ -106,7 +108,7 @@
       });
     };
     tidy(); shade();
-    var busy = 0; new MutationObserver(function () { if (busy) return; busy = 1; requestAnimationFrame(function () { tidy(); busy = 0; }); }).observe(R, { childList: true, subtree: true });
+    var busy = 0; new MutationObserver(function () { if (busy) return; busy = setTimeout(function () { tidy(); busy = 0; }, 700); }).observe(R, { childList: true, subtree: true });
     return; /* service pages: no other changes */
   }
 

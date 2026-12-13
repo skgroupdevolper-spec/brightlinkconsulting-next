@@ -41,7 +41,7 @@
       clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
       shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
       globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
-      plane: '<path d="M10.5 13.5L3 11l1.5-1.5 7.5 1 4-4.5c1-1 2.6-1.4 3.5-.5s.5 2.5-.5 3.5L14.5 13l1 7.5L14 22l-2.5-7.5L8 18v2.5L6.5 22 5 18.5 1.5 17 3 15.5h2.5z"/>',
+      plane: '<path d="M2.5 16.5l19-7.5-3.2-1.8-5.8 2.3-5.5-4.6-2 .8 3.3 5.4-3.6 1.4-2.4-1.6-1.5.6 1.7 3z"/><path d="M3 21h18"/>',
       id: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h3"/>',
       building: '<path d="M4 21V5l8-2v18M12 8h8v13M4 21h17"/><path d="M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2"/>',
       coins: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
@@ -49,16 +49,67 @@
       chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
       check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.2l2.7 2.7L16.3 9"/>',
       cal: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/>',
-      spark: '<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>'
+      spark: '<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>',
+      passport: '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3.2"/><path d="M8.8 10h6.4M12 6.8c1 1 1 5.4 0 6.4M12 6.8c-1 1-1 5.4 0 6.4M9 17h6"/>',
+      stamp: '<path d="M9 3h6l-1 7h-4z"/><path d="M5 14h14v3H5zM7 21h10"/><path d="M10 10h4v4h-4z"/>',
+      scale: '<path d="M12 3v18M7 21h10M5 6h14"/><path d="M5 6l-3 6a3 3 0 006 0zM19 6l-3 6a3 3 0 006 0z"/>',
+      heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/><path d="M8.5 11h2l1-2 1.5 4 1-2h1.5"/>',
+      baby: '<circle cx="12" cy="9" r="5"/><path d="M10 8.5h.01M14 8.5h.01M10.5 11c.9.7 2.1.7 3 0"/><path d="M7 21c.8-3 2.7-4.5 5-4.5s4.2 1.5 5 4.5"/>',
+      home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+      key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
+      bank: '<path d="M3 10l9-6 9 6z"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/>',
+      card: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/>',
+      chart: '<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
+      calc: '<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6h8v3H8zM8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/>',
+      briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18M11 12v2h2v-2"/>',
+      map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+      pin: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/>',
+      lang: '<path d="M4 5h8M8 3v2M5.5 5c.8 3 2.8 5.3 5.5 6.5M10.5 5c-.8 3.4-3 6.2-6 7.5"/><path d="M13 20l3.5-9 3.5 9M14.2 17h4.6"/>',
+      search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
+      truck: '<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+      bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/>',
+      lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3M12 14v3"/>',
+      refresh: '<path d="M20 11a8 8 0 00-14.3-4.5L4 8M4 4v4h4"/><path d="M4 13a8 8 0 0014.3 4.5L20 16M20 20v-4h-4"/>',
+      list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6l1 1 1.5-2M4.5 12l1 1 1.5-2M4.5 18l1 1 1.5-2"/>',
+      flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+      star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+      handshake: '<path d="M3 11l4-4 4 2 3-2 7 5"/><path d="M7 7l-4 8 5 4 3-2 3 2 6-5"/><path d="M11 13l2 2M9 15l2 2"/>',
+      gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+      graduation: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/>',
+      medical: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M9 6V4h6v2M12 10v6M9 13h6"/>',
+      warn: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
+      upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>',
+      phone: '<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/>',
+      mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+      cart: '<path d="M3 4h2l2.5 11h11L21 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="18" cy="19" r="1.5"/>',
+      factory: '<path d="M3 21V10l6 4V10l6 4V6h6v15z"/><path d="M7 18h2M12 18h2M17 18h2"/>',
+      leaf: '<path d="M5 19C5 10 11 5 20 4c0 9-5 15-14 15"/><path d="M5 19c3-4 6-7 10-9"/>'
     };
-    function iconFor(t) {
-      t = (t || '').toLowerCase();
-      var R = [['id', /emirates id|identity|id card|biometric|photo|fingerprint/], ['plane', /travel|entry|arriv|flight|tourist|transit|trip|visit|holiday/], ['users', /family|spouse|child|parent|employee|staff|sponsor|people|team|friend|maid|worker|newborn|baby/],
-        ['coins', /fee|cost|price|aed|pay|refund|salary|tax|vat|invest|budget|bank/], ['doc', /document|certificate|passport|paper|attest|contract|licen|record|deed|form|translation|letter/], ['clock', /time|hour|day|week|stay|duration|deadline|processing|fast|quick|express/],
-        ['cal', /date|renew|year|annual|schedule|appointment|month|extension/], ['shield', /insurance|secur|complian|protect|aml|risk|legal|law|policy|medical|health/], ['globe', /country|international|world|nationalit|abroad|overseas|embassy|gcc|saudi/],
-        ['building', /company|business|office|corporate|mainland|free zone|property|establish/], ['chat', /whatsapp|support|consult|advice|contact|question|help/], ['check', /eligib|approv|ready|permit|allow|valid|confirm/]];
-      for (var i = 0; i < R.length; i++) if (R[i][1].test(t)) return R[i][0];
-      return '';
+    var ICR = [
+      ['passport', /passport|nationalit|citizen/], ['id', /emirates id|identity|id card|biometric|fingerprint|photo/], ['baby', /newborn|baby|birth/], ['users', /family|spouse|child|parent|dependent|friend|people|team|staff|employee|maid|worker|sponsor/],
+      ['plane', /travel|flight|arriv|tourist|transit|trip|airport|departure|entry/], ['map', /route|journey|itinerar|road|tour|explore/], ['pin', /location|centre|center|area|emirate|dubai|abu dhabi|sharjah|ajman|ras al|address/],
+      ['globe', /country|international|world|abroad|overseas|embassy|consulate|gcc|saudi|foreign|global/], ['stamp', /attest|legalis|notar|stamp|seal|apostille|mofa|mea/], ['scale', /legal|law|court|lawyer|dispute|will|probate|inherit|regulat|compliance/],
+      ['lang', /translat|language|arabic|english/], ['medical', /medical|health|fitness|hospital|clinic|insurance/], ['heart', /care|wellbeing|life/], ['graduation', /degree|education|school|university|academic|student|diploma|transcript/],
+      ['bank', /bank|account|iban|finance/], ['card', /payment|pay|card|charge|invoice/], ['coins', /fee|cost|price|aed|salary|budget|refund|deposit|money|capital/], ['calc', /calculat|estimate|quotation|quote/], ['chart', /tax|vat|audit|account|report|revenue|profit|growth|data|esr|ubo/],
+      ['building', /company|business|corporate|mainland|free zone|freezone|entity|llc|branch|establish/], ['briefcase', /work|employ|job|labour|labor|career|professional|freelanc|pro service/], ['factory', /manufactur|industr|production|factory/], ['cart', /trade|trading|retail|e-commerce|shop/],
+      ['home', /property|real estate|tenancy|ejari|home|villa|apartment|rent/], ['key', /golden|residen|ownership|owner|landlord/], ['handshake', /partner|agent|referral|sponsor agreement|moa|collaborat/],
+      ['doc', /document|certificate|contract|licen|deed|form|record|letter|paper|copy/], ['list', /checklist|requirement|eligib|criteria|what you need|steps|list/], ['search', /check|verify|review|search|find|track|status/],
+      ['clock', /time|hour|day|week|duration|deadline|processing|fast|quick|express|stay|valid/], ['cal', /date|renew|year|annual|schedule|appointment|month|extension|expir/], ['refresh', /renew|amend|change|update|transfer|cancel/],
+      ['warn', /reject|risk|penalt|fine|overstay|warning|mistake|avoid/], ['lock', /secur|privacy|confidential|protect|safe/], ['shield', /aml|guarantee|cover|approv|permit|allowed/],
+      ['chat', /whatsapp|support|consult|advice|contact|question|help|faq|enquir/], ['phone', /call|phone|mobile|app/], ['mail', /email|mail|courier|deliver|dispatch/], ['truck', /logistic|shipping|courier|transport|delivery/],
+      ['upload', /upload|submit|send/], ['bulb', /tip|idea|why|benefit|advantage|insight|guide/], ['gear', /process|how it works|setup|service|system|operation/], ['star', /premium|vip|best|popular|recommended/],
+      ['sun', /holiday|leisure|visit|weekend/], ['flag', /start|begin|plan|goal|launch/], ['leaf', /sustain|green|environment/], ['check', /ready|done|confirm|complete|success|yes/]
+    ];
+    // icons for a text, best first
+    function iconsFor(t) { t = (t || '').toLowerCase(); var o = []; for (var i = 0; i < ICR.length; i++) if (ICR[i][1].test(t)) o.push(ICR[i][0]); return o; }
+    function iconFor(t) { return iconsFor(t)[0] || ''; }
+    var SPARE = ['spark', 'bulb', 'star', 'flag', 'gear', 'check', 'list', 'search', 'shield', 'chat', 'leaf', 'sun', 'map', 'key'];
+    // pick an icon not used yet in this group: title words first, then the card text, then a spare one
+    function iconPick(title, body, usedSet) {
+      var c = iconsFor(title).concat(iconsFor(body)).concat(SPARE);
+      for (var i = 0; i < c.length; i++) if (!usedSet[c[i]]) { usedSet[c[i]] = 1; return c[i]; }
+      return c[0];
     }
     function svgTile(name, cls) {
       var d = document.createElement('span'); d.className = 'hpx-ico ' + (cls || ''); d.setAttribute('aria-hidden', 'true');
@@ -83,7 +134,7 @@
         }
       }
       var lab = txt(c).replace(t, '').trim();
-      if (!c.querySelector('img,.hpx-ico')) c.appendChild(svgTile(iconFor(lab + ' ' + t) || 'spark', 'hpx-stat-ic'));
+      if (!c.querySelector('img,.hpx-ico')) { var gp = c.parentElement || c; gp.__icu = gp.__icu || {}; c.appendChild(svgTile(iconPick(lab, t, gp.__icu), 'hpx-stat-ic')); }
       f.classList.remove('hpx-badge', 'hpx-tag');
     }
     // a run of numbered small headings ("1. Assessment", "2. Scope"…) with their text: a timeline
@@ -105,7 +156,7 @@
     function fixContrast(rt) {
       function rgbs(v) { var m, r = [], re = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/g; while ((m = re.exec(v || ''))) r.push([+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]]); return r; }
       function L(c) { function f(v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); } return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); }
-      var cache = new Map();
+      var cache = new Map(), cw = [];
       function bgOf(e) {
         var chain = [];
         for (var a = e; a && a !== document.documentElement; a = a.parentElement) {
@@ -133,8 +184,9 @@
         if (r >= 3) return;
         var lightBg = l2 > .35, col = lightBg ? (e.tagName === 'A' && L([196, 18, 31]) < .2 ? '#b8141b' : '#1d1517') : '#ffffff';
         if (lightBg && /^(SMALL|SPAN|P|LI|DD|TD)$/.test(e.tagName) && !/^(H|B|S)/.test(e.tagName) && (cs.fontWeight | 0) < 600) col = e.tagName === 'A' ? col : '#4a3d40';
-        e.style.setProperty('color', col, 'important'); e.style.setProperty('-webkit-text-fill-color', col, 'important');
+        cw.push([e, col]);
       });
+      cw.forEach(function (x) { x[0].style.setProperty('color', x[1], 'important'); x[0].style.setProperty('-webkit-text-fill-color', x[1], 'important'); });
     }
     // country lists: a flag, centred name, and a real tap target (asks us on WhatsApp for that passport)
     (function () {
@@ -146,6 +198,15 @@
         var kids = [].filter.call(box.children, function (c) { return /^(SPAN|LI|A|BUTTON|DIV|ARTICLE)$/.test(c.tagName) && c.children.length <= 3 && nm(c); });
         if (kids.length < 8 || kids.length < box.children.length * .7) return;
         box.classList.add('hpx-flags'); box.style.removeProperty('grid-template-columns'); box.style.removeProperty('--cols');
+        var rich = kids.some(function (c) { return c.querySelector('a,p,button') && c.children.length >= 2; });
+        if (rich) {
+          // full cards (name, authority, link): keep the card, put the flag beside the name
+          box.classList.remove('hpx-flags'); box.classList.add('hpx-flagcards');
+          kids.forEach(function (c) { var name = nm(c), code = iso(name), h = c.querySelector('h3,h4,b,strong') || c.firstElementChild;
+            if (!code || c.querySelector('img.hpx-fl')) return; var im = document.createElement('img'); im.className = 'hpx-fl'; im.alt = ''; im.loading = 'lazy'; im.width = 28; im.height = 20; im.src = 'https://flagcdn.com/w40/' + code + '.png'; im.onerror = function () { im.remove(); };
+            if (h && h !== c) h.insertBefore(im, h.firstChild); else c.insertBefore(im, c.firstChild); });
+          return;
+        }
         kids.forEach(function (c) {
           var name = nm(c), code = iso(name);
           if (c.children.length && !c.querySelector('.hpx-flt')) { var tw = document.createElement('span'); tw.className = 'hpx-flt'; while (c.firstChild) tw.appendChild(c.firstChild); c.appendChild(tw); }
@@ -172,6 +233,7 @@
         run.forEach(function (x) { row.appendChild(x.firstElementChild); x.remove(); });
       });
     });
+    var redW = [];
     root.querySelectorAll('section :is(span,small,p,b,strong,div,em)').forEach(function (e) {
       if (e.closest('a,button,h1,h2,h3,.hpx-btn,.hpx-chip,.hpx-tag,.hpx-badge,.hpx-fig,.hpx-dark,.hpx-dkown,.hpx-net,form,label') || e.children.length > 1) return;
       if (![].some.call(e.childNodes, function (n) { return n.nodeType === 3 && /\S\S/.test(n.textContent); })) return;
@@ -180,8 +242,9 @@
       var t = txt(e);
       if (/^[\d\s\/.,+%-]{1,8}$/.test(t) || /\d+\s*\/\s*\d+/.test(t) || e.matches('.num,[class*=badge],[class*=step],[class*=count],[class*=prog],[class*=pill],[class*=chip]')) return;
       var cbg = getComputedStyle(e).backgroundColor; if (cbg && !/rgba\(0, 0, 0, 0\)|transparent/.test(cbg)) return;
-      if (t.length <= 48 && !/[.!?]$/.test(t)) e.classList.add('hpx-tag'); else e.classList.add('hpx-redtxt');
+      redW.push([e, t.length <= 48 && !/[.!?]$/.test(t) ? 'hpx-tag' : 'hpx-redtxt']);
     });
+    redW.forEach(function (x) { x[0].classList.add(x[1]); });
     // checklists: ticks are remembered on this device
     (function () {
       var boxes = [].filter.call(root.querySelectorAll("section input[type=checkbox]"), function (c) { return !c.closest('.bl-policy,.hpx-policy,.hpx-refund,form.hpx-formcard,.w-calc'); });
@@ -234,9 +297,9 @@
     var used = {};
     secs.forEach(function (s) {
       var h = s.querySelector(':scope > h2'); if (!h) return;
-      var name = pick(txt(h)) || 'mm-why-the-uae';
+      var nm2 = iconPick(txt(h), txt(s.querySelector(':scope > p')).slice(0, 200), used);
       s.classList.add('hpx-has-ic');
-      s.appendChild(img(name, 'hpx-ic3d'));
+      var badge = svgTile(nm2, 'hpx-secic'); s.appendChild(badge);
       s.classList.add('hpx-box-rv');
     });
 
@@ -304,7 +367,7 @@
         var fe = c.firstElementChild, numbered = fe && /^\s*\d{1,2}\s*$/.test(fe.textContent) && !fe.children.length;
         if (statGrid) { statCard(c); return; }
         if (c.querySelector('.metric,.big') || !g.classList.contains('fv-numbered') && !/^\s*0?\d{1,2}\s*$/.test(txt(fe)) && !/^\s*0?\d{1,2}\s*[.\/)·:–-]?\s*[A-Za-z]/.test(txt(fe)) && /^\s*[\d+.,%]+/.test(txt(fe)) && txt(fe).length < 14 && fe !== c.querySelector('h3,h4')) { statCard(c); return; }
-        if (!numbered && !seq && !c.querySelector('img,svg,.hpx-ico') && c.querySelector('h3,h4,b')) { var ik = iconFor(txt(c.querySelector('h3,h4,b')) + ' ' + txt(c).slice(0, 120)) || ['check', 'doc', 'spark', 'shield', 'clock', 'globe'][k % 6]; c.insertBefore(svgTile(ik, 'hpx-card-ic'), c.firstChild); return; }
+        if (!numbered && !seq && !c.querySelector('img,svg,.hpx-ico') && c.querySelector('h3,h4,b')) { g.__icu = g.__icu || {}; var ik = iconPick(txt(c.querySelector('h3,h4,b')), txt(c).slice(0, 200), g.__icu); c.insertBefore(svgTile(ik, 'hpx-card-ic'), c.firstChild); return; }
         // the card already starts with its own number ("01"): that number becomes the badge
         var first = c.firstElementChild;
         if (first && /^\s*\d{1,2}\s*$/.test(first.textContent) && !first.children.length) { first.classList.add('hpx-badge'); return; }
@@ -569,13 +632,15 @@
       g.addEventListener('mouseenter', stop); g.addEventListener('mouseleave', start);
       if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es[0].isIntersecting ? start() : stop(); }, { threshold: 0.25 }).observe(g); else start();
     });
+    var netW = [];
     root.querySelectorAll('.hpx-band div, .hpx-band aside, .hpx-band article').forEach(function (e) {
       if (e.closest('.hpx-dark,.hpx-dkown,form,.hpx-card') || e.offsetWidth < 240 || e.offsetHeight < 90) return;
       var m = (getComputedStyle(e).backgroundColor || '').match(/[\d.]+/g), gi = getComputedStyle(e).backgroundImage;
       var dark = m && (m[3] === undefined || +m[3] > .6) && (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) < 70;
       if (!dark && /gradient/.test(gi)) { var c = gi.match(/rgba?\([^)]*\)/g) || []; dark = c.length && c.every(function (x) { var n = x.match(/[\d.]+/g); return (0.299 * n[0] + 0.587 * n[1] + 0.114 * n[2]) < 80; }); }
-      if (dark) e.classList.add('hpx-net');
+      if (dark) netW.push(e);
     });
+    netW.forEach(function (e) { e.classList.add('hpx-net'); });
     // search box + dropdown + other single fields sitting one under another: one tidy row
     root.querySelectorAll('section div, section form').forEach(function (box) {
       if (box.classList.contains('hpx-frow') || box.closest('.hpx-frow,.hpx-checks')) return;
@@ -590,7 +655,7 @@
       }
     });
     // dark boxes: a moving net of points in the background (behind the text)
-    root.querySelectorAll('section.hpx-dark, section.hpx-dkown, .hpx-net').forEach(net);
+    if ('IntersectionObserver' in window) { var nio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { nio.unobserve(e.target); requestAnimationFrame(function () { net(e.target); }); } }); }, { rootMargin: '200px' }); root.querySelectorAll('section.hpx-dark, section.hpx-dkown, .hpx-net').forEach(function (b) { nio.observe(b); }); }
     // link cards: loose text under the title becomes a small line, no double arrow, not a chip
     root.querySelectorAll('a.hpx-card').forEach(function (a) {
       a.classList.remove('hpx-chip');
@@ -651,11 +716,13 @@
         var n = [].filter.call(c.children, isF).length;
         if (n >= 2) hosts.push(c);
       });
+      var fw = [];
       hosts.forEach(function (h) {
-        h.classList.add('hpx-form2');
-        for (var a = h.parentElement; a && a !== f.parentElement; a = a.parentElement) { if (a === f) { if (h !== f) a.classList.add('hpx-form-blk'); break; } var d = getComputedStyle(a).display; if (/grid|flex/.test(d)) a.classList.add('hpx-form-blk'); }
-        [].forEach.call(h.children, function (k) { if (!isF(k) && !k.matches('input,select')) k.classList.add('hpx-wide'); });
+        fw.push([h, 'hpx-form2']);
+        for (var a = h.parentElement; a && a !== f.parentElement; a = a.parentElement) { if (a === f) { if (h !== f) fw.push([a, 'hpx-form-blk']); break; } var d = getComputedStyle(a).display; if (/grid|flex/.test(d)) fw.push([a, 'hpx-form-blk']); }
+        [].forEach.call(h.children, function (k) { if (!isF(k) && !k.matches('input,select')) fw.push([k, 'hpx-wide']); });
       });
+      fw.forEach(function (x) { x[0].classList.add(x[1]); });
     });
     // a single field with its "Add" button: one row
     root.querySelectorAll('section label, section .hpx-fld, section .hpx-field').forEach(function (l) {
@@ -682,11 +749,11 @@
         var a = k[0].getBoundingClientRect(), b = k[1].getBoundingClientRect();
         if (Math.abs(a.top - b.top) > 30 || a.width < 220 || b.width < 220) return;
         var sh = a.height < b.height ? k[0] : k[1], lg = sh === k[0] ? k[1] : k[0];
-        if (sh.offsetHeight > lg.offsetHeight * 0.75 || lg.offsetHeight < 500 || sh.offsetHeight > innerHeight - 140) { sh.classList.remove('hpx-stick'); return; }
+        if (lg.offsetHeight - sh.offsetHeight < 140 || sh.offsetHeight > innerHeight - 130) { sh.classList.remove('hpx-stick'); return; }
         sh.classList.add('hpx-stick'); g.classList.add('hpx-stickrow');
       });
     };
-    stick(); setTimeout(stick, 1500); root.addEventListener('click', function () { setTimeout(stick, 300); });
+    requestAnimationFrame(function () { setTimeout(stick, 300); }); setTimeout(stick, 1800); root.addEventListener('click', function () { setTimeout(stick, 300); });
     root.classList.add('hpx-ready');
     fixContrast(root); var idl = window.requestIdleCallback || function (f) { return setTimeout(f, 1500); }; setTimeout(function () { idl(function () { fixContrast(root); }); }, 1800);
     if (!root.__hxc) { root.__hxc = 1; var ct; root.addEventListener('click', function () { clearTimeout(ct); ct = setTimeout(function () { fixContrast(root); }, 350); }); }
@@ -771,7 +838,7 @@
     window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(msg.join('\n')), '_blank', 'noopener');
   }, true);
 
-  function go() { document.querySelectorAll('.hp-root').forEach(function (r) { r.classList.add('hpx'); }); document.querySelectorAll('.hpx').forEach(run); }
+  function go() { var t0 = performance.now(); document.querySelectorAll('.hp-root').forEach(function (r) { r.classList.add('hpx'); }); document.querySelectorAll('.hpx').forEach(run); window.__hxT = (window.__hxT || []).concat([[Math.round(t0), Math.round(performance.now() - t0)]]); }
   // start as soon as the page is parsed (not after every image has loaded), so the old look never shows
   if (document.readyState !== 'loading') setTimeout(go, 0); else document.addEventListener('DOMContentLoaded', function () { setTimeout(go, 0); });
   // a slow page still gets its theme

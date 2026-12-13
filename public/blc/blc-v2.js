@@ -1128,13 +1128,15 @@ if (document.readyState === 'complete') setTimeout(wsRun, 1200); else addEventLi
     return 1;
   }
   function run() {
+    var tw = [];
     [].forEach.call(document.querySelectorAll('.bl-page h1,.bl-page h2,.bl-page h3,.bl-page h4,.bl-page strong,.bl-page b,.bl-page p,.bl-page li'), function (e) {
       if (e.__txc) return; e.__txc = 1;
       if (!e.offsetParent || e.closest('.tx-on-dark') && e.closest('.tx-on-dark') !== e) return;
       if (e.closest('.pn-card,.wt-box,.sh-calc,.bl-ddm,.blc-side,.blc-article,.rc-card')) return; /* light boxes: never flip to white */
       var c = rgb(getComputedStyle(e).color); if (!c) return;
-      if (L(c) < .3 && bg(e) < .2) e.classList.add('tx-on-dark');
+      if (L(c) < .3 && bg(e) < .2) tw.push(e);
     });
+    tw.forEach(function (e) { e.classList.add('tx-on-dark'); });
   }
   /* runs a few times while the page settles, then only for new content: never a repeating full-page check */
   if (document.readyState === 'complete') setTimeout(run, 900); else addEventListener('load', function () { setTimeout(run, 900); });
