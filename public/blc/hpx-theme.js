@@ -35,6 +35,36 @@
       }
     });
 
+    // coded line icons for boxes (drawn on screen, they draw themselves in and move on hover)
+    var SVGI = {
+      doc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/>',
+      clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+      shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+      globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
+      plane: '<path d="M10.5 13.5L3 11l1.5-1.5 7.5 1 4-4.5c1-1 2.6-1.4 3.5-.5s.5 2.5-.5 3.5L14.5 13l1 7.5L14 22l-2.5-7.5L8 18v2.5L6.5 22 5 18.5 1.5 17 3 15.5h2.5z"/>',
+      id: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4M14.5 10h4M14.5 13.5h3"/>',
+      building: '<path d="M4 21V5l8-2v18M12 8h8v13M4 21h17"/><path d="M7 8h2M7 12h2M7 16h2M15 12h2M15 16h2"/>',
+      coins: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+      users: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.7-3.4 2.9-5.2 5.5-5.2s4.8 1.8 5.5 5.2"/><circle cx="17" cy="9" r="2.5"/><path d="M15.8 14.2c2.4.2 4 1.9 4.7 4.8"/>',
+      chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+      check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.2l2.7 2.7L16.3 9"/>',
+      cal: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3v3H8z"/>',
+      spark: '<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>'
+    };
+    function iconFor(t) {
+      t = (t || '').toLowerCase();
+      var R = [['id', /emirates id|identity|id card|biometric|photo|fingerprint/], ['plane', /travel|entry|arriv|flight|tourist|transit|trip|visit|holiday/], ['users', /family|spouse|child|parent|employee|staff|sponsor|people|team|friend|maid|worker|newborn|baby/],
+        ['coins', /fee|cost|price|aed|pay|refund|salary|tax|vat|invest|budget|bank/], ['doc', /document|certificate|passport|paper|attest|contract|licen|record|deed|form|translation|letter/], ['clock', /time|hour|day|week|stay|duration|deadline|processing|fast|quick|express/],
+        ['cal', /date|renew|year|annual|schedule|appointment|month|extension/], ['shield', /insurance|secur|complian|protect|aml|risk|legal|law|policy|medical|health/], ['globe', /country|international|world|nationalit|abroad|overseas|embassy|gcc|saudi/],
+        ['building', /company|business|office|corporate|mainland|free zone|property|establish/], ['chat', /whatsapp|support|consult|advice|contact|question|help/], ['check', /eligib|approv|ready|permit|allow|valid|confirm/]];
+      for (var i = 0; i < R.length; i++) if (R[i][1].test(t)) return R[i][0];
+      return '';
+    }
+    function svgTile(name, cls) {
+      var d = document.createElement('span'); d.className = 'hpx-ico ' + (cls || ''); d.setAttribute('aria-hidden', 'true');
+      d.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + SVGI[name] + '</svg>';
+      return d;
+    }
     // figure cards ("24/7", "AED 5,000", "18+"): a large gradient figure that counts up, and an icon
     function statCard(c) {
       var f = c.querySelector('.metric,.big') || c.firstElementChild; if (!f) return;
@@ -52,8 +82,9 @@
           }, { threshold: .4 }).observe(c);
         }
       }
-      var lab = txt(c).replace(t, '').trim(), nm = pick(lab);
-      if (nm && !c.querySelector('img')) c.appendChild(img(nm, 'hpx-stat-ic'));
+      var lab = txt(c).replace(t, '').trim();
+      if (!c.querySelector('img,.hpx-ico')) c.appendChild(svgTile(iconFor(lab + ' ' + t) || 'spark', 'hpx-stat-ic'));
+      f.classList.remove('hpx-badge', 'hpx-tag');
     }
     // a run of numbered small headings ("1. Assessment", "2. Scope"…) with their text: a timeline
     root.querySelectorAll('section, section > div, .hpx-card').forEach(function (box) {
@@ -107,15 +138,40 @@
     }
     // country lists: a flag, centred name, and a real tap target (asks us on WhatsApp for that passport)
     (function () {
-      var FL = {"Albania":"al","Andorra":"ad","Australia":"au","Austria":"at","Azerbaijan":"az","Bahamas":"bs","Barbados":"bb","Belgium":"be","Bosnia and Herzegovina":"ba","Brazil":"br","Brunei":"bn","Bulgaria":"bg","Canada":"ca","China":"cn","Croatia":"hr","Cyprus":"cy","Czech Republic":"cz","Czechia":"cz","Denmark":"dk","Estonia":"ee","Finland":"fi","France":"fr","Georgia":"ge","Germany":"de","Greece":"gr","Grenada":"gd","Guyana":"gy","Hungary":"hu","Iceland":"is","Ireland":"ie","Italy":"it","Japan":"jp","Kazakhstan":"kz","Kosovo":"xk","Kyrgyzstan":"kg","Latvia":"lv","Liechtenstein":"li","Lithuania":"lt","Luxembourg":"lu","Malaysia":"my","Maldives":"mv","Malta":"mt","Mauritius":"mu","Mexico":"mx","Monaco":"mc","Montenegro":"me","Netherlands":"nl","New Zealand":"nz","North Macedonia":"mk","Norway":"no","Panama":"pa","Poland":"pl","Portugal":"pt","Romania":"ro","Russia":"ru","Saint Kitts and Nevis":"kn","San Marino":"sm","Serbia":"rs","Seychelles":"sc","Singapore":"sg","Slovakia":"sk","Slovenia":"si","South Africa":"za","South Korea":"kr","Spain":"es","Sweden":"se","Switzerland":"ch","Tajikistan":"tj","Thailand":"th","Türkiye":"tr","Turkey":"tr","Ukraine":"ua","United Kingdom":"gb","UK":"gb","United States":"us","USA":"us","Uzbekistan":"uz","India":"in","Pakistan":"pk","Bangladesh":"bd","Philippines":"ph","Nepal":"np","Sri Lanka":"lk","Egypt":"eg","Saudi Arabia":"sa","Qatar":"qa","Kuwait":"kw","Oman":"om","Bahrain":"bh","Jordan":"jo","Lebanon":"lb","Nigeria":"ng","Kenya":"ke","Indonesia":"id","Vietnam":"vn","Argentina":"ar","Chile":"cl","Colombia":"co","Peru":"pe","Israel":"il","Hong Kong":"hk","Macau":"mo","Taiwan":"tw","Iran":"ir","Iraq":"iq","Syria":"sy","Yemen":"ye","Morocco":"ma","Tunisia":"tn","Algeria":"dz","Ethiopia":"et","Ghana":"gh","Uganda":"ug","Tanzania":"tz","Afghanistan":"af","Armenia":"am","Belarus":"by","Moldova":"md","Mongolia":"mn","Myanmar":"mm","Cambodia":"kh","Laos":"la","Uruguay":"uy","Paraguay":"py","Bolivia":"bo","Ecuador":"ec","Venezuela":"ve","Costa Rica":"cr","Fiji":"fj","Vatican City":"va","Holy See":"va","Antigua and Barbuda":"ag","Dominica":"dm","Saint Lucia":"lc","Saint Vincent and the Grenadines":"vc","Trinidad and Tobago":"tt","Jamaica":"jm","El Salvador":"sv","Honduras":"hn","Nicaragua":"ni","Guatemala":"gt","Dominican Republic":"do","Cuba":"cu","Haiti":"ht","Belize":"bz","Suriname":"sr","Libya":"ly","Sudan":"sd","Somalia":"so","Zimbabwe":"zw","Zambia":"zm","Namibia":"na","Botswana":"bw","Rwanda":"rw","Cameroon":"cm","Senegal":"sn","United Arab Emirates":"ae","UAE":"ae","Turkmenistan":"tm","Brunei Darussalam":"bn","Solomon Islands":"sb","Tonga":"to","Tuvalu":"tv","Palau":"pw","Samoa":"ws","Nauru":"nr","Kiribati":"ki","Marshall Islands":"mh","Micronesia":"fm","Papua New Guinea":"pg","Vanuatu":"vu","Timor-Leste":"tl"};
-      function iso(t) { t = t.replace(/\s*\(.*\)\s*$/, '').trim(); return FL[t]; }
+      var FL = {"Albania":"al","Andorra":"ad","Australia":"au","Austria":"at","Azerbaijan":"az","Bahamas":"bs","Barbados":"bb","Belgium":"be","Bosnia and Herzegovina":"ba","Brazil":"br","Brunei":"bn","Bulgaria":"bg","Canada":"ca","China":"cn","Croatia":"hr","Cyprus":"cy","Czech Republic":"cz","Czechia":"cz","Denmark":"dk","Estonia":"ee","Finland":"fi","France":"fr","Georgia":"ge","Germany":"de","Greece":"gr","Grenada":"gd","Guyana":"gy","Hungary":"hu","Iceland":"is","Ireland":"ie","Italy":"it","Japan":"jp","Kazakhstan":"kz","Kosovo":"xk","Kyrgyzstan":"kg","Latvia":"lv","Liechtenstein":"li","Lithuania":"lt","Luxembourg":"lu","Malaysia":"my","Maldives":"mv","Malta":"mt","Mauritius":"mu","Mexico":"mx","Monaco":"mc","Montenegro":"me","Netherlands":"nl","New Zealand":"nz","North Macedonia":"mk","Norway":"no","Panama":"pa","Poland":"pl","Portugal":"pt","Romania":"ro","Russia":"ru","Saint Kitts and Nevis":"kn","San Marino":"sm","Serbia":"rs","Seychelles":"sc","Singapore":"sg","Slovakia":"sk","Slovenia":"si","South Africa":"za","South Korea":"kr","Spain":"es","Sweden":"se","Switzerland":"ch","Tajikistan":"tj","Thailand":"th","Türkiye":"tr","Turkey":"tr","Ukraine":"ua","United Kingdom":"gb","UK":"gb","United States":"us","USA":"us","Uzbekistan":"uz","Hong Kong SAR":"hk","Macau SAR":"mo","Macao":"mo","Republic of Korea":"kr","Korea":"kr","Vatican":"va","Czech":"cz","India":"in","Pakistan":"pk","Bangladesh":"bd","Philippines":"ph","Nepal":"np","Sri Lanka":"lk","Egypt":"eg","Saudi Arabia":"sa","Qatar":"qa","Kuwait":"kw","Oman":"om","Bahrain":"bh","Jordan":"jo","Lebanon":"lb","Nigeria":"ng","Kenya":"ke","Indonesia":"id","Vietnam":"vn","Argentina":"ar","Chile":"cl","Colombia":"co","Peru":"pe","Israel":"il","Hong Kong":"hk","Macau":"mo","Taiwan":"tw","Iran":"ir","Iraq":"iq","Syria":"sy","Yemen":"ye","Morocco":"ma","Tunisia":"tn","Algeria":"dz","Ethiopia":"et","Ghana":"gh","Uganda":"ug","Tanzania":"tz","Afghanistan":"af","Armenia":"am","Belarus":"by","Moldova":"md","Mongolia":"mn","Myanmar":"mm","Cambodia":"kh","Laos":"la","Uruguay":"uy","Paraguay":"py","Bolivia":"bo","Ecuador":"ec","Venezuela":"ve","Costa Rica":"cr","Fiji":"fj","Vatican City":"va","Holy See":"va","Antigua and Barbuda":"ag","Dominica":"dm","Saint Lucia":"lc","Saint Vincent and the Grenadines":"vc","Trinidad and Tobago":"tt","Jamaica":"jm","El Salvador":"sv","Honduras":"hn","Nicaragua":"ni","Guatemala":"gt","Dominican Republic":"do","Cuba":"cu","Haiti":"ht","Belize":"bz","Suriname":"sr","Libya":"ly","Sudan":"sd","Somalia":"so","Zimbabwe":"zw","Zambia":"zm","Namibia":"na","Botswana":"bw","Rwanda":"rw","Cameroon":"cm","Senegal":"sn","United Arab Emirates":"ae","UAE":"ae","Turkmenistan":"tm","Brunei Darussalam":"bn","Solomon Islands":"sb","Tonga":"to","Tuvalu":"tv","Palau":"pw","Samoa":"ws","Nauru":"nr","Kiribati":"ki","Marshall Islands":"mh","Micronesia":"fm","Papua New Guinea":"pg","Vanuatu":"vu","Timor-Leste":"tl"};
+      function iso(t) { t = t.replace(/\s*\(.*\)\s*$/, '').replace(/\s+SAR$/, '').trim(); return FL[t]; }
+      function nm(c) { var f = c.firstElementChild; var t = f && txt(f) && c.children.length >= 1 && !f.matches('img') ? txt(f) : txt(c); return iso(t) ? t : (iso(txt(c)) ? txt(c) : ''); }
       root.querySelectorAll('.countries, section div, section ul').forEach(function (box) {
         if (box.classList.contains('hpx-flags')) return;
-        var kids = [].filter.call(box.children, function (c) { return /^(SPAN|LI|A|BUTTON|DIV)$/.test(c.tagName) && c.children.length <= 2 && iso(txt(c)); });
+        var kids = [].filter.call(box.children, function (c) { return /^(SPAN|LI|A|BUTTON|DIV|ARTICLE)$/.test(c.tagName) && c.children.length <= 3 && nm(c); });
         if (kids.length < 8 || kids.length < box.children.length * .7) return;
-        box.classList.add('hpx-flags');
+        box.classList.add('hpx-flags'); box.style.removeProperty('grid-template-columns'); box.style.removeProperty('--cols');
         kids.forEach(function (c) {
-          var name = txt(c), code = iso(name);
+          var name = nm(c), code = iso(name);
+          if (c.children.length && !c.querySelector('.hpx-flt')) { var tw = document.createElement('span'); tw.className = 'hpx-flt'; while (c.firstChild) tw.appendChild(c.firstChild); c.appendChild(tw); }
+          c.classList.add('hpx-flag');
+          if (!c.querySelector('img.hpx-fl')) { var im = document.createElement('img'); im.className = 'hpx-fl'; im.alt = ''; im.loading = 'lazy'; im.width = 28; im.height = 20; im.src = 'https://flagcdn.com/w40/' + code + '.png'; im.onerror = function () { im.remove(); }; c.insertBefore(im, c.firstChild); }
+          if (!/^(A|BUTTON)$/.test(c.tagName) && !c.__fl) {
+            c.__fl = 1; c.setAttribute('role', 'button'); c.tabIndex = 0;
+            var go = function () { window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent('Hello Brightlink, I hold a ' + name + ' passport. Can you check ' + txt(document.querySelector('h1')) + ' for me?'), '_blank', 'noopener'); };
+            c.addEventListener('click', go); c.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+          }
+        });
+      });
+    })();
+    // country lists: a flag, centred name, and a real tap target (asks us on WhatsApp for that passport)
+    (function () {
+      var FL = {"Albania":"al","Andorra":"ad","Australia":"au","Austria":"at","Azerbaijan":"az","Bahamas":"bs","Barbados":"bb","Belgium":"be","Bosnia and Herzegovina":"ba","Brazil":"br","Brunei":"bn","Bulgaria":"bg","Canada":"ca","China":"cn","Croatia":"hr","Cyprus":"cy","Czech Republic":"cz","Czechia":"cz","Denmark":"dk","Estonia":"ee","Finland":"fi","France":"fr","Georgia":"ge","Germany":"de","Greece":"gr","Grenada":"gd","Guyana":"gy","Hungary":"hu","Iceland":"is","Ireland":"ie","Italy":"it","Japan":"jp","Kazakhstan":"kz","Kosovo":"xk","Kyrgyzstan":"kg","Latvia":"lv","Liechtenstein":"li","Lithuania":"lt","Luxembourg":"lu","Malaysia":"my","Maldives":"mv","Malta":"mt","Mauritius":"mu","Mexico":"mx","Monaco":"mc","Montenegro":"me","Netherlands":"nl","New Zealand":"nz","North Macedonia":"mk","Norway":"no","Panama":"pa","Poland":"pl","Portugal":"pt","Romania":"ro","Russia":"ru","Saint Kitts and Nevis":"kn","San Marino":"sm","Serbia":"rs","Seychelles":"sc","Singapore":"sg","Slovakia":"sk","Slovenia":"si","South Africa":"za","South Korea":"kr","Spain":"es","Sweden":"se","Switzerland":"ch","Tajikistan":"tj","Thailand":"th","Türkiye":"tr","Turkey":"tr","Ukraine":"ua","United Kingdom":"gb","UK":"gb","United States":"us","USA":"us","Uzbekistan":"uz","Hong Kong SAR":"hk","Macau SAR":"mo","Macao":"mo","Republic of Korea":"kr","Korea":"kr","Vatican":"va","Czech":"cz","India":"in","Pakistan":"pk","Bangladesh":"bd","Philippines":"ph","Nepal":"np","Sri Lanka":"lk","Egypt":"eg","Saudi Arabia":"sa","Qatar":"qa","Kuwait":"kw","Oman":"om","Bahrain":"bh","Jordan":"jo","Lebanon":"lb","Nigeria":"ng","Kenya":"ke","Indonesia":"id","Vietnam":"vn","Argentina":"ar","Chile":"cl","Colombia":"co","Peru":"pe","Israel":"il","Hong Kong":"hk","Macau":"mo","Taiwan":"tw","Iran":"ir","Iraq":"iq","Syria":"sy","Yemen":"ye","Morocco":"ma","Tunisia":"tn","Algeria":"dz","Ethiopia":"et","Ghana":"gh","Uganda":"ug","Tanzania":"tz","Afghanistan":"af","Armenia":"am","Belarus":"by","Moldova":"md","Mongolia":"mn","Myanmar":"mm","Cambodia":"kh","Laos":"la","Uruguay":"uy","Paraguay":"py","Bolivia":"bo","Ecuador":"ec","Venezuela":"ve","Costa Rica":"cr","Fiji":"fj","Vatican City":"va","Holy See":"va","Antigua and Barbuda":"ag","Dominica":"dm","Saint Lucia":"lc","Saint Vincent and the Grenadines":"vc","Trinidad and Tobago":"tt","Jamaica":"jm","El Salvador":"sv","Honduras":"hn","Nicaragua":"ni","Guatemala":"gt","Dominican Republic":"do","Cuba":"cu","Haiti":"ht","Belize":"bz","Suriname":"sr","Libya":"ly","Sudan":"sd","Somalia":"so","Zimbabwe":"zw","Zambia":"zm","Namibia":"na","Botswana":"bw","Rwanda":"rw","Cameroon":"cm","Senegal":"sn","United Arab Emirates":"ae","UAE":"ae","Turkmenistan":"tm","Brunei Darussalam":"bn","Solomon Islands":"sb","Tonga":"to","Tuvalu":"tv","Palau":"pw","Samoa":"ws","Nauru":"nr","Kiribati":"ki","Marshall Islands":"mh","Micronesia":"fm","Papua New Guinea":"pg","Vanuatu":"vu","Timor-Leste":"tl"};
+      function iso(t) { t = t.replace(/\s*\(.*\)\s*$/, '').replace(/\s+SAR$/, '').trim(); return FL[t]; }
+      function nm(c) { var f = c.firstElementChild; var t = f && txt(f) && c.children.length >= 1 && !f.matches('img') ? txt(f) : txt(c); return iso(t) ? t : (iso(txt(c)) ? txt(c) : ''); }
+      root.querySelectorAll('.countries, section div, section ul').forEach(function (box) {
+        if (box.classList.contains('hpx-flags')) return;
+        var kids = [].filter.call(box.children, function (c) { return /^(SPAN|LI|A|BUTTON|DIV|ARTICLE)$/.test(c.tagName) && c.children.length <= 3 && nm(c); });
+        if (kids.length < 8 || kids.length < box.children.length * .7) return;
+        box.classList.add('hpx-flags'); box.style.removeProperty('grid-template-columns'); box.style.removeProperty('--cols');
+        kids.forEach(function (c) {
+          var name = nm(c), code = iso(name);
+          if (c.children.length && !c.querySelector('.hpx-flt')) { var tw = document.createElement('span'); tw.className = 'hpx-flt'; while (c.firstChild) tw.appendChild(c.firstChild); c.appendChild(tw); }
           c.classList.add('hpx-flag');
           if (!c.querySelector('img.hpx-fl')) { var im = document.createElement('img'); im.className = 'hpx-fl'; im.alt = ''; im.loading = 'lazy'; im.width = 28; im.height = 20; im.src = 'https://flagcdn.com/w40/' + code + '.png'; im.onerror = function () { im.remove(); }; c.insertBefore(im, c.firstChild); }
           if (!/^(A|BUTTON)$/.test(c.tagName) && !c.__fl) {
@@ -145,7 +201,8 @@
       var m = (getComputedStyle(e).color.match(/[\d.]+/g) || []).map(Number);
       if (!(m[0] > 170 && m[1] < 90 && m[2] < 100)) return;
       var t = txt(e);
-      if (/^[\d\s\/.,+%-]{1,8}$/.test(t) || e.matches('.num,[class*=badge],[class*=step],[class*=count]')) return;
+      if (/^[\d\s\/.,+%-]{1,8}$/.test(t) || /\d+\s*\/\s*\d+/.test(t) || e.matches('.num,[class*=badge],[class*=step],[class*=count],[class*=prog],[class*=pill],[class*=chip]')) return;
+      var cbg = getComputedStyle(e).backgroundColor; if (cbg && !/rgba\(0, 0, 0, 0\)|transparent/.test(cbg)) return;
       if (t.length <= 48 && !/[.!?]$/.test(t)) e.classList.add('hpx-tag'); else e.classList.add('hpx-redtxt');
     });
     // checklists: ticks are remembered on this device
@@ -248,6 +305,11 @@
       if (g.closest('.hpx-tl') || g.closest('.hpx-card')) return;
       g.classList.add('hpx-cards');
       g.style.setProperty('--cols', cols);
+      // every card starts with a short value: step numbers in order become badges, other values (48h, 1, 0, AED 500) become figures
+      var firsts = kids.map(function (c) { var f = c.firstElementChild; return f && !f.children.length && f !== c.querySelector('h3,h4') ? txt(f) : ''; });
+      var allShort = firsts.every(function (x) { return x && x.length <= 14 && /\d/.test(x); });
+      var seq = allShort && firsts.every(function (x, i) { return +x.replace(/^0/, '') === i + 1 && /^\s*0?\d{1,2}\s*$/.test(x); });
+      var statGrid = allShort && !seq;
       var cardIc = kids.map(function (c) { if (c.firstElementChild && /^\s*\d{1,2}\s*$/.test(c.firstElementChild.textContent)) return ''; var t = txt(c.querySelector('h3,h4,b')); return t && !c.querySelector('svg,img,.flag,.metric,.big,.price,.amount') ? pick(t) : ''; });
       var FALL = ['mm-why-the-uae', 'mm-res-resources', 'mm-pro-services', 'mm-res-eligibility', 'mm-document-clearing', 'mm-res-track'];
       cardIc = cardIc.map(function (x, k) { return x || FALL[k % FALL.length]; });
@@ -263,8 +325,9 @@
         // a number badge for cards that have no icon of their own, in grids of three or more
         // 3D icons only when every card of the row gets one; otherwise all get numbers, so a row looks even
         var fe = c.firstElementChild, numbered = fe && /^\s*\d{1,2}\s*$/.test(fe.textContent) && !fe.children.length;
+        if (statGrid) { statCard(c); return; }
         if (c.querySelector('.metric,.big') || !g.classList.contains('fv-numbered') && !/^\s*0?\d{1,2}\s*$/.test(txt(fe)) && !/^\s*0?\d{1,2}\s*[.\/)·:–-]?\s*[A-Za-z]/.test(txt(fe)) && /^\s*[\d+.,%]+/.test(txt(fe)) && txt(fe).length < 14 && fe !== c.querySelector('h3,h4')) { statCard(c); return; }
-        if (!numbered && allIc && cardIc[k] && !c.querySelector('img,svg')) { c.insertBefore(img(cardIc[k], 'hpx-card-ic'), c.firstChild); return; }
+        if (!numbered && !seq && !c.querySelector('img,svg,.hpx-ico') && c.querySelector('h3,h4,b')) { var ik = iconFor(txt(c.querySelector('h3,h4,b')) + ' ' + txt(c).slice(0, 120)) || ['check', 'doc', 'spark', 'shield', 'clock', 'globe'][k % 6]; c.insertBefore(svgTile(ik, 'hpx-card-ic'), c.firstChild); return; }
         // the card already starts with its own number ("01"): that number becomes the badge
         var first = c.firstElementChild;
         if (first && /^\s*\d{1,2}\s*$/.test(first.textContent) && !first.children.length) { first.classList.add('hpx-badge'); return; }
@@ -279,6 +342,11 @@
     });
 
     // a label and its field that sit side by side in a grid become one block, so the fields line up
+    root.querySelectorAll('form label:not([for])').forEach(function (l) {
+      var f = l.nextElementSibling;
+      if (l.querySelector('input,select,textarea') || !f || !f.matches('input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea') || l.closest('.hpx-fld')) return;
+      var w = document.createElement('div'); w.className = 'hpx-fld'; l.parentNode.insertBefore(w, l); w.appendChild(l); w.appendChild(f);
+    });
     root.querySelectorAll('label[for]').forEach(function (l) {
       var f = l.nextElementSibling;
       if (!f || !f.matches('input:not([type=checkbox]):not([type=radio]),select,textarea') || l.closest('.hpx-fld')) return;
@@ -295,6 +363,8 @@
     if (!isFV) root.querySelectorAll('div,nav').forEach(function (g) {
       var bs = [].filter.call(g.children, function (c) { return c.tagName === 'BUTTON'; });
       if (bs.length < 3 || bs.length !== g.children.length || g.closest('form,.hpx-send')) return;
+      // long lists of choices (countries, routes): tidy chips that wrap, not a step track
+      if (bs.length > 8) { g.classList.remove('hpx-cards', 'hpx-tl-row'); g.classList.add('hpx-choicegrid'); bs.forEach(function (b) { b.textContent = txt(b).replace(/^\s*0?\d{1,2}\s*[.·:)–-]?\s*/, ''); }); return; }
       g.classList.remove('hpx-cards'); g.classList.add('hpx-stepper'); g.style.setProperty('--n', bs.length);
       bs.forEach(function (b, k) { b.setAttribute('data-n', k + 1); b.textContent = txt(b).replace(/^\s*0?\d{1,2}\s*[.·:)–-]?\s*/, ''); });
       var on = function (b) { var k = bs.indexOf(b); bs.forEach(function (x, j) { x.classList.toggle('hpx-on', x === b); x.classList.toggle('hpx-done', j < k); }); g.style.setProperty('--p', bs.length > 1 ? k / (bs.length - 1) : 1); };
@@ -551,6 +621,64 @@
         if (n.nodeType === 3 && /\S/.test(n.textContent)) { var sp = document.createElement('span'); sp.className = 'hpx-lk-sub'; sp.textContent = n.textContent.replace(/\s*[→›»]\s*$/, '').trim(); a.replaceChild(sp, n); }
       });
       a.querySelectorAll(':scope>span,:scope>small,:scope>p').forEach(function (x) { if (/[→›»]\s*$/.test(x.textContent)) x.textContent = x.textContent.replace(/\s*[→›»]\s*$/, ''); });
+    });
+    // card buttons sitting one under another: one row at the bottom of the card
+    root.querySelectorAll('.hpx-card, .fv-card').forEach(function (c) {
+      if (c.matches('a') || c.querySelector('.hpx-btnrow')) return;
+      var isB = function (el) { return el && (el.matches('a.hpx-btn,button.hpx-btn,a.btn,a.button,a[class*=btn],a.hpx-chip,a.secondary') || (el.tagName === 'A' && el.parentNode === c && txt(el).length < 30 && /details|more|request|apply|book|start|view|ask|whatsapp/i.test(txt(el)))); };
+      var kids = [].filter.call(c.children, isB);
+      if (kids.length < 2) return;
+      var first = kids[0], run = [first], n = first.nextElementSibling;
+      while (n && isB(n)) { run.push(n); n = n.nextElementSibling; }
+      if (run.length < 2) return;
+      var row = document.createElement('div'); row.className = 'hpx-btnrow'; c.insertBefore(row, first);
+      run.forEach(function (b) { row.appendChild(b); });
+    });
+    // tab bars: slim pill bar with small arrows to step left and right
+    root.querySelectorAll('.fv-tabbar, [role=tablist]').forEach(function (tl) {
+      if (tl.closest('.fv-dirbar,.hpx-stepper,.hpx-tabs,.w-calc,header,nav') ) return;
+      var bs = [].filter.call(tl.children, function (b) { return b.tagName === 'BUTTON' || b.getAttribute('role') === 'tab'; });
+      if (bs.length < 2 || bs.length !== tl.children.length) return;
+      var wrap = document.createElement('div'); wrap.className = 'hpx-tabs';
+      tl.parentNode.insertBefore(wrap, tl);
+      var mk = function (t, l) { var b = document.createElement('button'); b.type = 'button'; b.className = 'hpx-tarr'; b.textContent = t; b.setAttribute('aria-label', l); return b; };
+      var pv = mk('‹', 'Previous'), nx = mk('›', 'Next');
+      wrap.appendChild(pv); wrap.appendChild(tl); wrap.appendChild(nx); tl.classList.add('hpx-tlist');
+      var cur = function () { for (var i = 0; i < bs.length; i++) if (bs[i].matches('[aria-selected=true],.active,.on,.is-active,[aria-pressed=true]')) return i; return 0; };
+      var sync = function () { var i = cur(); pv.disabled = i === 0; nx.disabled = i === bs.length - 1; var b = bs[i]; tl.scrollTo({ left: b.offsetLeft - tl.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); };
+      pv.addEventListener('click', function () { var i = cur(); if (i > 0) { bs[i - 1].click(); setTimeout(sync, 60); } });
+      nx.addEventListener('click', function () { var i = cur(); if (i < bs.length - 1) { bs[i + 1].click(); setTimeout(sync, 60); } });
+      bs.forEach(function (b) { b.addEventListener('click', function () { setTimeout(sync, 60); }); });
+      setTimeout(sync, 100);
+    });
+    // "1 / 5" counters: a circular progress ring that follows the steps
+    root.querySelectorAll('section *').forEach(function (e) {
+      if (e.children.length || e.closest('.hpx-ring,button,a,label,.hpx-send,table')) return;
+      if (!/^\s*\d{1,2}\s*\/\s*\d{1,2}\s*$/.test(e.textContent)) return;
+      var r = document.createElement('span'); r.className = 'hpx-ring'; r.setAttribute('aria-hidden', 'true');
+      r.innerHTML = '<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="hpx-ring-bg"/><circle cx="22" cy="22" r="19" class="hpx-ring-fg"/></svg><b></b>';
+      e.parentNode.insertBefore(r, e); e.classList.add('hpx-ring-src');
+      var upd = function () { var m = e.textContent.match(/(\d+)\s*\/\s*(\d+)/); if (!m) return; var a = +m[1], b = +m[2] || 1; r.querySelector('b').textContent = a + '/' + b; r.querySelector('.hpx-ring-fg').style.strokeDashoffset = (119.4 * (1 - a / b)).toFixed(1); r.classList.toggle('hpx-ring-full', a >= b); };
+      upd(); new MutationObserver(upd).observe(e, { childList: true, characterData: true, subtree: true });
+    });
+    // two dark sections in a row: the second one gets the deep-red dark, so each section reads on its own
+    var bands = [].slice.call(root.querySelectorAll(':scope>section.hpx-band, :scope section.hpx-band'));
+    bands.forEach(function (b, i) { var p = bands[i - 1]; if (p && p.matches('.hpx-dark,.hpx-dkown') && b.matches('.hpx-dark,.hpx-dkown') && !p.classList.contains('hpx-dark2')) b.classList.add('hpx-dark2'); });
+    // a single field with its "Add" button: one row
+    root.querySelectorAll('section label, section .hpx-fld, section .hpx-field').forEach(function (l) {
+      var f = l, nb = f.nextElementSibling;
+      if (!nb || !nb.matches('button') || !f.querySelector('input:not([type=checkbox]):not([type=radio])') || f.closest('form.hpx-formcard,.hpx-inline')) return;
+      if (!/add|search|find|check|go|calculate|apply/i.test(txt(nb))) return;
+      var w = document.createElement('div'); w.className = 'hpx-inline'; f.parentNode.insertBefore(w, f); w.appendChild(f); w.appendChild(nb);
+    });
+    // rejection and refund boxes: what usually causes a rejection and what happens next
+    root.querySelectorAll('.hpx-refund').forEach(function (rf) {
+      if (rf.querySelector('.hpx-rej')) return;
+      var d = document.createElement('div'); d.className = 'hpx-rej';
+      d.innerHTML = '<div class="hpx-rej-h"><b>Common reasons an application is returned or rejected</b><span>Most can be corrected and resubmitted</span></div>' +
+        '<ul class="hpx-rej-l">' + [['doc', 'Missing, unclear or unsigned documents'], ['id', 'Names or numbers that do not match the passport'], ['clock', 'Expired passport, visa or certificate'], ['shield', 'Not eligible for the selected route or category'], ['chat', 'A request from the authority not answered in time']].map(function (x) { return '<li>' + svgTile(x[0], 'hpx-rej-ic').outerHTML + '<span>' + x[1] + '</span></li>'; }).join('') + '</ul>' +
+        '<ol class="hpx-rej-f"><li><b>Returned or rejected</b><span>We read the authority’s reason with you</span></li><li><b>Correct</b><span>Fix or replace the document</span></li><li><b>Resubmit or refund</b><span>Resubmit, or a refund under the Refund Policy</span></li></ol>';
+      rf.insertBefore(d, rf.firstChild);
     });
     root.classList.add('hpx-ready');
     fixContrast(root); setTimeout(function () { fixContrast(root); }, 1200); setTimeout(function () { fixContrast(root); }, 3500);
