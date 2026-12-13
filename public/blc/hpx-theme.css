@@ -895,3 +895,9 @@ html body :is(.hpx,.hp-root) .hpx-stat .hpx-fig:not(#_):not(#__){padding-inline-
 html body .hpx ol.hpx-tl>li:not(#_):not(#__)::before{content:counter(hxs,decimal-leading-zero)!important}
 html body .hpx :is(.hpx-card,.fv-card)>ol:not([class]):not(:has(input))>li:not(#_):not(#__)::before{content:counter(hxm)!important}
 html body :is(.hpx,.hp-root) .hpx-stat .hpx-fig:not(#_):not(#__):not(#___):not(#____):not(#_____){padding-inline-end:44px!important;font-size:clamp(24px,2.3vw,32px)!important;line-height:1.1!important}
+
+/* stat rows inside sections (".metrics"): even stat cards like the rest of the site */
+html body :is(.hpx,.hp-root) section .metrics:not(#_):not(#__){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))!important;gap:14px!important;margin:18px 0!important}
+html body :is(.hpx,.hp-root) section .metrics>:is(article,div):not(#_):not(#__){display:flex;flex-direction:column;gap:4px;padding:20px 22px!important;border:1px solid rgba(20,16,18,.08)!important;border-radius:18px!important;background:#fff!important;box-shadow:0 10px 28px -20px rgba(20,16,18,.35);position:relative;overflow:hidden;font-size:14.5px;color:#3d3437}
+html body :is(.hpx,.hp-root) section .metrics>:is(article,div)::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(#EB2433,#b8141b)}
+html body :is(.hpx,.hp-root) section .metrics>:is(article,div)>:is(strong,b):first-child:not(#_):not(#__):not(#___){display:block;font:700 34px/1.05 Geist,system-ui,sans-serif!important;color:#EB2433!important;-webkit-text-fill-color:#EB2433!important}

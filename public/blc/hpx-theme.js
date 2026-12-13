@@ -351,7 +351,7 @@
       g.style.setProperty('--cols', cols);
       // every card starts with a short value: step numbers in order become badges, other values (48h, 1, 0, AED 500) become figures
       var firsts = kids.map(function (c) { var f = c.firstElementChild; return f && !f.children.length && f !== c.querySelector('h3,h4') ? txt(f) : ''; });
-      var allShort = firsts.every(function (x) { return x && x.length <= 14 && /^\s*(AED|USD|EUR|\$|€|£|~|<|>|\+)?\s*\d/i.test(x); });
+      var allShort = firsts.every(function (x) { return x && x.length <= 14 && /^\s*(AED|USD|EUR|\$|€|£|~|<|>|\+)?\s*\d/i.test(x) && !/^\s*0?\d{1,2}\s*[\/.·:–-]\s*\p{L}/u.test(x); });
       var seq = allShort && firsts.every(function (x, i) { return +x.replace(/^0/, '') === i + 1 && /^\s*0?\d{1,2}\s*$/.test(x); });
       var statGrid = allShort && !seq;
       var cardIc = kids.map(function (c) { if (c.firstElementChild && /^\s*\d{1,2}\s*$/.test(c.firstElementChild.textContent)) return ''; var t = txt(c.querySelector('h3,h4,b')); return t && !c.querySelector('svg,img,.flag,.metric,.big,.price,.amount') ? pick(t) : ''; });
@@ -372,7 +372,7 @@
         // 3D icons only when every card of the row gets one; otherwise all get numbers, so a row looks even
         var fe = c.firstElementChild, numbered = fe && /^\s*\d{1,2}\s*$/.test(fe.textContent) && !fe.children.length;
         if (statGrid) { statCard(c); return; }
-        if (c.querySelector('.metric,.big') || !g.classList.contains('fv-numbered') && !/^\s*0?\d{1,2}\s*$/.test(txt(fe)) && !/^\s*0?\d{1,2}\s*[.\/)·:–-]?\s*[A-Za-z]/.test(txt(fe)) && /^\s*[\d+.,%]+/.test(txt(fe)) && txt(fe).length < 14 && fe !== c.querySelector('h3,h4')) { statCard(c); return; }
+        if (!seq && c.querySelector('.metric,.big') || !seq && !g.classList.contains('fv-numbered') && !/^\s*0?\d{1,2}\s*$/.test(txt(fe)) && !/^\s*0?\d{1,2}\s*[.\/)·:–-]?\s*[A-Za-z]/.test(txt(fe)) && /^\s*[\d+.,%]+/.test(txt(fe)) && txt(fe).length < 14 && fe !== c.querySelector('h3,h4')) { statCard(c); return; }
         if (!numbered && !seq && !c.querySelector('img,svg,.hpx-ico') && c.querySelector('h3,h4,b')) { g.__icu = g.__icu || {}; var ik = iconPick(txt(c.querySelector('h3,h4,b')), txt(c).slice(0, 200), g.__icu); c.insertBefore(svgTile(ik, 'hpx-card-ic'), c.firstChild); return; }
         // the card already starts with its own number ("01"): that number becomes the badge
         var first = c.firstElementChild;
