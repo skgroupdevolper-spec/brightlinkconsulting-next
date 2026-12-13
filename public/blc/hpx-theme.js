@@ -145,6 +145,7 @@
       var m = (getComputedStyle(e).color.match(/[\d.]+/g) || []).map(Number);
       if (!(m[0] > 170 && m[1] < 90 && m[2] < 100)) return;
       var t = txt(e);
+      if (/^[\d\s\/.,+%-]{1,8}$/.test(t) || e.matches('.num,[class*=badge],[class*=step],[class*=count]')) return;
       if (t.length <= 48 && !/[.!?]$/.test(t)) e.classList.add('hpx-tag'); else e.classList.add('hpx-redtxt');
     });
     // checklists: ticks are remembered on this device
@@ -441,13 +442,31 @@
       var bar = document.createElement('div'); bar.className = 'hpx-send' + (host !== s ? ' hpx-send-in' : '');
       bar.innerHTML = '<a class="btn hpx-wa" href="#" role="button">Send this to WhatsApp</a><small>Your choices from this section go to our advisor as a WhatsApp message. Nothing is sent until you press send in WhatsApp.</small>';
       host.appendChild(bar);
+      // ticking a box fills the WhatsApp bar: count, progress and a pulse on the button
+      var cks = [].filter.call(s.querySelectorAll('input[type=checkbox]'), function (x) { return !x.closest('.hpx-send,form.hpx-formcard,.hpx-policy,.bl-policy,.hpx-refund'); });
+      if (cks.length) {
+        bar.classList.add('hpx-send-ck');
+        var mt = document.createElement('div'); mt.className = 'hpx-meter'; mt.innerHTML = '<span class="hpx-meter-t"></span><span class="hpx-meter-b"><i></i></span>';
+        bar.insertBefore(mt, bar.children[1]);
+        var btn = bar.firstChild, upd = function (pulse) {
+          var n = cks.filter(function (x) { return x.checked; }).length;
+          mt.querySelector('.hpx-meter-t').textContent = n + ' of ' + cks.length + ' ticked' + (n === cks.length ? ' · all ready ✓' : '');
+          mt.querySelector('i').style.width = (n / cks.length * 100) + '%';
+          btn.textContent = n ? 'Send ' + n + ' of ' + cks.length + ' to WhatsApp' : 'Send this to WhatsApp';
+          bar.classList.toggle('hpx-send-on', n > 0); bar.classList.toggle('hpx-send-all', n === cks.length);
+          if (pulse) { btn.classList.remove('hpx-pulse'); void btn.offsetWidth; btn.classList.add('hpx-pulse'); }
+        };
+        cks.forEach(function (x) { x.addEventListener('change', function () { upd(true); }); });
+        upd(false); setTimeout(function () { upd(false); }, 600);
+      }
       bar.firstChild.addEventListener('click', function (ev) {
         ev.preventDefault();
         var out = [txt(document.querySelector('h1')), txt(s.querySelector('h2'))];
         s.querySelectorAll('select,input,textarea').forEach(function (x) {
           if (x.closest('.hpx-send,form.hpx-formcard,.hpx-policy')) return;
           var lab = x.closest('label') ? txt(x.closest('label')).replace(x.tagName === 'SELECT' ? txt(x) : '', '').trim() : (x.labels && x.labels[0] ? txt(x.labels[0]) : (x.placeholder || x.id || ''));
-          if (x.type === 'checkbox' || x.type === 'radio') { if (x.checked) out.push('✓ ' + (lab || x.value)); return; }
+          if (x.type === 'checkbox') { out.push((x.checked ? '✓ ' : '✗ ') + (lab || x.value)); return; }
+          if (x.type === 'radio') { if (x.checked) out.push('✓ ' + (lab || x.value)); return; }
           var val = x.tagName === 'SELECT' ? (x.options[x.selectedIndex] || {}).text : x.value;
           if (val) out.push((lab ? lab.slice(0, 50) + ': ' : '') + val);
         });

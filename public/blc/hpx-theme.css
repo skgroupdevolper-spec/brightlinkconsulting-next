@@ -522,3 +522,24 @@ html body .hpx .hpx-cycle>:is(.hpx-card,.fv-card)::before{content:"";position:ab
 html body .hpx .hpx-cycle>.hpx-hot::before{opacity:1;animation:hpxRing 1.8s linear forwards}
 @keyframes hpxRing{from{--hxa:0deg}to{--hxa:360deg}}
 html body .hpx .hpx-cycle>.fv-card.hpx-hot:not(#_):not(#__){transform:translateY(-6px);box-shadow:0 0 30px -6px rgba(235,36,51,.35),0 30px 56px -34px rgba(196,18,31,.45)!important}
+html body .hpx :is(.fvx-ctr,.fv-ctr)[hidden]{display:none!important}
+html body .hpx .fv-dirbar .fv-tabbar button:not([aria-selected=true]):not(#_):not(#__){border:1px solid #e4d9db!important;background:#fff!important;box-shadow:0 4px 10px -8px rgba(60,8,16,.35)!important}
+html body .hpx .fv-dirbar .fv-tabbar button:not([aria-selected=true]):hover:not(#_):not(#__){border-color:#f0b9bf!important;background:#fff6f7!important}
+/* number badges: always white text on black or red, never red on black */
+html body .hpx .hpx-badge:not(#_):not(#__):not(#___),html body .hpx .hpx-badge *:not(#_):not(#__):not(#___){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .hpx .hpx-badge.hpx-tag,html body .hpx .hpx-badge .hpx-tag{background:transparent!important;padding:0!important}
+html body .hpx .hpx-badge.hpx-tag::before,html body .hpx .hpx-badge .hpx-tag::before{content:none!important}
+html body .hpx .hpx-cycle>.hpx-hot .hpx-badge:not(#_):not(#__):not(#___){background:linear-gradient(135deg,#ff4d5a,#EB2433 50%,#b80f1c)!important}
+/* WhatsApp bar linked to the ticks */
+html body .hpx .hpx-send.hpx-send-ck:not(#_):not(#__){display:grid!important;grid-template-columns:auto 1fr;grid-template-areas:"btn meter" "btn note";gap:6px 18px;align-items:center}
+html body .hpx .hpx-send.hpx-send-ck>a{grid-area:btn}
+html body .hpx .hpx-send.hpx-send-ck>.hpx-meter{grid-area:meter;display:flex;align-items:center;gap:12px}
+html body .hpx .hpx-send.hpx-send-ck>small{grid-area:note}
+html body .hpx .hpx-meter-t{font-weight:700;font-size:14px;color:#14532d!important;-webkit-text-fill-color:#14532d!important;white-space:nowrap}
+html body .hpx .hpx-meter-b{flex:1;height:8px;border-radius:99px;background:#dcefe3;overflow:hidden;min-width:80px}
+html body .hpx .hpx-meter-b i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#25d366,#13a74e);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+html body .hpx .hpx-send.hpx-send-on:not(#_):not(#__):not(#___){border-style:solid!important;border-color:#9fe0b6!important;background:linear-gradient(135deg,#ecfaf1,#fff)!important;box-shadow:0 0 0 3px rgba(37,211,102,.08),0 18px 36px -26px rgba(19,167,78,.6)!important}
+html body .hpx .hpx-send.hpx-send-all .hpx-meter-b i{box-shadow:0 0 12px rgba(37,211,102,.7)}
+html body .hpx .hpx-wa.hpx-pulse{animation:hpxPulse .6s ease}
+@keyframes hpxPulse{0%{transform:scale(1)}40%{transform:scale(1.07);box-shadow:0 0 0 8px rgba(37,211,102,.25)}100%{transform:scale(1)}}
+@media (max-width:640px){html body .hpx .hpx-send.hpx-send-ck:not(#_):not(#__){grid-template-columns:1fr;grid-template-areas:"meter" "btn" "note"}}
