@@ -398,6 +398,15 @@
           c.insertBefore(b, c.firstChild); b.className = ''; numIc(b);
         }
       });
+      // one row, one look: when some cards of the row got an icon, the cards without one get one too
+      var withIc = kids.filter(function (c) { return c.querySelector('.hpx-card-ic,.hpx-stat-ic'); });
+      if (withIc.length && withIc.length < kids.length) kids.forEach(function (c) {
+        if (c.tagName === 'A' || c.querySelector('.hpx-ico,img') || c.classList.contains('hpx-linkcard')) return;
+        var lb = c.querySelector('h3,h4,b,strong,small,.eyebrow') || c.firstElementChild;
+        if (!lb) return;
+        g.__icu = g.__icu || {};
+        c.insertBefore(svgTile(iconPick(txt(lb), txt(c).slice(0, 200), g.__icu), 'hpx-card-ic'), c.firstChild);
+      });
     });
 
     // a label and its field that sit side by side in a grid become one block, so the fields line up

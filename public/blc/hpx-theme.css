@@ -912,7 +912,7 @@ html body :is(.hpx,.hp-root) .hpx-ico:not(.hpx-secic) svg{color:#fff!important;s
 html body :is(.hpx,.hp-root) :is(.hpx-card,.fv-card,a.hpx-lcard,.hpx-flag,article,li,a,button):hover>.hpx-ico:not(.hpx-secic):not(#_):not(#__):not(#___):not(#____),
 html body :is(.hpx,.hp-root) :is(.hpx-card,.fv-card,a.hpx-lcard,.hpx-flag):hover .hpx-ico:not(.hpx-secic):not(#_):not(#__):not(#___):not(#____),
 html body :is(.hpx,.hp-root) .hpx-ico:not(.hpx-secic):hover:not(#_):not(#__):not(#___):not(#____),
-html body :is(.hpx,.hp-root) .hpx-cycle>.hpx-hot .hpx-ico:not(.hpx-secic):not(#_):not(#__):not(#___):not(#____){background:linear-gradient(135deg,#ff6b76,#EB2433 45%,#8f0a14)!important;color:#fff!important;transform:translateY(-3px) scale(1.12) rotate(-6deg);filter:saturate(1.15);box-shadow:0 0 0 6px rgba(235,36,51,.14),0 16px 30px -10px rgba(235,36,51,.85)!important}
+html body :is(.hpx,.hp-root) .hpx-cycle>.hpx-hot .hpx-ico:not(.hpx-secic):not(#_):not(#__):not(#___):not(#____){background:linear-gradient(135deg,#ff6b76,#EB2433 45%,#8f0a14)!important;color:#fff!important;transform:scale(1.07) rotate(-5deg);filter:saturate(1.15);box-shadow:0 0 0 6px rgba(235,36,51,.14),0 16px 30px -10px rgba(235,36,51,.85)!important}
 @media (prefers-reduced-motion:reduce){html body :is(.hpx,.hp-root) .hpx-ico:not(.hpx-secic):not(#_){transform:none!important}}
 @keyframes hpxDraw{to{stroke-dashoffset:0}}
 html body :is(.hpx,.hp-root) :is(.fv-card,.hpx-lcard,.hpx-flag) .hpx-ico svg,html body :is(.hpx,.hp-root) .hpx-ico svg{animation:hpxDraw 1.1s cubic-bezier(.4,0,.2,1) .2s forwards}
