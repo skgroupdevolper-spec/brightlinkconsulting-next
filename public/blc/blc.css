@@ -9203,3 +9203,8 @@ html body :is(a,article,li,div):hover>.bl-ic-alt.bl-ic-alt.bl-ic-alt.bl-ic-alt:n
 html body header nav[aria-label="Main"]:not(#_){background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html body :is(h2.blc-anim,.blc-anim,.wr,.mw-h .mw,.v2-rv.v2-fly,.v2-rv,[class*=reveal]):not(#_){filter:none!important}
 html body :is(h1,h2,h3,h4,p,li,a,span,b,strong):not(#_){-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+/* side dock: hidden over the hero (desktop), fades in after it */
+html .blc-dock{transition:opacity .35s ease,transform .35s ease}
+html.bl-dock-hide .blc-dock:not(#_){opacity:0!important;transform:translateX(24px)!important;pointer-events:none!important}
+html :is(.bl-toc,.v2-rail,.hpx-rail){transition:opacity .35s ease,transform .35s ease}
+html.bl-dock-hide :is(.bl-toc,.v2-rail,.hpx-rail):not(#_){opacity:0!important;transform:translateX(-24px)!important;pointer-events:none!important}

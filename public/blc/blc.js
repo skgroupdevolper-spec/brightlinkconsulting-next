@@ -1037,3 +1037,19 @@ document.addEventListener('click', function (e) {
   addEventListener('resize', soon);
   try { new MutationObserver(soon).observe(d.body, { childList: true, subtree: true }); } catch (e) {}
 })();
+
+/* The side dock (calculator, WhatsApp, search… on the right) stays out of the hero: it fades in once the hero has
+   scrolled away, so its rounded top never sits on the hero like a cut corner. */
+(function () {
+  var d = document, h = d.documentElement;
+  function hero() { return d.querySelector('.bl-page > section:first-child, .bl-page > .hx, .blc-hero, .bl-page > *:first-child'); }
+  function upd() {
+    var e = hero(); if (!e) { h.classList.remove('bl-dock-hide'); return; }
+    var b = e.getBoundingClientRect().bottom;
+    h.classList.toggle('bl-dock-hide', b > 140 && window.innerWidth > 900);
+  }
+  var q = 0; function soon() { if (q) return; q = requestAnimationFrame(function () { q = 0; upd(); }); }
+  addEventListener('scroll', soon, { passive: true }); addEventListener('resize', soon);
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', upd); else upd();
+  setTimeout(upd, 1200);
+})();
