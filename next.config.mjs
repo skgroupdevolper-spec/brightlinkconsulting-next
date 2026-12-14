@@ -45,12 +45,12 @@ const nextConfig = {
       { source: '/:path*', has: [{ type: 'host', value: '(staging\\..*|.*\\.1wp\\.site)' }], headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
     ];
   },
-  // brightlinkconsulting.ae's own short links, as on the website (308 to the page)
+  // brightlinkconsulting.ae's own short links, as on the website (308 to the page). The golden visa page is
+  // /golden-visa/ in every language (the old /golden-visa -> /uae-golden-visa rule made a loop with the site's
+  // own /uae-golden-visa -> /golden-visa/ redirect).
   async redirects() {
     const L = ':lang(en|ar|ru|de|es|fr|tr|zh|hi|ur|fa|it|pt|nl|pl|id|ja|ko|bn|uk|kk)';
     return [
-      { source: `/${L}/golden-visa`, destination: '/:lang/uae-golden-visa', permanent: true },
-      { source: `/${L}/dubai-golden-visa`, destination: '/:lang/uae-golden-visa', permanent: true },
       { source: `/${L}/contacts`, destination: '/:lang/contact-us', permanent: true },
       { source: `/${L}/cost-calculator`, destination: '/:lang/business-setup-cost-calculator-dubai', permanent: false },
       { source: '/cost-calculator', destination: '/business-setup-cost-calculator-dubai/', permanent: false },
