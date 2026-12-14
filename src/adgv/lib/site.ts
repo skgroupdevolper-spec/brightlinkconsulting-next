@@ -12,7 +12,7 @@ declare global {
 const FALLBACK: PublicSite = {
   name: 'Brightlink', operator: 'Brightlink Management Consultancy LLC', licence: '1053387', whatsapp: '971566556645', whatsappDisplay: '+971 56 655 6645',
   office: 'Crystal Tower, Business Bay, Dubai', email: 'info@brightlinkconsulting.ae', url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://brightlinkconsulting.ae').replace(/\/+$/, ''), hours: '',
-  brand: { logo: '/brand/vs-logo.png', coin: '/brand/vs-emblem-192.png' },
+  brand: { logo: '/wp-content/uploads/2026/09/cropped-cropped-Brightlink-consulting-logo-main-1-768x193.png', coin: '/brand/vs-emblem-192.png' },
 };
 function current(): PublicSite {
   if (typeof window !== 'undefined') return window.__GV_PORTAL_SITE ?? FALLBACK;

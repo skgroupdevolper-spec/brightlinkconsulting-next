@@ -16,7 +16,7 @@ export async function loadSite(): Promise<PublicSite> {
     email: s.emailVisa || s.emailGeneral || '',
     url,
     hours: [s.hours, s.hoursClosed].filter(Boolean).join(' · '),
-    brand: { logo: '/brand/vs-logo.png', coin: '/brand/vs-emblem-192.png' },
+    brand: { logo: '/wp-content/uploads/2026/09/cropped-cropped-Brightlink-consulting-logo-main-1-768x193.png', coin: '/brand/vs-emblem-192.png' },
   };
   globalThis.__GV_PORTAL_SITE = site;
   return site;
