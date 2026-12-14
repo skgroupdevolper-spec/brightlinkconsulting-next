@@ -542,10 +542,11 @@
       if (!live) return;
       live.classList.toggle('is-open', open); live.classList.toggle('is-closed', !open);
       var left = 1080 - t.m;
-      em.textContent = open ? (left <= 60 ? 'Open now · closes in ' + left + ' min' : 'Open now · until 6:00 pm')
-        : (t.d === 6 && t.m >= 1080 || t.d === 0 ? 'Closed · opens Monday 9:00 am' : t.m < 540 ? 'Closed · opens today 9:00 am' : 'Closed · opens tomorrow 9:00 am');
+      var T = function (k) { var mp = window.__blMap; return (mp && mp[k]) || k; };
+      em.textContent = open ? (left <= 60 ? T('Open now') + ' · ' + T('closes in') + ' ' + left + ' ' + T('min') : T('Open now') + ' · ' + T('until 6:00 pm'))
+        : T('Closed') + ' · ' + (t.d === 6 && t.m >= 1080 || t.d === 0 ? T('opens Monday 9:00 AM') : t.m < 540 ? T('opens today 9:00 am') : T('opens tomorrow 9:00 AM'));
     }
-    upd(); setInterval(upd, 60000);
+    upd(); setInterval(upd, 60000); setTimeout(upd, 3500);
     var c = box.querySelector('.of-copy');
     if (c) c.addEventListener('click', function () {
       var txt = c.getAttribute('data-copy'), done = function () { c.textContent = 'Copied ✓'; setTimeout(function () { c.textContent = 'Copy address'; }, 1800); };
@@ -633,13 +634,15 @@
         return { d: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(o.weekday), m: (+o.hour % 24) * 60 + +o.minute };
       } catch (e) { var t = new Date(Date.now() + (new Date().getTimezoneOffset() + 240) * 60000); return { d: t.getDay(), m: t.getHours() * 60 + t.getMinutes() }; }
     }
-    function left(min) { var h = Math.floor(min / 60), m = min % 60; return h ? h + 'h ' + (m ? m + 'm' : '') : m + ' min'; }
+    // the line is built from short phrases, each translated on its own (the site's translations), with the numbers kept
+    function T(k) { var mp = window.__blMap; return (mp && mp[k]) || k; }
+    function left(min) { var h = Math.floor(min / 60), m = min % 60; return h ? h + 'h ' + (m ? m + 'm' : '') : m + ' ' + T('min'); }
     function status() {
       var t = now(), open = t.d !== 0 && t.m >= OPEN && t.m < CLOSE, txt;
-      if (open) txt = (CLOSE - t.m) <= 60 ? 'Open now · closing in ' + (CLOSE - t.m) + ' min' : 'Open now · closes in ' + left(CLOSE - t.m).trim();
-      else if (t.d !== 0 && t.m < OPEN) txt = 'Closed · opens in ' + left(OPEN - t.m).trim();
-      else if (t.d === 6 || t.d === 0) txt = 'Closed · opens Monday 9:00 AM';
-      else txt = 'Closed · opens tomorrow 9:00 AM';
+      if (open) txt = T('Open now') + ' · ' + T('closes in') + ' ' + left(CLOSE - t.m).trim();
+      else if (t.d !== 0 && t.m < OPEN) txt = T('Closed') + ' · ' + T('opens in') + ' ' + left(OPEN - t.m).trim();
+      else if (t.d === 6 || t.d === 0) txt = T('Closed') + ' · ' + T('opens Monday 9:00 AM');
+      else txt = T('Closed') + ' · ' + T('opens tomorrow 9:00 AM');
       return { open: open, txt: txt, d: t.d, pct: open ? (t.m - OPEN) / (CLOSE - OPEN) * 100 : 0 };
     }
     // the header line "Mon–Sat · 9:00am–6:00pm" becomes a live sign (again if the page redraws its header)
@@ -665,7 +668,7 @@
         var bar = h.querySelector('.bl-fhours-bar i'); if (bar) bar.style.width = s.pct.toFixed(1) + '%';
       });
     }
-    upd(); setInterval(upd, 30000); setTimeout(upd, 1500);
+    upd(); setInterval(upd, 30000); setTimeout(upd, 1500); setTimeout(upd, 4000);
   })();
 
   // 404: search every page
