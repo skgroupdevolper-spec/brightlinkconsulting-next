@@ -773,21 +773,29 @@
     // timelines fill as you scroll: the line grows and each number turns red when it is reached
     var tls = [].slice.call(root.querySelectorAll('ol.hpx-tl'));
     if (tls.length) {
+      // only timelines on screen are worked on; all measuring first, then the writes, and only what changed
+      var vis = new Set(tls);
       var tick = function () {
-        var vh = innerHeight;
-        tls.forEach(function (ol) {
-          var r = ol.getBoundingClientRect(), row = ol.classList.contains('hpx-tl-row') && innerWidth >= 900;
-          var pr = Math.max(0, Math.min(1, (vh * 0.62 - r.top) / Math.max(1, r.height)));
-          [].forEach.call(ol.children, function (li, k) {
-            var lr = li.getBoundingClientRect();
-            var on = row ? pr > 0 && (k / ol.children.length) <= pr + 0.02 : lr.top < vh * 0.62;
-            li.classList.toggle('hpx-act', on);
-          });
-          if (row) { var n = ol.querySelectorAll('.hpx-act').length; pr = n / ol.children.length; }
-          ol.style.setProperty('--hxp', pr.toFixed(3));
+        var vh = innerHeight, wide = innerWidth >= 900, plan = [];
+        vis.forEach(function (ol) {
+          var r = ol.getBoundingClientRect(), row = wide && ol.classList.contains('hpx-tl-row'), kids = ol.children, n = kids.length;
+          var pr = Math.max(0, Math.min(1, (vh * 0.62 - r.top) / Math.max(1, r.height))), on = [];
+          for (var k = 0; k < n; k++) on.push(row ? pr > 0 && (k / n) <= pr + 0.02 : kids[k].getBoundingClientRect().top < vh * 0.62);
+          if (row) { pr = on.filter(Boolean).length / n; }
+          plan.push([ol, on, pr.toFixed(2)]);
+        });
+        plan.forEach(function (p) {
+          var ol = p[0], kids = ol.children;
+          p[1].forEach(function (v, k) { if (kids[k].classList.contains('hpx-act') !== v) kids[k].classList.toggle('hpx-act', v); });
+          if (ol.__hxp !== p[2]) { ol.__hxp = p[2]; ol.style.setProperty('--hxp', p[2]); }
         });
       };
-      var raf = 0; addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; tick(); }); }, { passive: true });
+      if ('IntersectionObserver' in window) {
+        vis = new Set();
+        var tio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) vis.add(e.target); else vis.delete(e.target); }); tick(); }, { rootMargin: '200px 0px' });
+        tls.forEach(function (ol) { tio.observe(ol); });
+      }
+      var raf = 0; addEventListener('scroll', function () { if (!raf && vis.size) raf = requestAnimationFrame(function () { raf = 0; tick(); }); }, { passive: true });
       addEventListener('resize', tick); tick();
     }
     // numbered boxes light up one after another while they are on screen, then start again

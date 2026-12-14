@@ -9216,3 +9216,8 @@ html body :is(.blc-dtabs,.svt-tabs)::-webkit-scrollbar{display:none}
 }
 /* heroes fill edge to edge: no rounded bottom corners on any page design (framed pv-4/pv-7, gold hero, others) */
 html body :is(.blc-hero,section.hx,.sh-hero,.hero,.hpx-hero):not(#_):not(#__){border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}
+/* smooth scrolling: bars that stay on screen while scrolling have no glass blur behind them (it is redrawn on every
+   frame); they use a solid background instead */
+html body :is(.bl-tabbar,.blc-dock,.bl-toc,.blc-dock-btn,.hpx-stickybar,[class*=sticky-cta]):not(#_){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .bl-tabbar:not(#_){background:#191416!important}
+html body .blc-dock:not(#_){background:rgba(20,16,18,.96)!important}

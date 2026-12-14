@@ -982,3 +982,4 @@ html body :is(.hpx,.hp-root) :is(.grid,.metrics,.stats,.cards,[class*=grid]):not
    if the script ever fails, it shows anyway after 2.5s */
 @keyframes hpxShow{to{visibility:visible}}
 html body :is(.hpx,.hp-root):not(.hpx-ready){visibility:hidden;animation:hpxShow 0s 2.5s forwards}
+

@@ -467,20 +467,21 @@
     var secs = [].slice.call(d.querySelectorAll('.blc-sec,.blc-chap')), hero = d.querySelector('.blc-hero');
     var rails = [];
     var busy = false, cl = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+    // all measuring first, then only the values that changed are written (no re-layout per section, no repeated writes)
+    function put(el, k, v) { var key = '__' + k; if (el[key] !== v) { el[key] = v; el.style.setProperty(k, v); } }
     function frame() {
       busy = false;
-      var H = innerHeight;
-      if (hero) { var hr = hero.getBoundingClientRect(); hero.style.setProperty('--hp', cl(-hr.top / Math.max(1, hr.height)).toFixed(3)); }
+      var H = innerHeight, hv = null, todo = [];
+      if (hero) { var hr = hero.getBoundingClientRect(); hv = cl(-hr.top / Math.max(1, hr.height)).toFixed(2); }
       secs.forEach(function (s) {
         var r = s.getBoundingClientRect();
         if (r.bottom < -200 || r.top > H + 200) return;
-        s.style.setProperty('--sp', cl((H - r.top) / (H + r.height)).toFixed(3));
-        s.style.setProperty('--lv', cl((H * .45 - r.bottom) / (H * .45)).toFixed(3));
+        todo.push([s, cl((H - r.top) / (H + r.height)).toFixed(2), cl((H * .45 - r.bottom) / (H * .45)).toFixed(2)]);
       });
-      rails.forEach(function (c) {
-        var m = c.scrollWidth - c.clientWidth; if (m < 8 || c.matches(':hover')) return;
-        var r = c.getBoundingClientRect(); c.scrollLeft = cl((H * .85 - r.top) / (H * .7)) * m;
-      });
+      var rl = rails.map(function (c) { var m = c.scrollWidth - c.clientWidth; return m < 8 || c.matches(':hover') ? null : [c, cl((H * .85 - c.getBoundingClientRect().top) / (H * .7)) * m]; });
+      if (hv !== null) put(hero, '--hp', hv);
+      todo.forEach(function (t) { put(t[0], '--sp', t[1]); put(t[0], '--lv', t[2]); });
+      rl.forEach(function (x) { if (x && Math.abs(x[0].scrollLeft - x[1]) > 1) x[0].scrollLeft = x[1]; });
     }
     function ask() { if (!busy) { busy = true; requestAnimationFrame(frame); } }
     addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); frame();
@@ -1077,4 +1078,28 @@ document.addEventListener('click', function (e) {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', set); else set();
   setTimeout(set, 1500);
+})();
+
+/* Jumps to a section (contents rail, in-page links) land exactly: sections far off screen are drawn only when near,
+   so after the jump the target is aligned again once the sections above it have their real height. */
+(function () {
+  var o = Element.prototype.scrollIntoView;
+  if (!o || o.__bl) return;
+  function again(el, arg) {
+    [450, 900].forEach(function (ms) {
+      setTimeout(function () {
+        var top = el.getBoundingClientRect().top;
+        if (Math.abs(top - (el.__blTop || 0)) > 24) { var a2 = typeof arg === 'object' ? Object.assign({}, arg, { behavior: 'auto' }) : arg; o.call(el, a2); }
+      }, ms);
+    });
+  }
+  var w = function (arg) {
+    o.call(this, arg);
+    var el = this;
+    // where the element should end up (top of the screen, or its scroll-margin)
+    el.__blTop = arg && arg.block === 'center' ? (innerHeight - el.offsetHeight) / 2 : parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    if (!(arg && arg.block === 'nearest')) again(el, arg);
+  };
+  w.__bl = 1; Element.prototype.scrollIntoView = w;
+  addEventListener('hashchange', function () { var id = decodeURIComponent(location.hash.slice(1)), el = id && document.getElementById(id); if (el) { el.__blTop = parseFloat(getComputedStyle(el).scrollMarginTop) || 0; again(el, true); } });
 })();

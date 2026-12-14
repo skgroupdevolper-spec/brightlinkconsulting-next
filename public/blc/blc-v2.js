@@ -692,7 +692,7 @@
   });
   if ('IntersectionObserver' in window) { var llo = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('ls-in'); llo.unobserve(e.target); } }); }, { threshold: .15 }); [].forEach.call(d.querySelectorAll('.wire-tree,.leaf-list'), function (u) { llo.observe(u); }); }
   /* leaves drift with the scroll too */
-  var lsq = 0; addEventListener('scroll', function () { if (!lsq) lsq = requestAnimationFrame(function () { lsq = 0; d.documentElement.style.setProperty('--lsy', (scrollY % 2000) / 10 + 'px'); }); }, { passive: true });
+  /* (the leaves no longer drift with the scroll: moving a page-wide value every frame made scrolling heavy) */
   /* "still have questions" rows always end with clear, animated buttons */
   [].forEach.call(d.querySelectorAll('h2,h3,h4,h5,p,strong,b'), function (el) {
     var t = (el.textContent || '').trim(); if (t.length > 60 || !/still have (any )?questions|any questions\?|need help\?/i.test(t)) return;
@@ -913,7 +913,7 @@
       var rr = risk.getBoundingClientRect();
       var lit = secs.map(function (c) { var r = c.getBoundingClientRect(); return r.top < vh * .6 && r.bottom > vh * .4; });
       var show = []; if (flyLeft.length) flyLeft = flyLeft.filter(function (e) { if (e.classList.contains('v2-in-v')) return false; var r = e.getBoundingClientRect(); if (r.height && r.top < vh * .95 && r.bottom > 0) { show.push(e); return false; } return true; });
-      var sp = Math.min(1, sy / Math.max(1, sh - vh)).toFixed(2); if (sp !== lastSp) { lastSp = sp; de.style.setProperty('--sp', sp); }
+      var sp = Math.min(1, sy / Math.max(1, sh - vh)).toFixed(2); if (sp !== lastSp) { lastSp = sp; var pb = d.querySelector('.blc-progress,#blc-progress'); if (pb) pb.style.setProperty('--sp', sp); }
       var kk = Math.max(0, Math.min(1, (vh - rr.top) / (vh * .9)));
       if (rr.bottom > -100 && rr.top < vh + 100) { risk.style.setProperty('--k', kk.toFixed(3)); var gb = risk.querySelector('.gg-n b'); if (gb) gb.textContent = Math.round(kk * 92) + '%'; var rb = risk.querySelector('.rg-c b'); if (rb) { var dl = Math.max(1, Math.round(30 * (1 - kk))); if (rb.textContent != dl) { rb.textContent = dl; var rs = rb.nextElementSibling; if (rs && /^days? left$/i.test(rs.textContent.trim())) rs.textContent = dl === 1 ? 'day left' : 'days left'; } } }
       secs.forEach(function (c, i) { if (lit[i] !== c.classList.contains('v2-lit')) c.classList.toggle('v2-lit', lit[i]); });
