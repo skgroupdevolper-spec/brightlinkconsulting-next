@@ -895,3 +895,145 @@ document.addEventListener('click', function (e) {
   document.addEventListener('change', function (e) { if (e.target.id === 'amt') upd(); }, true);
   setInterval(function () { if (!document.hidden) upd(); }, 1000); upd();
 })();
+
+/* Phone layout fixer (all pages, screens up to 600px wide), run when the page is drawn and again after tools redraw:
+   1. card grids with two narrow columns of sentences (words broke one per line) become one column;
+   2. buttons squeezed into circles or tall blocks become one-line pills, and their row wraps to the next line;
+   3. rows of chips that run past the edge (Home -> UAE -> Home) wrap;
+   4. note boxes that sit at half width with a long sentence take the full width. */
+(function () {
+  var d = document;
+  if (window.__blPhoneFit) return; window.__blPhoneFit = 1;
+  function txtLen(e) { return (e.textContent || '').replace(/\s+/g, ' ').trim().length; }
+  function fit() {
+    if (window.innerWidth > 600) return;
+    var root = d.querySelector('main') || d.querySelector('.bl-page') || d.body;
+    // 1. narrow prose columns
+    [].forEach.call(root.querySelectorAll('div,ul,ol,section'), function (g) {
+      if (g.__pf1) return;
+      var cs = getComputedStyle(g);
+      if (!/grid|flex/.test(cs.display) || (cs.display.indexOf('flex') >= 0 && cs.flexDirection.indexOf('column') === 0)) return;
+      var kids = [].filter.call(g.children, function (k) { return k.offsetParent && k.getBoundingClientRect().width > 0; });
+      if (kids.length < 2) return;
+      var r0 = kids[0].getBoundingClientRect(), r1 = kids[1].getBoundingClientRect();
+      if (Math.abs(r0.top - r1.top) > 4) return; // already stacked
+      var narrow = kids.filter(function (k) { return k.getBoundingClientRect().width < 205; });
+      if (narrow.length < 2) return;
+      var prose = kids.filter(function (k) { return txtLen(k) > 70 && k.querySelector('p,li,h3,h4') ; });
+      if (prose.length < 2) return;
+      if (/scroll|auto/.test(cs.overflowX)) return; // a sideways rail stays a rail
+      g.__pf1 = 1; g.classList.add('bl-pf-1col');
+    });
+    // 2. squeezed buttons
+    [].forEach.call(root.querySelectorAll('a[class*=btn],button,a.btn,.btn,[role=button]'), function (b) {
+      if (b.__pf2 || !b.offsetParent || b.closest('nav,header,.bl-tabbar,.blc-dock,.blc-mpanel')) return;
+      var r = b.getBoundingClientRect(), cs = getComputedStyle(b), fs = parseFloat(cs.fontSize) || 14;
+      var lines = r.height / (fs * 1.45);
+      var round = parseFloat(cs.borderTopLeftRadius) >= Math.min(r.width, r.height) * 0.4;
+      if (txtLen(b) < 4 || r.width < 30) return;
+      if (!((lines > 1.9 && txtLen(b) < 60) || (round && Math.abs(r.width - r.height) < 12 && txtLen(b) > 6))) return;
+      b.__pf2 = 1; b.classList.add('bl-pf-pill'); if (txtLen(b) > 30) b.classList.add('bl-pf-long');
+      var p = b.parentElement;
+      if (p && /flex|grid/.test(getComputedStyle(p).display) && [].every.call(p.children, function (k) { return /^(A|BUTTON)$/.test(k.tagName) || !k.offsetParent; })) p.classList.add('bl-pf-row');
+    });
+    // 3. chip rows past the edge
+    [].forEach.call(root.querySelectorAll('div,ul,p,span'), function (row) {
+      if (row.__pf3 || !row.offsetParent) return;
+      var cs = getComputedStyle(row);
+      if (cs.display.indexOf('flex') < 0 || cs.flexWrap === 'wrap' || /scroll|auto|hidden/.test(cs.overflowX)) return;
+      if (cs.flexDirection.indexOf('column') === 0 || row.children.length < 2) return;
+      if (row.scrollWidth <= row.clientWidth + 2) return;
+      row.__pf3 = 1; row.classList.add('bl-pf-wrap');
+    });
+    // 4. half-width notes
+    [].forEach.call(root.querySelectorAll('p,div,aside,blockquote'), function (n) {
+      if (n.__pf4 || !n.offsetParent || n.children.length > 3) return;
+      var p = n.parentElement; if (!p) return;
+      var r = n.getBoundingClientRect(), pr = p.getBoundingClientRect();
+      if (txtLen(n) < 90 || r.width > pr.width * 0.75 || r.width > 300) return;
+      var sib = [].filter.call(p.children, function (k) { return k !== n && k.offsetParent && Math.abs(k.getBoundingClientRect().top - r.top) < 6; });
+      if (sib.length) return; // shares the row with another box on purpose
+      n.__pf4 = 1; n.classList.add('bl-pf-full');
+    });
+    // 7. a grid or table wider than its box (content forced a 600px column) fits the screen
+    [].forEach.call(root.querySelectorAll('table'), function (tb) {
+      if (tb.__pf7 || !tb.offsetParent) return;
+      var p = tb.parentElement; if (!p || /auto|scroll/.test(getComputedStyle(p).overflowX)) return;
+      if (tb.getBoundingClientRect().width <= p.getBoundingClientRect().width + 2) return;
+      tb.__pf7 = 1; tb.classList.add('bl-pf-tbl');
+    });
+    [].forEach.call(root.querySelectorAll('div,section,article,ul'), function (g) {
+      if (g.__pf8 || !g.offsetParent) return;
+      var cs = getComputedStyle(g); if (cs.display.indexOf('grid') < 0 || /auto|scroll/.test(cs.overflowX)) return;
+      var gw = g.getBoundingClientRect().width, over = [].some.call(g.children, function (k) { return k.getBoundingClientRect().width > gw + 2; });
+      if (!over) return;
+      g.__pf8 = 1; g.classList.add('bl-pf-1col');
+      [].forEach.call(g.children, function (k) { k.style.setProperty('min-width', '0', 'important'); });
+    });
+    // 6. a big figure (AED 30,000.00) shrinks to fit one line instead of breaking in two
+    [].forEach.call(root.querySelectorAll('b,strong,span,div,p,h2,h3,output'), function (el) {
+      if (!el.offsetParent || el.children.length > 2) return;
+      var t = (el.textContent || '').trim(); if (t.length > 22 || !/\d/.test(t)) return;
+      var cs = getComputedStyle(el), fs = parseFloat(cs.fontSize); if (fs < 26) return;
+      var lh = parseFloat(cs.lineHeight) || fs * 1.2;
+      if (el.getBoundingClientRect().height < lh * 1.6) return;
+      var w = el.parentElement.clientWidth || el.clientWidth;
+      el.style.setProperty('white-space', 'nowrap', 'important');
+      for (var k = 0; k < 14 && el.scrollWidth > w && fs > 18; k++) { fs -= 2; el.style.setProperty('font-size', fs + 'px', 'important'); }
+    });
+    // 5. a section badge in the top corner never covers the small label or heading under it
+    [].forEach.call(root.querySelectorAll('.hpx-secic'), function (bd) {
+      if (!bd.offsetParent) return;
+      var br = bd.getBoundingClientRect(), sec = bd.parentElement;
+      [].forEach.call(sec.querySelectorAll('p,span,h1,h2,h3,div'), function (el) {
+        if (el === bd || bd.contains(el) || el.__pf5 || el.children.length > 2 || !txtLen(el)) return;
+        var r = el.getBoundingClientRect();
+        if (r.bottom <= br.top || r.top >= br.bottom || r.right <= br.left || r.left >= br.right) return;
+        el.__pf5 = 1; el.classList.add('bl-pf-avoid');
+      });
+    });
+  }
+  // at every width: text never runs under a corner icon, and the loose text of an opened box gets inner room
+  function always() {
+    var root = d.querySelector('main') || d.querySelector('.bl-page') || d.body;
+    [].forEach.call(root.querySelectorAll('.hpx-secic,.hpx-stat-ic,.hpx-ico,.blc-card-ic'), function (bd) {
+      if (!bd.offsetParent || getComputedStyle(bd).position !== 'absolute') return;
+      var br = bd.getBoundingClientRect(), box = bd.parentElement; if (!box || br.width < 10) return;
+      [].forEach.call(box.querySelectorAll('p,span,h1,h2,h3,h4,b,strong,small,div,a'), function (el) {
+        if (el === bd || bd.contains(el) || el.contains(bd) || el.__pf5 || el.children.length > 3 || !txtLen(el)) return;
+        var r = el.getBoundingClientRect();
+        if (r.bottom <= br.top + 2 || r.top >= br.bottom - 2 || r.right <= br.left + 2 || r.left >= br.right - 2) return;
+        el.__pf5 = 1; el.style.setProperty('padding-inline-end', Math.round(br.width + 14) + 'px', 'important'); el.style.setProperty('box-sizing', 'border-box', 'important');
+      });
+    });
+    // icon tiles alternate red / black: every second card (counting only the cards of the same row that have a tile)
+    var ICS = '.hpx-ico:not(.hpx-secic),.blc-card-ic,.blc-ictile';
+    [].forEach.call(root.querySelectorAll(ICS), function (ic) {
+      if (ic.__alt || ic.closest('.blc-deck')) return;
+      var card = ic, row = null;
+      for (var k = 0; k < 5 && card.parentElement; k++) {
+        var p = card.parentElement;
+        var peers = [].filter.call(p.children, function (c) { return c.matches(ICS) || c.querySelector(ICS); });
+        if (peers.length >= 2 && peers.indexOf(card) >= 0 && card !== ic) { row = peers; break; }
+        card = p;
+      }
+      if (!row) return; ic.__alt = 1;
+      if (row.indexOf(card) % 2 === 1) ic.classList.add('bl-ic-alt');
+    });
+    [].forEach.call(root.querySelectorAll('details'), function (dt) {
+      if (dt.__pf6) return; dt.__pf6 = 1;
+      var loose = [].filter.call(dt.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); });
+      if (!loose.length) return;
+      var w = d.createElement('div'); w.className = 'bl-dt-body';
+      [].slice.call(dt.childNodes).forEach(function (n) { if (n.nodeName !== 'SUMMARY') w.appendChild(n); });
+      dt.appendChild(w);
+    });
+  }
+  var t = 0; function soon() { clearTimeout(t); t = setTimeout(function () { always(); fit(); }, 250); }
+  if (d.readyState === 'complete') always(); else addEventListener('load', always);
+  setTimeout(always, 1500); setTimeout(always, 4000);
+  if (d.readyState === 'complete') { fit(); } else addEventListener('load', fit);
+  setTimeout(fit, 1500); setTimeout(fit, 4000);
+  addEventListener('resize', soon);
+  try { new MutationObserver(soon).observe(d.body, { childList: true, subtree: true }); } catch (e) {}
+})();

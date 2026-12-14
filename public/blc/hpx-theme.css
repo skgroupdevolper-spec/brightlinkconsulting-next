@@ -934,7 +934,8 @@ html body :is(.hpx,.hp-root) .grid:has(>article.card:only-child)>article.card>p:
 
 /* phones: two or three buttons share one row in equal parts (no half-width buttons stacked with empty space beside) */
 @media (max-width:640px){
-html body :is(.hpx,.hp-root) .hpx-btnrow:has(>:nth-child(2)):not(:has(>:nth-child(4))):not(#_):not(#__):not(#___){display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px!important;width:100%}
+html body :is(.hpx,.hp-root) .hpx-btnrow:has(>:nth-child(2)):not(:has(>:nth-child(4))):not(#_):not(#__):not(#___){display:flex!important;flex-wrap:wrap!important;gap:8px!important;width:100%}
+html body :is(.hpx,.hp-root) .hpx-btnrow:has(>:nth-child(2)):not(:has(>:nth-child(4))):not(#_):not(#__):not(#___)>:is(button,a){flex:1 1 auto!important;width:auto!important;white-space:nowrap!important;justify-content:center}
 html body :is(.hpx,.hp-root) .hpx-btnrow:has(>:nth-child(2)):not(:has(>:nth-child(4)))>:is(button,a):not(#_):not(#__):not(#___):not(#____){width:100%!important;min-width:0!important;margin:0!important;height:auto!important;min-height:42px;padding:8px 10px!important;white-space:normal!important;line-height:1.2!important;text-align:center;justify-content:center;font-size:13.5px!important}
 }
 @media (max-width:700px){html body :is(.hpx,.hp-root) .metrics:not(#_):not(#__):not(#___){grid-template-columns:repeat(2,minmax(0,1fr))!important}html body :is(.hpx,.hp-root) .metrics>*{min-width:0;overflow-wrap:break-word;word-break:normal}}
@@ -966,3 +967,14 @@ html body :is(.hpx,.hp-root) .panel>form.hpx-formcard:not(#_):not(#__):not(#___)
 
 html body :is(.hpx,.hp-root) .hpx-txt-dark:not(#_):not(#__):not(#___):not(#____),html body :is(.hpx,.hp-root) .hpx-txt-dark *:not(svg):not(svg *):not(#_):not(#__):not(#___):not(#____){color:#1d1517!important;-webkit-text-fill-color:#1d1517!important}
 html body :is(.hpx,.hp-root) .hpx-txt-light:not(#_):not(#__):not(#___):not(#____),html body :is(.hpx,.hp-root) .hpx-txt-light *:not(svg):not(svg *):not(#_):not(#__):not(#___):not(#____){color:#fff!important;-webkit-text-fill-color:#fff!important}
+/* link rows inside a page (Emirate directories and similar): pill buttons; on phones one row that scrolls sideways */
+html body :is(.hpx,.hp-root) nav:not(header nav):not(.hpx-toc):not([class*=crumb]):not(#_){display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+html body :is(.hpx,.hp-root) nav:not(header nav):not(.hpx-toc):not([class*=crumb]):not(#_)>a{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;background:#fff;border:1px solid rgba(235,36,51,.22);color:#c4121f!important;-webkit-text-fill-color:#c4121f;font-weight:600;font-size:14.5px;text-decoration:none!important;white-space:nowrap;box-shadow:0 8px 18px -14px rgba(120,10,20,.45);transition:background .25s,color .25s,transform .25s}
+html body :is(.hpx,.hp-root) nav:not(header nav):not(.hpx-toc):not([class*=crumb]):not(#_)>a:hover{background:linear-gradient(135deg,#ff4d5a,#EB2433 50%,#b80f1c);color:#fff!important;-webkit-text-fill-color:#fff;transform:translateY(-1px)}
+@media (max-width:640px){
+html body :is(.hpx,.hp-root) nav:not(header nav):not(.hpx-toc):not([class*=crumb]):not(#_){flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:4px 2px 10px;scroll-snap-type:x proximity}
+html body :is(.hpx,.hp-root) nav:not(header nav):not(.hpx-toc):not([class*=crumb]):not(#_)::-webkit-scrollbar{display:none}
+html body :is(.hpx,.hp-root) nav:not(header nav):not(.hpx-toc):not([class*=crumb]):not(#_)>a{flex:none;scroll-snap-align:start}
+/* a lone last card in a two-column grid takes the full row */
+html body :is(.hpx,.hp-root) :is(.grid,.metrics,.stats,.cards,[class*=grid]):not(#_)>:last-child:nth-child(odd){grid-column:1/-1}
+}
