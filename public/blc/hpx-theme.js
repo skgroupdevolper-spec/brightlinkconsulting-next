@@ -318,6 +318,8 @@
       var timeRx = /^\s*(day|days|week|weeks|month|months|stage|phase)\b/i;
       var timed = kids.every(function (c) { var h = (c.querySelector('h3,h4') || c.querySelector('b:not(.hp-node b),strong')); return h && timeRx.test(txt(h)) && !c.querySelector('input,select,button,table'); });
       var sec0 = g.closest('section'), hd = sec0 ? txt(sec0.querySelector('h2')) : '';
+      // a list you can search or filter stays a list of cards (the page's filter looks for those cards)
+      if (sec0 && sec0.querySelector('input[type=search],input[placeholder*=earch],input[id*=earch],[class*=filter] button,select[id*=filter],select[id*=cat]')) return;
       var stepsy = g.classList.contains('steps') || kids.every(function (c) { return /step|stage|journey|timeline|phase/i.test(c.className); }) || /operations|lifecycle|cycle|sequence/i.test(hd) || /process|steps?\b|journey|how (it|we|brightlink)|timeline|from .+ to |stages|workflow|roadmap|checkpoints|coordinat/i.test(hd);
       // a "STEP 01" label above the title, or a bare "01" when the section is a process
       var lab = function (c) { var f = c.firstElementChild; return f && f.children.length === 0 && (/^\s*step\s*0?(\d{1,2})\s*$/i.test(txt(f)) || (stepsy && /^\s*0?\d{1,2}\s*$/.test(txt(f)))) ? f : null; };
