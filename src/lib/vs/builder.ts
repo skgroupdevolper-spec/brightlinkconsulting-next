@@ -227,8 +227,40 @@ export function applyChrome(html: string, all: Chrome, lang = 'en') {
   const p = chromeParts(html);
   // footer first (it comes later in the page, so the header positions stay right)
   if (c.footer && p.footer) html = html.slice(0, p.footer.a) + c.footer + html.slice(p.footer.b);
-  if (c.header && p.header) html = html.slice(0, p.header.a) + c.header + html.slice(p.header.b);
+  if (c.header && p.header) html = html.slice(0, p.header.a) + withBuiltMenu(c.header, html.slice(p.header.a, p.header.b)) + html.slice(p.header.b);
   return html;
+}
+/** the drop-down menu blocks (<div class="bl-ddm …">…</div>) of a header, in order, with their positions */
+function ddmBlocks(h: string): { a: number; b: number }[] {
+  const out: { a: number; b: number }[] = [];
+  const re = /<div\b[^>]*class="[^"]*\bbl-ddm\b[^"]*"[^>]*>/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(h))) {
+    const tag = /<(\/?)div\b[^>]*>/gi;
+    tag.lastIndex = m.index;
+    let depth = 0;
+    let t: RegExpExecArray | null;
+    let end = -1;
+    while ((t = tag.exec(h))) {
+      if (t[0].endsWith('/>')) continue;
+      depth += t[1] ? -1 : 1;
+      if (depth === 0) { end = t.index + t[0].length; break; }
+    }
+    if (end < 0) break;
+    out.push({ a: m.index, b: end });
+    re.lastIndex = end;
+  }
+  return out;
+}
+/** A header saved in the admin keeps its own look and words, but its drop-down menus (groups and links) are the
+ *  website's current ones, so pages added to the menu later appear and old links do not stay. */
+export function withBuiltMenu(saved: string, built: string): string {
+  const sb = ddmBlocks(saved);
+  const bb = ddmBlocks(built);
+  if (!sb.length || sb.length !== bb.length) return saved;
+  let out = saved;
+  for (let i = sb.length - 1; i >= 0; i--) out = out.slice(0, sb[i].a) + built.slice(bb[i].a, bb[i].b) + out.slice(sb[i].b);
+  return out;
 }
 /** site-wide replacements on the finished page (every language) */
 export function applyRules(html: string, rules: Rule[] = []) {
