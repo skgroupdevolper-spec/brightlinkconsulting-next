@@ -9214,3 +9214,5 @@ html body :is(.blc-dtabs,.svt-tabs,[role=tablist]):not(#_):not(#__):not(#___){di
 html body :is(.blc-dtabs,.svt-tabs,[role=tablist]):not(#_):not(#__):not(#___)>*{flex:0 0 auto!important;white-space:nowrap!important;width:auto!important}
 html body :is(.blc-dtabs,.svt-tabs)::-webkit-scrollbar{display:none}
 }
+/* heroes fill edge to edge: no rounded bottom corners on any page design (framed pv-4/pv-7, gold hero, others) */
+html body :is(.blc-hero,section.hx,.sh-hero,.hero,.hpx-hero):not(#_):not(#__){border-bottom-left-radius:0!important;border-bottom-right-radius:0!important}

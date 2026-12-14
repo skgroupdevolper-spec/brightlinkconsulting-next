@@ -1029,13 +1029,20 @@ document.addEventListener('click', function (e) {
       dt.appendChild(w);
     });
   }
-  var t = 0; function soon() { clearTimeout(t); t = setTimeout(function () { always(); fit(); }, 250); }
+  // re-run only when the page adds new boxes, and at most every 1.5s (live counters and animations change text constantly)
+  var t = 0, last = 0;
+  function soon(muts) {
+    if (muts && muts.length && !muts.some(function (m) { return [].some.call(m.addedNodes, function (n) { return n.nodeType === 1 && n.childElementCount + (n.matches && n.matches('svg,i,span') ? 0 : 1) > 0; }); })) return;
+    if (t) return;
+    var wait = Math.max(250, 1500 - (Date.now() - last));
+    t = setTimeout(function () { t = 0; last = Date.now(); always(); fit(); }, wait);
+  }
   if (d.readyState === 'complete') always(); else addEventListener('load', always);
   setTimeout(always, 1500); setTimeout(always, 4000);
   if (d.readyState === 'complete') { fit(); } else addEventListener('load', fit);
   setTimeout(fit, 1500); setTimeout(fit, 4000);
-  addEventListener('resize', soon);
-  try { new MutationObserver(soon).observe(d.body, { childList: true, subtree: true }); } catch (e) {}
+  addEventListener('resize', function () { soon(); });
+  try { new MutationObserver(function (m) { soon(m); }).observe(d.body, { childList: true, subtree: true }); } catch (e) {}
 })();
 
 /* The side dock (calculator, WhatsApp, search… on the right) stays out of the hero: it fades in once the hero has
