@@ -37,6 +37,8 @@ export function NavMenuEditor() {
   const { value: v, setValue, save, saving } = useSetting<NavMenus>('navmenu');
   const [open, setOpen] = useState(0);
   const [tried, setTried] = useState(false);
+  const [built, setBuilt] = useState<NavMenu[] | null>(null);
+  useEffect(() => { builtMenus().then(setBuilt).catch(() => null); }, []);
   // first visit: start from the menu the website shows now
   useEffect(() => {
     if (v && !v.menus?.length && !tried) {
@@ -50,6 +52,38 @@ export function NavMenuEditor() {
   const setMenus = (m: NavMenu[]) => setValue({ ...v, menus: m });
   const setMenu = (i: number, p: Partial<NavMenu>) => setMenus(menus.map((x, k) => (k === i ? { ...x, ...p } : x)));
   const setGroups = (i: number, g: NavGroup[]) => setMenu(i, { g });
+  // website pages in the built menu that this saved menu does not link, and links here that go to another website
+  // although the built menu has our own page with the same name in the same group
+  const norm = (x: string) => x.trim().toLowerCase();
+  const have = new Set(menus.flatMap((m) => m.g.flatMap((g) => g.l.map((l) => l[1]))));
+  const missing: { m: string; g: string; l: [string, string] }[] = [];
+  const outside: { m: string; g: string; n: string; from: string; to: string }[] = [];
+  (built || []).forEach((bm) => bm.g.forEach((bg) => bg.l.forEach((bl) => {
+    const sm = menus.find((x) => norm(x.k || x.t) === norm(bm.t) || norm(x.t) === norm(bm.t));
+    const sg = sm && sm.g.find((x) => norm(x.t) === norm(bg.t));
+    const same = sg && sg.l.find((x) => norm(x[0]) === norm(bl[0]));
+    if (same && same[1] !== bl[1] && /^https?:/i.test(same[1]) && bl[1].startsWith('/')) outside.push({ m: bm.t, g: bg.t, n: bl[0], from: same[1], to: bl[1] });
+    else if (!have.has(bl[1]) && !same) missing.push({ m: bm.t, g: bg.t, l: bl as [string, string] });
+  })));
+  const addMissing = () => {
+    let next: NavMenu[] = menus.map((m) => ({ ...m, g: m.g.map((g) => ({ ...g, l: [...g.l] })) }));
+    outside.forEach((o) => next.forEach((m) => m.g.forEach((g) => { if (norm(g.t) === norm(o.g)) g.l = g.l.map((x) => (norm(x[0]) === norm(o.n) && x[1] === o.from ? [x[0], o.to] : x)); })));
+    missing.forEach((x) => {
+      let m = next.find((y) => norm(y.k || y.t) === norm(x.m) || norm(y.t) === norm(x.m));
+      if (!m) { m = { t: x.m, k: x.m, h: (built || []).find((b) => b.t === x.m)?.h || '#', g: [] }; next = [...next, m]; }
+      let g = m.g.find((y) => norm(y.t) === norm(x.g));
+      if (!g) {
+        g = { t: x.g, l: [] };
+        // a new group goes where it is in the built menu
+        const order = ((built || []).find((b) => b.t === x.m)?.g || []).map((b) => norm(b.t));
+        const at = order.indexOf(norm(x.g));
+        const after = m.g.findIndex((y) => order.indexOf(norm(y.t)) > at);
+        if (after < 0) m.g.push(g); else m.g.splice(after, 0, g);
+      }
+      if (!g.l.some((l) => l[1] === x.l[1])) g.l.push(x.l);
+    });
+    setMenus(next);
+  };
   return (
     <div className="max-w-5xl space-y-5">
       <PageTitle
@@ -66,6 +100,22 @@ export function NavMenuEditor() {
           </div>
         }
       />
+      {v.custom && (missing.length > 0 || outside.length > 0) && (
+        <Card className="space-y-2 border-amber-200 bg-amber-50 p-5 text-sm">
+          <b className="block text-amber-900">
+            {missing.length} website page{missing.length === 1 ? '' : 's'} not in this menu{outside.length ? ` · ${outside.length} link${outside.length === 1 ? '' : 's'} to another website although our own page exists` : ''}
+          </b>
+          <p className="text-amber-800">This saved menu is shown on the website instead of the built one, so pages added to the website since it was saved do not appear. Add them below (each in its group), check, then Save.</p>
+          <details className="text-amber-900">
+            <summary className="cursor-pointer font-semibold">See the list</summary>
+            <ul className="mt-2 max-h-64 list-disc space-y-0.5 overflow-auto pl-5">
+              {outside.map((o, k) => <li key={'o' + k}>{o.m} › {o.g} › {o.n}: {o.from} → {o.to}</li>)}
+              {missing.map((x, k) => <li key={k}>{x.m} › {x.g} › {x.l[0]} ({x.l[1]})</li>)}
+            </ul>
+          </details>
+          <Btn size="sm" onClick={addMissing}><Plus className="h-4 w-4" /> Add the missing pages</Btn>
+        </Card>
+      )}
       <Card className="space-y-3 p-5">
         <Toggle checked={!!v.custom} onChange={(x) => setValue({ ...v, custom: x })} label="Use this menu on the website (off = the menu the website was built with)" />
         <div className="flex flex-wrap gap-2 text-sm">
