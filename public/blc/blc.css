@@ -9198,3 +9198,8 @@ html body.blc .bl-page :is(ul.wire-tree,ul.leaf-list,ol)>li:not(#_)::before{-web
 html body :is(.hpx,.hp-root,.bl-page,main,div) .bl-ic-alt.bl-ic-alt.bl-ic-alt:not(.hpx-secic):not(#_):not(#__):not(#___):not(#____){background:linear-gradient(135deg,#3a3236,#1d1719 55%,#0c0809)!important;box-shadow:0 10px 22px -10px rgba(20,10,12,.75)!important;color:#fff!important;border:0!important}
 html body .bl-ic-alt:not(#_) :is(svg,svg *){stroke:#fff!important;color:#fff!important}
 html body :is(a,article,li,div):hover>.bl-ic-alt.bl-ic-alt.bl-ic-alt.bl-ic-alt:not(.hpx-secic):not(#_):not(#__):not(#___):not(#____):not(#_____),html body .bl-ic-alt.bl-ic-alt.bl-ic-alt.bl-ic-alt:hover:not(#_):not(#__):not(#___):not(#____):not(#_____){background:linear-gradient(135deg,#ff4d5a,#EB2433 50%,#b80f1c)!important}
+/* clean text: the floating header is solid white (no glass: page text no longer shows blurred behind the logo
+   and menu), and reveal animations fade and slide only (text is never drawn blurred while it appears) */
+html body header nav[aria-label="Main"]:not(#_){background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body :is(h2.blc-anim,.blc-anim,.wr,.mw-h .mw,.v2-rv.v2-fly,.v2-rv,[class*=reveal]):not(#_){filter:none!important}
+html body :is(h1,h2,h3,h4,p,li,a,span,b,strong):not(#_){-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
