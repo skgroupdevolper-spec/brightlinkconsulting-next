@@ -1,7 +1,8 @@
 /* Golden Visa pages: profile-based eligibility check. Pick a profile, answer its key conditions, get a clear result. General guidance; the authority decides. */
 (function () {
   var d = document, p = location.pathname.toLowerCase().replace(/^\/[a-z]{2}(?=\/)/, '');
-  if (!/golden-visa|retirement-visa|property-visa|property-investor/.test(p) || !d.body.classList.contains('blc-content') || d.querySelector('.gv-sec') || d.querySelector('.hp-root,.hpx')) return;
+  if (!/golden-visa|retirement-visa|property-visa|property-investor/.test(p) || !d.body.classList.contains('blc-content') || d.querySelector('.hp-root,.hpx')) return;
+  var pre = d.querySelector('.gv-sec'); if (pre && pre.__gv) return;
   var WA = 'https://wa.me/971566556645?text=';
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var P = [
@@ -13,8 +14,8 @@
     { t: 'Creative or talent', y: '10 years', ic: 'm12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z', q: ['You work in culture, arts, media, design or a recognised talent field', 'You can get an endorsement from the relevant culture authority', 'You have proof of achievements, awards or a recognised portfolio'] },
     { t: 'Outstanding student', y: '5–10 years', ic: 'M22 10 12 5 2 10l10 5 10-5ZM6 12v5c3 2 9 2 12 0v-5', q: ['You graduated from a recognised university with high distinction (e.g. GPA 3.5+)', 'Or you are a top-ranked high school student in the UAE', 'Your certificates are attested'] }
   ];
-  var sec = d.createElement('section'); sec.className = 'gv-sec bk-sec';
-  sec.innerHTML = '<div class="blc-wrap"><div class="bk-head"><span class="sv-k">Eligibility check</span><h2>Are you eligible for a <em>Golden Visa?</em></h2><p>Pick the profile that fits you and tick what is true. You get an instant answer and the next step.</p></div>' +
+  var sec = pre || d.createElement('section'); sec.__gv = 1; if (!pre) sec.className = 'gv-sec bk-sec';
+  if (!pre) sec.innerHTML = '<div class="blc-wrap"><div class="bk-head"><span class="sv-k">Eligibility check</span><h2>Are you eligible for a <em>Golden Visa?</em></h2><p>Pick the profile that fits you and tick what is true. You get an instant answer and the next step.</p></div>' +
     '<div class="gv-ps" role="tablist">' + P.map(function (x, i) { return '<button type="button" role="tab" data-i="' + i + '"><i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + x.ic + '"/></svg></i><span><b>' + esc(x.t) + '</b><small>' + esc(x.y) + '</small></span></button>'; }).join('') + '</div>' +
     '<div class="gv-body"><ul class="gv-q bk-list"></ul><div class="gv-out" aria-live="polite"></div></div>' +
     '<p class="ct-note">General guidance from published rules. Conditions differ by emirate and change from time to time; the immigration authority makes the final decision.</p></div>';
@@ -37,5 +38,5 @@
   sec.addEventListener('change', out);
   cur = /retire/.test(p) ? 3 : /property/.test(p) ? 0 : 0; render();
   var at = d.querySelector('.kt-band') || d.querySelector('.tc-inline-sec') || (d.querySelector('h1') && d.querySelector('h1').closest('section'));
-  if (at) at.parentNode.insertBefore(sec, at.nextSibling);
+  if (at && !pre) at.parentNode.insertBefore(sec, at.nextSibling);
 })();
