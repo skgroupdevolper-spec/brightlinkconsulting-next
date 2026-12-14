@@ -978,3 +978,7 @@ html body :is(.hpx,.hp-root) nav:not(header nav):not(.hpx-toc):not([class*=crumb
 /* a lone last card in a two-column grid takes the full row */
 html body :is(.hpx,.hp-root) :is(.grid,.metrics,.stats,.cards,[class*=grid]):not(#_)>:last-child:nth-child(odd){grid-column:1/-1}
 }
+/* no flash of the old layout: the page content waits (space kept, nothing jumps) until the theme has styled it;
+   if the script ever fails, it shows anyway after 2.5s */
+@keyframes hpxShow{to{visibility:visible}}
+html body :is(.hpx,.hp-root):not(.hpx-ready){visibility:hidden;animation:hpxShow 0s 2.5s forwards}

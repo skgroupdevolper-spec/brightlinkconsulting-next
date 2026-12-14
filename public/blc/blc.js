@@ -934,13 +934,13 @@ document.addEventListener('click', function (e) {
       if (!((lines > 1.9 && txtLen(b) < 60) || (round && Math.abs(r.width - r.height) < 12 && txtLen(b) > 6))) return;
       b.__pf2 = 1; b.classList.add('bl-pf-pill'); if (txtLen(b) > 30) b.classList.add('bl-pf-long');
       var p = b.parentElement;
-      if (p && /flex|grid/.test(getComputedStyle(p).display) && [].every.call(p.children, function (k) { return /^(A|BUTTON)$/.test(k.tagName) || !k.offsetParent; })) p.classList.add('bl-pf-row');
+      if (p && getComputedStyle(p).position !== 'sticky' && !p.matches('.blc-dtabs,[role=tablist]') && /flex|grid/.test(getComputedStyle(p).display) && [].every.call(p.children, function (k) { return /^(A|BUTTON)$/.test(k.tagName) || !k.offsetParent; })) p.classList.add('bl-pf-row');
     });
     // 3. chip rows past the edge
     [].forEach.call(root.querySelectorAll('div,ul,p,span'), function (row) {
       if (row.__pf3 || !row.offsetParent) return;
       var cs = getComputedStyle(row);
-      if (cs.display.indexOf('flex') < 0 || cs.flexWrap === 'wrap' || /scroll|auto|hidden/.test(cs.overflowX)) return;
+      if (cs.display.indexOf('flex') < 0 || cs.flexWrap === 'wrap' || /scroll|auto|hidden/.test(cs.overflowX) || cs.position === 'sticky' || row.matches('.blc-dtabs,[role=tablist]')) return;
       if (cs.flexDirection.indexOf('column') === 0 || row.children.length < 2) return;
       if (row.scrollWidth <= row.clientWidth + 2) return;
       row.__pf3 = 1; row.classList.add('bl-pf-wrap');
@@ -1052,4 +1052,22 @@ document.addEventListener('click', function (e) {
   addEventListener('scroll', soon, { passive: true }); addEventListener('resize', soon);
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', upd); else upd();
   setTimeout(upd, 1200);
+})();
+
+/* Bottom tab bar (phones): the tab of the page you are on is the active one (it was always Home) */
+(function () {
+  function set() {
+    var bar = document.querySelector('.bl-tabbar'); if (!bar) return;
+    var p = location.pathname.replace(/^\/[a-z]{2}(?=\/)/, '') || '/';
+    var key = p === '/' ? 'home' : /^\/(contact|contact-us)\//.test(p) ? 'contact' : /^\/(portal|account|login)/.test(p) ? 'account' : 'services';
+    [].forEach.call(bar.querySelectorAll('a:not(.tb-calc)'), function (a) {
+      var h = (a.getAttribute('href') || '').replace(/^\/[a-z]{2}(?=\/)/, '');
+      var k = h === '/' ? 'home' : /contact/.test(h) ? 'contact' : /portal|account|login/.test(h) ? 'account' : /services/.test(h) ? 'services' : '';
+      var on = k === key;
+      a.style.setProperty('color', on ? '#ff6b76' : 'rgba(255,255,255,.65)');
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', set); else set();
+  setTimeout(set, 1500);
 })();

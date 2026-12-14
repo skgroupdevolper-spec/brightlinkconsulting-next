@@ -9208,3 +9208,9 @@ html .blc-dock{transition:opacity .35s ease,transform .35s ease}
 html.bl-dock-hide .blc-dock:not(#_){opacity:0!important;transform:translateX(24px)!important;pointer-events:none!important}
 html :is(.bl-toc,.v2-rail,.hpx-rail){transition:opacity .35s ease,transform .35s ease}
 html.bl-dock-hide :is(.bl-toc,.v2-rail,.hpx-rail):not(#_){opacity:0!important;transform:translateX(-24px)!important;pointer-events:none!important}
+/* pinned filter tabs (Services library and other lists) stay one row that scrolls sideways on phones, never a tall block */
+@media (max-width:600px){
+html body :is(.blc-dtabs,.svt-tabs,[role=tablist]):not(#_):not(#__):not(#___){display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-height:none}
+html body :is(.blc-dtabs,.svt-tabs,[role=tablist]):not(#_):not(#__):not(#___)>*{flex:0 0 auto!important;white-space:nowrap!important;width:auto!important}
+html body :is(.blc-dtabs,.svt-tabs)::-webkit-scrollbar{display:none}
+}
