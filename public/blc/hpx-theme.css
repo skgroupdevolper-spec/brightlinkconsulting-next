@@ -906,11 +906,17 @@ html body .hpx .fv-card .hpx-fv-ic:not(#_):not(#__){display:grid!important;margi
 /* four cards: one row of four on wide screens, two by two on tablets (no lone card) */
 @media (min-width:1100px){html body .hpx .fv-cards:has(>.fv-card:nth-child(4):last-child):not(#_):not(#__):not(#___){display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 @media (min-width:701px) and (max-width:1099px){html body .hpx .fv-cards:has(>.fv-card:nth-child(4):last-child):not(#_):not(#__):not(#___){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-/* icons at rest: the drawn icon only, no box, border or background; the red tile shows only when active (hover / highlighted card) */
-html body :is(.hpx,.hp-root) .hpx-ico:not(.hpx-secic):not(#_):not(#__):not(#___){background:none!important;border:0!important;box-shadow:none!important;color:#EB2433}
-html body :is(.hpx,.hp-root) :is(.hpx-dark,.hpx-dkown,.hpx-grad-big,.hpx-net) .hpx-ico:not(.hpx-secic):not(#_):not(#__):not(#___){color:#ff8a93}
-html body :is(.hpx,.hp-root) :is(.hpx-card,.fv-card,a.hpx-lcard):hover .hpx-ico:not(.hpx-secic):not(#_):not(#__):not(#___):not(#____),
-html body :is(.hpx,.hp-root) .hpx-cycle>.hpx-hot .hpx-ico:not(.hpx-secic):not(#_):not(#__):not(#___):not(#____){background:linear-gradient(135deg,#ff4d5a,#EB2433 50%,#b80f1c)!important;color:#fff!important;box-shadow:0 10px 22px -10px rgba(235,36,51,.7)!important}
+/* icons: always the red tile with a white icon; hover / highlighted card: lifts, tilts, glows and shines */
+html body :is(.hpx,.hp-root) .hpx-ico:not(.hpx-secic):not(#_):not(#__):not(#___){background:linear-gradient(135deg,#ff4d5a,#EB2433 50%,#b80f1c)!important;border:0!important;color:#fff!important;box-shadow:0 10px 22px -10px rgba(235,36,51,.7)!important;position:relative;overflow:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s,filter .45s!important}
+html body :is(.hpx,.hp-root) .hpx-ico:not(.hpx-secic) svg{color:#fff!important;stroke:#fff}
+html body :is(.hpx,.hp-root) .hpx-ico:not(.hpx-secic)::after{content:"";position:absolute;top:-60%;left:-80%;width:50%;height:220%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:rotate(25deg);transition:left .7s ease;pointer-events:none}
+html body :is(.hpx,.hp-root) :is(.hpx-card,.fv-card,a.hpx-lcard,.hpx-flag,article,li,a,button):hover>.hpx-ico:not(.hpx-secic):not(#_):not(#__):not(#___):not(#____),
+html body :is(.hpx,.hp-root) :is(.hpx-card,.fv-card,a.hpx-lcard,.hpx-flag):hover .hpx-ico:not(.hpx-secic):not(#_):not(#__):not(#___):not(#____),
+html body :is(.hpx,.hp-root) .hpx-ico:not(.hpx-secic):hover:not(#_):not(#__):not(#___):not(#____),
+html body :is(.hpx,.hp-root) .hpx-cycle>.hpx-hot .hpx-ico:not(.hpx-secic):not(#_):not(#__):not(#___):not(#____){background:linear-gradient(135deg,#ff6b76,#EB2433 45%,#8f0a14)!important;color:#fff!important;transform:translateY(-3px) scale(1.12) rotate(-6deg);filter:saturate(1.15);box-shadow:0 0 0 6px rgba(235,36,51,.14),0 16px 30px -10px rgba(235,36,51,.85)!important}
+html body :is(.hpx,.hp-root) :is(.hpx-card,.fv-card,a.hpx-lcard,.hpx-flag,article,li,a,button):hover .hpx-ico:not(.hpx-secic)::after,
+html body :is(.hpx,.hp-root) .hpx-cycle>.hpx-hot .hpx-ico:not(.hpx-secic)::after{left:130%}
+@media (prefers-reduced-motion:reduce){html body :is(.hpx,.hp-root) .hpx-ico:not(.hpx-secic):not(#_){transform:none!important}}
 @keyframes hpxDraw{to{stroke-dashoffset:0}}
 html body :is(.hpx,.hp-root) :is(.fv-card,.hpx-lcard,.hpx-flag) .hpx-ico svg,html body :is(.hpx,.hp-root) .hpx-ico svg{animation:hpxDraw 1.1s cubic-bezier(.4,0,.2,1) .2s forwards}
 

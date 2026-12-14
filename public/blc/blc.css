@@ -9128,3 +9128,14 @@ html[dir=rtl] body .jr-steps li.on button:not(#_){transform:none!important}
 html[dir=rtl] body aside.hp-tree.bl-toc:not(#_){right:auto!important;left:12px!important;transform:translate(-12px,-50%)}
 html[dir=rtl] body aside.hp-tree.bl-toc.vis:not(#_){transform:translate(0,-50%)}
 @media (max-width:900px){html[dir=rtl] body .bl-toc-btn:not(#_){right:auto!important;left:8px!important}html[dir=rtl] body aside.hp-tree.bl-toc:not(#_){left:34px!important;right:auto!important}}
+/* list boxes are white everywhere (also inside the dark and red card decks): their text is dark so it can be read */
+html body.blc .bl-page :is(ul.wire-tree,ul.leaf-list)>li:not(#_),html body.blc .bl-page :is(ul.wire-tree,ul.leaf-list)>li :is(p,span,em,small,i,a:not([class*=btn])):not(#_),
+html body.blc-content .bl-page .blc-deck>.blc-card:nth-child(n) :is(ul.wire-tree,ul.leaf-list)>li:not(#_),html body.blc-content .bl-page .blc-deck>.blc-card:nth-child(n) :is(ul.wire-tree,ul.leaf-list)>li :is(p,span,em,small,i,a):not(#_){color:#3d3437!important;-webkit-text-fill-color:#3d3437!important}
+html body.blc .bl-page :is(ul.wire-tree,ul.leaf-list)>li :is(b,strong):not(#_),html body.blc-content .bl-page .blc-deck>.blc-card:nth-child(n) :is(ul.wire-tree,ul.leaf-list)>li :is(b,strong):not(#_){color:#17121a!important;-webkit-text-fill-color:#17121a!important}
+html body.blc .v2-pane ul.blc-list>li:not(#_){color:#3d3437;-webkit-text-fill-color:#3d3437}
+html body.blc-content .bl-page .blc-deck>.blc-card.is-front :is(ul.wire-tree,ul.leaf-list)>li:not(#_){opacity:1!important;transform:none!important}
+/* icon tiles: hover lifts, tilts and glows more */
+html body .bl-page :is(.blc-card,.blc-colcard,article,li,a):hover>:is(.blc-card-ic,.blc-ictile):not(#_){transform:translateY(-3px) rotate(-6deg) scale(1.1)!important;box-shadow:0 0 0 6px rgba(235,36,51,.14),0 16px 30px -10px rgba(235,36,51,.85)!important;filter:saturate(1.15)}
+/* card decks: on the dark cards the icon is the red tile with a white icon (on the red cards it stays white) */
+html body.blc-content .bl-page .blc-deck>.blc-card:nth-child(even) :is(.blc-card-ic,.blc-ictile):not(#_):not(#__){background:linear-gradient(135deg,#ff4d5a,#EB2433 50%,#b80f1c)!important;color:#fff!important;box-shadow:0 10px 22px -10px rgba(235,36,51,.8)!important}
+html body.blc-content .bl-page .blc-deck>.blc-card:nth-child(even) :is(.blc-card-ic,.blc-ictile) svg{color:#fff!important;stroke:#fff!important}

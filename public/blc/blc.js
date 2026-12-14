@@ -569,6 +569,8 @@
     wrap.appendChild(nav);
     cards.forEach(function (c) { if (!c.querySelector('.blc-deck-ok')) { var s = d.createElement('span'); s.className = 'blc-deck-ok'; s.textContent = '✓ We handle this'; c.appendChild(s); } });
     function lay() {
+      if (!stage.clientWidth) return; /* hidden (closed tab or pane): laid out when it shows */
+      cards.forEach(function (c) { c.style.removeProperty('height'); c.style.removeProperty('overflow'); });
       var sw = stage.clientWidth || Math.min(innerWidth, 1200), cw = (cards[0] && cards[0].offsetWidth) || 300, room = Math.max(0, (sw - cw * 1.04) / 2), step = Math.max(18, Math.min(150, room / 2)), rot = step < 60 ? 4 : 7, H = 0;
       var hs = cards.map(function (c) { return c.offsetHeight; }); /* measured once, before any card moves */
       cards.forEach(function (c, i) {
@@ -579,9 +581,14 @@
         c.classList.toggle('is-front', o === 0); c.setAttribute('aria-hidden', o === 0 ? 'false' : 'true');
         H = Math.max(H, hs[i]);
       });
-      if (H > 0) stage.style.setProperty('--dh', (H + 70) + 'px');
+      /* the cards behind are as tall as the front card (their text is hidden), so the deck is one tidy fan */
+      var F = hs[at] || H;
+      if (F > 0) {
+        stage.style.setProperty('--dh', (F + 70) + 'px');
+        cards.forEach(function (c, i) { if (i !== at) { c.style.setProperty('height', F + 'px', 'important'); c.style.setProperty('overflow', 'hidden', 'important'); } });
+      }
     }
-    if (window.ResizeObserver) { var dro = new ResizeObserver(function () { var H2 = 0; cards.forEach(function (c) { H2 = Math.max(H2, c.offsetHeight); }); if (H2 > 0) stage.style.setProperty('--dh', (H2 + 70) + 'px'); }); cards.forEach(function (c) { dro.observe(c); }); }
+    if (window.ResizeObserver) { var rq = 0, dro = new ResizeObserver(function () { if (rq) return; rq = requestAnimationFrame(function () { rq = 0; lay(); }); }); dro.observe(stage); cards.forEach(function (c) { dro.observe(c); }); }
     function go(k) { at = (at + k + n) % n; lay(); }
     nav.firstChild.addEventListener('click', function () { go(-1); });
     nav.lastChild.addEventListener('click', function () { go(1); });
