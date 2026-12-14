@@ -620,7 +620,7 @@ html body .hpx :is(.hpx-dark,.hpx-dkown) .hpx-ring .hpx-ring-bg{stroke:rgba(255,
 html body .hpx section.hpx-dark2:not(#_):not(#__):not(#___){background:radial-gradient(900px 480px at 10% 0,rgba(235,36,51,.38),transparent 60%),linear-gradient(160deg,#3a0d16 0%,#1d0a0f 55%,#120b0d 100%)!important;border-color:rgba(255,120,130,.18)!important}
 /* chips on dark: one style */
 html body .hpx :is(.hpx-dark,.hpx-dkown) a.hpx-chip:not(#_):not(#__):not(#___){background:rgba(255,255,255,.06)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid rgba(255,255,255,.28)!important;text-decoration:none!important}
-html body .hpx :is(.hpx-dark,.hpx-dkown) a.hpx-chip:hover:not(#_):not(#__):not(#___){background:#fff!important;color:#c4121f!important;-webkit-text-fill-color:#c4121f!important}
+html body .hpx :is(.hpx-dark,.hpx-dkown) a.hpx-chip:hover:not(#_):not(#__):not(#___){background:#EB2433!important;border-color:#EB2433!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
 html body .hpx form.hpx-formcard:not(#_):not(#__):not(#___){padding:24px!important}
 html body .hpx form.hpx-formcard label:not(#_):not(#__){font-size:13px!important;font-weight:600}
 /* checkbox rows: all the same width */
@@ -938,3 +938,28 @@ html body :is(.hpx,.hp-root) .hpx-btnrow:has(>:nth-child(2)):not(:has(>:nth-chil
 html body :is(.hpx,.hp-root) .metrics>*>:is(strong,b):first-child:not(#_):not(#__):not(#___):not(#____){display:block!important;background:none!important;border:0!important;padding:0!important;margin:0 0 4px!important;font:700 clamp(24px,2.4vw,32px)/1.1 Geist,system-ui,sans-serif!important;color:#EB2433!important;-webkit-text-fill-color:#EB2433!important;letter-spacing:-.01em!important;text-transform:none!important;border-radius:0!important}
 html body :is(.hpx,.hp-root) .metrics>*>:is(strong,b):first-child:is(.hpx-tag,.hpx-redtxt)::before{display:none!important}
 @media (max-width:700px){html body :is(.hpx,.hp-root) .metrics>*>:is(strong,b):first-child:not(#_):not(#__):not(#___):not(#____):not(#_____){font-size:21px!important}}
+html body :is(.hpx,.hp-root) :is(.hpx-grad,.hpx-grad-big,.hpx-grad-box,.hpx-net,.hpx-dark,.hpx-dkown,section.dark) a.hpx-chip:hover:not(#_):not(#__):not(#___):not(#____){background:#EB2433!important;border-color:#EB2433!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+/* step tracks: every circle on the same line, labels hang below (one- or two-line labels never shift the circle) */
+html body :is(.hpx,.hp-root) .hpx-stepper:not(#_):not(#__):not(#___):not(#____){align-items:start!important}
+html body :is(.hpx,.hp-root) .hpx-stepper>button:not(#_):not(#__):not(#___):not(#____){align-self:start!important;justify-content:flex-start!important;outline:0!important}
+html body :is(.hpx,.hp-root) .hpx-stepper>button:focus-visible::before{outline:2px solid #EB2433;outline-offset:3px}
+/* Arabic / Urdu: the section badge sits on the left, away from the heading that starts on the right */
+html[dir=rtl] body .hpx section.hpx-band>.hpx-ico.hpx-secic:not(#_):not(#__):not(#___):not(#____){right:auto!important;left:clamp(18px,3vw,40px)!important}
+/* wizard step labels ("1. Select service / 2. Your requirements / 3. Review"): a clear numbered bar, the current step filled red */
+html body :is(.hpx,.hp-root) .stepsline:not(.hpx-stepper):not(#_):not(#__){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px!important;margin:0 0 12px!important}
+html body :is(.hpx,.hp-root) .stepsline:not(.hpx-stepper)>button:not(#_):not(#__):not(#___){opacity:1!important;cursor:default;min-height:44px;padding:8px 14px!important;border:1.5px solid #ecd9dc!important;border-radius:14px!important;background:#fff!important;color:#6b5f63!important;-webkit-text-fill-color:#6b5f63!important;font:600 14px/1.25 Geist,system-ui,sans-serif!important;box-shadow:none!important;text-align:center}
+html body :is(.hpx,.hp-root) .stepsline:not(.hpx-stepper)>button.active:not(#_):not(#__):not(#___){background:linear-gradient(135deg,#EB2433,#b8141b)!important;border-color:#EB2433!important;color:#fff!important;-webkit-text-fill-color:#fff!important;box-shadow:0 10px 22px -12px rgba(235,36,51,.7)!important}
+/* choice tiles: an even grid of bordered buttons that fill the row */
+html body :is(.hpx,.hp-root) .tiles:has(>button):not(#_):not(#__){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important;gap:10px!important;margin:10px 0 4px!important}
+html body :is(.hpx,.hp-root) .tiles>button:not(#_):not(#__):not(#___){width:100%!important;min-height:52px;margin:0!important;padding:10px 14px!important;border:1.5px solid #ecd9dc!important;border-radius:14px!important;background:#fff!important;color:#2a2326!important;-webkit-text-fill-color:#2a2326!important;font:600 14.5px/1.25 Geist,system-ui,sans-serif!important;text-align:center;justify-content:center;box-shadow:0 1px 2px rgba(20,16,18,.04)!important;transition:border-color .2s,box-shadow .2s,transform .2s}
+html body :is(.hpx,.hp-root) .tiles>button:hover:not(#_):not(#__):not(#___){border-color:#EB2433!important;box-shadow:0 10px 22px -14px rgba(235,36,51,.6)!important;transform:translateY(-1px)}
+html body :is(.hpx,.hp-root) .tiles>button:is(.active,[aria-pressed=true]):not(#_):not(#__):not(#___){background:linear-gradient(135deg,#EB2433,#b8141b)!important;border-color:#EB2433!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+@media (max-width:640px){html body :is(.hpx,.hp-root) .tiles:has(>button):not(#_):not(#__){grid-template-columns:1fr 1fr!important}}
+/* a button you cannot press yet (Next on the last step): grey, not a faded red */
+html body :is(.hpx,.hp-root) section button:disabled:not(.stepsline:not(.hpx-stepper)>button):not(#_):not(#__):not(#___){background:#efe9ea!important;border-color:#e4dadc!important;color:#a1969a!important;-webkit-text-fill-color:#a1969a!important;box-shadow:none!important;opacity:1!important;cursor:not-allowed}
+html body :is(.hpx,.hp-root) .tiles>button:not(#_):not(#__):not(#___):not(#____):not(#_____){justify-self:stretch!important;width:100%!important;max-width:none!important}
+html body :is(.hpx,.hp-root) .stepsline:not(.hpx-stepper)>button:not(#_):not(#__):not(#___):not(#____):not(#_____){justify-self:stretch!important;width:100%!important;max-width:none!important}
+html body :is(.hpx,.hp-root) .panel>form.hpx-formcard:not(#_):not(#__):not(#___){max-width:none!important;width:100%!important}
+
+html body :is(.hpx,.hp-root) .hpx-txt-dark:not(#_):not(#__):not(#___):not(#____),html body :is(.hpx,.hp-root) .hpx-txt-dark *:not(svg):not(svg *):not(#_):not(#__):not(#___):not(#____){color:#1d1517!important;-webkit-text-fill-color:#1d1517!important}
+html body :is(.hpx,.hp-root) .hpx-txt-light:not(#_):not(#__):not(#___):not(#____),html body :is(.hpx,.hp-root) .hpx-txt-light *:not(svg):not(svg *):not(#_):not(#__):not(#___):not(#____){color:#fff!important;-webkit-text-fill-color:#fff!important}

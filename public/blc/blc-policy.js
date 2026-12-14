@@ -29,13 +29,14 @@
       // pages that draw their forms again after loading remove the box: put it back (a few times at most)
       if (!f.querySelector('.bl-policy') && (f.__blpN || 0) < 6 && !hasPolicy(f)) {
         f.__blpN = (f.__blpN || 0) + 1;
-        var btn = [].filter.call(f.querySelectorAll('button,input[type=submit],a.btn,a.bl-btn'), function (b) { return b.type !== 'button' || SEND.test(txt(b) || b.value); }).pop() || f.querySelector('button');
+        var STEPB = /^(continue|next|back|previous)\b/i;
+        var btn = f.querySelector('button[type=submit],input[type=submit],button:not([type])') || [].filter.call(f.querySelectorAll('button,input[type=submit],a.btn,a.bl-btn'), function (b) { return (b.type !== 'button' || SEND.test(txt(b) || b.value)) && !STEPB.test(txt(b)); }).pop() || f.querySelector('button');
         var l = make();
         if (btn) { var host = btn; while (host.parentNode && host.parentNode !== f && host.parentNode.children.length === 1) host = host.parentNode; host.parentNode.insertBefore(l, host); }
         else f.appendChild(l);
       }
       if (!f.__blpL) { f.__blpL = 1; f.addEventListener('submit', function (ev) { needs(f, ev); }, true); }
-      f.querySelectorAll('button,a.btn,a.bl-btn,a[href*="wa.me"],a[href^="#"]').forEach(function (b) { if (!b.__blpL && SEND.test(txt(b))) { b.__blpL = 1; b.addEventListener('click', function (ev) { needs(f, ev); }, true); } });
+      f.querySelectorAll('button,a.btn,a.bl-btn,a[href*="wa.me"],a[href^="#"]').forEach(function (b) { if (b.tagName === 'BUTTON' && b.type === 'button' && /^(continue|next|back|previous)\b/i.test(txt(b))) return; if (!b.__blpL && SEND.test(txt(b))) { b.__blpL = 1; b.addEventListener('click', function (ev) { needs(f, ev); }, true); } });
     });
   }
   // send buttons of the quote calculators (hero calculator, visa fee calculator, apply box): the box goes right before them

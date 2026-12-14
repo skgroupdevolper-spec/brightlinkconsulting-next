@@ -9106,3 +9106,25 @@ footer .bl-fref-btn span{display:inline-block;transition:transform .3s}
 :where(button){color:inherit}
 /* right-to-left menu: arrows point the reading way */
 html[dir=rtl] .blc-mpanel a>span:last-child,[dir=rtl] .blc-mpanel a>span:last-child{display:inline-block;transform:scaleX(-1)}
+/* phones: the top bar is one line: opening status on the left, Track Application and a phone icon on the right */
+@media (max-width:640px){
+html body .tb-in:not(#_){flex-wrap:nowrap!important;gap:8px!important}
+html body .tb-in>div:first-child:not(#_){flex:1 1 auto;min-width:0;flex-wrap:nowrap!important}
+html body .tb-in>div:first-child .bl-live:not(#_){min-width:0;max-width:100%;overflow:hidden}
+html body .tb-in>div:first-child .bl-live em:not(#_){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+html body .tb-in>div:last-child:not(#_){flex:none;gap:8px!important}
+html body .tb-in a.tb-call:not(#_){font-size:0!important;gap:0!important;letter-spacing:0}
+html body .tb-in a.tb-call .tb-call-ic:not(#_){width:30px;height:30px}
+}
+@media (max-width:640px){html body .tb-in>div:first-child>span:first-child:not(#_){min-width:0;max-width:100%;overflow:hidden}html body .tb-in>div:first-child .bl-live:not(#_){display:inline-flex;min-width:0}html body .tb-in a.tb-book:not(#_){white-space:nowrap;padding:4px 10px;font-size:12px}}
+@media (max-width:370px){html body .tb-in a.tb-book:not(#_){font-size:11px;padding:4px 8px}}
+/* anything marked hidden stays hidden, whatever display a style gives it */
+html body [hidden]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______){display:none!important}
+/* "How to apply" steps: full-size step circles always (they could stay shrunk when the pop-in never ran), the circle stays on the line when a step is active */
+html body .jr-steps .jr-n:not(#_):not(#__){transform:none!important}
+html body .jr-steps li.on button:not(#_),html body .jr-steps li button:hover:not(#_){transform:none!important}
+html[dir=rtl] body .jr-steps li.on button:not(#_){transform:none!important}
+/* Arabic / Urdu: the section progress rail stays on the left, so it never sits on top of the tool buttons on the right */
+html[dir=rtl] body aside.hp-tree.bl-toc:not(#_){right:auto!important;left:12px!important;transform:translate(-12px,-50%)}
+html[dir=rtl] body aside.hp-tree.bl-toc.vis:not(#_){transform:translate(0,-50%)}
+@media (max-width:900px){html[dir=rtl] body .bl-toc-btn:not(#_){right:auto!important;left:8px!important}html[dir=rtl] body aside.hp-tree.bl-toc:not(#_){left:34px!important;right:auto!important}}
