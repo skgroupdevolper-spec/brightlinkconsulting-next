@@ -6,7 +6,7 @@ import { requireAdmin } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { json, readJson } from '@/lib/vs/http';
 import { getVs, saveVs, type VsPage, type VsPost, type VsTr } from '@/lib/vs/store';
-import { LANG_LIST, SITE_ROOT, guideZone, listBuiltGuides, zoneToText, decEnt, builtPostPath } from '@/lib/vs/render';
+import { LANG_LIST, SITE_ROOT, loadLangMap, guideZone, listBuiltGuides, zoneToText, decEnt, builtPostPath } from '@/lib/vs/render';
 import { buildPost, buildSimplePage, pageTexts } from '@/lib/vs/pages';
 import { engineProblem, ensureStrings, followEnglishChange, siteTexts, translateFields, translationOf } from '@/lib/vs/translate';
 import { translationConfig } from '@/lib/i18n/translate';
@@ -58,6 +58,22 @@ const RESERVED = new Set(['admin', 'api', 'portal', 'uploads', 'media', 'i18n', 
 const sitePaths = englishPaths;
 let langStatsCache: { at: number; sig: string; stats: unknown } | null = null;
 let lastAutoSync = 0;
+// right after the server starts: the website's text list, the language files and the page titles are prepared in the
+// background, so the first admin visit after a deploy does not wait for them
+let warmed = false;
+function warmUp() {
+  if (warmed) return;
+  warmed = true;
+  setTimeout(() => {
+    try {
+      siteTexts();
+      for (const l of LANG_LIST) loadLangMap(l);
+      for (const p of sitePaths()) headOf(p);
+    } catch (e) {
+      console.error('[admin] warm-up:', e instanceof Error ? e.message : e);
+    }
+  }, 1500);
+}
 /** the <head> of a built page (its title), read from the top of the file only and kept until the file changes */
 const headCache = new Map<string, { mtime: number; head: string }>();
 function headOf(p: string) {
@@ -96,8 +112,10 @@ async function migrateOldNews() {
 }
 
 export async function GET(req: Request, ctx: { params: Promise<{ action: string }> }) {
-  if (!(await requireAdmin())) return json(401, { error: 'Unauthorized' });
   const { action } = await ctx.params;
+  // the server's own call right after it starts: only prepares the lists above (no data in the answer, nothing changes)
+  if (action === 'warm') { warmUp(); return new Response(null, { status: 204 }); }
+  if (!(await requireAdmin())) return json(401, { error: 'Unauthorized' });
   const url = new URL(req.url);
   switch (action) {
     case 'lang-stats': {

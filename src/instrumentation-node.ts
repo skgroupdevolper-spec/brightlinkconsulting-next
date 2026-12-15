@@ -46,3 +46,9 @@ if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
     }
   }, 1_000);
 }
+
+// Admin lists (pages, posts, languages): prepared once right after the server starts, so the first admin visit is quick
+setTimeout(() => {
+  const port = process.env.PORT || '3000';
+  fetch('http://127.0.0.1:' + port + '/api/admin/vs-content/warm').catch(() => {});
+}, 12_000).unref?.();
