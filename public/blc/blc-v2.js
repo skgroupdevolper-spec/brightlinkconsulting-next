@@ -324,13 +324,15 @@
     var lis = [].slice.call(dash.querySelectorAll('.db-tl li')), n = lis.length, k = 0, seen = false, PC = kind === 'visa' ? [10, 25, 30, 50, 65, 80, 95, 100] : [10, 25, 30, 50, 70, 90, 100];
     var badge = dash.querySelector('.db-badge'), bar = dash.querySelector('.db-prog i'), pc = dash.querySelector('.db-pc b'), st = dash.querySelector('.db-st'), inv = dash.querySelector('.db-inv'), out = dash.querySelector('.db-out'), bub = dash.querySelector('.db-bub');
     var MSG = ['We received your application. An advisor is on it.', 'Checking your documents now.', (CT ? CT.up : 'Please upload a clear copy of your passport.'), 'Your file is with the authority now. Next update tomorrow.', 'Good news: first approval received.', kind === 'visa' ? 'Medical test and biometrics are booked.' : 'Almost there. Final approval expected soon.', 'Approved! Preparing your documents.', 'Done. Your PDF is ready to download.'];
+    // texts this preview writes while it plays: in the page's language (the site's translations)
+    function trx(t) { var m = window.__blMap, l = window.__blLook; return (m && l && l(m, t)) || t; }
     function set(i) {
-      lis.forEach(function (l, j) { l.className = j < i ? 'done' : j === i ? (FL[i][0] === 'Documents Required' ? 'wait' : 'on') : ''; var e = l.querySelector('em'); if (!e) { var hb = l.querySelector('b'); if (!hb) return; e = document.createElement('em'); hb.appendChild(e); } e.textContent = j < i ? 'Done' : j === i ? (FL[i][0] === 'Documents Required' ? 'Waiting' : i === n - 1 ? 'Done' : 'In progress') : 'Pending'; });
-      badge.textContent = FL[i][0]; badge.setAttribute('data-s', i === n - 1 ? 'ok' : FL[i][0] === 'Documents Required' ? 'wait' : 'run');
+      lis.forEach(function (l, j) { l.className = j < i ? 'done' : j === i ? (FL[i][0] === 'Documents Required' ? 'wait' : 'on') : ''; var e = l.querySelector('em'); if (!e) { var hb = l.querySelector('b'); if (!hb) return; e = document.createElement('em'); hb.appendChild(e); } var et = trx(j < i ? 'Done' : j === i ? (FL[i][0] === 'Documents Required' ? 'Waiting' : i === n - 1 ? 'Done' : 'In progress') : 'Pending'); if (e.textContent !== et) e.textContent = et; });
+      badge.textContent = trx(FL[i][0]); badge.setAttribute('data-s', i === n - 1 ? 'ok' : FL[i][0] === 'Documents Required' ? 'wait' : 'run');
       bar.style.width = PC[i] + '%'; pc.textContent = PC[i] + '%';
-      var paid = i >= 3; st.textContent = paid ? 'Paid' : 'Awaiting payment'; inv.classList.toggle('paid', paid);
+      var paid = i >= 3; st.textContent = trx(paid ? 'Paid' : 'Awaiting payment'); inv.classList.toggle('paid', paid);
       out.classList.toggle('show', i === n - 1);
-      bub.classList.remove('pop'); void bub.offsetWidth; bub.textContent = MSG[Math.min(i, MSG.length - 1)]; bub.classList.add('pop');
+      bub.classList.remove('pop'); void bub.offsetWidth; bub.textContent = trx(MSG[Math.min(i, MSG.length - 1)]); bub.classList.add('pop');
     }
     set(0);
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }, { threshold: .3 }).observe(dash); else seen = true;

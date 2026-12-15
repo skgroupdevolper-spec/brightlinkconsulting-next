@@ -9472,3 +9472,8 @@ html[dir=rtl] body [style*="padding: 6px 20px 6px 6px"]:not(#_){padding:6px 6px 
 html[dir=rtl] body label[style*="padding-left: 16px"]:not(#_){padding-left:0!important;padding-right:16px!important}
 /* reference numbers and codes are written left to right in every language */
 html[dir=rtl] body input[style*="Geist Mono"]{direction:ltr;text-align:right}
+/* home page phone menu: the same size as the menu on every other page (it was written with the old 26px) */
+html body #bl-mobmenu a[style*="font-size: 26px"]:not(#_){font-size:18px!important;line-height:1.25!important;padding-top:13px!important;padding-bottom:13px!important;font-weight:700!important}
+html body #bl-mobmenu .mob-dd>.mob-tg:not(#_){width:34px!important;height:34px!important;top:9px!important;border-radius:10px!important}
+/* phones, Arabic / Urdu / Persian: WhatsApp + chat on the left, back-to-top plane on the right (mirror of English), never on top of each other */
+@media (max-width:900px){html[dir=rtl] body .w-top:not(#_):not(#__){left:auto!important;right:10px!important}html[dir=rtl] body .blc-dock:not(#_):not(#__){left:10px!important;right:auto!important}}

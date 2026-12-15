@@ -15,6 +15,9 @@
     [].forEach.call(d.querySelectorAll(ROOTS), function (root) {
       [].forEach.call(root.querySelectorAll('h1,h2,h3,h4,b,p,small,label span'), function (el) {
         if (el.__flat || !el.querySelector('em,i,mark,strong') || el.querySelector('svg,img,input,button,a,div,br')) return;
+        // a label of its own inside the element ("Processing<em>Pending</em>": empty, or written right against the text
+        // with no space) is not part of a sentence: joining would glue two words and lose the label
+        if ([].some.call(el.querySelectorAll('em,i,mark,strong'), function (x) { var p = x.previousSibling, t = x.textContent; if (!t.trim()) return true; return p && p.nodeType === 3 && /\S$/.test(p.nodeValue) && /^\S/.test(t); })) return;
         el.__flat = 1; el.textContent = el.textContent.replace(/\s+/g, ' ').trim();
       });
     });
