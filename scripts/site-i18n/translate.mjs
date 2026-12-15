@@ -11,6 +11,11 @@ fs.mkdirSync('site/i18n', { recursive: true });
 const file = `site/i18n/${tl}.json`;
 const done = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// the job must end (and save) before GitHub stops it: no wait may go past this time
+const started = Date.now();
+const LIMIT = +(process.env.TIME_LIMIT_MIN || 100) * 60000;
+const deadline = started + LIMIT;
+const timeLeft = () => deadline - Date.now();
 // words that stay as they are (names)
 const KEEP = ['Brightlink', 'Brightlink Consulting', 'WhatsApp', 'DET', 'DIFC', 'DMCC', 'RAKEZ', 'IFZA', 'SPC', 'ICP', 'GDRFA', 'MOFA', 'MOHRE', 'Ejari', 'Amer', 'Tasheel'];
 
@@ -29,8 +34,10 @@ async function tr(text, tries = 0) {
     return (j[0] || []).map((x) => x[0]).join('');
   } catch (e) {
     // the free endpoint limits requests: wait longer each time (up to a few minutes), then stop for now
-    if (tries > 8) throw e;
-    await sleep(Math.min(240000, 15000 * 2 ** tries));
+    const wait = Math.min(240000, 15000 * 2 ** tries);
+    if (tries > 8 || wait > timeLeft() - 60000) throw e;
+    console.log(tl, 'busy, waiting', Math.round(wait / 1000), 's');
+    await sleep(wait);
     return tr(text, tries + 1);
   }
 }
@@ -42,8 +49,7 @@ const todo = strings.filter((s) => !done[s]);
 console.log(tl, 'to translate', todo.length, 'of', strings.length);
 let n = 0;
 const save = () => fs.writeFileSync(file, JSON.stringify(done));
-const started = Date.now();
-const LIMIT = +(process.env.TIME_LIMIT_MIN || 100) * 60000;
+let fails = 0;
 for (let i = 0; i < todo.length; ) {
   if (Date.now() - started > LIMIT) { console.log(tl, 'time is up, the rest next run'); break; }
   // many texts in one request: one per line, numbered so they can be matched back
@@ -65,9 +71,16 @@ for (let i = 0; i < todo.length; ) {
     const m = line.match(/^\s*[<‹〈＜]\s*(\p{Nd}+)\s*[>›〉＞]\s?(.*)$/u);
     if (m) got[toNum(m[1])] = m[2].trim();
   }
+  // the numbered lines could not be read back at all: try again next run (one by one would take hours)
+  if (!Object.keys(got).length) {
+    console.log(tl, 'answer without line numbers, skipped', batch.length);
+    if (++fails > 20) break;
+    continue;
+  }
   for (let k = 0; k < batch.length; k++) {
     let t = got[k];
     if (t === undefined) {
+      if (timeLeft() < 120000) continue;
       try { t = (await tr(batch[k])).trim(); } catch { continue; }
       await sleep(400);
     }
@@ -77,6 +90,7 @@ for (let i = 0; i < todo.length; ) {
   }
   n += batch.length;
   if (n % 300 < batch.length) save();
+  if (timeLeft() < 60000) break;
   if (n % 1200 < batch.length || Date.now() - lastLog > 300000) { lastLog = Date.now(); console.log(tl, n, '/', todo.length); }
   await sleep(1200);
 }
