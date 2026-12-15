@@ -105,12 +105,13 @@ export function translateHtml(html: string, lang: string, cleanPath: string, edi
       // links to English pages stay in the visitor's language
       const t = /^<a\s/i.test(tok) ? tok.replace(/href="\/(?!\/|en\/|admin|api|portal|pay\/|blc\/|wp-content|uploads|t\/)([^"]*)"/, (m, rest) => (/\.[a-z0-9]{2,5}$/i.test(rest.split(/[?#]/)[0]) ? m : 'href="/' + lang + '/' + rest + '"')).replace(/href="\/en(\/|")/, (m, e) => 'href="/' + lang + e) : tok;
       tokens[i] = t.replace(/\b(alt|title|placeholder|content)="([^"]*)"/g, (m, a, v) => {
-        const tr = map[v] || map[decEnt(v)];
+        const tr = v.includes('{{') ? '' : map[v] || map[decEnt(v)];
         return tr ? a + '="' + escAttr(tr) + '"' : m;
       });
     } else {
       const core = tok.trim();
-      if (core) {
+      // page-template placeholders ("{{ s.t }}") are names the page script reads: never translated
+      if (core && !core.includes('{{')) {
         let tr = map[core] || map[decEnt(core)];
         // a text with numbers ("231 services, one trusted team"): the same text with {n} in place of the numbers
         if (!tr && /\d/.test(core)) {

@@ -25,11 +25,12 @@ for d, _, fs in os.walk(EN):
                     v = html.unescape(v).strip()
                     if a == 'content' and not re.match(r'<meta[^>]+(name="description"|property="og:(title|description)"|name="twitter:(title|description)")', t):
                         continue
-                    if re.search('[A-Za-z]{3}', v) and not v.startswith(('http', '/', '#')):
+                    if re.search('[A-Za-z]{3}', v) and not v.startswith(('http', '/', '#')) and '{{' not in v:
                         segs.add(v); seen_here.add(v)
             else:
                 c = html.unescape(t.strip())
-                if c and re.search('[A-Za-z]{2}', c) and len(c) < 4000:
+                # page-template placeholders ("{{ s.t }}") are code, not text: translating them breaks the page
+                if c and re.search('[A-Za-z]{2}', c) and len(c) < 4000 and '{{' not in c and '}}' not in c:
                     v = re.sub(r'\s+', ' ', c) if '\n' in c else c
                     segs.add(v); seen_here.add(v)
         freq.update(seen_here)

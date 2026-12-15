@@ -46,6 +46,9 @@ for d,rules in ((ar,DA),(ur,DU)):
 for d in (ar,ur,fa):
     for k,v in list(d.items()):
         if 'Amer' in k and 'عامر' in v: d[k]=v.replace('العامر','آمر').replace('عامر','آمر')
+# page-template placeholders ("{{ s.t }}") must never be translated (the page reads them as names)
+for d in (ar,ur,fa):
+    for k in [k for k in d if '{{' in k or '}}' in k]: del d[k]
 save('ar',ar);save('ur',ur);save('fa',fa);LANGS='ru de es fr tr zh hi it pt nl pl id ja ko uk kk bn'.split()
 FIX={ # hand translations of the price labels
 'Fixed quote':{'ru':'Фиксированная смета','de':'Festes Angebot','es':'Cotización fija','fr':'Devis fixe','tr':'Sabit fiyat teklifi','zh':'固定报价','hi':'निश्चित कोटेशन','it':'Preventivo fisso','pt':'Orçamento fixo','nl':'Vaste offerte','pl':'Stały kosztorys','id':'Penawaran harga tetap','ja':'固定見積もり','ko':'고정 견적','uk':'Фіксована калькуляція','kk':'Тұрақты баға ұсынысы','bn':'নির্দিষ্ট কোটেশন'},
@@ -70,6 +73,7 @@ for lg in LANGS:
   f=f'site/i18n/{lg}.json'
   try: d=json.load(open(f))
   except Exception: continue
+  for k in [k for k in d if '{{' in k or '}}' in k]: del d[k]
   n=0
   for k,tr in FIX.items():
     if tr.get(lg) and d.get(k)!=tr[lg]: d[k]=tr[lg];n+=1
