@@ -7,7 +7,9 @@
 //   Q: A question                 A: Its answer   (shown as an FAQ, also for Google)
 //   [button: Start your application](/apply)
 //   [cta: Applying soon? | Have a specialist check your documents. | Start your application →](/apply)   (small call-out box)
-//   [section: soft]               a new band of the page; style: white, soft, dark or red (pages)
+//   [section: soft]               a new band of the page; style: white, soft, dark or red
+//   [section: bg=#0b1f3a; bg2=#c8102e; text=#ffffff; accent=#ffd166; image=/uploads/x.jpg; overlay=55; pad=l; align=center]
+//                                 a section with its own colours (see SEC_KEYS); [/section] ends it
 //   [cards]  then lines  - Title | Text          boxes in a row
 //   [steps]  then lines  - Title | Text          numbered steps
 //   [stats]  then lines  - 13+ | Years in the UAE  big numbers
@@ -23,11 +25,79 @@ export type Block =
   | { t: 'btn'; text: string; href: string }
   | { t: 'cta'; title: string; text: string; label: string; href: string };
 export type Pair = { a: string; b: string };
-export type SecBlock = { t: 'sec'; style: string };
+export type SecBlock = { t: 'sec'; style: string; opts: Record<string, string> } | { t: 'secend' };
 export type ListBlock = { t: 'cards' | 'steps' | 'stats'; items: Pair[] };
 export type SplitBlock = { t: 'split'; src: string; alt: string; text: string };
 export type AnyBlock = Block | SecBlock | ListBlock | SplitBlock;
 export const SEC_STYLES = ['white', 'soft', 'dark', 'red'];
+/** the style settings a section can have */
+export const SEC_KEYS = ['bg', 'bg2', 'angle', 'image', 'overlay', 'text', 'heading', 'accent', 'btntext', 'card', 'cardtext', 'pad', 'align', 'width', 'cols', 'size', 'height', 'radius'];
+const COLOR_RE = /^(#[0-9a-f]{3,8}|rgba?\(\s*[\d.]+%?\s*,\s*[\d.]+%?\s*,\s*[\d.]+%?\s*(,\s*[\d.]+\s*)?\)|[a-z]{3,20})$/i;
+const IMG_RE = /^(\/|https:\/\/)[\w\-./%?=&~+@,:#]+$/;
+const ENUMS: Record<string, string[]> = { pad: ['none', 's', 'm', 'l', 'xl'], align: ['left', 'center', 'right'], width: ['narrow', 'wide', 'full'], cols: ['1', '2', '3', '4'], size: ['s', 'm', 'l'], radius: ['0', '1'] };
+/** "[section: dark; bg=#123; align=center]" → style + settings (unknown or unsafe values are dropped) */
+export function parseSecOpts(raw: string) {
+  let style = 'white';
+  const opts: Record<string, string> = {};
+  for (const part of String(raw || '').split(/[;|]/)) {
+    const p = part.trim();
+    if (!p) continue;
+    const k = p.indexOf('=');
+    if (k < 0) {
+      if (SEC_STYLES.includes(p.toLowerCase())) style = p.toLowerCase();
+      continue;
+    }
+    const key = p.slice(0, k).trim().toLowerCase();
+    const v = p.slice(k + 1).trim();
+    if (!SEC_KEYS.includes(key) || !v) continue;
+    if (['bg', 'bg2', 'text', 'heading', 'accent', 'btntext', 'card', 'cardtext'].includes(key)) {
+      if (COLOR_RE.test(v)) opts[key] = v;
+    } else if (key === 'image') {
+      if (IMG_RE.test(v)) opts[key] = v;
+    } else if (key === 'angle' || key === 'overlay' || key === 'height') {
+      const n = parseInt(v, 10);
+      if (!isNaN(n)) opts[key] = String(Math.max(0, Math.min(key === 'height' ? 1200 : key === 'overlay' ? 95 : 360, n)));
+    } else if (ENUMS[key]?.includes(v.toLowerCase())) opts[key] = v.toLowerCase();
+  }
+  return { style, opts };
+}
+export function secToRich(style: string, opts: Record<string, string>) {
+  const parts = [style || 'white', ...SEC_KEYS.filter((k) => opts[k]).map((k) => k + '=' + opts[k])];
+  return '[section: ' + parts.join('; ') + ']';
+}
+/** class and inline style of a section */
+export function secAttrs(style: string, opts: Record<string, string>, extra = '') {
+  const o = opts || {};
+  const cls = ['bl-ps', 'bl-ps-' + (SEC_STYLES.includes(style) ? style : 'white')];
+  if (extra) cls.push(extra);
+  const css: string[] = [];
+  const layers: string[] = [];
+  if (o.image) {
+    const ov = (parseInt(o.overlay || '45', 10) / 100).toFixed(2);
+    layers.push('linear-gradient(rgba(0,0,0,' + ov + '),rgba(0,0,0,' + ov + '))', "url('" + o.image + "') center/cover no-repeat");
+  }
+  if (o.bg && o.bg2) layers.push('linear-gradient(' + (o.angle || '135') + 'deg,' + o.bg + ',' + o.bg2 + ')');
+  else if (o.bg) layers.push('linear-gradient(' + o.bg + ',' + o.bg + ')');
+  if (layers.length) css.push('background:' + layers.join(','));
+  const vars: [string, string, string][] = [['text', '--ps-tx', 'bl-ps-tx'], ['heading', '--ps-hd', 'bl-ps-hd'], ['accent', '--ps-ac', 'bl-ps-ac'], ['btntext', '--ps-bt', 'bl-ps-bt'], ['card', '--ps-cd', 'bl-ps-cd'], ['cardtext', '--ps-ct', 'bl-ps-ct']];
+  for (const [k, v, c] of vars)
+    if (o[k]) {
+      css.push(v + ':' + o[k]);
+      cls.push(c);
+    }
+  if (o.image && !o.text) cls.push('bl-ps-onimg');
+  if (o.pad) cls.push('bl-ps-pad-' + o.pad);
+  if (o.align && o.align !== 'left') cls.push('bl-ps-al-' + o.align);
+  if (o.width && o.width !== 'wide') cls.push('bl-ps-w-' + o.width);
+  if (o.cols) cls.push('bl-ps-cols-' + o.cols);
+  if (o.size && o.size !== 'm') cls.push('bl-ps-sz-' + o.size);
+  if (o.radius === '1') cls.push('bl-ps-round');
+  if (o.height && +o.height > 0) {
+    css.push('min-height:' + o.height + 'px');
+    cls.push('bl-ps-tall');
+  }
+  return 'class="' + cls.join(' ') + '"' + (css.length ? ' style="' + escAttr(css.join(';')) + '"' : '');
+}
 
 const safeHref = (u: string) => {
   const s = String(u || '').trim();
@@ -69,10 +139,15 @@ export function parseRich(src: string): any[] {
       continue;
     }
     let m: RegExpMatchArray | null;
-    if ((m = line.match(/^\[section(?::\s*([a-z]+))?\]$/i))) {
+    if ((m = line.match(/^\[section(?::\s*([^\]]*))?\]$/i))) {
       flush();
-      const st = (m[1] || 'white').toLowerCase();
-      blocks.push({ t: 'sec', style: SEC_STYLES.includes(st) ? st : 'white' });
+      const { style, opts } = parseSecOpts(m[1] || '');
+      blocks.push({ t: 'sec', style, opts });
+      continue;
+    }
+    if (/^\[\/section\]$/i.test(line)) {
+      flush();
+      blocks.push({ t: 'secend' });
       continue;
     }
     if ((m = line.match(/^\[(cards|steps|stats)\]$/i))) {
@@ -148,7 +223,9 @@ export function blocksToRich(blocks: any[]) {
     .map((b: any) => {
       switch (b.t) {
         case 'sec':
-          return '[section: ' + b.style + ']';
+          return secToRich(b.style, b.opts || {});
+        case 'secend':
+          return '[/section]';
         case 'cards':
         case 'steps':
         case 'stats':
@@ -186,9 +263,27 @@ export function richToHtml(src: string) {
   let sec = 0;
   const faqs = blocks.filter((b): b is Extract<Block, { t: 'faq' }> => b.t === 'faq');
   const out: string[] = [];
+  // a styled section inside a post: a box in the text (its "##" headings stay inside it as big headings)
+  let open = false;
+  const close = () => {
+    if (open) out.push('</div></div>');
+    open = false;
+  };
   blocks.forEach((b, i) => {
     switch (b.t) {
+      case 'sec':
+        close();
+        out.push('<div ' + secAttrs(b.style, b.opts, 'bl-ps-post') + '><div class="bl-ps-in">');
+        open = true;
+        break;
+      case 'secend':
+        close();
+        break;
       case 'h2':
+        if (open) {
+          out.push('<h3 class="bl-ps-h2">' + inline(b.text) + '</h3>');
+          break;
+        }
         // the heading of the FAQ is not a section of the "In this guide" box
         out.push(blocks[i + 1]?.t === 'faq' ? '<h2>' + inline(b.text) + '</h2>' : '<h2 id="sec-' + sec++ + '">' + inline(b.text) + '</h2>');
         break;
@@ -225,6 +320,7 @@ export function richToHtml(src: string) {
       }
     }
   });
+  close();
   if (faqs.length) {
     const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/\*\*|\[([^\]]+)\]\([^)]*\)/g, '$1') } })) };
     out.push('<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>');
@@ -250,22 +346,25 @@ export function extraHtml(b: any): string {
 /** A page made of bands: "[section: style]" starts a new band (white, soft, dark or red); the text before the first one is a white band */
 export function richToSections(src: string) {
   const blocks = parseRich(src);
-  const groups: { style: string; src: any[] }[] = [{ style: 'white', src: [] }];
+  const groups: { style: string; opts: Record<string, string>; src: any[] }[] = [{ style: 'white', opts: {}, src: [] }];
   for (const b of blocks) {
-    if (b.t === 'sec') groups.push({ style: b.style, src: [] });
+    if (b.t === 'sec') groups.push({ style: b.style, opts: b.opts || {}, src: [] });
+    else if (b.t === 'secend') groups.push({ style: 'white', opts: {}, src: [] });
     else groups[groups.length - 1].src.push(b);
   }
   return groups
     .filter((g) => g.src.length)
-    .map((g) => '<section class="bl-ps bl-ps-' + g.style + '"><div class="bl-ps-in">\n' + richToHtml(blocksToRich(g.src)) + '\n</div></section>')
+    .map((g) => '<section ' + secAttrs(g.style, g.opts) + '><div class="bl-ps-in">\n' + richToHtml(blocksToRich(g.src)) + '\n</div></section>')
     .join('\n');
 }
 
 /** Section headings (for the "In this guide" box) */
 export function richHeadings(src: string) {
   const blocks = parseRich(src);
+  let open = false;
+  const inSec = blocks.map((b) => (b.t === 'sec' ? (open = true) : b.t === 'secend' ? (open = false) : open));
   return blocks
-    .filter((b, i): b is { t: 'h2'; text: string } => b.t === 'h2' && blocks[i + 1]?.t !== 'faq')
+    .filter((b, i): b is { t: 'h2'; text: string } => b.t === 'h2' && !inSec[i] && blocks[i + 1]?.t !== 'faq')
     .map((b) => b.text.replace(/\*\*|\[([^\]]+)\]\([^)]*\)/g, '$1'));
 }
 

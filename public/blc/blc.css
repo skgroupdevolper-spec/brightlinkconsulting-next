@@ -5749,8 +5749,8 @@ html body .v2-gp .blc-cols.blc-cols-4{grid-template-columns:repeat(2,minmax(0,1f
 @media (max-width:760px){html body .v2-gp :is(.blc-cols.blc-cols-2,.blc-cols.blc-cols-3,.blc-cols.blc-cols-4){grid-template-columns:minmax(0,1fr)!important}}
 html body .bl-page .v2-gp>section.blc-sec>.blc-wrap:has(>h2)>:is(.blc-cards,.blc-dgrid,.blc-steps-grid,.blc-cols,.blc-cards-s),html body .bl-page .v2-gp>section>.blc-wrap>:is(.blc-cards,.blc-dgrid,.blc-steps-grid,.blc-cols,.blc-cards-s),html body .bl-page .v2-gp section .blc-wrap :is(.blc-cards,.blc-dgrid,.blc-steps-grid,.blc-cols,.blc-cards-s){width:auto!important;max-width:100%!important;transform:none!important;margin-left:0!important;margin-right:0!important;translate:none!important}
 /* v237 one alignment everywhere: text starts on the left */
-html body .bl-page :is(section,.v2) :is(h2,h3,h4,h5,p,li,blockquote,.v2-k,.blc-feel,.blc-kicker,.blc-subhead,summary,dd,dt):not(.svt-title *):not(.gt-top *):not(.gt-end):not(.sh-trust *):not(.rtl-pin *):not(.vs-stamp):not(.vs-h):not(.cal *):not(.rg-c *):not(.gg-n *):not(.gg-l):not(.o3 *):not(.v2-stats *):not(.gm-root *){text-align:left!important}
-html[dir=rtl] body .bl-page :is(section,.v2) :is(h2,h3,h4,h5,p,li,blockquote,.v2-k,.blc-feel,.blc-kicker,.blc-subhead,summary,dd,dt):not(.svt-title *):not(.gt-top *):not(.gt-end):not(.o3 *):not(.v2-stats *){text-align:right!important}
+html body .bl-page :is(section,.v2) :is(h2,h3,h4,h5,p,li,blockquote,.v2-k,.blc-feel,.blc-kicker,.blc-subhead,summary,dd,dt):not(.svt-title *):not(.gt-top *):not(.gt-end):not(.sh-trust *):not(.rtl-pin *):not(.vs-stamp):not(.vs-h):not(.cal *):not(.rg-c *):not(.gg-n *):not(.gg-l):not(.o3 *):not(.v2-stats *):not(.gm-root *):not(.bl-ps-al-center *):not(.bl-ps-al-right *){text-align:left!important}
+html[dir=rtl] body .bl-page :is(section,.v2) :is(h2,h3,h4,h5,p,li,blockquote,.v2-k,.blc-feel,.blc-kicker,.blc-subhead,summary,dd,dt):not(.svt-title *):not(.gt-top *):not(.gt-end):not(.o3 *):not(.v2-stats *):not(.bl-ps-al-center *):not(.bl-ps-al-right *){text-align:right!important}
 html body .bl-page :is(.v2-head,.blc-sec .blc-wrap>h2,.blc-sec .blc-wrap>p,.blc-sec .blc-flow>h2,.blc-sec .blc-flow>p){margin-left:0!important;margin-right:auto!important}
 html body .bl-page .v2-head{text-align:left!important;max-width:none!important}
 html body .bl-page .v2-head>*{margin-left:0!important}
@@ -9353,3 +9353,70 @@ html[dir=rtl] body .mm-link:not(#_):not(#__):not(#___):not(#____):hover{padding-
 .bl-psplit img{width:100%;border-radius:24px;object-fit:cover;box-shadow:0 30px 60px -36px rgba(60,10,20,.5)}
 .bl-psplit-t p{margin:0 0 12px}
 @media (max-width:760px){.bl-psplit{grid-template-columns:1fr}.bl-ps{padding:44px 5vw}}
+/* admin sections with their own colours (bg, text, heading, accent, card…) */
+.bl-ps.bl-ps-tx,.bl-ps.bl-ps-tx :is(p,li,.bl-ps-lead,.bl-psplit-t p){color:var(--ps-tx)}
+.bl-ps.bl-ps-tx :is(h2,h3,.bl-ps-h2){color:var(--ps-tx)}
+.bl-ps.bl-ps-hd :is(h2,h3,.bl-ps-h2,.afaq summary){color:var(--ps-hd)}
+.bl-ps.bl-ps-onimg :is(h2,h3,.bl-ps-h2){color:#fff}.bl-ps.bl-ps-onimg :is(p,li){color:rgba(255,255,255,.88)}
+.bl-ps.bl-ps-ac a:not(.btn):not([class*=bl-]){color:var(--ps-ac)}
+.bl-ps.bl-ps-ac .btn.gold{background:var(--ps-ac);color:var(--ps-bt,#fff);box-shadow:0 14px 30px -16px var(--ps-ac)}
+.bl-ps.bl-ps-bt .btn.gold{color:var(--ps-bt)}
+.bl-ps.bl-ps-ac .bl-pstats b{color:var(--ps-ac)}
+.bl-ps.bl-ps-ac .bl-psteps li::before{background:var(--ps-ac);color:var(--ps-bt,#fff)}
+.bl-ps.bl-ps-ac .summary{border-inline-start-color:var(--ps-ac)}
+.bl-ps.bl-ps-ac .bl-pcard{border-top:3px solid var(--ps-ac)}
+.bl-ps.bl-ps-cd :is(.bl-pcard,.bl-psteps li,.bl-pstats>div,.afaq,.summary){background:var(--ps-cd);border-color:transparent}
+.bl-ps.bl-ps-ac.bl-ps-cd .bl-pcard{border-top-color:var(--ps-ac)}
+.bl-ps.bl-ps-ct :is(.bl-pcard,.bl-psteps li,.bl-pstats>div,.afaq,.summary) :is(h3,p,b,span,summary){color:var(--ps-ct)}
+.bl-ps.bl-ps-ct.bl-ps-ac .bl-pstats b{color:var(--ps-ac)}
+.bl-ps.bl-ps-pad-none{padding-block:0}.bl-ps.bl-ps-pad-s{padding-block:clamp(24px,3vw,36px)}.bl-ps.bl-ps-pad-m{padding-block:clamp(40px,5vw,64px)}.bl-ps.bl-ps-pad-xl{padding-block:clamp(72px,10vw,140px)}
+.bl-ps.bl-ps-al-center{text-align:center}.bl-ps.bl-ps-al-center :is(h2,h3,p,ul,ol,.summary,.afaq,.bl-ps-lead){margin-inline:auto}
+.bl-ps.bl-ps-al-center :is(ul,ol):not(.bl-psteps){text-align:start;display:table}
+.bl-ps.bl-ps-al-right{text-align:end}.bl-ps.bl-ps-al-right :is(h2,h3,p,ul,ol){margin-inline-start:auto}
+.bl-ps.bl-ps-w-narrow>.bl-ps-in{max-width:780px}.bl-ps.bl-ps-w-full>.bl-ps-in{max-width:none}
+.bl-ps.bl-ps-w-full :is(h2,h3,p,ul,ol){max-width:none}
+.bl-ps.bl-ps-sz-s :is(p,li){font-size:15px}.bl-ps.bl-ps-sz-l :is(p,li){font-size:19.5px}.bl-ps.bl-ps-sz-l h2{font-size:clamp(34px,4.4vw,58px)}
+.bl-ps.bl-ps-round{border-radius:28px;margin:18px clamp(12px,3vw,40px);overflow:hidden}
+.bl-ps.bl-ps-tall{display:flex;align-items:center}.bl-ps.bl-ps-tall>.bl-ps-in{width:100%}
+@media (min-width:761px){.bl-ps-cols-1 :is(.bl-pcards,.bl-psteps,.bl-pstats){grid-template-columns:1fr}.bl-ps-cols-2 :is(.bl-pcards,.bl-psteps,.bl-pstats){grid-template-columns:repeat(2,minmax(0,1fr))}.bl-ps-cols-3 :is(.bl-pcards,.bl-psteps,.bl-pstats){grid-template-columns:repeat(3,minmax(0,1fr))}.bl-ps-cols-4 :is(.bl-pcards,.bl-psteps,.bl-pstats){grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:760px){.bl-ps.bl-ps-tall{min-height:0!important}.bl-ps.bl-ps-round{margin-inline:10px}}
+/* the same sections inside a post: a box in the text */
+.bl-ps.bl-ps-post{padding:clamp(22px,3vw,34px) clamp(18px,3vw,34px);border-radius:22px;margin:26px 0;overflow:hidden}
+.bl-ps.bl-ps-post.bl-ps-white:not([style*=background]){border:1px solid #f1dfe2}
+.bl-ps.bl-ps-post.bl-ps-round{margin-inline:0}
+.bl-ps.bl-ps-post>.bl-ps-in>:first-child{margin-top:0}.bl-ps.bl-ps-post>.bl-ps-in>:last-child{margin-bottom:0}
+.bl-ps .bl-ps-h2{font:800 clamp(24px,2.6vw,34px)/1.12 'Geist',sans-serif;letter-spacing:-.02em;margin:0 0 12px}
+.bl-ps-post :is(.bl-pcards,.bl-psteps,.bl-pstats){grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.bl-ps.bl-ps-al-center :is(h2,h3,p,.bl-ps-h2):not(.bl-pcard *):not(.bl-psteps *){text-align:center}
+.bl-ps.bl-ps-al-right :is(h2,h3,p,.bl-ps-h2):not(.bl-pcard *):not(.bl-psteps *){text-align:end}
+/* buttons of sections (pages and posts): win over the article link style */
+.bl-ps a.btn.gold:not(#_){display:inline-flex;align-items:center;gap:8px;padding:14px 26px;border-radius:999px;background:#EB2433;color:#fff;font-weight:800;text-decoration:none}
+.bl-ps-red a.btn.gold:not(#_){background:#fff;color:#C4121F}
+.bl-ps.bl-ps-ac a.btn.gold:not(#_){background:var(--ps-ac);color:var(--ps-bt,#fff)}
+.bl-ps.bl-ps-bt a.btn.gold:not(#_){color:var(--ps-bt)}
+/* sections inside a post: the post's own heading colours are !important, so these are too */
+html body .bl-ps-post .bl-ps-h2{color:#141012!important}
+html body .bl-ps-post:is(.bl-ps-dark,.bl-ps-red,.bl-ps-onimg) :is(h2,h3,h4,strong,b,summary,.bl-ps-h2):not(.bl-pstats *){color:#fff!important}
+html body .bl-ps-post.bl-ps-onimg :is(.bl-pcard,.afaq) :is(h3,b,strong,summary){color:#141012!important}
+html body .bl-ps-post.bl-ps-onimg .bl-pcard p{color:#5b4f52}
+html body .bl-ps-post:is(.bl-ps-dark,.bl-ps-red,.bl-ps-onimg) :is(p,li,span):not(.bl-pstats *){color:rgba(255,255,255,.85)}
+html body .bl-ps-post.bl-ps-tx :is(h2,h3,h4,strong,b,summary,.bl-ps-h2):not(.bl-pstats *){color:var(--ps-tx)!important}
+html body .bl-ps-post.bl-ps-hd :is(h2,h3,.bl-ps-h2,summary){color:var(--ps-hd)!important}
+html body .bl-ps-post .bl-pstats>div b:not(#_){color:#EB2433!important}
+html body .bl-ps-post.bl-ps-dark .bl-pstats>div b:not(#_){color:#ff6b77!important}
+html body .bl-ps-post.bl-ps-red .bl-pstats>div b:not(#_){color:#fff!important}
+html body .bl-ps-post .bl-pcard h3,html body .bl-ps-post .bl-psteps li b{color:#141012!important}
+html body .bl-ps-post:is(.bl-ps-dark,.bl-ps-red) :is(.bl-pcard h3,.bl-psteps li b){color:#fff!important}
+html body .bl-ps-post.bl-ps-ct :is(.bl-pcard,.bl-psteps li,.bl-pstats>div,.afaq) :is(h3,b,strong,summary){color:var(--ps-ct)!important}
+html body .bl-ps-post.bl-ps-ct :is(.bl-pcard,.bl-psteps li,.bl-pstats>div) :is(p,span){color:var(--ps-ct)}
+html body .bl-ps-post.bl-ps-ac .bl-pstats>div b:not(#_){color:var(--ps-ac)!important}
+html body .bl-ps.bl-ps-al-center :is(h2,h3,h4,p,li,.bl-ps-h2,.bl-ps-lead):not(.bl-pcard *):not(.bl-psteps *):not(.bl-pstats *){text-align:center!important}
+html body .bl-ps.bl-ps-al-right :is(h2,h3,h4,p,li,.bl-ps-h2,.bl-ps-lead):not(.bl-pcard *):not(.bl-psteps *):not(.bl-pstats *){text-align:end!important}
+html body .bl-ps.bl-ps-al-center :is(.bl-pstats,.bl-pstats *){text-align:center}
+html body .bl-ps-post .bl-pstats>div b:not(#_){font-size:clamp(28px,3vw,40px)}
+html body .bl-ps-post .bl-pstats>div span:not(#_){color:#5b4f52}
+html body .bl-ps-post:is(.bl-ps-dark,.bl-ps-red) .bl-pstats>div span:not(#_){color:rgba(255,255,255,.8)}
+html body .bl-ps-post.bl-ps-ct .bl-pstats>div span:not(#_){color:var(--ps-ct)}
+.bl-ps.bl-ps-al-center h2::after{margin-inline:auto}
+html body.blc-content .blc-article .bl-ps-al-center :is(h2,h3)::after,html body .bl-ps.bl-ps-al-center :is(h2,h3)::after{margin-inline:auto!important}
+html body.blc-content .blc-article .bl-ps-al-right :is(h2,h3)::after,html body .bl-ps.bl-ps-al-right :is(h2,h3)::after{margin-inline-start:auto!important}

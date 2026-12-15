@@ -27,6 +27,7 @@ import {
   List,
   ListOrdered,
   MousePointerClick,
+  Palette,
   Plus,
   Quote,
   RotateCcw,
@@ -39,6 +40,8 @@ import {
 import { Btn, Card, Empty, Modal, PageTitle, Spinner, Toggle, api, confirmDialog, toast } from './ui';
 import { ImageInput, MediaPickerModal } from './MediaPicker';
 import { ChromeFields } from './ChromeFields';
+import { SectionStyleModal, type SecValue } from './SectionStyle';
+import { parseSecOpts } from '@/lib/vs/rich';
 import { cn } from '@/lib/utils';
 
 // every language of the website (English + 20): pages and posts made here are translated into all of them
@@ -126,8 +129,15 @@ Q: A question for the FAQ
 A: Its answer
 [button: Start your application](/apply)
 
-Sections (pages): a new band of the page, with its style
+Sections (pages and posts): press the palette button to choose every colour
 [section: soft]      (white, soft, dark or red)
+[section: bg=#0b1f3a; bg2=#13325c; text=#ffffff; accent=#d4a52c; pad=l; align=center]
+  bg / bg2 (gradient) / angle / image / overlay / text / heading / accent /
+  btntext / card / cardtext / pad (s m l xl) / align / width (narrow full) /
+  cols (1-4) / size (s l) / height / radius=1
+## Heading of the section
+Text of the section.
+[/section]           (ends the section)
 [cards]
 - Title | Text
 - Title | Text
@@ -143,6 +153,29 @@ export function RichEditor({ value, onChange, dir, minH = 360 }: { value: string
   const [pick, setPick] = useState(false);
   const [pickSplit, setPickSplit] = useState(false);
   const [help, setHelp] = useState(false);
+  const [styleOpen, setStyleOpen] = useState(false);
+  const [cur, setCur] = useState<{ v: SecValue; a: number; b: number } | null>(null);
+  // the "[section: …]" line of the section where the cursor is (if the cursor is inside one)
+  function findSection() {
+    const ta = ref.current;
+    const pos = ta ? ta.selectionStart : value.length;
+    const lines = value.split('\n');
+    let off = 0;
+    let found: { v: SecValue; a: number; b: number } | null = null;
+    for (const l of lines) {
+      if (off > pos) break;
+      const t = l.trim();
+      const m = t.match(/^\[section(?::\s*([^\]]*))?\]$/i);
+      if (m) found = { v: parseSecOpts(m[1] || ''), a: off, b: off + l.length };
+      else if (/^\[\/section\]$/i.test(t)) found = null;
+      off += l.length + 1;
+    }
+    return found;
+  }
+  function openStyle() {
+    setCur(findSection());
+    setStyleOpen(true);
+  }
   function edit(fn: (sel: string) => { text: string; block?: boolean }) {
     const ta = ref.current;
     if (!ta) return;
@@ -183,6 +216,7 @@ export function RichEditor({ value, onChange, dir, minH = 360 }: { value: string
     { icon: ImageIcon, label: 'Picture', fn: () => setPick(true) },
     { icon: Quote, label: 'Highlighted note', fn: () => edit((s) => ({ text: '> ' + (s || 'Note'), block: true })) },
     { icon: HelpCircle, label: 'FAQ question', fn: () => edit(() => ({ text: 'Q: Question?\nA: Answer.', block: true })) },
+    { icon: Palette, label: 'Section style (colours, background, layout)', fn: openStyle },
     {
       icon: MousePointerClick,
       label: 'Button',
@@ -211,13 +245,15 @@ export function RichEditor({ value, onChange, dir, minH = 360 }: { value: string
               steps: '[steps]\n- First step | What happens\n- Second step | What happens\n- Third step | What happens',
               stats: '[stats]\n- 13+ | Years in the UAE\n- 3,500+ | Successful applications\n- 10+ | Languages spoken',
             };
-            if (v.startsWith('band:')) edit(() => ({ text: '[section: ' + v.slice(5) + ']\n## Section heading\nText of the section.', block: true }));
+            if (v === 'custom') openStyle();
+            else if (v.startsWith('band:')) edit(() => ({ text: '[section: ' + v.slice(5) + ']\n## Section heading\nText of the section.\n[/section]', block: true }));
             else if (v === 'split') setPickSplit(true);
             else if (SN[v]) edit(() => ({ text: SN[v], block: true }));
           }}
           className="rounded-lg border-0 bg-white px-2 py-1 text-xs font-bold text-gray-700 ring-1 ring-gray-200"
         >
           <option value="">+ Add section…</option>
+          <option value="custom">Any colours & style…</option>
           <option value="band:white">New band — white</option>
           <option value="band:soft">New band — soft pink</option>
           <option value="band:dark">New band — dark</option>
@@ -234,6 +270,16 @@ export function RichEditor({ value, onChange, dir, minH = 360 }: { value: string
       {help && <pre className="whitespace-pre-wrap border-b border-gray-100 bg-amber-50/60 p-3 text-xs text-gray-700">{HELP}</pre>}
       <textarea ref={ref} dir={dir} className="block w-full resize-y border-0 p-3 font-mono text-[13px] leading-relaxed outline-none" style={{ minHeight: minH }} value={value} onChange={(e) => onChange(e.target.value)} />
       <MediaPickerModal open={pick} onClose={() => setPick(false)} onSelect={(url) => edit(() => ({ text: '![Picture](' + url + ')', block: true }))} />
+      <SectionStyleModal
+        open={styleOpen}
+        onClose={() => setStyleOpen(false)}
+        current={cur?.v || null}
+        onInsert={(tag) => edit(() => ({ text: tag + '\n## Section heading\nText of the section.\n[button: Start your application](/apply)\n[/section]', block: true }))}
+        onUpdate={(tag) => {
+          if (!cur) return;
+          onChange(value.slice(0, cur.a) + tag + value.slice(cur.b));
+        }}
+      />
       <MediaPickerModal open={pickSplit} onClose={() => setPickSplit(false)} onSelect={(url) => edit(() => ({ text: '[split: ' + url + ' | Picture]\nText beside the picture.', block: true }))} />
     </div>
   );
