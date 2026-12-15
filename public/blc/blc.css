@@ -9290,3 +9290,7 @@ html[dir=rtl] body .blc-dock-btn:not(#_):hover{transform:translateX(-4px) scale(
 html[dir=rtl] body aside.hp-tree.bl-toc:not(#_):not(#__){left:auto!important;right:12px!important;transform:translate(12px,-50%)}
 html[dir=rtl] body aside.hp-tree.bl-toc.vis:not(#_):not(#__){transform:translate(0,-50%)}
 @media (max-width:900px){html[dir=rtl] body .bl-toc-btn:not(#_):not(#__){left:auto!important;right:8px!important}html[dir=rtl] body aside.hp-tree.bl-toc:not(#_):not(#__){left:auto!important;right:34px!important}}
+/* mega menu: the hover arrow sits at the end of the row, not right after the words */
+html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link>span{display:flex;width:100%;justify-content:space-between}
+html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link>span::after{margin-left:auto;margin-right:2px}
+html[dir=rtl] body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link>span::after{margin-right:auto;margin-left:2px}
