@@ -1130,6 +1130,19 @@ document.addEventListener('click', function (e) {
       // an arrow the site already mirrors (its box or a near parent is flipped) stays as it is, or it would point back again
       var up = n.parentNode, mir = false; for (var j = 0; j < 4 && up && up !== d.body; j++, up = up.parentElement) if (flipped(up)) { mir = true; break; }
       if (!mir) n.nodeValue = n.nodeValue.replace(/[\u2192\u2190\u2197\u27f6\u279c]/g, function (c) { return SW[c]; }); n.__blAr = n.nodeValue; });
+    // headings, labels and text set to align left for English start on the right here
+    [].forEach.call(d.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,blockquote,figcaption,span,small,strong,b,em,a,div'), function (el) {
+      if (el.style.textAlign === 'right' || el.__blTaSkip) return;
+      if (el.closest('[dir=ltr],input,textarea,code,pre')) { el.__blTaSkip = 1; return; }
+      var cs = getComputedStyle(el);
+      if (cs.textAlign === 'left' && /[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufeff]/.test(el.textContent || '')) el.style.setProperty('text-align', 'right', 'important');
+      if (/flex/.test(cs.display) && cs.justifyContent === 'left') el.style.setProperty('justify-content', 'right', 'important');
+      // a narrow block pushed to the left by its margins (max-width + margin-right: auto) moves to the right
+      if (!el.__blMg && /^(block|flex|grid|list-item|table)$/.test(cs.display) && cs.position === 'static' && cs.float === 'none' && parseFloat(cs.marginLeft) === 0 && parseFloat(cs.marginRight) > 24 && el.parentElement) {
+        var pcs = getComputedStyle(el.parentElement);
+        if (pcs.display === 'block' && pcs.textAlign !== 'center' && /[\u0600-\u06ff]/.test(el.textContent || '')) { el.__blMg = 1; el.style.setProperty('margin-left', cs.marginRight, 'important'); el.style.setProperty('margin-right', '0px', 'important'); }
+      }
+    });
     // dots, ticks and numbers drawn before/after a line of text sit on the start side: a small marker pinned to the left
     // inside the left padding (built for English) moves to the right, and the padding swaps with it
     [].forEach.call(d.querySelectorAll('li:not([data-blrm]),a:not([data-blrm]),p:not([data-blrm]),dt:not([data-blrm]),dd:not([data-blrm]),label:not([data-blrm])'), function (el) {

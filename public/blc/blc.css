@@ -9261,3 +9261,9 @@ html body .bl-page :is(button,[role=tab]):is(.active,[aria-pressed=true]):not([c
 :is(.rv-faces,.rv-tab,.rv-card figcaption,.ss-rated span)>i{overflow:hidden;white-space:nowrap;text-overflow:clip}
 html[dir=rtl] body .bl-page :is(.bl-chips>a,.bl-linkbtn>a,.hpx article>a:not(.btn):not(.cta):last-child,.hpx .links a,.hpx article>p:last-child>a:only-child:not(.btn):not(.cta))::after{content:"←"}
 html[dir=rtl] body .v2-guide .gm-br>button::after{content:"←"!important}
+/* right-to-left mega menu: the hover arrow keeps its gap from the text and points the reading way */
+html[dir=rtl] body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link>span::after{margin-left:0;margin-right:8px;transform:translateX(4px) rotate(-135deg)}
+html[dir=rtl] body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link:hover>span::after{transform:translateX(0) rotate(-135deg)}
+/* the next-step links at the end of a guide: no underline and no hover line */
+html body .kt-nl:not(#_),html body .kt-nl:not(#_):hover{text-decoration:none!important;border-bottom:0!important;box-shadow:none!important;background-image:none!important}
+html body .kt-nl:not(#_)::before,html body .kt-nl:not(#_)::after{display:none!important}
