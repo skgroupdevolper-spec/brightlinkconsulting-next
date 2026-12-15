@@ -9233,3 +9233,4 @@ html[dir=rtl] .hs-day{right:auto;left:24px}
 html[dir=rtl] .abx-seal{right:auto;left:20px;transform:rotate(10deg)}
 .blc-ava-hi{unicode-bidi:plaintext}
 html[dir=rtl] span[aria-hidden=true][style*="font-size: 72px"][style*="right: 26px"]{right:auto!important;left:26px!important}
+html[dir=rtl] svg.bl-rtl-flip{scale:-1 1}

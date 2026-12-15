@@ -1113,3 +1113,36 @@ document.addEventListener('click', function (e) {
     if (++n < 20) setTimeout(go, 500);
   })();
 })();
+
+/* right-to-left pages (Arabic, Urdu, Persian): arrows point the reading way. Text arrows swap (→ becomes ←), and arrow
+   icons are mirrored with the scale property so their own hover nudges and rotations keep working */
+(function () {
+  var d = document; if ((d.documentElement.getAttribute('dir') || '').toLowerCase() !== 'rtl') return;
+  var ARW = /^\s*(M5 12h1[34]|M4 12h16|m12 5 7 7-7 7|M12 5l7 7-7 7|M13 6l6 6-6 6|M13 5l7 7-7 7|m9 6 6 6-6 6|M9 6l6 6-6 6|m9 18 6-6-6-6|M9 18l6-6-6-6|M7 17 17 7|M7 17L17 7|M7 7h10v10)/;
+  var SW = { '→': '←', '←': '→', '↗': '↖', '⟶': '⟵', '➜': '←' };
+  var flipped = function (el) { var t = getComputedStyle(el), m = /matrix\(([-\d.e]+)/.exec(t.transform); return (m && +m[1] < 0) || /^-1/.test(t.scale || ''); };
+  function run() {
+    var w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { var p = n.parentNode; return p && !/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName) && /[→←↗⟶➜]/.test(n.nodeValue) ? 1 : 2; } });
+    var list = []; for (var n; (n = w.nextNode());) list.push(n);
+    var mp = window.__blMap, lk = window.__blLook;
+    list.forEach(function (n) { if (n.__blAr === n.nodeValue) return;
+      if (mp && lk && /[A-Za-z]{2}/.test(n.nodeValue) && !(n.parentNode.closest && n.parentNode.closest('.notranslate,[translate=no]'))) { var k = n.nodeValue.replace(/\s+/g, ' ').trim(), tr = lk(mp, k); if (tr) n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), tr); }
+      // an arrow the site already mirrors (its box or a near parent is flipped) stays as it is, or it would point back again
+      var up = n.parentNode, mir = false; for (var j = 0; j < 4 && up && up !== d.body; j++, up = up.parentElement) if (flipped(up)) { mir = true; break; }
+      if (!mir) n.nodeValue = n.nodeValue.replace(/[\u2192\u2190\u2197\u27f6\u279c]/g, function (c) { return SW[c]; }); n.__blAr = n.nodeValue; });
+    [].forEach.call(d.querySelectorAll('svg:not(.bl-rtl-flip):not([data-blrf])'), function (s) {
+      s.setAttribute('data-blrf', '1');
+      var p = s.querySelector('path,polyline'); if (!p) return;
+      var dd = p.getAttribute('d') || (p.getAttribute('points') ? 'M' + p.getAttribute('points') : '');
+      if (!ARW.test(dd) || s.querySelectorAll('path,polyline,line,circle,rect').length > 3) return;
+      if (flipped(s) || flipped(p) || (s.parentElement && flipped(s.parentElement))) return;
+      s.classList.add('bl-rtl-flip');
+    });
+  }
+  var last = 0, q = 0, ready = false;
+  function soon() { if (!ready || q) return; q = setTimeout(function () { q = 0; last = Date.now(); run(); }, Math.max(0, 1200 - (Date.now() - last))); }
+  // only after the page translator has looked texts up (it matches the English text, arrows included)
+  function start() { if (ready) return; ready = true; setTimeout(run, 300); setTimeout(run, 2500); setTimeout(run, 6000); }
+  (function wait(k) { if (window.__blMap && window.__blLook) start(); else if (k < 150) setTimeout(function () { wait(k + 1); }, 100); else start(); })(0);
+  new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length || ms[i].type === 'characterData') { soon(); return; } }).observe(d.body, { childList: true, subtree: true, characterData: true });
+})();
