@@ -91,6 +91,7 @@ const TOKEN_RE = /(<!--[\s\S]*?-->|<script[\s\S]*?<\/script>|<style[\s\S]*?<\/st
 
 export function translateHtml(html: string, lang: string, cleanPath: string, edits: Record<string, string>) {
   const map: Record<string, string> = Object.assign({}, loadLangMap(lang) || {}, edits || {});
+  html = fullSentences(html, map, lang);
   const tokens = html.split(TOKEN_RE);
   for (let i = 0; i < tokens.length; i++) {
     const tok = tokens[i];
@@ -110,7 +111,15 @@ export function translateHtml(html: string, lang: string, cleanPath: string, edi
     } else {
       const core = tok.trim();
       if (core) {
-        const tr = map[core] || map[decEnt(core)];
+        let tr = map[core] || map[decEnt(core)];
+        // a text with numbers ("231 services, one trusted team"): the same text with {n} in place of the numbers
+        if (!tr && /\d/.test(core)) {
+          const nums = decEnt(core).match(/\d[\d,.]*\d|\d/g) || [];
+          const t2 = map[decEnt(core).replace(/\d[\d,.]*\d|\d/g, '{n}')];
+          if (t2) { let ni = 0; tr = t2.replace(/\{n\}/g, () => nums[ni++] || ''); }
+        }
+        // a lone English article between two links ("…Privacy Policy, the Terms…") has no word in Arabic, Urdu or Persian
+        if (!tr && /^(ar|ur|fa)$/.test(lang) && /^[\s,]*(the|a|an)[\s,]*$/i.test(core)) tr = core.replace(/\b(the|a|an)\b/i, '').replace(/\s+/g, ' ').trim() || ' ';
         if (tr) tokens[i] = tok.replace(core, escText(tr));
       }
     }
@@ -118,6 +127,34 @@ export function translateHtml(html: string, lang: string, cleanPath: string, edi
   let out = tokens.join('');
   const base = cleanPath === '/' ? '' : cleanPath;
   return withAlternates(out, base);
+}
+
+/** Headings with a highlighted word, or split into one tag per word (data-full="whole English sentence"): word by word
+ *  the grammar of the translation breaks, so the whole sentence is translated. A highlight at the end of the English
+ *  sentence (data-hl="end") keeps its look on the last word of the translation. */
+function fullSentences(html: string, map: Record<string, string>, lang: string) {
+  if (!html.includes('data-full="')) return html;
+  return html.replace(/<(h1|h2|h3|p)(\b[^>]*?\sdata-full="([^"]*)"[^>]*)>([\s\S]*?)<\/\1>/g, (m, tag: string, attrs: string, full: string, body: string) => {
+    const key = decEnt(full);
+    let tr = map[key];
+    if (!tr) {
+      const x = /^([\s\S]*?)([.!?]*)$/.exec(key);
+      if (x && x[2] && map[x[1]]) tr = map[x[1]] + x[2];
+    }
+    if (!tr) return m;
+    let inner = escText(tr);
+    if (/\sdata-hl="end"/.test(attrs) && !/^(zh|ja)/.test(lang)) {
+      const hs = Array.from(body.matchAll(/<(span|em|i|mark|strong|b)\b([^>]*)>((?:(?!<\/?\1\b)[\s\S])*?)<\/\1>/g)).filter((h) => /[A-Za-z]/.test(h[3].replace(/<svg[\s\S]*?<\/svg>|<[^>]+>/g, '')) && !/class="bl-w"/.test(h[2]));
+      const last = hs[hs.length - 1];
+      const mm = last && /^([\s\S]*\s)(\S+?)([.,!?\u060c\u061f\u06d4\u3002]*)$/.exec(tr);
+      if (last && mm) {
+        const keep = (last[3].match(/<svg[\s\S]*?<\/svg>/g) || []).join('');
+        inner = escText(mm[1]) + '<' + last[1] + last[2] + '>' + escText(mm[2]) + keep + '</' + last[1] + '>' + escText(mm[3]);
+      }
+    }
+    const a2 = /\sclass="/.test(attrs) ? attrs.replace(/\sclass="/, ' class="bl-full-tr ') : attrs + ' class="bl-full-tr"';
+    return '<' + tag + a2 + '>' + inner + '</' + tag + '>';
+  });
 }
 
 /** hreflang links of a page in every language (Google shows each visitor the page in their language) */

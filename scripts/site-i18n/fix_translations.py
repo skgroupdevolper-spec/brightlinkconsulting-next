@@ -42,6 +42,10 @@ for d,rules in ((ar,DA),(ur,DU)):
     nv=v
     for a,b in rules: nv=nv.replace(a,b)
     if nv!=v: d[k]=nv;n['dup']+=1
+# "Amer" (the government typing centres) is a name of a service, not the man's name عامر
+for d in (ar,ur,fa):
+    for k,v in list(d.items()):
+        if 'Amer' in k and 'عامر' in v: d[k]=v.replace('العامر','آمر').replace('عامر','آمر')
 save('ar',ar);save('ur',ur);save('fa',fa);LANGS='ru de es fr tr zh hi it pt nl pl id ja ko uk kk bn'.split()
 FIX={ # hand translations of the price labels
 'Fixed quote':{'ru':'Фиксированная смета','de':'Festes Angebot','es':'Cotización fija','fr':'Devis fixe','tr':'Sabit fiyat teklifi','zh':'固定报价','hi':'निश्चित कोटेशन','it':'Preventivo fisso','pt':'Orçamento fixo','nl':'Vaste offerte','pl':'Stały kosztorys','id':'Penawaran harga tetap','ja':'固定見積もり','ko':'고정 견적','uk':'Фіксована калькуляція','kk':'Тұрақты баға ұсынысы','bn':'নির্দিষ্ট কোটেশন'},

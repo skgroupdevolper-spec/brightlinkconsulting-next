@@ -44,13 +44,24 @@
       // a number written next to a text by a page script: "1 Discover", "STAGE 5 / 6", "Step 2 of 4"
       var y = /^(\d+[.)]?\s+)(\D[\s\S]*)$/.exec(k); if (y && m[y[2]]) return y[1] + m[y[2]];
       y = /^([\s\S]*?\D)(\s*\d+\s*(?:\/|of)\s*\d+)$/i.exec(k); if (y) { var t0 = m[y[1].trim()] || m[y[1].trim().charAt(0) + y[1].trim().slice(1).toLowerCase()]; if (t0) return t0 + y[2].replace(/\bof\b/i, '/'); }
+      // a text with numbers written in ("231 services, one trusted team", "Show all 125 services"): the same text with {n}
+      var nums = k.match(/\d[\d,.]*\d|\d/g); if (nums) { var t2 = m[k.replace(/\d[\d,.]*\d|\d/g, '{n}')]; if (t2) { var ni = 0; return t2.replace(/\{n\}/g, function () { return nums[ni++] || ''; }); } }
       return ''; });
     // a heading split into one tag per word: show its whole sentence translated, not the words one by one
     [].forEach.call(d.querySelectorAll('[data-full]'), function (el) {
-      if (el.__blFull) return; var t = look(mp, el.getAttribute('data-full')); if (!t) return;
+      if (el.__blFull || el.classList.contains('bl-full-tr')) return; var t = look(mp, el.getAttribute('data-full')); if (!t) return;
+      // the highlighted word of the English heading (coloured, italic, underlined…): the same look on the translation's last word
+      var hs = [].filter.call(el.querySelectorAll('span,em,i,mark,strong,b'), function (x) { return /[A-Za-z]/.test(x.textContent) && !x.querySelector('span,em,i,mark,strong,b') && !x.classList.contains('bl-w'); });
+      var hx = el.getAttribute('data-hl') === 'end' && hs.length ? hs[hs.length - 1].cloneNode(true) : null;
       el.__blFull = 1; el.classList.add('bl-full-tr'); el.textContent = t;
+      var mm = hx && !/^(zh|ja)/.test(lang) && /^([\s\S]*\s)(\S+?)([.,!?\u060c\u061f\u06d4\u3002]*)$/.exec(t);
+      if (mm) {
+        var tw = d.createTreeWalker(hx, NodeFilter.SHOW_TEXT), tn, first = true;
+        while ((tn = tw.nextNode())) { tn.nodeValue = first ? mm[2] : ''; first = false; }
+        el.textContent = ''; el.appendChild(d.createTextNode(mm[1])); el.appendChild(hx); if (mm[3]) el.appendChild(d.createTextNode(mm[3]));
+      }
     });
-    for (var n; (n = w.nextNode());) { var k = n.nodeValue.replace(/\s+/g, ' ').trim(), tr = look(mp, k); if (tr) { n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), tr); outs[tr] = 1; } }
+    for (var n; (n = w.nextNode());) { if (n.parentNode.closest && n.parentNode.closest('.bl-full-tr')) continue; var k = n.nodeValue.replace(/\s+/g, ' ').trim(), tr = look(mp, k); if (tr) { n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), tr); outs[tr] = 1; } }
     [].forEach.call(d.querySelectorAll('[placeholder],a[aria-label],button[aria-label],input[aria-label],[title],img[alt]'), function (el) { if (/^(NAV|HEADER|SECTION|ASIDE|MAIN|FOOTER)$/.test(el.tagName) || el.closest('header,.blc-mpanel,.bl-tabbar,.blc-dock')) return; ['placeholder', 'aria-label', 'title', 'alt'].forEach(function (a) { var v = el.getAttribute(a); if (v && mp[v.trim()]) el.setAttribute(a, mp[v.trim()]); }); });
   }
   var busy = false, again = false;

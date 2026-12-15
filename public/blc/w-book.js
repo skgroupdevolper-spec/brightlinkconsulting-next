@@ -59,6 +59,8 @@
       <span style="font-size:max(7px,2.25cqw);letter-spacing:.24em">DET 1053387 · TRN 104189336100003 · CHAMBER 456074</span></div></div>`;
   }
 
+  // labels written while the book turns: in the page's language (the site's translations), English when there is none
+  const tr = (t) => { const m = window.__blMap, l = window.__blLook; return (m && l && l(m, t)) || t; };
   function mountDocs(host) {
     const scans = Object.assign({}, SCANS);
     const pagesHTML = () => [cover(), summary('det', 1), scan('det', 2, scans.det), summary('vat', 3), scan('vat', 4, scans.vat), summary('chamber', 5), scan('chamber', 6, scans.chamber), office(7), verify(8), backCover()];
@@ -100,8 +102,8 @@
       const shift = p < 1 ? -25 * (1 - ease(Math.min(1, p))) : p > L - 1 ? 25 * ease(Math.min(1, p - (L - 1))) : 0;
       book.style.setProperty('--dbk-shift', shift + '%');
       book.style.setProperty('--dbk-open', (p <= 0.02 || p >= L - 0.02) ? 0 : 1);
-      const k = Math.round(p); lab.textContent = LABELS[Math.min(LABELS.length - 1, k)];
-      num.textContent = k === 0 ? 'Scroll to turn' : k >= L ? 'End · scroll on' : `Spread ${k} of ${L - 1}`;
+      const k = Math.round(p); const lt = tr(LABELS[Math.min(LABELS.length - 1, k)]); if (lab.textContent !== lt) lab.textContent = lt;
+      const nt = tr(k === 0 ? 'Scroll to turn' : k >= L ? 'End · scroll on' : `Spread ${k} of ${L - 1}`); if (num.textContent !== nt) num.textContent = nt;
       bar.style.width = (p / L * 100).toFixed(2) + '%';
       $('.dbk-prev').disabled = target <= 0.01; $('.dbk-next').disabled = target >= L - 0.01;
     }

@@ -95,7 +95,7 @@
     return kids.every(function (c) { return c.querySelector('h3,h4,h5,strong,a') || c.textContent.length > 80; });
   }));
   BXG.forEach(function (g) {
-    if (!g.parentNode || g.closest('.v2-who,.blc-dir,.rv-sec,.tsw,.gtree,.rtree,.bike,.blc-ctasec') || g.children.length < 2 || g.matches('.blc-deck,.blc-stack,.blc-pcards') || g.querySelector(':scope > .blc-colphoto')) return;
+    if (!g.parentNode || g.closest('.v2-who,.blc-dir,.rv-sec,.tsw,.gtree,.rtree,.bike,.blc-ctasec') || g.children.length < 2 || g.matches('.blc-deck,.blc-stack,.blc-pcards,.blc-cards-s') || g.querySelector(':scope > .blc-colphoto, .blc-post-grid') || g.closest('.blc-post-grid')) return;
     var n = g.children.length, k = BX[bxi % BX.length], t = 0;
     var long = [].some.call(g.children, function (c) { return c.textContent.length > 600; });
     // mostly the real tree; very long groups use the leaf look

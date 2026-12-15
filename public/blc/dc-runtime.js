@@ -21,8 +21,9 @@
   // other languages: texts that come from the page data are shown in the page's language (/api/site-i18n/<lang>)
   var TRL=(location.pathname.match(/^\/([a-z]{2})(?=\/)/)||[])[1];
   if(TRL&&TRL!=='en'&&!window.__blMapReady){ window.__blMapReady=new Promise(function(res){ var t=setTimeout(res,2500); fetch('/api/site-i18n/'+TRL).then(function(r){return r.ok?r.json():{};}).then(function(m){ window.__blMap=m||{}; clearTimeout(t); res(); },function(){ clearTimeout(t); res(); }); }); }
-  window.__blLook=window.__blLook||function(m,k){ if(!k) return ''; if(m[k]) return m[k]; var x=/^([\s\u2190-\u21ff\u203a\u00bb\u2022\u00b7+\u2013\u2014:#*]*)([\s\S]*?)([\s\u2190-\u21ff\u203a\u00bb\u2022\u00b7+\u2013\u2014:.!?*]*)$/.exec(k); return x&&x[2]&&x[2]!==k&&m[x[2]]?x[1]+m[x[2]]+x[3]:''; };
-  function trv(v){ var m=window.__blMap; if(!m) return v; var k=v.replace(/\s+/g,' ').trim(), t=window.__blLook(m,k); return t?v.replace(v.trim(),t):v; }
+  // a simple lookup of its own, used only until the site's full one (blc-i18n.js) is there; it never takes that one's place
+  var __lk0=function(m,k){ if(!k) return ''; if(m[k]) return m[k]; var x=/^([\s\u2190-\u21ff\u203a\u00bb\u2022\u00b7+\u2013\u2014:#*]*)([\s\S]*?)([\s\u2190-\u21ff\u203a\u00bb\u2022\u00b7+\u2013\u2014:.!?*]*)$/.exec(k); return x&&x[2]&&x[2]!==k&&m[x[2]]?x[1]+m[x[2]]+x[3]:''; };
+  function trv(v){ var m=window.__blMap; if(!m) return v; var k=v.replace(/\s+/g,' ').trim(), t=(window.__blLook||__lk0)(m,k); return t?v.replace(v.trim(),t):v; }
   function interpT(str, scope){ return str.replace(/\{\{([^}]+)\}\}/g,function(_,p){var v=look(p,scope);return v==null?'':trv(String(v));}); }
   function whole(str){ var m=/^\s*\{\{([^}]+)\}\}\s*$/.exec(str); return m?m[1]:null; }
   function renderNodes(nodes, scope){ var out=''; for(var i=0;i<nodes.length;i++) out+=renderNode(nodes[i],scope); return out; }

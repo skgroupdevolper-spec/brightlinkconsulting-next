@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '493'
+ASSETS_V = '494'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1472,14 +1472,25 @@ FULL_SENTENCES = set()
 def full_sentence(html):
     def rep(m):
         tag, attrs, body = m.group(1), m.group(2), m.group(3)
-        if 'class="bl-w"' not in body or 'data-full=' in attrs:
+        if 'data-full=' in attrs:
             return m.group(0)
+        hl = ''
+        if 'class="bl-w"' not in body:
+            # a heading with a highlighted word or phrase ("Browse our services like a <span>bookshelf</span>"): in other
+            # languages it is translated as one sentence (word by word the grammar breaks); the highlight stays on its end
+            if tag == 'p' or re.search(r'<(a|button|input|select|textarea|img|br)\b', body):
+                return m.group(0)
+            spans = list(re.finditer(r'<(span|em|i|mark|strong|b)\b[^>]*>(?:(?!</?\1\b)[\s\S])*?[A-Za-z](?:(?!</?\1\b)[\s\S])*?</\1>', body))
+            if not spans or not re.search(r'[A-Za-z]', re.sub(r'<[^>]+>[\s\S]*?</[^>]+>', '', body)):
+                return m.group(0)
+            if not re.sub(r'<[^>]+>|&[a-z]+;|[\s.,!?;:—–-]', '', body[spans[-1].end():]):
+                hl = ' data-hl="end"'
         txt = re.sub(r'\s+', ' ', H.unescape(re.sub(r'<svg[\s\S]*?</svg>|<[^>]+>', ' ', body))).strip()
         txt = re.sub(r'\s+([,.!?;:])', r'\1', txt)
         if not txt:
             return m.group(0)
         FULL_SENTENCES.add(txt)
-        return '<%s%s data-full="%s">%s</%s>' % (tag, attrs, H.escape(txt, quote=True), body, tag)
+        return '<%s%s data-full="%s"%s>%s</%s>' % (tag, attrs, H.escape(txt, quote=True), hl, body, tag)
     return re.sub(r'<(h1|h2|h3|p)(\b[^>]*)>([\s\S]*?)</\1>', rep, html)
 
 def link_chips(html):
@@ -2764,6 +2775,12 @@ def date_str(s):
 GRADS = ['linear-gradient(145deg, #ff5c68, #C4121F)', 'linear-gradient(145deg, #4a3f43, #141012)', 'linear-gradient(145deg, #ff8a93, #d0263a)']
 
 
+def in_blog(p):
+    """the blog lists only blog posts: guides that became service pages (moved under /services/, or rebuilt as a page) are pages"""
+    path = p.get('path') or ''
+    return path not in MOVED and path.strip('/') not in html_port.SVC_FROM_BLOG
+
+
 def post_card(p, i=0):
     """blog card: the whole picture on top (never cut), then category, title, summary, date, author and reading time"""
     from icons import svg as ic
@@ -2905,7 +2922,7 @@ def build_post(p):
     if len(ctx.headings) >= 3:
         toc = '<nav class="blc-toc" aria-label="On this page"><b>On this page</b><ol>%s</ol></nav>' % ''.join('<li><a href="#%s">%s</a></li>' % (i, esc(t)) for i, t in ctx.headings[:14])
     article = '<article class="blc-article">%s</article>' % ''.join(sections)
-    same = [q for q in posts if q['id'] != p['id'] and set(q.get('categories') or []) & set(p.get('categories') or [])][:3]
+    same = [q for q in posts if in_blog(q) and q['id'] != p['id'] and set(q.get('categories') or []) & set(p.get('categories') or [])][:3]
     rel = ('<section class="blc-sec" style="background:#FAF7F5"><div class="blc-wrap"><h2>Related guides</h2><div class="blc-post-tiles">%s</div></div></section>' % ''.join(post_card(q, i) for i, q in enumerate(same))) if same else ''
     body = '<section class="blc-sec blc-post-s" id="blc-main"><div class="blc-wrap blc-with-side">%s%s</div></section>' % (article, SIDE % toc)
     # previous and next guide, by date
@@ -3032,7 +3049,7 @@ def build_view(v):
         i = body.find('<section style="padding: 90px 4vw 110px; background: #FAF7F5">')
         j = body.find('</section>', i) + len('</section>')
         chips = '<div class="blc-chips"><button class="on" data-cat="">All</button>%s</div>' % ''.join('<button data-cat="%s">%s</button>' % (attr(c['slug']), esc(u(c['name']))) for c in cats if c['count'])
-        allposts = sorted(posts, key=lambda x: x.get('date', ''), reverse=True)
+        allposts = sorted([q for q in posts if in_blog(q)], key=lambda x: x.get('date', ''), reverse=True)
         grid = cards_grid(allposts, 'blc-filter')
         search = ('<div class="bs-bar"><label class="bs-box"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
                   '<input type="search" class="bs-in" placeholder="Search %d guides…" aria-label="Search the guides"><button type="button" class="bs-x" aria-label="Clear search" hidden>\u00d7</button></label>'
@@ -3049,7 +3066,7 @@ def build_view(v):
 
 def build_category(c):
     path = c['path']
-    items = sorted([p for p in posts if c['id'] in (p.get('categories') or [])], key=lambda x: x.get('date', ''), reverse=True)
+    items = sorted([p for p in posts if in_blog(p) and c['id'] in (p.get('categories') or [])], key=lambda x: x.get('date', ''), reverse=True)
     top = hero(esc(u(c['name'])), '<p>%s</p>' % esc(plain(c.get('description')) or ('Guides and news on %s from Brightlink Consulting.' % u(c['name']))), [('Home', '/'), ('Insights', '/articles/'), (u(c['name']), path)])
     meta = page_meta(path, u(c['name']), plain(c.get('description')))
     write(path, page_html(path, meta, top + cards_grid(items) + CTA))
@@ -3394,7 +3411,7 @@ def build_resources():
                ('UAE Government Portal', 'Official information and services', 'https://u.ae/'), ('MOHRE', 'Work permits and labour', 'https://www.mohre.gov.ae/'),
                ('Federal Tax Authority', 'VAT and corporate tax', 'https://tax.gov.ae/'), ('Dubai Land Department', 'Property and title deeds', 'https://dubailand.gov.ae/'),
                ('MOFA', 'Document attestation', 'https://www.mofa.gov.ae/'), ('Dubai DET', 'Dubai trade licences', 'https://www.dubaidet.gov.ae/')]
-    latest = sorted([p for p in posts if p.get('path')], key=lambda x: x.get('date', ''), reverse=True)[:6]
+    latest = sorted([p for p in posts if p.get('path') and in_blog(p)], key=lambda x: x.get('date', ''), reverse=True)[:6]
     card = lambda i, t, x, h: '<a class="rs-card" href="%s"%s><span class="rs-ic">%s</span><span class="rs-t">%s</span><span class="rs-x">%s</span><span class="rs-go">%s</span></a>' % (attr(h), ' target="_blank" rel="noopener"' if h.startswith('http') else '', ic(i, 20), esc(t), esc(x), ic('arrow', 16))
     sec = lambda k, t, inner, bg='#fff': '<section class="rs-sec" style="background:%s"><div class="rs-wrap"><span class="rs-k">%s</span><span class="rs-h" role="heading" aria-level="2">%s</span>%s</div></section>' % (bg, esc(k), t, inner)
     lead = '<div class="blc-hero-lead"><p>Guides, calculators and official links for living, working and doing business in the UAE, gathered in one place by our advisors.</p></div>'

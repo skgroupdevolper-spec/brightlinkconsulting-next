@@ -9425,3 +9425,50 @@ html body.blc-content .blc-article .bl-ps-al-right :is(h2,h3)::after,html body .
 /* phone: number boxes keep their inner space; long labels wrap inside the box */
 @media (max-width:640px){html body .fv-stats>.fv-stat{padding:18px 20px!important}html body .fv-stat :is(small,.hpx-tag){white-space:normal!important;max-width:100%;flex-wrap:wrap;line-height:1.35}}
 @media (max-width:640px){html body .fv-stats>.fv-stat{grid-template-columns:minmax(0,1fr)!important}html body .fv-stats>.fv-stat>*{min-width:0;max-width:100%}html body .fv-stat>b{white-space:normal!important;font-size:clamp(22px,6.6vw,28px)!important;overflow-wrap:break-word}}
+/* Arabic, Urdu, Persian: the tool dock is on the left, so every section rail and contents panel is on the right,
+   with its line and numbers mirrored (they never sit on top of each other) */
+html[dir=rtl] body aside.hp-tree.bl-toc:not(#_):not(#__){left:auto!important;right:12px!important;transform:translate(12px,-50%)}
+html[dir=rtl] body aside.hp-tree.bl-toc.vis:not(#_):not(#__){transform:translate(0,-50%)}
+@media (max-width:900px){html[dir=rtl] body .bl-toc-btn:not(#_):not(#__){left:auto!important;right:8px!important}html[dir=rtl] body aside.hp-tree.bl-toc:not(#_):not(#__){left:auto!important;right:34px!important}}
+html[dir=rtl] body .tc.tc-float:not(#_){left:auto!important;right:14px!important;transform:translate(14px,-50%)}
+html[dir=rtl] body .tc.tc-float.show:not(#_){transform:translate(0,-50%)}
+html[dir=rtl] body .tc.tc-float ol:before{left:auto;right:20px}
+html[dir=rtl] body .tc.tc-float:hover .tc-k,html[dir=rtl] body .tc.tc-float:focus-within .tc-k{text-align:right}
+@media (min-width:1300px) and (max-width:1459px){html[dir=rtl].hm-rail-on .bl-page section:not(section section):not(.hx-hero):not(#home){padding-left:max(100px,4vw)!important;padding-right:max(92px,4vw)!important}}
+/* service cards: in right-to-left pages the 3D picture sits on the left corner, away from the title and the count */
+html[dir=rtl] body .blc-hub-t img.blc-hub-3d:not(#_){right:auto!important;left:16px!important}
+html[dir=rtl] body .blc-hub-t.has-3d h3{padding-right:0;padding-left:100px}
+@media (max-width:760px){html[dir=rtl] body .blc-hub-t img.blc-hub-3d:not(#_){left:12px!important}html[dir=rtl] body .blc-hub-t.has-3d h3{padding-left:76px}}
+html[dir=rtl] body .hp-tree ol{padding:0 10px 0 0}
+html[dir=rtl] body .hp-tree ol:before{left:auto;right:19px}
+html[dir=rtl] body aside.hp-tree.bl-toc ol:before{left:auto!important;right:20px!important}
+@media (max-width:900px){html[dir=rtl] body aside.hp-tree.bl-toc ol:before{left:auto!important;right:17px!important}}
+/* dock buttons: on hover they only grow a little (zoom), they do not slide left or right; the icon stays straight */
+html body .blc-dock .blc-dock-btn:not(#_):hover,html[dir=rtl] body .blc-dock .blc-dock-btn:not(#_):not(#__):hover{transform:scale(1.12)!important}
+html body .blc-dock .blc-dock-btn:not(#_):hover svg{transform:none!important}
+/* back-to-top plane: its label opens towards the page (never off the screen); no smoke trail when clicked */
+html body .w-top .w-tip{left:auto;right:calc(100% + 12px);transform:translate(6px,-50%)}
+html body .w-top:hover .w-tip{transform:translate(0,-50%)}
+html body .w-top.fly .w-trail,html body .w-top .w-trail{display:none!important;animation:none!important}
+/* Arabic, Urdu, Persian: the plane is on the left (the side of the tool dock), its label opens to the right */
+@media (min-width:901px){html[dir=rtl] body .w-top:not(#_){right:auto!important;left:24px!important}}
+html[dir=rtl] body .w-top .w-tip{right:auto;left:calc(100% + 12px);transform:translate(-6px,-50%)}
+html[dir=rtl] body .w-top:hover .w-tip{transform:translate(0,-50%)}
+/* blog lists: cards stay still on hover (no lift, tilt or picture zoom) */
+html body .blc-post-grid .blc-post-card:not(#_):hover,html body .blc-post-grid .blc-post-tile:not(#_):hover{transform:none!important}
+html body .blc-post-grid .blc-post-card:hover :is(img,.hx-post,.pt-main):not(#_){transform:none!important}
+html body .blc-post-grid .blc-post-card:hover .pt-go i{transform:none!important}
+html body .blc-post-grid>.blc-post-card.bl-rv:not(#_){transform:none!important;transition:opacity .4s ease!important}
+html body .blc-post-grid.bx>*:not(#_),html body .blc-cards-s.bx>*:not(#_){transform:none!important;opacity:1!important}
+/* home "why us" number strip: a number and its "+" or "%" stay on one line (Arabic numbers read right to left) */
+html body #why-home b{white-space:nowrap}
+/* Arabic, Urdu, Persian: pill buttons with the arrow circle on one side keep their larger space on the text side */
+html[dir=rtl] body [style*="padding: 6px 6px 6px 24px"]:not(#_){padding:6px 24px 6px 6px!important}
+html[dir=rtl] body [style*="padding: 6px 6px 6px 22px"]:not(#_){padding:6px 22px 6px 6px!important}
+html[dir=rtl] body [style*="padding: 5px 5px 5px 20px"]:not(#_){padding:5px 20px 5px 5px!important}
+html[dir=rtl] body [style*="padding: 4px 4px 4px 18px"]:not(#_){padding:4px 18px 4px 4px!important}
+html[dir=rtl] body [style*="padding: 6px 20px 6px 6px"]:not(#_){padding:6px 6px 6px 20px!important}
+/* Arabic, Urdu, Persian: a field label given space on its left only (written for English) gets it on the right */
+html[dir=rtl] body label[style*="padding-left: 16px"]:not(#_){padding-left:0!important;padding-right:16px!important}
+/* reference numbers and codes are written left to right in every language */
+html[dir=rtl] body input[style*="Geist Mono"]{direction:ltr;text-align:right}
