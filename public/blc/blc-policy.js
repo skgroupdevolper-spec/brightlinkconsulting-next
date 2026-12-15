@@ -10,7 +10,7 @@
     return l;
   }
   function needs(box, ev) {
-    var cb = box.querySelector('.bl-policy-in,.hpx-policy input');
+    var cb = box.querySelector('.bl-policy-in,.hpx-policy input') || (box.__blpOut && box.__blpOut.querySelector('.bl-policy-in'));
     if (!cb || cb.checked) return false;
     ev.preventDefault(); ev.stopImmediatePropagation();
     var l = cb.closest('label'); l.classList.remove('bl-need'); void l.offsetWidth; l.classList.add('bl-need');
@@ -20,19 +20,25 @@
   function skipForm(f) {
     return f.closest('header,nav,footer,.bl-foot,.ft,.mm,.bl-ddm,.lg-pop,[role=search],.bl-chat,.bl-toc') || f.matches('[role=search],.search,[action*=search]') ||
       !f.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea,select') ||
-      (f.querySelectorAll('input:not([type=hidden])').length === 1 && f.querySelector('input[type=search]'));
+      (f.querySelectorAll('input:not([type=hidden])').length === 1 && f.querySelector('input[type=search]')) ||
+      // a reference-number lookup (track / check status) asks for no personal details: no consent box
+      (/track|status|reference/i.test((f.getAttribute('aria-label') || '') + ' ' + txt(f.querySelector('button,input[type=submit]'))) &&
+        !f.querySelector('input[type=email],input[type=tel],input[name*=name],input[name*=mail],input[name*=phone],textarea'));
   }
   function hasPolicy(c) { return c.querySelector('.bl-policy,.hpx-policy') || [].some.call(c.querySelectorAll('input[type=checkbox]'), function (x) { return /privacy|policy|terms|refund/i.test(txt(x.closest('label') || x.parentNode)); }); }
   function forms() {
     document.querySelectorAll('form').forEach(function (f) {
       if (skipForm(f)) return;
       // pages that draw their forms again after loading remove the box: put it back (a few times at most)
-      if (!f.querySelector('.bl-policy') && (f.__blpN || 0) < 6 && !hasPolicy(f)) {
+      if (!f.querySelector('.bl-policy') && !f.__blpOut && (f.__blpN || 0) < 6 && !hasPolicy(f)) {
         f.__blpN = (f.__blpN || 0) + 1;
         var STEPB = /^(continue|next|back|previous)\b/i;
         var btn = f.querySelector('button[type=submit],input[type=submit],button:not([type])') || [].filter.call(f.querySelectorAll('button,input[type=submit],a.btn,a.bl-btn'), function (b) { return (b.type !== 'button' || SEND.test(txt(b) || b.value)) && !STEPB.test(txt(b)); }).pop() || f.querySelector('button');
         var l = make();
-        if (btn) { var host = btn; while (host.parentNode && host.parentNode !== f && host.parentNode.children.length === 1) host = host.parentNode; host.parentNode.insertBefore(l, host); }
+        // a form laid out as one row (field + button in a pill): the box goes underneath it, so the field keeps its width
+        var fcs = getComputedStyle(f);
+        if (/flex/.test(fcs.display) && fcs.flexDirection.indexOf('row') === 0 && fcs.flexWrap === 'nowrap' && f.parentNode) { l.classList.add('bl-policy-under'); f.parentNode.insertBefore(l, f.nextSibling); f.__blpOut = l; }
+        else if (btn) { var host = btn; while (host.parentNode && host.parentNode !== f && host.parentNode.children.length === 1) host = host.parentNode; host.parentNode.insertBefore(l, host); }
         else f.appendChild(l);
       }
       if (!f.__blpL) { f.__blpL = 1; f.addEventListener('submit', function (ev) { needs(f, ev); }, true); }
