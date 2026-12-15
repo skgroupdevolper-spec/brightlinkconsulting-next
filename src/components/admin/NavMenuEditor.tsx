@@ -1,11 +1,11 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { Save, Plus, Trash2, ArrowUp, ArrowDown, RotateCcw, ChevronDown, ExternalLink } from 'lucide-react';
+import { Save, Plus, Trash2, ArrowUp, ArrowDown, RotateCcw, ChevronDown, ExternalLink, Smartphone, Eye, EyeOff } from 'lucide-react';
 import { Btn, Card, PageTitle, Spinner, Toggle } from './ui';
 import { useSetting } from './SettingsEditors';
 import { cn } from '@/lib/utils';
-import type { NavGroup, NavMenu, NavMenus } from '@/lib/vs/navmenu';
+import type { NavGroup, NavMenu, NavMenus, PhoneItem, PhoneMenu } from '@/lib/vs/navmenu';
 
 const inp = 'admin-input !py-2 text-sm';
 function move<T>(a: T[], i: number, d: number) {
@@ -184,7 +184,156 @@ export function NavMenuEditor() {
       <Btn variant="outline" onClick={() => { setMenus([...menus, { t: 'New menu', h: '/contact-us/', g: [{ t: 'New group', l: [] }] }]); setOpen(menus.length); }}>
         <Plus className="h-4 w-4" /> Add a menu
       </Btn>
+      <PhoneMenuEditor value={v.phone} menus={menus} onChange={(phone) => setValue({ ...v, phone })} onSave={() => save()} saving={saving} />
       <p className="text-xs text-gray-500">Tip: a renamed menu keeps its featured tiles, offer card and icon. A new menu gets a general offer card you can change in Offer cards.</p>
     </div>
+  );
+}
+
+/** the phone menu as the website shows it now: Home, every header menu, Contact */
+function startPhone(menus: NavMenu[]): PhoneMenu {
+  return {
+    custom: false,
+    items: [
+      { kind: 'link', t: 'Home', h: '/' },
+      ...menus.map((m) => ({ kind: 'menu' as const, t: m.t, h: m.h })),
+      { kind: 'link', t: 'Contact', h: '/contact-us/' },
+    ],
+    lang: true,
+    wa: true, waText: 'Chat on WhatsApp', waHref: 'https://wa.me/971566556645',
+    call: true, callText: 'Call +971 56 655 6645', callHref: 'tel:+971566556645',
+    social: true,
+    size: 18,
+    bg: '',
+  };
+}
+
+const KINDS: { k: PhoneItem['kind']; label: string }[] = [
+  { k: 'link', label: 'Link' },
+  { k: 'menu', label: 'Header menu (its drop-down)' },
+  { k: 'drop', label: 'Own drop-down' },
+];
+
+/** Admin → Menu → Phone menu: the menu opened with the ☰ button on phones and tablets */
+function PhoneMenuEditor({ value, menus, onChange, onSave, saving }: { value?: PhoneMenu; menus: NavMenu[]; onChange: (p: PhoneMenu) => void; onSave: () => void; saving: boolean }) {
+  const [openItem, setOpenItem] = useState(-1);
+  const p = value && value.items?.length ? value : startPhone(menus);
+  const set = (x: Partial<PhoneMenu>) => onChange({ ...p, ...x });
+  const items = p.items;
+  const setItems = (it: PhoneItem[]) => set({ items: it });
+  const setItem = (i: number, x: Partial<PhoneItem>) => setItems(items.map((y, k) => (k === i ? { ...y, ...x } : y)));
+  const field = (label: string, el: ReactNode) => (
+    <label className="block">
+      <span className="mb-1 block text-xs font-semibold text-gray-500">{label}</span>
+      {el}
+    </label>
+  );
+  return (
+    <Card className="space-y-4 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-gray-900 text-white"><Smartphone className="h-4 w-4" /></span>
+          <div>
+            <b className="block">Phone menu</b>
+            <span className="text-xs text-gray-500">The menu that opens with the ☰ button on phones and tablets. Add, remove, hide, rename or move any line, then Save.</span>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          <Btn variant="ghost" size="sm" onClick={() => confirm('Start the phone menu again from the header menus? Your phone menu changes are replaced.') && onChange({ ...startPhone(menus), custom: p.custom })}>
+            <RotateCcw className="h-4 w-4" /> Start again
+          </Btn>
+          <Btn size="sm" onClick={onSave} loading={saving}><Save className="h-4 w-4" /> Save</Btn>
+        </div>
+      </div>
+      <Toggle checked={!!p.custom} onChange={(x) => set({ custom: x })} label="Use this phone menu on the website (off = the phone menu shows the header menus)" />
+
+      <div className="space-y-2">
+        {items.map((it, i) => (
+          <div key={i} className={cn('rounded-xl border border-gray-100 bg-gray-50/60', it.hide && 'opacity-60')}>
+            <div className="flex items-center gap-2 p-2.5">
+              <button type="button" onClick={() => setOpenItem(openItem === i ? -1 : i)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
+                <span className="w-6 shrink-0 text-center text-xs font-bold text-gray-400">{i + 1}</span>
+                <b className="truncate text-sm">{it.t || 'New line'}</b>
+                <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-gray-500 ring-1 ring-gray-200">{KINDS.find((k) => k.k === it.kind)?.label}</span>
+                {it.hide && <span className="shrink-0 text-[11px] font-semibold text-amber-700">hidden</span>}
+                <ChevronDown className={cn('ml-auto h-4 w-4 shrink-0 transition', openItem === i && 'rotate-180')} />
+              </button>
+              <button type="button" onClick={() => setItem(i, { hide: !it.hide })} className="rounded-lg p-1.5 ring-1 ring-gray-200 hover:bg-white" title={it.hide ? 'Show' : 'Hide'}>
+                {it.hide ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+              </button>
+              <Tools label="line" onUp={() => { setItems(move(items, i, -1)); setOpenItem(i - 1); }} onDown={() => { setItems(move(items, i, 1)); setOpenItem(i + 1); }} onDel={() => setItems(items.filter((_, k) => k !== i))} />
+            </div>
+            {openItem === i && (
+              <div className="space-y-3 border-t border-gray-100 p-3">
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {field('Type', (
+                    <select className={inp + ' w-full'} value={it.kind} onChange={(e) => {
+                      const kind = e.target.value as PhoneItem['kind'];
+                      setItem(i, kind === 'menu' && menus.length ? { kind, h: (menus.find((m) => m.h === it.h) || menus[0]).h } : kind === 'drop' ? { kind, l: it.l || [] } : { kind });
+                    }}>
+                      {KINDS.map((k) => <option key={k.k} value={k.k}>{k.label}</option>)}
+                    </select>
+                  ))}
+                  {field('Name shown', <input className={inp + ' w-full'} value={it.t} onChange={(e) => setItem(i, { t: e.target.value })} />)}
+                  {it.kind === 'menu'
+                    ? field('Header menu', (
+                        <select className={inp + ' w-full'} value={it.h} onChange={(e) => { const m = menus.find((x) => x.h === e.target.value); setItem(i, { h: e.target.value, t: it.t || m?.t || '' }); }}>
+                          {menus.map((m) => <option key={m.h + m.t} value={m.h}>{m.t}</option>)}
+                          {!menus.some((m) => m.h === it.h) && <option value={it.h}>{it.h}</option>}
+                        </select>
+                      ))
+                    : field('Link', <input className={inp + ' w-full'} value={it.h} placeholder="/page/ or https://…" onChange={(e) => setItem(i, { h: e.target.value })} />)}
+                </div>
+                {it.kind === 'menu' && <p className="text-xs text-gray-500">Opens the same pages as this menu in the header (its groups and links, already in every language).</p>}
+                {it.kind === 'drop' && (
+                  <div className="space-y-2">
+                    <span className="block text-xs font-semibold text-gray-500">Links in this drop-down</span>
+                    {(it.l || []).map(([n, h], li) => {
+                      const setL = (l: [string, string][]) => setItem(i, { l });
+                      const l = it.l || [];
+                      return (
+                        <div key={li} className="flex items-center gap-2">
+                          <input className={inp + ' w-2/5'} value={n} placeholder="Link name" onChange={(e) => setL(l.map((x, k) => (k === li ? [e.target.value, x[1]] : x)))} />
+                          <input className={inp + ' flex-1'} value={h} placeholder="/page/ or https://…" onChange={(e) => setL(l.map((x, k) => (k === li ? [x[0], e.target.value] : x)))} />
+                          <Tools label="link" onUp={() => setL(move(l, li, -1))} onDown={() => setL(move(l, li, 1))} onDel={() => setL(l.filter((_, k) => k !== li))} />
+                        </div>
+                      );
+                    })}
+                    <Btn variant="ghost" size="sm" onClick={() => setItem(i, { l: [...(it.l || []), ['', '']] })}><Plus className="h-4 w-4" /> Add a link</Btn>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        ))}
+        <div className="flex flex-wrap gap-2">
+          <Btn variant="outline" size="sm" onClick={() => { setItems([...items, { kind: 'link', t: 'New link', h: '/' }]); setOpenItem(items.length); }}><Plus className="h-4 w-4" /> Add a link</Btn>
+          <Btn variant="outline" size="sm" onClick={() => { setItems([...items, { kind: 'menu', t: menus[0]?.t || 'Menu', h: menus[0]?.h || '/' }]); setOpenItem(items.length); }}><Plus className="h-4 w-4" /> Add a header menu</Btn>
+          <Btn variant="outline" size="sm" onClick={() => { setItems([...items, { kind: 'drop', t: 'New drop-down', h: '/', l: [] }]); setOpenItem(items.length); }}><Plus className="h-4 w-4" /> Add a drop-down</Btn>
+        </div>
+      </div>
+
+      <div className="grid gap-4 border-t border-gray-100 pt-4 sm:grid-cols-2">
+        <div className="space-y-3">
+          <Toggle checked={p.lang} onChange={(x) => set({ lang: x })} label="Language picker at the top" />
+          <Toggle checked={p.social} onChange={(x) => set({ social: x })} label="Social icons at the bottom" />
+          {field('Text size of the lines (' + p.size + ' px)', <input type="range" min={14} max={28} value={p.size} onChange={(e) => set({ size: +e.target.value })} className="w-full" />)}
+          {field('Background colour (empty = dark, as now)', (
+            <div className="flex items-center gap-2">
+              <input type="color" value={p.bg || '#141012'} onChange={(e) => set({ bg: e.target.value })} className="h-9 w-12 cursor-pointer rounded-lg border border-gray-200" />
+              <input className={inp + ' flex-1'} value={p.bg} placeholder="#141012" onChange={(e) => set({ bg: e.target.value })} />
+              {p.bg && <Btn variant="ghost" size="sm" onClick={() => set({ bg: '' })}>Reset</Btn>}
+            </div>
+          ))}
+        </div>
+        <div className="space-y-3">
+          <Toggle checked={p.wa} onChange={(x) => set({ wa: x })} label="Green WhatsApp button" />
+          {p.wa && <div className="grid grid-cols-2 gap-2">{field('Button text', <input className={inp + ' w-full'} value={p.waText} onChange={(e) => set({ waText: e.target.value })} />)}{field('Link', <input className={inp + ' w-full'} value={p.waHref} onChange={(e) => set({ waHref: e.target.value })} />)}</div>}
+          <Toggle checked={p.call} onChange={(x) => set({ call: x })} label="Red call button" />
+          {p.call && <div className="grid grid-cols-2 gap-2">{field('Button text', <input className={inp + ' w-full'} value={p.callText} onChange={(e) => set({ callText: e.target.value })} />)}{field('Link', <input className={inp + ' w-full'} value={p.callHref} placeholder="tel:+971…" onChange={(e) => set({ callHref: e.target.value })} />)}</div>}
+        </div>
+      </div>
+      <p className="text-xs text-gray-500">Names the website already uses (Home, Contact, the header menu names) show in every language. A new name you type shows as typed in the other languages.</p>
+    </Card>
   );
 }

@@ -6,8 +6,56 @@ export type NavLink = [string, string];
 export type NavGroup = { t: string; l: NavLink[] };
 /** k: the menu's first name (kept when it is renamed, so its tiles, card and icon stay with it) */
 export type NavMenu = { t: string; h: string; g: NavGroup[]; k?: string };
-export type NavMenus = { custom: boolean; menus: NavMenu[] };
+/** Admin → Menu → Phone menu: what the menu opened with the ☰ button on phones shows, in its own order.
+ *  kind: link = one line with an arrow; menu = the drop-down of a header menu (matched by its link h); drop = a drop-down with its own links */
+export type PhoneItem = { kind: 'link' | 'menu' | 'drop'; t: string; h: string; l?: NavLink[]; hide?: boolean };
+export type PhoneMenu = {
+  custom: boolean;
+  items: PhoneItem[];
+  lang: boolean; // the language picker at the top
+  wa: boolean; waText: string; waHref: string; // the green WhatsApp button
+  call: boolean; callText: string; callHref: string; // the red call button
+  social: boolean; // the social icons at the bottom
+  size: number; // text size of the menu lines (px)
+  bg: string; // background colour of the menu
+};
+export type NavMenus = { custom: boolean; menus: NavMenu[]; phone?: PhoneMenu };
 export const defaultNavMenus: NavMenus = { custom: false, menus: [] };
+const okColour = (c: unknown) => (typeof c === 'string' && /^#[0-9a-f]{3,8}$/i.test(c.trim()) ? c.trim() : '');
+
+export function cleanPhoneMenu(v: unknown): PhoneMenu | undefined {
+  if (!v || typeof v !== 'object') return undefined;
+  const p = v as PhoneMenu;
+  const items: PhoneItem[] = (Array.isArray(p.items) ? p.items : [])
+    .slice(0, 30)
+    .map((x) => {
+      const kind: PhoneItem['kind'] = x?.kind === 'menu' || x?.kind === 'drop' ? x.kind : 'link';
+      const it: PhoneItem = { kind, t: cleanText(x?.t, 60), h: cleanHref(x?.h) || (kind === 'link' ? '' : '#') };
+      if (kind === 'drop')
+        it.l = (Array.isArray(x?.l) ? x.l : [])
+          .slice(0, 60)
+          .map((y) => [cleanText(y?.[0], 70), cleanHref(y?.[1])] as NavLink)
+          .filter((y) => y[0] && y[1]);
+      if (x?.hide) it.hide = true;
+      return it;
+    })
+    .filter((x) => x.t && x.h);
+  const size = Math.round(Number(p.size) || 18);
+  return {
+    custom: !!p.custom && items.length > 0,
+    items,
+    lang: p.lang !== false,
+    wa: p.wa !== false,
+    waText: cleanText(p.waText, 50) || 'Chat on WhatsApp',
+    waHref: cleanHref(p.waHref) || 'https://wa.me/971566556645',
+    call: p.call !== false,
+    callText: cleanText(p.callText, 50) || 'Call +971 56 655 6645',
+    callHref: cleanHref(p.callHref) || 'tel:+971566556645',
+    social: p.social !== false,
+    size: Math.min(28, Math.max(14, size)),
+    bg: okColour(p.bg),
+  };
+}
 
 const esc = (s: string) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const unesc = (s: string) => String(s).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
@@ -39,7 +87,7 @@ export function cleanNavMenus(v: unknown): NavMenus {
         .filter((g) => g.t || g.l.length),
     }))
     .filter((m) => m.t);
-  return { custom: !!src.custom && menus.length > 0, menus };
+  return { custom: !!src.custom && menus.length > 0, menus, phone: cleanPhoneMenu(src.phone) };
 }
 
 /* ------------------------------------------------------------------ html helpers */
@@ -209,15 +257,87 @@ export function applyNavMenus(page: string, nm: NavMenus | null | undefined, tr:
     i = out.indexOf('<div class="bl-nav nv2"', i + nav.length);
   }
   // the phone menu panel(s)
-  let j = out.indexOf('<div class="blc-mpanel"');
-  while (j >= 0) {
-    const e = elementEnd(out, j);
-    if (e < 0) break;
-    const mp = rebuildPhone(out.slice(j, e), nm.menus, tr);
-    out = out.slice(0, j) + mp + out.slice(e);
-    j = out.indexOf('<div class="blc-mpanel"', j + mp.length);
-  }
+  out = eachPhonePanel(out, (mp) => rebuildPhone(mp, nm.menus, tr));
   // the header script (search, active word) reads the same menus
   const data = `<script>window.BL_NAV_MENUS=${JSON.stringify(nm.menus).replace(/</g, '\\u003c')}</script>`;
   return out.includes('</head>') ? out.replace('</head>', data + '</head>') : data + out;
+}
+
+/* ------------------------------------------------------------------ phone menu */
+const PHONE_OPEN = /<div id="bl-mobmenu"|<div class="blc-mpanel"/g;
+function eachPhonePanel(html: string, fn: (panel: string) => string): string {
+  let out = '';
+  let last = 0;
+  PHONE_OPEN.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = PHONE_OPEN.exec(html))) {
+    const e = elementEnd(html, m.index);
+    if (e < 0) break;
+    out += html.slice(last, m.index) + fn(html.slice(m.index, e));
+    last = e;
+    PHONE_OPEN.lastIndex = e;
+  }
+  return out + html.slice(last);
+}
+
+/** The phone menu rebuilt from Admin → Menu → Phone menu (its lines, buttons, icons, size and colour) */
+function rebuildPhoneCustom(panel: string, pm: PhoneMenu, menus: NavMenu[] | null, tr: Tr): string {
+  // the list of lines: from the language picker (or the first line) to the end of its box
+  const dds = elements(panel, '<div class="mob-dd">');
+  const firstA = /<a href="[^"]*" style="(display: flex; justify-content: space-between[^"]*)">/.exec(panel);
+  const styleA = firstA ? firstA[1] : 'display: flex; justify-content: space-between; align-items: center; padding: 16px 4px; border-bottom: 1px solid rgba(255,255,255,.1); text-decoration: none; font-family: Geist, sans-serif; font-weight: 800; font-size: 26px; color: #fff';
+  const btn = dds.length ? (/<button type="button" class="mob-tg"[\s\S]*?<\/button>/.exec(dds[0].s) || [''])[0] : '';
+  const langAt = panel.indexOf('<div class="mob-lang"></div>');
+  const startTag = langAt >= 0 ? langAt : firstA ? firstA.index : -1;
+  if (startTag < 0) return panel;
+  const boxStart = panel.lastIndexOf('<div', startTag - 1);
+  const boxEnd = elementEnd(panel, boxStart);
+  if (boxStart < 0 || boxEnd < 0) return panel;
+  const boxOpen = panel.slice(boxStart, panel.indexOf('>', boxStart) + 1);
+  const ddByHref = new Map<string, string>();
+  for (const d of dds) {
+    const h = (/^<div class="mob-dd"><a href="([^"]*)"/.exec(d.s) || [])[1];
+    if (h && !ddByHref.has(h)) ddByHref.set(h, d.s);
+  }
+  const arrow = '<span style="color: #EB2433">→</span>';
+  const dropOf = (t: string, h: string, inner: string) => `<div class="mob-dd"><a href="${esc(h)}" style="${styleA}">${esc(tr(t))}</a>${btn}<div class="mob-sub">${inner}</div></div>`;
+  const lines = pm.items
+    .filter((it) => !it.hide)
+    .map((it) => {
+      if (it.kind === 'link') return `<a href="${esc(it.h)}" style="${styleA}">${esc(tr(it.t))}${arrow}</a>`;
+      if (it.kind === 'drop') return dropOf(it.t, it.h, (it.l || []).map(([n, h]) => `<a href="${esc(h)}">${esc(tr(n))}</a>`).join(''));
+      // a header menu's drop-down: the one in the page (its links already in this language), with the name given here
+      const have = ddByHref.get(it.h);
+      if (have) return have.replace(/^(<div class="mob-dd"><a href="[^"]*"[^>]*>)[^<]*/, (_x, a) => a + esc(tr(it.t)));
+      const m = (menus || []).find((x) => x.h === it.h);
+      if (m) return dropOf(it.t, it.h, m.g.map((g) => (g.t ? `<p class="mob-sub-h">${esc(tr(g.t))}</p>` : '') + g.l.map(([n, h]) => `<a href="${esc(h)}">${esc(tr(n))}</a>`).join('')).join(''));
+      return `<a href="${esc(it.h)}" style="${styleA}">${esc(tr(it.t))}${arrow}</a>`;
+    })
+    .join('');
+  let out = panel.slice(0, boxStart) + boxOpen + (pm.lang ? '<div class="mob-lang"></div>' : '') + lines + '</div>' + panel.slice(boxEnd);
+  // the WhatsApp and call buttons
+  out = out.replace(/(<a href=")https:\/\/wa\.me\/[^"]*("[^>]*>)[^<]*(<\/a>)/, (_x, a, b, c) => (pm.wa ? a + esc(pm.waHref) + b + esc(tr(pm.waText)) + c : ''));
+  out = out.replace(/(<a href=")tel:[^"]*("[^>]*min-height: 54px[^>]*>)[^<]*(<\/a>)/, (_x, a, b, c) => (pm.call ? a + esc(pm.callHref) + b + esc(tr(pm.callText)) + c : ''));
+  // the social icons
+  if (!pm.social) {
+    const si = out.indexOf('<a class="bl-soc"');
+    if (si >= 0) {
+      const bs = out.lastIndexOf('<div', si);
+      const be = elementEnd(out, bs);
+      if (bs >= 0 && be > 0) out = out.slice(0, bs) + out.slice(be);
+    }
+  }
+  // size and colour
+  const css: string[] = [];
+  if (pm.size && pm.size !== 18) css.push(`html body #bl-mobmenu a[style*="font-size: 26px"]:not(#_):not(#__){font-size:${pm.size}px!important}`);
+  if (pm.bg) css.push(`html body #bl-mobmenu:not(#_){background:${pm.bg}!important}`);
+  if (css.length) out = out.replace(/^(<div[^>]*>)/, `$1<style>${css.join('')}</style>`);
+  return out;
+}
+
+/** The page with its phone menu rebuilt from Admin → Menu → Phone menu (nothing changes when it is off) */
+export function applyPhoneMenu(page: string, nm: NavMenus | null | undefined, tr: Tr = (s) => s): string {
+  const pm = nm?.phone;
+  if (!pm?.custom || !pm.items?.length) return page;
+  return eachPhonePanel(page, (p) => rebuildPhoneCustom(p, pm, nm?.custom ? nm.menus : null, tr));
 }

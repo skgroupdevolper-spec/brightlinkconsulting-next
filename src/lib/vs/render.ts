@@ -6,7 +6,7 @@ import { applyVisual, type PageVisual } from './visual-core';
 import { applyMenuTags, type MenuTags } from './menutags';
 import { applyMenuCards, withGroupCards, type MenuCards } from './menucards';
 import { applyMenuTiles, type MenuTiles } from './menutiles';
-import { applyNavMenus, type NavMenus } from './navmenu';
+import { applyNavMenus, applyPhoneMenu, type NavMenus } from './navmenu';
 import { withChromeStyle, type ChromeStyle } from './chromestyle';
 import { applyMega } from './megamenu';
 import { applyFooter } from './sitefooter';
@@ -558,10 +558,11 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
   // the header menu saved in Admin → Menu (menu words, groups, links and the phone menu)
   try {
     const nav = await navCached();
-    if (nav?.custom && nav.menus?.length) {
-      const map = reqLang ? loadLangMap(reqLang) || {} : null;
-      page = applyNavMenus(page, nav, map ? (s: string) => map[s] || s : undefined);
-    }
+    const map = reqLang ? loadLangMap(reqLang) || {} : null;
+    const tr = map ? (s: string) => map[s] || s : undefined;
+    if (nav?.custom && nav.menus?.length) page = applyNavMenus(page, nav, tr);
+    // the phone menu saved in Admin → Menu → Phone menu
+    if (nav?.phone?.custom) page = applyPhoneMenu(page, nav, tr);
   } catch {
     /* the built menu stays */
   }

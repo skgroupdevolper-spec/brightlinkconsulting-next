@@ -10,10 +10,13 @@
   var ICON = function (p, s) { return '<svg aria-hidden="true" width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + p + '"/></svg>'; };
   var P = { x: 'M18 6 6 18M6 6l12 12', chev: 'm6 9 6 6 6-6', s: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-3.5-3.5', arr: 'M5 12h14M13 6l6 6-6 6', globe: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20' };
 
-  /* desktop: one shared drop-down panel; the hovered menu shows its own pane */
-  var panel = d.querySelector('header .bl-nav.nv2 .mm2');
+  /* desktop: one shared drop-down panel; the hovered menu shows its own pane.
+     The page script can redraw the header after this file runs (translated pages), so the panel and the menus are looked up each time
+     and the mouse is followed from the document, never from the menu elements themselves. */
+  var panel = null;
+  function getPanel() { if (!panel || !panel.isConnected) panel = d.querySelector('header .bl-nav.nv2 .mm2'); return panel; }
   function show(dd) {
-    if (!panel) return;
+    var panel = getPanel(); if (!panel) return;
     if (panel.parentNode !== dd) dd.appendChild(panel);
     var k = 'm' + dd.getAttribute('data-m');
     [].forEach.call(panel.querySelectorAll('.mm-tab'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === k); });
@@ -24,48 +27,52 @@
   }
   /* the header word of the menu shown in the panel is the active one (also when a menu inside the panel is chosen) */
   function mark(k) {
+    var panel = getPanel();
     [].forEach.call(d.querySelectorAll('header .bl-nav.nv2 .nv-dd'), function (x) {
       var cur = !!k && 'm' + x.getAttribute('data-m') === k;
       x.classList.toggle('nv-cur', cur);
-      x.classList.toggle('nv-mute', !!k && !cur && panel && x === panel.parentNode);
+      x.classList.toggle('nv-mute', !!k && !cur && !!panel && x === panel.parentNode);
     });
   }
   var holdT, swT, swDd = null, lastY = 0;
-  d.addEventListener('mousemove', function (e) { if (!swDd) lastY = e.clientY; }, { passive: true, capture: true });
+  var DD = 'header .bl-nav.nv2 .nv-dd';
+  function ddOf(n) { return n && n.closest ? n.closest(DD) : null; }
+  function act(dd) {
+    [].forEach.call(d.querySelectorAll('header .nv-dd.nv-hold'), function (x) { if (x !== dd) x.classList.remove('nv-hold'); });
+    show(dd); dd.classList.add('nv-hold');
+  }
   /* the menus listed inside the panel switch the featured tiles too */
-  if (panel) panel.addEventListener('pointerover', function (e) {
+  d.addEventListener('pointerover', function (e) {
+    var panel = getPanel(); if (!panel || !panel.contains(e.target)) return;
     var b = e.target.closest && e.target.closest('.mm-tab'); if (!b) return;
     var k = b.getAttribute('data-tab');
     [].forEach.call(panel.querySelectorAll('.mm-fts[data-feat]'), function (f) { f.hidden = f.getAttribute('data-feat') !== k; });
     mark(panel.parentNode && 'm' + panel.parentNode.getAttribute('data-m') === k ? null : k);
-  });
-  [].forEach.call(d.querySelectorAll('header .bl-nav.nv2 .nv-dd'), function (dd) {
-    function act() {
-      [].forEach.call(d.querySelectorAll('header .nv-dd.nv-hold'), function (x) { if (x !== dd) x.classList.remove('nv-hold'); });
-      show(dd); dd.classList.add('nv-hold');
-    }
-    /* hover intent: while a menu is open, passing over a neighbouring menu word on the way down to the panel does not switch it;
-       the other menu opens only if the cursor rests on it for a moment */
-    dd.addEventListener('mouseenter', function () {
-      clearTimeout(holdT); clearTimeout(swT);
-      var open = d.querySelector('header .nv-dd.nv-hold');
-      if (!open || open === dd) { act(); return; }
-      dd.__fast = 0; swDd = dd; swT = setTimeout(function () { swDd = null; act(); }, 260);
-    });
-    /* the panel sits under the whole menu row, so any downward movement is heading for it: keep waiting; a pause or sideways/upward movement opens this menu */
-    dd.addEventListener('mousemove', function (e) {
-      if (swDd !== dd) return;
-      var dy = e.clientY - lastY; lastY = e.clientY;
-      if (dy > 0) { clearTimeout(swT); swT = setTimeout(function () { swDd = null; act(); }, 260); }
-      else if (!dd.__fast) { dd.__fast = 1; clearTimeout(swT); swT = setTimeout(function () { swDd = null; act(); }, 90); } /* moving along the row: the user is choosing this menu */
-    });
-    /* the panel stays open for a moment after the cursor leaves, so it can travel from the menu word to the panel */
-    dd.addEventListener('mouseleave', function () {
-      if (swDd === dd) { clearTimeout(swT); swDd = null; }
-      clearTimeout(holdT); holdT = setTimeout(function () { dd.classList.remove('nv-hold'); mark(null); }, 200);
-    });
-    dd.addEventListener('focusin', function (e) { if (!panel || !panel.contains(e.target)) show(dd); });
-  });
+  }, { passive: true });
+  /* entering a menu (same as mouseenter): hover intent - while a menu is open, passing over a neighbouring menu word on the way down
+     to the panel does not switch it; the other menu opens only if the cursor rests on it for a moment */
+  d.addEventListener('mouseover', function (e) {
+    var dd = ddOf(e.target); if (!dd || dd.contains(e.relatedTarget)) return;
+    clearTimeout(holdT); clearTimeout(swT);
+    var open = d.querySelector('header .nv-dd.nv-hold');
+    if (!open || open === dd) { act(dd); return; }
+    dd.__fast = 0; swDd = dd; swT = setTimeout(function () { swDd = null; act(dd); }, 260);
+  }, { passive: true });
+  /* the panel sits under the whole menu row, so any downward movement is heading for it: keep waiting; a pause or sideways/upward movement opens this menu */
+  d.addEventListener('mousemove', function (e) {
+    if (!swDd) { lastY = e.clientY; return; }
+    var dd = swDd; if (ddOf(e.target) !== dd) { lastY = e.clientY; return; }
+    var dy = e.clientY - lastY; lastY = e.clientY;
+    if (dy > 0) { clearTimeout(swT); swT = setTimeout(function () { swDd = null; act(dd); }, 260); }
+    else if (!dd.__fast) { dd.__fast = 1; clearTimeout(swT); swT = setTimeout(function () { swDd = null; act(dd); }, 90); } /* moving along the row: the user is choosing this menu */
+  }, { passive: true, capture: true });
+  /* leaving a menu (same as mouseleave): the panel stays open for a moment, so the cursor can travel from the menu word to the panel */
+  d.addEventListener('mouseout', function (e) {
+    var dd = ddOf(e.target); if (!dd || dd.contains(e.relatedTarget)) return;
+    if (swDd === dd) { clearTimeout(swT); swDd = null; }
+    clearTimeout(holdT); holdT = setTimeout(function () { dd.classList.remove('nv-hold'); mark(null); }, 200);
+  }, { passive: true });
+  d.addEventListener('focusin', function (e) { var dd = ddOf(e.target), panel = getPanel(); if (dd && (!panel || !panel.contains(e.target))) show(dd); });
 
   /* the utility row folds away once the page scrolls */
   var sc = function () { d.documentElement.classList.toggle('nv-scrolled', scrollY > 60); };
