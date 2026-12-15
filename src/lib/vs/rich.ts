@@ -7,6 +7,11 @@
 //   Q: A question                 A: Its answer   (shown as an FAQ, also for Google)
 //   [button: Start your application](/apply)
 //   [cta: Applying soon? | Have a specialist check your documents. | Start your application →](/apply)   (small call-out box)
+//   [section: soft]               a new band of the page; style: white, soft, dark or red (pages)
+//   [cards]  then lines  - Title | Text          boxes in a row
+//   [steps]  then lines  - Title | Text          numbered steps
+//   [stats]  then lines  - 13+ | Years in the UAE  big numbers
+//   [split: /uploads/photo.jpg | picture description]  then the text lines: text beside a picture
 // Turned into the same HTML (and CSS classes) as the website's own guides.
 import { decEnt, escAttr, escText } from './esc';
 
@@ -17,6 +22,12 @@ export type Block =
   | { t: 'faq'; q: string; a: string }
   | { t: 'btn'; text: string; href: string }
   | { t: 'cta'; title: string; text: string; label: string; href: string };
+export type Pair = { a: string; b: string };
+export type SecBlock = { t: 'sec'; style: string };
+export type ListBlock = { t: 'cards' | 'steps' | 'stats'; items: Pair[] };
+export type SplitBlock = { t: 'split'; src: string; alt: string; text: string };
+export type AnyBlock = Block | SecBlock | ListBlock | SplitBlock;
+export const SEC_STYLES = ['white', 'soft', 'dark', 'red'];
 
 const safeHref = (u: string) => {
   const s = String(u || '').trim();
@@ -42,8 +53,8 @@ export function inline(text: string) {
   return out + escText(text.slice(last));
 }
 
-export function parseRich(src: string): Block[] {
-  const blocks: Block[] = [];
+export function parseRich(src: string): any[] {
+  const blocks: any[] = [];
   const lines = String(src || '').replace(/\r\n?/g, '\n').split('\n');
   let para: string[] = [];
   const flush = () => {
@@ -58,6 +69,34 @@ export function parseRich(src: string): Block[] {
       continue;
     }
     let m: RegExpMatchArray | null;
+    if ((m = line.match(/^\[section(?::\s*([a-z]+))?\]$/i))) {
+      flush();
+      const st = (m[1] || 'white').toLowerCase();
+      blocks.push({ t: 'sec', style: SEC_STYLES.includes(st) ? st : 'white' });
+      continue;
+    }
+    if ((m = line.match(/^\[(cards|steps|stats)\]$/i))) {
+      flush();
+      const items: Pair[] = [];
+      while (i + 1 < lines.length && /^[-*] /.test(lines[i + 1].trim())) {
+        i++;
+        const it = lines[i].trim().slice(2);
+        const k = it.indexOf('|');
+        items.push(k >= 0 ? { a: it.slice(0, k).trim(), b: it.slice(k + 1).trim() } : { a: it.trim(), b: '' });
+      }
+      blocks.push({ t: m[1].toLowerCase(), items });
+      continue;
+    }
+    if ((m = line.match(/^\[split:\s*([^\]|]+?)\s*(?:\|\s*([^\]]*))?\]$/i))) {
+      flush();
+      const txt: string[] = [];
+      while (i + 1 < lines.length && lines[i + 1].trim()) {
+        i++;
+        txt.push(lines[i].trim());
+      }
+      blocks.push({ t: 'split', src: m[1].trim(), alt: (m[2] || '').trim(), text: txt.join('\n') });
+      continue;
+    }
     if (line.startsWith('### ')) {
       flush();
       blocks.push({ t: 'h3', text: line.slice(4).trim() });
@@ -104,10 +143,18 @@ export function parseRich(src: string): Block[] {
   return blocks;
 }
 
-export function blocksToRich(blocks: Block[]) {
+export function blocksToRich(blocks: any[]) {
   return blocks
-    .map((b) => {
+    .map((b: any) => {
       switch (b.t) {
+        case 'sec':
+          return '[section: ' + b.style + ']';
+        case 'cards':
+        case 'steps':
+        case 'stats':
+          return '[' + b.t + ']\n' + b.items.map((x: Pair) => '- ' + x.a + (x.b ? ' | ' + x.b : '')).join('\n');
+        case 'split':
+          return '[split: ' + b.src + (b.alt ? ' | ' + b.alt : '') + ']' + (b.text ? '\n' + b.text : '');
         case 'h2':
           return '## ' + b.text;
         case 'h3':
@@ -172,6 +219,10 @@ export function richToHtml(src: string) {
       case 'cta':
         out.push('<div class="artcta-mini"><b>' + escText(b.title) + '</b><span>' + escText(b.text) + '</span><a href="' + escAttr(safeHref(b.href)) + '">' + escText(b.label) + '</a></div>');
         break;
+      default: {
+        const x = extraHtml(b);
+        if (x) out.push(x);
+      }
     }
   });
   if (faqs.length) {
@@ -179,6 +230,35 @@ export function richToHtml(src: string) {
     out.push('<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>');
   }
   return out.join('\n');
+}
+
+/** the section blocks (cards, steps, numbers, text beside a picture) in the website's own section design */
+export function extraHtml(b: any): string {
+  switch (b.t) {
+    case 'cards':
+      return '<div class="bl-pcards">' + b.items.map((x: Pair) => '<article class="bl-pcard"><h3>' + inline(x.a) + '</h3>' + (x.b ? '<p>' + inline(x.b) + '</p>' : '') + '</article>').join('') + '</div>';
+    case 'steps':
+      return '<ol class="bl-psteps">' + b.items.map((x: Pair) => '<li><b>' + inline(x.a) + '</b>' + (x.b ? '<span>' + inline(x.b) + '</span>' : '') + '</li>').join('') + '</ol>';
+    case 'stats':
+      return '<div class="bl-pstats">' + b.items.map((x: Pair) => '<div><b>' + escText(x.a) + '</b>' + (x.b ? '<span>' + inline(x.b) + '</span>' : '') + '</div>').join('') + '</div>';
+    case 'split':
+      return '<div class="bl-psplit"><div class="bl-psplit-t">' + String(b.text || '').split('\n').filter(Boolean).map((l: string) => '<p>' + inline(l) + '</p>').join('') + '</div><img src="' + escAttr(safeHref(b.src)) + '" alt="' + escAttr(b.alt || '') + '" loading="lazy"></div>';
+  }
+  return '';
+}
+
+/** A page made of bands: "[section: style]" starts a new band (white, soft, dark or red); the text before the first one is a white band */
+export function richToSections(src: string) {
+  const blocks = parseRich(src);
+  const groups: { style: string; src: any[] }[] = [{ style: 'white', src: [] }];
+  for (const b of blocks) {
+    if (b.t === 'sec') groups.push({ style: b.style, src: [] });
+    else groups[groups.length - 1].src.push(b);
+  }
+  return groups
+    .filter((g) => g.src.length)
+    .map((g) => '<section class="bl-ps bl-ps-' + g.style + '"><div class="bl-ps-in">\n' + richToHtml(blocksToRich(g.src)) + '\n</div></section>')
+    .join('\n');
 }
 
 /** Section headings (for the "In this guide" box) */
@@ -364,6 +444,20 @@ export async function translateRich(src: string, tr: (texts: string[]) => Promis
         const i = lines.push(b.alt) - 1;
         put.push((v) => (b.alt = v[i]));
       }
+    } else if (b.t === 'cards' || b.t === 'steps' || b.t === 'stats') {
+      const start = lines.length;
+      for (const x of b.items) lines.push(x.a, x.b || '-');
+      put.push((v) => {
+        b.items = b.items.map((x: Pair, k: number) => ({ a: v[start + 2 * k], b: x.b ? v[start + 2 * k + 1] : '' }));
+      });
+    } else if (b.t === 'split') {
+      const ls = String(b.text || '').split('\n');
+      const start = lines.length;
+      lines.push(...ls, b.alt || '-');
+      put.push((v) => {
+        b.text = v.slice(start, start + ls.length).join('\n');
+        if (b.alt) b.alt = v[start + ls.length];
+      });
     } else if (b.t === 'faq') {
       const i = lines.push(b.q, b.a) - 2;
       put.push((v) => {

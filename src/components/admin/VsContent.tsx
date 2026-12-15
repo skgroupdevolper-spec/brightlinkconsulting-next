@@ -41,11 +41,13 @@ import { ImageInput, MediaPickerModal } from './MediaPicker';
 import { ChromeFields } from './ChromeFields';
 import { cn } from '@/lib/utils';
 
+// every language of the website (English + 20): pages and posts made here are translated into all of them
 export const LANG_NAMES: Record<string, string> = {
-  en: 'English', ar: 'Arabic', ru: 'Russian', de: 'German', es: 'Spanish', fr: 'French', tr: 'Turkish', zh: 'Chinese', ur: 'Urdu', hi: 'Hindi',
+  en: 'English', ar: 'Arabic', ru: 'Russian', de: 'German', es: 'Spanish', fr: 'French', tr: 'Turkish', zh: 'Chinese', hi: 'Hindi', ur: 'Urdu',
+  fa: 'Persian', it: 'Italian', pt: 'Portuguese', nl: 'Dutch', pl: 'Polish', id: 'Indonesian', ja: 'Japanese', ko: 'Korean', bn: 'Bengali', uk: 'Ukrainian', kk: 'Kazakh',
 };
 const OTHER_LANGS = Object.keys(LANG_NAMES).filter((l) => l !== 'en');
-const RTL = new Set(['ar', 'ur']);
+const RTL = new Set(['ar', 'ur', 'fa']);
 const C = '/api/admin/vs-content';
 
 type Tr = { title?: string; subtitle?: string; crumb?: string; cat?: string; excerpt?: string; description?: string; body?: string; html?: string; manual?: boolean; at?: string };
@@ -122,11 +124,24 @@ A paragraph. **bold words** and a [link](/apply)
 > A highlighted note
 Q: A question for the FAQ
 A: Its answer
-[button: Start your application](/apply)`;
+[button: Start your application](/apply)
+
+Sections (pages): a new band of the page, with its style
+[section: soft]      (white, soft, dark or red)
+[cards]
+- Title | Text
+- Title | Text
+[steps]
+- Step title | What happens
+[stats]
+- 13+ | Years in the UAE
+[split: /uploads/media/photo.jpg | picture description]
+Text beside the picture.`;
 
 export function RichEditor({ value, onChange, dir, minH = 360 }: { value: string; onChange: (v: string) => void; dir?: 'rtl' | 'ltr'; minH?: number }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const [pick, setPick] = useState(false);
+  const [pickSplit, setPickSplit] = useState(false);
   const [help, setHelp] = useState(false);
   function edit(fn: (sel: string) => { text: string; block?: boolean }) {
     const ta = ref.current;
@@ -185,6 +200,33 @@ export function RichEditor({ value, onChange, dir, minH = 360 }: { value: string
             <t.icon className="h-4 w-4" />
           </button>
         ))}
+        <select
+          value=""
+          title="Add a section"
+          onChange={(e) => {
+            const v = e.target.value;
+            e.target.value = '';
+            const SN: Record<string, string> = {
+              cards: '[cards]\n- Title | A short text\n- Title | A short text\n- Title | A short text',
+              steps: '[steps]\n- First step | What happens\n- Second step | What happens\n- Third step | What happens',
+              stats: '[stats]\n- 13+ | Years in the UAE\n- 3,500+ | Successful applications\n- 10+ | Languages spoken',
+            };
+            if (v.startsWith('band:')) edit(() => ({ text: '[section: ' + v.slice(5) + ']\n## Section heading\nText of the section.', block: true }));
+            else if (v === 'split') setPickSplit(true);
+            else if (SN[v]) edit(() => ({ text: SN[v], block: true }));
+          }}
+          className="rounded-lg border-0 bg-white px-2 py-1 text-xs font-bold text-gray-700 ring-1 ring-gray-200"
+        >
+          <option value="">+ Add section…</option>
+          <option value="band:white">New band — white</option>
+          <option value="band:soft">New band — soft pink</option>
+          <option value="band:dark">New band — dark</option>
+          <option value="band:red">New band — red</option>
+          <option value="cards">Cards (boxes in a row)</option>
+          <option value="steps">Steps (numbered)</option>
+          <option value="stats">Big numbers</option>
+          <option value="split">Text beside a picture</option>
+        </select>
         <button type="button" onClick={() => setHelp((h) => !h)} className="ml-auto rounded-lg px-2 py-1 text-xs font-bold text-gray-500 hover:bg-white">
           How to write
         </button>
@@ -192,6 +234,7 @@ export function RichEditor({ value, onChange, dir, minH = 360 }: { value: string
       {help && <pre className="whitespace-pre-wrap border-b border-gray-100 bg-amber-50/60 p-3 text-xs text-gray-700">{HELP}</pre>}
       <textarea ref={ref} dir={dir} className="block w-full resize-y border-0 p-3 font-mono text-[13px] leading-relaxed outline-none" style={{ minHeight: minH }} value={value} onChange={(e) => onChange(e.target.value)} />
       <MediaPickerModal open={pick} onClose={() => setPick(false)} onSelect={(url) => edit(() => ({ text: '![Picture](' + url + ')', block: true }))} />
+      <MediaPickerModal open={pickSplit} onClose={() => setPickSplit(false)} onSelect={(url) => edit(() => ({ text: '[split: ' + url + ' | Picture]\nText beside the picture.', block: true }))} />
     </div>
   );
 }
@@ -472,7 +515,7 @@ export function PostsAdmin() {
                     {p.auto && <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-bold text-violet-800">Auto Publisher</span>}
                     {p.edited && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">edited</span>}
                     {!p.published && <span className="rounded-full bg-gray-200 px-2 py-0.5 text-[10px] font-bold text-gray-600">hidden</span>}
-                    <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-bold', p.langs >= 9 ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600')}>{Math.min(p.langs + 1, 10)}/10 languages</span>
+                    <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-bold', p.langs >= OTHER_LANGS.length ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600')}>{Math.min(p.langs + 1, OTHER_LANGS.length + 1)}/{OTHER_LANGS.length + 1} languages</span>
                   </div>
                 </div>
                 <a href={`/blog/${p.slug}`} target="_blank" rel="noopener noreferrer" className="p-1 text-gray-400 hover:text-gray-700" title="Open on the website">
@@ -570,30 +613,33 @@ function PostEditor({ kind, slug, cats, engine, onClose }: { kind: 'post' | 'gui
   }, [kind, slug]);
   if (!p) return <Spinner />;
   const set = (k: string, v: any) => setP((x: any) => ({ ...x, [k]: v }));
-  async function save() {
+  // over: { published: true } publishes, { published: false } hides the post (and saves)
+  async function save(over?: Record<string, any>) {
+    const q = over ? { ...p, ...over } : p;
+    if (over) setP(q);
     setBusy(true);
     try {
-      const body = { ...p, kind, oldSlug };
+      const body = { ...q, kind, oldSlug };
       const r = await api(`${C}/post`, 'POST', body);
-      const saved = r.slug || p.slug;
+      const saved = r.slug || q.slug;
       setOldSlug(saved);
       setP((x: any) => ({ ...x, slug: saved }));
-      toast('Saved — live on the website');
-      const now = JSON.stringify([p.title, p.cat, p.excerpt, p.body, p.html]);
+      toast(q.published === false ? 'Saved (hidden — not visible on the website)' : 'Saved — live on the website');
+      const now = JSON.stringify([q.title, q.cat, q.excerpt, q.body, q.html]);
       // English changed: the other languages follow (languages changed by hand are kept)
       if (autoTr && !engine?.problem && now !== english.current) {
         english.current = now;
-        const next: TrMap = { ...(p.tr || {}) };
+        const next: TrMap = { ...(q.tr || {}) };
         await run(
           OTHER_LANGS.filter((l) => !next[l]?.manual),
           async (l) => {
-            const d = await api(`${C}/translate`, 'POST', { kind: 'fields', lang: l, fields: { title: p.title, cat: p.cat, excerpt: p.excerpt, body: p.body, html: p.html } });
+            const d = await api(`${C}/translate`, 'POST', { kind: 'fields', lang: l, fields: { title: q.title, cat: q.cat, excerpt: q.excerpt, body: q.body, html: q.html } });
             if (!d.ok) throw new Error(d.error);
             next[l] = d.tr;
             setP((x: any) => ({ ...x, tr: { ...next } }));
           }
         );
-        await api(`${C}/post`, 'POST', { ...p, slug: saved, kind, oldSlug: saved, tr: next });
+        await api(`${C}/post`, 'POST', { ...q, slug: saved, kind, oldSlug: saved, tr: next });
         toast('Translations saved');
       }
     } catch (e: any) {
@@ -612,9 +658,19 @@ function PostEditor({ kind, slug, cats, engine, onClose }: { kind: 'post' | 'gui
             <Btn variant="ghost" onClick={onClose}>
               <ArrowLeft className="h-4 w-4" /> Back
             </Btn>
-            <Btn onClick={save} loading={busy}>
+            <Btn variant={kind === 'post' ? 'ghost' : undefined} onClick={() => save()} loading={busy}>
               <Save className="h-4 w-4" /> Save
             </Btn>
+            {kind === 'post' &&
+              (p.published === false ? (
+                <Btn onClick={() => save({ published: true })} loading={busy}>
+                  <Eye className="h-4 w-4" /> Publish
+                </Btn>
+              ) : (
+                <Btn variant="ghost" onClick={() => save({ published: false })} loading={busy}>
+                  <EyeOff className="h-4 w-4" /> Unpublish
+                </Btn>
+              ))}
           </div>
         }
       />
@@ -887,7 +943,7 @@ export function PagesAdmin() {
                   <p className="truncate text-sm font-semibold">{p.title}</p>
                   <p className="truncate font-mono text-[11px] text-gray-400">
                     {p.path} · {p.mode === 'html' ? 'HTML page' : 'written in the editor'}
-                    {p.mode === 'simple' ? ` · ${Math.min(p.langs + 1, 10)}/10 languages` : ''}
+                    {p.mode === 'simple' ? ` · ${Math.min(p.langs + 1, OTHER_LANGS.length + 1)}/{OTHER_LANGS.length + 1} languages` : ''}
                   </p>
                 </div>
                 {!p.published && <span className="rounded-full bg-gray-200 px-2 py-0.5 text-[10px] font-bold text-gray-600">draft</span>}
@@ -1035,27 +1091,30 @@ function SimplePageEditor({ page, engine, onClose }: { page: any; engine: { prov
   const { run, bar } = useLangRunner();
   const english = useRef(JSON.stringify([page.title, page.subtitle, page.crumb, page.description, page.body]));
   const set = (k: string, v: any) => setP((x: any) => ({ ...x, [k]: v }));
-  async function save() {
+  // over: { published: true } publishes, { published: false } takes the page off the website (and saves)
+  async function save(over?: Record<string, any>) {
+    const q = over ? { ...p, ...over } : p;
+    if (over) setP(q);
     setBusy(true);
     try {
-      const r = await api(`${C}/page`, 'POST', { ...p, oldSlug });
+      const r = await api(`${C}/page`, 'POST', { ...q, oldSlug });
       setOldSlug(r.page.slug);
       set('slug', r.page.slug);
-      toast(p.published ? 'Saved — live on the website' : 'Saved (draft — not visible yet)');
-      const now = JSON.stringify([p.title, p.subtitle, p.crumb, p.description, p.body]);
+      toast(q.published ? 'Saved — live on the website' : 'Saved (draft — not visible yet)');
+      const now = JSON.stringify([q.title, q.subtitle, q.crumb, q.description, q.body]);
       if (autoTr && !engine?.problem && now !== english.current) {
         english.current = now;
-        const next: TrMap = { ...(p.tr || {}) };
+        const next: TrMap = { ...(q.tr || {}) };
         await run(
           OTHER_LANGS.filter((l) => !next[l]?.manual),
           async (l) => {
-            const t = await api(`${C}/translate`, 'POST', { kind: 'fields', lang: l, fields: { title: p.title, subtitle: p.subtitle, crumb: p.crumb, description: p.description, body: p.body } });
+            const t = await api(`${C}/translate`, 'POST', { kind: 'fields', lang: l, fields: { title: q.title, subtitle: q.subtitle, crumb: q.crumb, description: q.description, body: q.body } });
             if (!t.ok) throw new Error(t.error);
             next[l] = t.tr;
             setP((x: any) => ({ ...x, tr: { ...next } }));
           }
         );
-        await api(`${C}/page`, 'POST', { ...p, slug: r.page.slug, oldSlug: r.page.slug, tr: next });
+        await api(`${C}/page`, 'POST', { ...q, slug: r.page.slug, oldSlug: r.page.slug, tr: next });
         toast('Translations saved');
       }
     } catch (e: any) {
@@ -1068,15 +1127,29 @@ function SimplePageEditor({ page, engine, onClose }: { page: any; engine: { prov
     <div>
       <PageTitle
         title={`Page /${oldSlug}`}
-        subtitle="A page in the website design, written in the editor."
+        subtitle={p.published ? 'Live on the website — a page in the website design, written in the editor.' : 'Draft — not visible on the website yet. Press Publish when it is ready.'}
         actions={
           <div className="flex flex-wrap gap-2">
             <Btn variant="ghost" onClick={onClose}>
               <ArrowLeft className="h-4 w-4" /> Back
             </Btn>
-            <Btn onClick={save} loading={busy}>
+            {p.published && (
+              <a href={'/' + oldSlug} target="_blank" rel="noopener" className="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-bold text-gray-700 ring-1 ring-gray-200 hover:bg-gray-50">
+                <Eye className="h-4 w-4" /> View live
+              </a>
+            )}
+            <Btn variant="ghost" onClick={() => save()} loading={busy}>
               <Save className="h-4 w-4" /> Save
             </Btn>
+            {p.published ? (
+              <Btn variant="ghost" onClick={() => save({ published: false })} loading={busy}>
+                <EyeOff className="h-4 w-4" /> Unpublish
+              </Btn>
+            ) : (
+              <Btn onClick={() => save({ published: true })} loading={busy}>
+                <Eye className="h-4 w-4" /> Publish
+              </Btn>
+            )}
           </div>
         }
       />
@@ -1445,7 +1518,7 @@ function BuiltPageEditor({ d, engine, onClose, reload }: { d: any; engine: { pro
                     )}
                     <div className="mt-1 flex flex-wrap gap-1.5 text-[10px] font-bold">
                       {t.changed && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800">English changed</span>}
-                      <span className={cn('rounded-full px-2 py-0.5', t.done >= 9 ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600')}>{Math.min(t.done + 1, 10)}/10 languages</span>
+                      <span className={cn('rounded-full px-2 py-0.5', t.done >= OTHER_LANGS.length ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600')}>{Math.min(t.done + 1, OTHER_LANGS.length + 1)}/{OTHER_LANGS.length + 1} languages</span>
                       {t.pages > 1 && <span className="rounded-full bg-sky-100 px-2 py-0.5 text-sky-800">on {t.pages} pages — a change shows on all of them</span>}
                     </div>
                   </div>

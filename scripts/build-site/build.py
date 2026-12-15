@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '489'
+ASSETS_V = '490'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -407,6 +407,8 @@ ALIASES = {
 # service pages that started at a blog-style address: served at their service address, the old one sends visitors on (301)
 MOVED = {'/gift-hiba-transfer-dubai/': '/services/gift-hiba-transfer-dubai/', '/bank-noc-for-dubai-golden-visa/': '/services/bank-noc-for-dubai-golden-visa/', '/uae-driving-licence/': '/services/uae-driving-licence/'}
 ALIASES.update(MOVED)
+# a service copy that moved under /services/: its earlier address sends visitors on
+ALIASES['/business-setup/top-business-sectors-uae/'] = '/services/top-business-sectors-uae/'
 def moved_links(html):
     for o, n in MOVED.items():
         html = html.replace('href="%s"' % o, 'href="%s"' % n).replace('href="%s#' % o, 'href="%s#' % n).replace(SITE_URL + o, SITE_URL + n)
@@ -1796,7 +1798,7 @@ def mobile_submenus(html):
             continue
         links = ''.join('<a href="%s">%s</a>' % (h, H.escape(n)) for _, _, items in t[3] for n, h, _ in items)
         # links that otherwise sit only in the desktop menu's picture tiles
-        extra = {'golden': [('Property Valuation', '/golden-visa/property-valuation/')], 'company': [('Top Business Sectors', '/business-setup/top-business-sectors-uae/')], 'visa': [('Emirates ID &amp; Medical', '/services/emirates-id-and-medical-typing/')]}.get(key, [])
+        extra = {'golden': [('Property Valuation', '/golden-visa/property-valuation/')], 'company': [('Top Business Sectors', '/services/top-business-sectors-uae/')], 'visa': [('Emirates ID &amp; Medical', '/services/emirates-id-and-medical-typing/')]}.get(key, [])
         links += ''.join('<a href="%s">%s</a>' % (h, n) for n, h in extra if 'href="%s"' % h not in links)
         if key == 'tax':  # Services: every family of the menu
             links = ''.join('<p class="mob-sub-h">%s</p>' % H.escape(tt[1]) + ''.join('<a href="%s">%s</a>' % (h, H.escape(n)) for _, _, items in tt[3] for n, h, _ in items) for tt in TABS) + '<a class="mob-sub-all" href="/services/">All services →</a>'
@@ -2486,7 +2488,7 @@ BLOG_AS_SERVICE = {
     'how-to-qualify-for-a-uae-golden-visa-through-salary-in-2026': ('/golden-visa/managers-and-executives/', 'Golden Visa', '/golden-visa/', 'Managers & Executives'),
     'newborn-baby-visa-in-the-uae-complete-guide-for-2025': ('/services/newborn-baby-visa-uae/', 'Visas & Immigration', '/services/visa-services/', 'Newborn Visa'),
     'property-valuation-golden-visa-uae': ('/golden-visa/property-valuation/', 'Golden Visa', '/golden-visa/', 'Property Valuation'),
-    'the-top-business-sectors-thriving-in-the-uae-opportunities-for-entrepreneurs': ('/business-setup/top-business-sectors-uae/', 'Business Setup', '/business-setup/', 'Top Business Sectors'),
+    'the-top-business-sectors-thriving-in-the-uae-opportunities-for-entrepreneurs': ('/services/top-business-sectors-uae/', 'Business Setup', '/business-setup/', 'Top Business Sectors'),
 }
 
 

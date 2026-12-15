@@ -1,12 +1,12 @@
 // Pages and posts added or changed in the admin, built from the website's own page designs:
-// a new post looks exactly like a built-in guide, a new simple page like the website's legal pages.
+// a new post looks exactly like a built-in guide; a new page uses the same frame with its own bands (sections).
 // Nothing here runs for the website's own pages until the admin changes something.
 import { SITE_URL, SITE_NAME, POSTS_BASE, POSTS_DIR } from './site';
 import fs from 'fs';
 import path from 'path';
 import { SITE_ROOT, LANG_LIST } from './render';
 import { decEnt, escAttr, escText } from './esc';
-import { richHeadings, richToHtml, readingMinutes } from './rich';
+import { richHeadings, richToHtml, richToSections, readingMinutes } from './rich';
 import type { VsPage, VsPageMeta, VsPost, VsTr } from './store';
 import type { Chrome } from './builder';
 
@@ -33,6 +33,63 @@ function guideTemplate() {
   const f = fs.readdirSync(dir).flatMap((x) => (x.endsWith('.html') && x !== 'index.html' ? [x] : fs.existsSync(path.join(dir, x, 'index.html')) ? [x + '/index.html'] : [])).sort()[0];
   return template(POSTS_DIR + '/' + f);
 }
+
+/** the frame of new posts and pages: a guide of the website as it is built now (menu, hero, article with its side box, reviews, footer) */
+let ART_REL = '';
+function articleTemplate() {
+  if (ART_REL && fs.existsSync(path.join(SITE_ROOT, ART_REL))) return template(ART_REL);
+  ART_REL = '';
+  try {
+    const list = JSON.parse(fs.readFileSync(path.join(SITE_ROOT, 'posts.json'), 'utf8'));
+    for (const p of Array.isArray(list) ? list : []) {
+      const rel = 'en' + String(p.path || '').replace(/\/?$/, '/') + 'index.html';
+      if (!fs.existsSync(path.join(SITE_ROOT, rel))) continue;
+      const h = template(rel);
+      if (h.includes('<section class="hx blc-hero') && h.includes('<article class="blc-article">') && h.includes('<aside class="blc-side">')) {
+        ART_REL = rel;
+        return h;
+      }
+    }
+  } catch {
+    /* no list of guides */
+  }
+  return '';
+}
+/** where an element that starts at "start" ends (nested elements of the same name are counted) */
+function elEnd(html: string, start: number, tag: string) {
+  const re = new RegExp('<(/?)' + tag + '\\b[^>]*>', 'gi');
+  re.lastIndex = start;
+  let depth = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(html))) {
+    if (m[1]) {
+      depth--;
+      if (depth === 0) return m.index + m[0].length;
+    } else depth++;
+  }
+  return -1;
+}
+/** the hero of the frame with this title, breadcrumb, line under the title and picture */
+function setHero(html: string, o: { crumbs: [string, string][]; title: string; lead: string; image?: string }) {
+  const a = html.indexOf('<section class="hx blc-hero');
+  const b = a < 0 ? -1 : elEnd(html, a, 'section');
+  if (a < 0 || b < 0) return html;
+  let hero = html.slice(a, b);
+  const crumbs = o.crumbs.map(([t, h]) => (h ? '<a href="' + escAttr(h) + '" class="bl-flink">' + escText(t) + '</a>' : '<span style="color: #ff6b76">' + escText(t) + '</span>')).join('<span>/</span>');
+  hero = hero.replace(/(<div class="blc-crumbs"[^>]*>)[\s\S]*?(<\/div>)/, (m, x, y) => x + crumbs + y);
+  hero = hero.replace(/(<h1 class="blc-h1"[^>]*>)[\s\S]*?(<\/h1>)/, (m, x, y) => x + escText(o.title) + y);
+  hero = hero.replace(/(<div class="blc-hero-lead">)[\s\S]*?(<\/div><\/div><\/section>)$/, (m, x, y) => x + o.lead + y);
+  if (o.image) hero = hero.replace(/(<div class="hx-img[^"]*"[^>]*><img src=")[^"]*(")/, (m, x, y) => x + escAttr(rootImg(o.image!)) + y);
+  else hero = hero.replace(/<div class="hx-img[^"]*"[^>]*>[\s\S]*?<\/div>/, '');
+  return html.slice(0, a) + hero + html.slice(b);
+}
+/** remove one element (by its opening text) */
+function dropEl(html: string, open: string, tag: string) {
+  const a = html.indexOf(open);
+  const b = a < 0 ? -1 : elEnd(html, a, tag);
+  return a < 0 || b < 0 ? html : html.slice(0, a) + html.slice(b);
+}
+const noLd = (html: string) => html.replace(/<head>([\s\S]*?)<\/head>/, (m, h) => '<head>' + h.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '') + '</head>');
 
 const absImg = (src: string) => (!src ? '' : /^https?:\/\//.test(src) ? src : SITE_BASE + (src.startsWith('/') ? src : '/' + src));
 const rootImg = (src: string) => (!src || /^(https?:)?\/\//.test(src) || src.startsWith('/') ? src : '/' + src);
@@ -86,28 +143,33 @@ export function htmlArticle(html: string) {
 /* ---------------------------------------------------------------- posts */
 export function buildPost(post0: VsPost, lang: string | null) {
   const post = fieldsIn(post0, lang);
-  let html = guideTemplate();
-  html = setHead(html, { title: post.title + BRAND_TAIL, description: post.excerpt || post.title, url: SITE_BASE + POSTS_BASE + '/' + post0.slug, image: post0.image || undefined });
-  // remove structured data that described the template guide
-  html = html.replace(/<head>([\s\S]*?)<\/head>/, (m, h) => '<head>' + h.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '') + '</head>');
-  const a = html.indexOf('<section class="artsec">');
-  const b = html.indexOf('<div class="authorcard">', a);
-  if (a < 0 || b < 0) return html;
-  let head = html.slice(a, b);
-  head = head.replace(/(<div class="crumb"[^>]*><a href="\/blog">[^<]*<\/a>)[^<]*(<\/div>)/, (m, x, y) => x + ' &nbsp;/&nbsp; ' + escText(post.cat || 'News') + y);
-  head = head.replace(/(<h1[^>]*>)[\s\S]*?(<\/h1>)/, (m, x, y) => x + escText(post.title) + y);
-  head = head.replace(/(<p class="meta"[^>]*>)[\s\S]*?(<\/p>)/, (m, x, y) => x + readingMinutes(post.html ? plainText(post.html) : post.body) + ' min read &nbsp;|&nbsp; By the Brightlink team &nbsp;|&nbsp; ' + escText(post0.date || '') + y);
-  if (post0.image) head = head.replace(/<img class="heroimg"[^>]*>/, '<img class="heroimg" src="' + escAttr(rootImg(post0.image)) + '" alt="' + escAttr(post.title) + '">');
-  else head = head.replace(/<img class="heroimg"[^>]*>\s*/, '');
-  head = head.replace(/(<p class="lead"[^>]*>)[\s\S]*?(<\/p>)/, (m, x, y) => (post.excerpt ? x + escText(post.excerpt) + y : ''));
-  head = head.replace(/<div class="summary"[\s\S]*?<\/ul><\/div>\s*/, '');
-  const art = post.html ? htmlArticle(post.html) : { html: richToHtml(post.body), headings: richHeadings(post.body) };
-  const hs = art.headings;
-  head = head.replace(/<div class="tocbox">[\s\S]*?<\/ol><\/div>\s*/, hs.length > 1 ? '<div class="tocbox"><b>In this guide</b><ol>' + hs.map((h, i) => '<li><a href="#sec-' + i + '">' + escText(h) + '</a></li>').join('') + '</ol></div>\n' : '');
-  // the article text: from the first section heading of the template to the author card
-  const z = head.indexOf('<h2 id="sec-');
-  if (z >= 0) head = head.slice(0, z);
-  return html.slice(0, a) + head + art.html + '\n' + html.slice(b);
+  let html = articleTemplate();
+  if (!html) return '';
+  html = noLd(setHead(html, { title: post.title + BRAND_TAIL, description: post.excerpt || post.title, url: SITE_BASE + POSTS_BASE + '/' + post0.slug, image: post0.image || undefined }));
+  const words = post.html ? plainText(post.html) : post.body;
+  let when = '';
+  try {
+    if (post0.date) when = new Date(post0.date + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  } catch {
+    /* no date */
+  }
+  const meta = '<div class="blc-post-meta pm-icons">' + (when ? '<span>' + escText(when) + '</span>' : '') + '<span>' + readingMinutes(words) + ' min read</span><span>Brightlink team</span></div>';
+  html = setHero(html, { crumbs: [['Home', '/'], ['Insights', POSTS_BASE + '/'], ...(post.cat ? [[post.cat, ''] as [string, string]] : []), [post.title, '']], title: post.title, lead: meta, image: post0.image || '' });
+  // the article: the text before the first section heading, then one chapter per section heading
+  const body = post.html ? htmlArticle(post.html).html : richToHtml(post.body);
+  const cut = body.split(/(?=<h2[\s>])/);
+  const intro = /^<h2[\s>]/.test(cut[0]) ? '' : cut.shift() || '';
+  const art = (intro.trim() ? '<div class="blc-chap blc-chap-0">' + intro + '</div>' : '') + cut.map((c, k) => '<section class="blc-chap" data-c="' + String(k + 1).padStart(2, '0') + '">' + c + '</section>').join('');
+  const a = html.indexOf('<article class="blc-article">');
+  const b = a < 0 ? -1 : elEnd(html, a, 'article');
+  if (a >= 0 && b > a) html = html.slice(0, a) + '<article class="blc-article">' + art + '</article>' + html.slice(b);
+  // "On this page": the headings of this post
+  const hs = Array.from(body.matchAll(/<h2 id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)).map((m) => [m[1], m[2].replace(/<[^>]+>/g, '')]);
+  html = html.replace(/<nav class="blc-toc"[^>]*>[\s\S]*?<\/nav>/, hs.length > 1 ? '<nav class="blc-toc" aria-label="On this page"><b>On this page</b><ol>' + hs.map(([id, t]) => '<li><a href="#' + escAttr(id) + '">' + t + '</a></li>').join('') + '</ol></nav>' : '');
+  // the side box applies for this post; the template guide's previous / next box is not shown
+  html = html.replace(/(\/portal\/apply\?service=)[^"&]*/g, (m, x) => x + encodeURIComponent(post0.slug));
+  html = dropEl(html, '<section class="blc-sec blc-pn"', 'section');
+  return html;
 }
 
 /** Cards of the added posts on /blog (newest first), in the same design as the guide cards */
@@ -115,48 +177,51 @@ export function postCards(posts: VsPost[], lang: string | null) {
   return posts
     .map((p0) => {
       const p = fieldsIn(p0, lang);
-      const q = (p.title + ' ' + (p.excerpt || '') + ' ' + (p.cat || '')).toLowerCase();
+      const href = POSTS_BASE + '/' + escAttr(p0.slug);
+      const cat = (p.cat || 'News').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      let when = '';
+      try {
+        if (p0.date) when = new Date(p0.date + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+      } catch {
+        /* no date */
+      }
       return (
-        '<article class="post rv" data-cat="' + escAttr(p0.cat || 'News') + '" data-q="' + escAttr(q) + '">' +
-        (p0.image ? '<img src="' + escAttr(rootImg(p0.image)) + '" alt="' + escAttr(p.title) + '" loading="lazy">' : '') +
-        '<div class="body">\n<span class="pill">' + escText(p.cat || 'News') + '</span><h3><a href="' + POSTS_BASE + '/' + escAttr(p0.slug) + '" style="color:inherit">' + escText(p.title) + '</a></h3>\n' +
-        '<p>' + escText(p.excerpt || '') + '</p><span class="meta">' + escText(p.cat || 'News') + ' &middot; ' + readingMinutes(p0.html ? plainText(p0.html) : p0.body) + ' min read &middot; ' + escText(p0.date || '') + '</span></div></article>'
+        '<article class="bl-rv blc-post-card blc-post-tile" data-cats="' + escAttr(cat) + '">' +
+        '<a href="' + href + '" class="pt-img" tabindex="-1" aria-hidden="true"><img src="' + escAttr(p0.image ? rootImg(p0.image) : '/blc/img/tiles/office.webp') + '" alt="" loading="lazy" class="pt-main"></a>' +
+        '<div class="pt-txt"><div class="pt-meta"><span class="pt-cat">' + escText(p.cat || 'News') + '</span>' + (when ? '<span>' + escText(when) + '</span>' : '') +
+        '<span>' + readingMinutes(p0.html ? plainText(p0.html) : p0.body) + ' min read</span></div>' +
+        '<h3 class="pt-t"><a href="' + href + '">' + escText(p.title) + '</a></h3>' + (p.excerpt ? '<p class="pt-ex">' + escText(p.excerpt) + '</p>' : '') +
+        '<div class="pt-foot"><span>Brightlink team</span><a class="pt-go" href="' + href + '">Read article →</a></div></div></article>'
       );
     })
     .join('');
 }
+/** the added posts first in the grid of the Insights page, in the same card design */
 export function injectPostCards(html: string, posts: VsPost[], lang: string | null) {
   if (!posts.length) return html;
-  html = html.replace(/(<div class="postgrid" id="blogGrid">)/, (m) => m + postCards(posts, lang));
-  // a filter button for a new category
-  const have = new Set([...html.matchAll(/data-bcat="([^"]*)"/g)].map((m) => decEnt(m[1])));
-  const add = Array.from(new Set(posts.map((p) => p.cat || 'News'))).filter((c) => !have.has(c));
-  if (add.length) {
-    const last = [...html.matchAll(/<button class="tab" data-bcat="[^"]*">[\s\S]*?<\/button>/g)].pop();
-    if (last && last.index !== undefined) {
-      const at = last.index + last[0].length;
-      html = html.slice(0, at) + add.map((c) => '<button class="tab" data-bcat="' + escAttr(c) + '">' + escText(c) + '</button>').join('') + html.slice(at);
-    }
-  }
-  return html;
+  const sorted = posts.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  const cards = postCards(sorted, lang);
+  // every copy of the grid (the page carries more than one view of the list)
+  return html.replace(/(<div class="blc-post-grid[^"]*"[^>]*>)/g, (m) => m + cards);
 }
 
 /* ---------------------------------------------------------------- simple pages */
 export function buildSimplePage(page0: VsPage, lang: string | null) {
   const pg = fieldsIn(page0, lang);
-  let html = template('privacy.html');
-  html = setHead(html, { title: pg.title + BRAND_TAIL, description: pg.description || pg.subtitle || pg.title, url: SITE_BASE + '/' + page0.slug, image: page0.image || undefined });
-  html = html.replace(/<head>([\s\S]*?)<\/head>/, (m, h) => '<head>' + h.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '') + '</head>');
-  const a = html.indexOf('<div class="pagehero">');
-  const b = html.indexOf('<section style="padding-top:0"><div class="wrap"><div class="ctaband', a);
-  if (a < 0 || b < 0) return html;
-  const bg = rootImg(page0.image) || '/assets/img/desert.jpg';
-  const hero =
-    '<div class="pagehero"><div class="phbg" style="background-image:url(\'' + escAttr(bg).replace(/'/g, '%27') + '\')"></div><div class="phshade"></div><div class="wrap">' +
-    (pg.crumb ? '<div class="crumb">' + escText(pg.crumb) + '</div>' : '') +
-    '<h1>' + escText(pg.title) + '</h1>' + (pg.subtitle ? '<p>' + escText(pg.subtitle) + '</p>' : '') + '</div></div>\n';
-  const body = '<section><div class="wrap"><article class="article">\n' + richToHtml(pg.body) + '\n</article></div></section>\n';
-  return html.slice(0, a) + hero + body + html.slice(b);
+  let html = articleTemplate();
+  if (!html) return '';
+  html = noLd(setHead(html, { title: pg.title + BRAND_TAIL, description: pg.description || pg.subtitle || pg.title, url: SITE_BASE + '/' + page0.slug, image: page0.image || undefined }));
+  const lead = pg.subtitle ? '<p class="bl-ps-lead">' + escText(pg.subtitle) + '</p>' : '';
+  html = setHero(html, { crumbs: [['Home', '/'], ...(pg.crumb ? [[pg.crumb, ''] as [string, string]] : []), [pg.title, '']], title: pg.title, lead, image: page0.image || '' });
+  // everything between the hero and the reviews is this page's own bands
+  const a = html.indexOf('<section class="blc-sec blc-post-s"');
+  let b = html.indexOf('<section class="rv-sec');
+  if (b < 0) b = html.indexOf('<section class="blc-cta-s"');
+  if (b < 0) b = html.indexOf('<footer');
+  if (a >= 0 && b > a) html = html.slice(0, a) + richToSections(pg.body) + '\n' + html.slice(b);
+  // a page, not a guide: none of the guide's own page classes
+  html = html.replace(/<body class="([^"]*)"/, (m, c) => '<body class="' + c.split(/\s+/).filter((x: string) => !/^(b-art|b-posts|pv|pv-\d+)$/.test(x)).concat('b-page', 'bl-admin-page').join(' ') + '"');
+  return html;
 }
 
 /** A full-HTML page made in the admin: its own head; the address and the canonical link follow the new address */
