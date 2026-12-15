@@ -9267,3 +9267,7 @@ html[dir=rtl] body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link:hover>span::af
 /* the next-step links at the end of a guide: no underline and no hover line */
 html body .kt-nl:not(#_),html body .kt-nl:not(#_):hover{text-decoration:none!important;border-bottom:0!important;box-shadow:none!important;background-image:none!important}
 html body .kt-nl:not(#_)::before,html body .kt-nl:not(#_)::after{display:none!important}
+/* right-to-left mega menu links: the dot and its room sit on the right */
+html[dir=rtl] body .mm-link:not(#_):not(#__):not(#___):not(#____){padding-left:10px!important;padding-right:24px!important}
+html[dir=rtl] body .mm-link:not(#_):not(#__):not(#___):not(#____):hover{padding-left:10px!important;padding-right:26px!important}
+html[dir=rtl] body .mm-link:not(#_):not(#__):not(#___):not(#____)::before{left:auto!important;right:8px!important}
