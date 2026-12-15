@@ -9496,3 +9496,33 @@ html body .trk-3d{animation:trkFloat 4.5s ease-in-out infinite}
 @keyframes trkFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){html body .trk-3d{animation:none}}
 @media (max-width:640px){html body .trk-panel{padding:22px!important;min-height:0!important}html body .trk-3d{width:120px!important;height:120px!important}html body .trk-form .trk-go{padding:12px 16px!important}}
+/* home tracking: a coded 3D magnifier that scans a document (glass lens, metal ring, shine, scan line, pulses) */
+.trk-mag{position:relative;display:block;width:190px;height:170px;margin:0 auto 6px;perspective:700px}
+.trk-mag .tm-pulse{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:2px solid rgba(235,36,51,.25);animation:tmPulse 3.2s ease-out infinite}
+.trk-mag .tm-p2{animation-delay:1.6s}
+.trk-mag .tm-doc{position:absolute;left:38px;top:22px;width:92px;height:118px;border-radius:12px;background:linear-gradient(160deg,#fff,#f6eef0);box-shadow:0 1px 0 #fff inset,0 18px 30px -14px rgba(120,20,30,.45),0 0 0 1px rgba(20,16,18,.06);transform:rotateY(-14deg) rotateZ(-6deg);transform-style:preserve-3d;overflow:hidden;animation:tmDoc 6s ease-in-out infinite}
+.trk-mag .tm-doc i{display:block;height:7px;margin:14px 14px 0;border-radius:4px;background:linear-gradient(90deg,#ead9dc,#f3e7e9)}
+.trk-mag .tm-doc i:first-child{width:46%;background:linear-gradient(90deg,#EB2433,#ff7a85);margin-top:16px}
+.trk-mag .tm-doc i:nth-child(3){width:70%}.trk-mag .tm-doc i:nth-child(4){width:55%}
+.trk-mag .tm-scan{position:absolute;left:0;right:0;top:0;height:22px;background:linear-gradient(180deg,rgba(235,36,51,0),rgba(235,36,51,.22) 70%,#EB2433 72%,rgba(235,36,51,0) 76%);animation:tmScan 2.6s cubic-bezier(.45,0,.55,1) infinite}
+.trk-mag .tm-ok{position:absolute;right:10px;bottom:10px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 14px/1 Geist,sans-serif;font-style:normal;color:#fff;background:linear-gradient(140deg,#3ee07a,#139c4b);box-shadow:0 6px 14px -6px rgba(19,156,75,.8);transform:scale(0);animation:tmOk 5.2s ease-in-out infinite}
+.trk-mag .tm-glass{position:absolute;left:78px;top:38px;width:84px;height:84px;transform-style:preserve-3d;animation:tmSweep 5.2s cubic-bezier(.45,0,.55,1) infinite;filter:drop-shadow(0 18px 18px rgba(120,20,30,.35))}
+.trk-mag .tm-lens{position:absolute;inset:0;border-radius:50%;padding:9px;background:conic-gradient(from 210deg,#ff8a93,#EB2433 25%,#8d0c16 50%,#ff5a67 75%,#ff8a93);box-shadow:inset 0 -4px 6px rgba(0,0,0,.25),inset 0 3px 4px rgba(255,255,255,.55)}
+.trk-mag .tm-zoom{position:relative;display:block;width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(255,240,242,.75) 45%,rgba(255,214,219,.55));-webkit-backdrop-filter:blur(1.5px) saturate(1.4);backdrop-filter:blur(1.5px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 -8px 14px rgba(235,36,51,.18)}
+.trk-mag .tm-zoom i{position:absolute;left:14px;right:16px;height:6px;border-radius:3px;background:#EB2433;opacity:.75;animation:tmZoom 2.6s ease-in-out infinite}
+.trk-mag .tm-zoom i:first-child{top:24px}.trk-mag .tm-zoom i+i{top:38px;right:28px;background:#d9c3c7;opacity:1;animation-delay:.3s}
+.trk-mag .tm-shine{position:absolute;left:16px;top:13px;width:30px;height:16px;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0));transform:rotate(-30deg);pointer-events:none;animation:tmShine 5.2s ease-in-out infinite}
+.trk-mag .tm-handle{position:absolute;left:68px;top:68px;width:16px;height:46px;border-radius:9px;transform:rotate(-45deg);transform-origin:50% 0;background:linear-gradient(90deg,#5a0810,#b80f1c 40%,#ff5a67 60%,#8d0c16);box-shadow:inset 0 2px 2px rgba(255,255,255,.35),0 6px 10px -4px rgba(60,10,18,.6)}
+.trk-mag .tm-handle::before{content:"";position:absolute;left:-2px;right:-2px;top:-4px;height:12px;border-radius:6px;background:linear-gradient(90deg,#c9a36a,#fff1d6 45%,#b8873e)}
+.trk-mag .tm-spark{position:absolute;width:8px;height:8px;border-radius:50%;background:#EB2433;box-shadow:0 0 12px rgba(235,36,51,.8);animation:tmSpark 3s ease-in-out infinite}
+.trk-mag .tm-s1{left:22px;top:30px}.trk-mag .tm-s2{right:16px;top:20px;width:6px;height:6px;animation-delay:1s}.trk-mag .tm-s3{right:28px;bottom:16px;width:5px;height:5px;background:#ffb3ba;animation-delay:2s}
+@keyframes tmPulse{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+@keyframes tmDoc{0%,100%{transform:rotateY(-14deg) rotateZ(-6deg) translateY(0)}50%{transform:rotateY(-6deg) rotateZ(-3deg) translateY(-6px)}}
+@keyframes tmScan{0%{transform:translateY(-22px)}100%{transform:translateY(118px)}}
+@keyframes tmSweep{0%,100%{transform:translate(0,0) rotateY(-12deg) rotateZ(0)}25%{transform:translate(-30px,-10px) rotateY(10deg) rotateZ(-6deg)}50%{transform:translate(-36px,26px) rotateY(16deg) rotateZ(-2deg)}75%{transform:translate(-6px,18px) rotateY(-4deg) rotateZ(4deg)}}
+@keyframes tmZoom{0%,100%{transform:scaleX(1)}50%{transform:scaleX(1.18)}}
+@keyframes tmShine{0%,100%{opacity:.95}50%{opacity:.55}}
+@keyframes tmOk{0%,55%{transform:scale(0)}62%{transform:scale(1.2)}68%,92%{transform:scale(1)}100%{transform:scale(0)}}
+@keyframes tmSpark{0%,100%{transform:scale(.6);opacity:.4}50%{transform:scale(1.1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.trk-mag *{animation:none!important}}
+@media (max-width:640px){.trk-mag{transform:scale(.85);margin:-10px auto -6px}}
