@@ -943,7 +943,7 @@ export function PagesAdmin() {
                   <p className="truncate text-sm font-semibold">{p.title}</p>
                   <p className="truncate font-mono text-[11px] text-gray-400">
                     {p.path} · {p.mode === 'html' ? 'HTML page' : 'written in the editor'}
-                    {p.mode === 'simple' ? ` · ${Math.min(p.langs + 1, OTHER_LANGS.length + 1)}/{OTHER_LANGS.length + 1} languages` : ''}
+                    {p.mode === 'simple' ? ` · ${Math.min(p.langs + 1, OTHER_LANGS.length + 1)}/${OTHER_LANGS.length + 1} languages` : ''}
                   </p>
                 </div>
                 {!p.published && <span className="rounded-full bg-gray-200 px-2 py-0.5 text-[10px] font-bold text-gray-600">draft</span>}
