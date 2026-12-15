@@ -9590,3 +9590,8 @@ html[dir=rtl] .slip-stamp{left:auto;margin:0 0 4px 6px}
 /* Arabic, Urdu, Persian: no wide letter spacing or typewriter letters on words (it pulls the letters apart) */
 html[dir=rtl] :is(.slip-head small,.slip-rows dt,.slip-no span){font-family:inherit;letter-spacing:0;text-transform:none}
 html[dir=rtl] .slip-stamp b{font-family:inherit;letter-spacing:0;font-size:18px}
+/* each cube's logo side in the cube's own colour (no changing colours) */
+html body .abx-cube i:is(:nth-child(1),:nth-child(4)):not(#_):not(#__){animation:none;background-color:#EB2433}
+html body .abx-cube.c2 i:is(:nth-child(1),:nth-child(4)):not(#_):not(#__){background-color:#1d1719}
+html body .abx-cube.c3 i:is(:nth-child(1),:nth-child(4)):not(#_):not(#__){background-color:#ff8a94}
+html body .abx-cube.c4 i:is(:nth-child(1),:nth-child(4)):not(#_):not(#__){background-color:#ff7a1a}
