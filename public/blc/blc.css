@@ -9278,3 +9278,5 @@ html[dir=rtl] .kt-rp{left:auto;right:16px}
 html body .bl-pf-tscroll{display:block;overflow-x:auto;max-width:calc(100vw - 24px);-webkit-overflow-scrolling:touch;margin:0 0 14px}
 html body .bl-pf-tscroll>table:not(#_){margin:0!important;max-width:none!important}}
 html body .bl-policy.bl-policy-under{margin-top:12px}
+/* the old floating WhatsApp button stays hidden in every language (its label is translated, so match the link, not the words) */
+html body>a[href*="wa.me"][style*="position:fixed"]:not(#_){display:none!important}
