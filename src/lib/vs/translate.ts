@@ -45,7 +45,11 @@ export async function translateFields(src: { title?: string; subtitle?: string; 
 let siteTextCache: { at: number; byText: Map<string, string[]> } | null = null;
 /** every text of every page of the website, with the pages it appears on */
 export function siteTexts() {
-  if (siteTextCache && Date.now() - siteTextCache.at < 10 * 60_000) return siteTextCache.byText;
+  // the page files change only when the website is deployed: the list is kept until the sitemap file changes
+  let smTime = 0;
+  try { smTime = fs.statSync(path.join(SITE_ROOT, 'sitemap.xml')).mtimeMs; } catch { /* none */ }
+  if (siteTextCache && (siteTextCache as { sm?: number }).sm === smTime && smTime) return siteTextCache.byText;
+  if (siteTextCache && !smTime && Date.now() - siteTextCache.at < 10 * 60_000) return siteTextCache.byText;
   const byText = new Map<string, string[]>();
   let sm = '';
   try {
@@ -66,7 +70,7 @@ export function siteTexts() {
       /* page file missing */
     }
   }
-  siteTextCache = { at: Date.now(), byText };
+  siteTextCache = Object.assign({ at: Date.now(), byText }, { sm: smTime });
   return byText;
 }
 

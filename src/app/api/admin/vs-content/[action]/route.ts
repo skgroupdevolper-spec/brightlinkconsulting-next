@@ -13,7 +13,7 @@ import { translationConfig } from '@/lib/i18n/translate';
 import { syncAutoPosts } from '@/lib/vs/autopost';
 import { chromeFor, chromeParts, isMenuKey, uiTemplates, hideEl, isHidden, joinPage, pageImages, replaceImage, rootPaths, sectionLabel, showEl, splitPage, textSection, type Rule } from '@/lib/vs/builder';
 import { richToHtml } from '@/lib/vs/rich';
-import { englishPaths, englishExists, readEnglish, stripLang } from '@/lib/vs/files';
+import { englishPaths, englishExists, englishFile, readEnglish, stripLang } from '@/lib/vs/files';
 import { OWN_LANGS } from '@/lib/vs/site';
 
 /** The HTML the builder works on: a copied page, or a website page (changed or original) */
@@ -56,6 +56,29 @@ const slugify = (s: string) =>
 const RESERVED = new Set(['admin', 'api', 'portal', 'uploads', 'media', 'i18n', 'assets', 'pay', 'login', 'register', 'forgot', 'forgot-password', 'reset-password', 'account', 't', 'blog', 'blog-post', 'sitemap', 'robots', 'manage-jg0ojxafgt', 'index', ...LANG_LIST]);
 
 const sitePaths = englishPaths;
+let langStatsCache: { at: number; sig: string; stats: unknown } | null = null;
+let lastAutoSync = 0;
+/** the <head> of a built page (its title), read from the top of the file only and kept until the file changes */
+const headCache = new Map<string, { mtime: number; head: string }>();
+function headOf(p: string) {
+  try {
+    const f = englishFile(p);
+    if (!f) return '';
+    const st = fs.statSync(f);
+    const c = headCache.get(p);
+    if (c && c.mtime === st.mtimeMs) return c.head;
+    const fd = fs.openSync(f, 'r');
+    const buf = Buffer.alloc(24576);
+    const n = fs.readSync(fd, buf, 0, buf.length, 0);
+    fs.closeSync(fd);
+    let head = buf.subarray(0, n).toString('utf8');
+    if (!/<\/title>/.test(head)) head = readBuilt(p);
+    headCache.set(p, { mtime: st.mtimeMs, head });
+    return head;
+  } catch {
+    return readBuilt(p);
+  }
+}
 const builtExists = englishExists;
 const readBuilt = readEnglish;
 const headTitle = (h: string) => decEnt((h.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '').trim();
@@ -79,7 +102,10 @@ export async function GET(req: Request, ctx: { params: Promise<{ action: string 
   switch (action) {
     case 'lang-stats': {
       // every language of the website: the website's own translated pages, or texts translated by the engine
+      // (counted again at most every 2 minutes, or when the edited translations change)
       const content = await getVs('vs.content');
+      const sig = JSON.stringify(Object.keys(content).map((l) => [l, Object.keys(content[l] || {}).length]));
+      if (langStatsCache && langStatsCache.sig === sig && Date.now() - langStatsCache.at < 120_000) return json(200, { ok: true, stats: langStatsCache.stats });
       const keys = Array.from(siteTexts().keys());
       const stats = LANG_LIST.map((l) => {
         if (OWN_LANGS.includes(l)) return { locale: l, own: true, done: keys.length, total: keys.length };
@@ -88,6 +114,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ action: string 
         for (const k of keys) if (translationOf(k, l, ed)) done++;
         return { locale: l, own: false, done, total: keys.length };
       });
+      langStatsCache = { at: Date.now(), sig, stats };
       return json(200, { ok: true, stats });
     }
     case 'engine': {
@@ -99,7 +126,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ action: string 
       const built = sitePaths()
         .filter((p) => !p.startsWith('/blog/'))
         .map((p) => {
-          const h = readBuilt(p);
+          const h = headOf(p);
           return { path: p, title: headTitle(h).split(' | ')[0] || p, hidden: !!meta[p]?.hidden, deleted: !!meta[p]?.deleted, seo: !!(meta[p]?.title || meta[p]?.description), html: !!html[p], styled: !!(st.pages || {})[p]?.trim() };
         });
       return json(200, {
@@ -137,7 +164,9 @@ export async function GET(req: Request, ctx: { params: Promise<{ action: string 
     }
     case 'posts': {
       await migrateOldNews();
-      await syncAutoPosts().catch((e) => console.error('[posts] Auto Publisher sync:', e instanceof Error ? e.message : e));
+      const syncNow = () => syncAutoPosts().catch((e) => console.error('[posts] Auto Publisher sync:', e instanceof Error ? e.message : e));
+      if (!lastAutoSync) { lastAutoSync = Date.now(); await syncNow(); }
+      else if (Date.now() - lastAutoSync > 120_000) { lastAutoSync = Date.now(); void syncNow(); }
       const [govs, posts] = await Promise.all([getVs('vs.guides'), getVs('vs.posts')]);
       const guides = listBuiltGuides().map((g) => {
         const ov = govs[g.slug];
