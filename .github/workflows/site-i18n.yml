@@ -62,6 +62,7 @@ jobs:
                 for (const k in add) if (!(k in cur)) cur[k] = add[k];  // texts already on main (including hand corrections) are kept
                 fs.writeFileSync(dst, JSON.stringify(cur));
               }'
+            python3 scripts/site-i18n/fix_translations.py
             git add site/i18n
             git commit -q -m "Website pages in 20 languages" || { echo "nothing new"; exit 0; }
             git push -q origin HEAD:main && exit 0
