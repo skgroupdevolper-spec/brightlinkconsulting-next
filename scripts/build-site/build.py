@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '487'
+ASSETS_V = '488'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -404,6 +404,13 @@ ALIASES = {
     '/property-golden-visa-dubai/': '/golden-visa/property-golden-visa/', '/property-golden-visa/': '/golden-visa/property-golden-visa/',
     '/property-visa/': '/golden-visa/property-visa/', '/property-investor-visa/': '/golden-visa/property-investor-visa/',
 }
+# service pages that started at a blog-style address: served at their service address, the old one sends visitors on (301)
+MOVED = {'/gift-hiba-transfer-dubai/': '/services/gift-hiba-transfer-dubai/', '/bank-noc-for-dubai-golden-visa/': '/services/bank-noc-for-dubai-golden-visa/', '/uae-driving-licence/': '/services/uae-driving-licence/'}
+ALIASES.update(MOVED)
+def moved_links(html):
+    for o, n in MOVED.items():
+        html = html.replace('href="%s"' % o, 'href="%s"' % n).replace('href="%s#' % o, 'href="%s#' % n).replace(SITE_URL + o, SITE_URL + n)
+    return html
 KNOWN = None
 
 
@@ -2461,6 +2468,11 @@ def write(path, html):
     if path.strip('/') == 'referral/dashboard':
         html = referral_page.standalone(html, ASSETS_V)
     html = full_sentence(html)
+    html = moved_links(html)
+    if path in MOVED:
+        import shutil
+        shutil.rmtree(d, ignore_errors=True)   # the old address is served by the redirect, not by an old copy of the page
+        d = os.path.join(EN, MOVED[path].strip('/')); os.makedirs(d, exist_ok=True)
     open(os.path.join(d, 'index.html'), 'w').write(html)
     if path.strip('/') in BLOG_AS_SERVICE:
         service_copy(path, html)
@@ -3249,8 +3261,8 @@ def build_404():
 
 def sitemap():
     urls = sorted(set([p['path'] for p in pages] + [p['path'] for p in posts] + [c['path'] for c in cats if c['count']] + list(VIEW_PATH.values())))
-    urls = sorted(set(urls + [v[0] for v in BLOG_AS_SERVICE.values()]))
-    mod = {p['path']: p.get('modified', '')[:10] for p in pages + posts}
+    urls = sorted(set([MOVED.get(u, u) for u in urls] + [v[0] for v in BLOG_AS_SERVICE.values()]))
+    mod = {MOVED.get(p['path'], p['path']): p.get('modified', '')[:10] for p in pages + posts}
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for p in urls:
         if p.startswith('/referral/dashboard'):

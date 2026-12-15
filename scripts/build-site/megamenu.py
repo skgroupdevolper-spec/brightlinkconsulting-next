@@ -142,7 +142,7 @@ FEAT2 = [
      ('Audit', '/services/audit-services-uae/', '@mm-audit'), ('AML Compliance', '/services/aml-compliance-uae/', '@mm-aml-compliance'),
      ('Trademark', '/services/trademark-registration-in-uae/', '@mm-trademark'), ('Tax Residency', '/services/tax-residency-certificate-trc-uae/', '@mm-tax-residency')],
     [('Why the UAE', '/invest-in-uae/', '@mm-why-the-uae'), ('How to Invest', '/how-to-invest-in-uae/', '@mm-how-to-invest'), ('Top Business Sectors', '/business-setup/top-business-sectors-uae/', '@mm-top-business-sectors'),
-     ('Property Valuation', '/golden-visa/property-valuation/', '@mm-property-valuation'), ('Gift Transfer', '/gift-hiba-transfer-dubai/', '@mm-gift-transfer'), ('Bank NOC', '/bank-noc-for-dubai-golden-visa/', '@mm-bank-noc'),
+     ('Property Valuation', '/golden-visa/property-valuation/', '@mm-property-valuation'), ('Gift Transfer', '/services/gift-hiba-transfer-dubai/', '@mm-gift-transfer'), ('Bank NOC', '/services/bank-noc-for-dubai-golden-visa/', '@mm-bank-noc'),
      ('Personal Bank Account', '/services/bank-account-opening-in-uae/', '@mm-personal-bank-account'), ('Work Remotely', '/services/virtual-work-visa-uae/', '@mm-work-remotely')],
     [('UAE Tourist Visa', '/services/tourist-visa-uae/', '@mm-uae-tourist-visa'), ('UAE Visa Types', '/services/dubai-visa-types/', '@mm-uae-visa-types'),
      ('30-Day Tourist Visa', '/services/30-day-tourist-visa-single-entry/', '@mm-30-day-tourist-visa'), ('60-Day Tourist Visa', '/services/60-day-tourist-visa-single-entry/', '@mm-60-day-tourist-visa'),

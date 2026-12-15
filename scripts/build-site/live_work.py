@@ -36,7 +36,7 @@ TOPICS = [('residency', 'Residency & entry', 'Start with the right legal status'
           ('transport', 'Transport & driving', 'Move around with confidence',
            ['Metro, tram, buses and taxis are alternatives to driving, and a nol card works across much of the network. Think about station access when choosing a home.',
             'To drive, residents need a UAE licence. Eligible foreign licences can be exchanged; others need training or tests. Budget for insurance, parking, fuel and Salik tolls if you own a car.'],
-           'Check licence exchange eligibility with RTA.', ('RTA', 'https://www.rta.ae/'), ('UAE Driving Licence', '/uae-driving-licence/')),
+           'Check licence exchange eligibility with RTA.', ('RTA', 'https://www.rta.ae/'), ('UAE Driving Licence', '/services/uae-driving-licence/')),
           ('essentials', 'Digital & household essentials', 'Set up your everyday life',
            ['Get a mobile plan, activate UAE PASS when eligible and learn the government apps. Emirates ID is used widely to verify residents.',
             'For a long-term home, set up electricity and water with DEWA and check whether cooling is billed separately. Compare internet contracts, installation and cancellation terms.'],
