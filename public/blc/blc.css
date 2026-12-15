@@ -9536,3 +9536,57 @@ html body .abx-cube i:nth-child(6){transform:rotateX(-90deg) translateZ(23px);ba
 html body .abx-cube.c2 i:nth-child(5){background:#c98600}html body .abx-cube.c2 i:nth-child(6){background:#a06a00}
 html body .abx-cube.c3 i:nth-child(5){background:#1f43a0}html body .abx-cube.c3 i:nth-child(6){background:#16307a}
 html body .abx-cube.c4 i:nth-child(5){background:#0c6a37}html body .abx-cube.c4 i:nth-child(6){background:#08532a}
+/* About cubes in the Brightlink colours: red, black, light red, orange; the logo side changes colour by itself */
+html body .abx-cube i:is(:nth-child(1),:nth-child(4)):not(#_){background:#EB2433 url(/blc/img/bl-mark-b.png) center/82% no-repeat;animation:abxLogo 8s ease-in-out infinite}
+html body .abx-cube.c2 i:is(:nth-child(1),:nth-child(4)):not(#_){animation-delay:-2s}
+html body .abx-cube.c3 i:is(:nth-child(1),:nth-child(4)):not(#_){animation-delay:-4s}
+html body .abx-cube.c4 i:is(:nth-child(1),:nth-child(4)):not(#_){animation-delay:-6s}
+@keyframes abxLogo{0%,100%{background-color:#EB2433}25%{background-color:#141012}50%{background-color:#ff8a94}75%{background-color:#ff7a1a}}
+html body .abx-cube i:nth-child(2):not(#_),html body .abx-cube i:nth-child(5):not(#_){background:#b80f1c}
+html body .abx-cube i:nth-child(3):not(#_){background:#ff6b77}
+html body .abx-cube i:nth-child(6):not(#_){background:#8d0c16}
+html body .abx-cube.c2 i:nth-child(2):not(#_),html body .abx-cube.c2 i:nth-child(5):not(#_){background:#141012}
+html body .abx-cube.c2 i:nth-child(3):not(#_){background:#4a3f43}html body .abx-cube.c2 i:nth-child(6):not(#_){background:#0a0809}
+html body .abx-cube.c3 i:nth-child(2):not(#_),html body .abx-cube.c3 i:nth-child(5):not(#_){background:#ff8a94}
+html body .abx-cube.c3 i:nth-child(3):not(#_){background:#ffc2c8}html body .abx-cube.c3 i:nth-child(6):not(#_){background:#f2626e}
+html body .abx-cube.c4 i:nth-child(2):not(#_),html body .abx-cube.c4 i:nth-child(5):not(#_){background:#ff7a1a}
+html body .abx-cube.c4 i:nth-child(3):not(#_){background:#ffb27a}html body .abx-cube.c4 i:nth-child(6):not(#_){background:#d95e0a}
+@media (prefers-reduced-motion:reduce){html body .abx-cube i{animation:none!important}}
+/* About: the licence as a clear paper slip (receipt style): torn edges, ink text, licence number box, barcode, stamp */
+.abx-slip{position:relative;max-width:460px;margin:0 auto;padding:30px 30px 26px;background:#fffdf8;background-image:repeating-linear-gradient(0deg,rgba(20,16,18,.022) 0 1px,transparent 1px 26px);color:#141012;transform:rotate(-2.5deg);filter:drop-shadow(0 34px 40px rgba(60,20,25,.22)) drop-shadow(0 2px 2px rgba(60,20,25,.08));
+ -webkit-mask:radial-gradient(circle 7px at 9px 0,transparent 98%,#000) -9px 0/18px 51% repeat-x,radial-gradient(circle 7px at 9px 100%,transparent 98%,#000) -9px 100%/18px 51% repeat-x;
+ mask:radial-gradient(circle 7px at 9px 0,transparent 98%,#000) -9px 0/18px 51% repeat-x,radial-gradient(circle 7px at 9px 100%,transparent 98%,#000) -9px 100%/18px 51% repeat-x;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.abx-card3d:hover .abx-slip{transform:rotate(0)}
+.slip-top{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:2px solid #141012}
+.slip-top img{width:40px;height:40px;border-radius:10px}
+.slip-brand{display:grid;line-height:1.1}.slip-brand b{font:800 18px/1.1 Geist,sans-serif;letter-spacing:-.01em}.slip-brand small{font-size:11.5px;color:#6b6164}
+.slip-st{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#e9f9ef;color:#13894a;font:800 11px/1 Geist,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.slip-st i{width:7px;height:7px;border-radius:50%;background:#1fb866;box-shadow:0 0 0 3px rgba(31,184,102,.2);animation:slipLive 1.8s ease-in-out infinite}
+.slip-head{padding:16px 0 4px}.slip-head small{display:block;font:700 11px/1.3 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#C4121F}
+.slip-head b{display:block;margin-top:6px;font:800 26px/1.1 Geist,sans-serif;letter-spacing:-.02em}
+.slip-no{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 6px;padding:12px 16px;border-radius:12px;background:#141012;color:#fff}
+.slip-no span{font:600 11px/1 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#ffb3ba}
+.slip-no strong{font:700 24px/1 'Geist Mono',monospace;letter-spacing:.12em;color:#fff}
+.slip-rows{margin:6px 0 0;padding:0}
+.slip-rows>div{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:10px 0;border-bottom:1px dashed #d8c9cc}
+.slip-rows dt{font:600 11px/1.5 'Geist Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#7b6f72}
+.slip-rows dd{margin:0;font-size:14.5px;font-weight:600;color:#141012}
+.slip-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px}
+.slip-bar{flex:1;height:34px;max-width:200px;background:repeating-linear-gradient(90deg,#141012 0 2px,transparent 2px 4px,#141012 4px 5px,transparent 5px 8px,#141012 8px 11px,transparent 11px 13px)}
+.slip-ref{font:600 11px/1 'Geist Mono',monospace;letter-spacing:.12em;color:#6b6164}
+.slip-stamp{position:absolute;right:24px;bottom:66px;display:grid;justify-items:center;padding:8px 14px;border:3px solid rgba(19,137,74,.85);border-radius:12px;color:rgba(19,137,74,.9);transform:rotate(-12deg);mix-blend-mode:multiply;opacity:.92}
+.slip-stamp b{font:900 17px/1 'Geist Mono',monospace;letter-spacing:.18em}.slip-stamp small{font:700 9px/1.2 Geist,sans-serif;letter-spacing:.2em;text-transform:uppercase;margin-top:3px}
+@keyframes slipLive{0%,100%{box-shadow:0 0 0 3px rgba(31,184,102,.2)}50%{box-shadow:0 0 0 6px rgba(31,184,102,.08)}}
+@media (max-width:900px){.abx-slip{transform:none;padding:26px 20px 22px}.slip-rows>div{grid-template-columns:96px 1fr}.slip-no strong{font-size:20px}.slip-stamp{right:14px;bottom:60px;transform:rotate(-10deg) scale(.85)}}
+html[dir=rtl] .abx-slip{transform:rotate(2.5deg)}html[dir=rtl] .slip-stamp{right:auto;left:24px;transform:rotate(12deg)}
+html[dir=rtl] .slip-no strong,html[dir=rtl] .slip-ref{direction:ltr}
+@media (prefers-reduced-motion:reduce){.slip-st i{animation:none}}
+.slip-foot{align-items:flex-end}
+.slip-code{display:grid;gap:6px;flex:1;max-width:220px}.slip-code .slip-bar{max-width:none;width:100%}
+.slip-stamp{position:relative;right:auto;bottom:auto;flex:none;margin:0 6px 4px 0}
+html[dir=rtl] .slip-stamp{left:auto;margin:0 0 4px 6px}
+.slip-st{white-space:nowrap;flex:none}
+@media (max-width:900px){.slip-stamp{right:auto;bottom:auto;transform:rotate(-10deg) scale(.9)}}
+/* Arabic, Urdu, Persian: no wide letter spacing or typewriter letters on words (it pulls the letters apart) */
+html[dir=rtl] :is(.slip-head small,.slip-rows dt,.slip-no span){font-family:inherit;letter-spacing:0;text-transform:none}
+html[dir=rtl] .slip-stamp b{font-family:inherit;letter-spacing:0;font-size:18px}

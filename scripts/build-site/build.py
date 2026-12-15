@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '501'
+ASSETS_V = '502'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -2200,7 +2200,7 @@ ABOUT_EXTRA = """<section class="ctx-sec abx-adv" aria-label="The Brightlink adv
 <div class="abx-t"><span class="abx-cube c4"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Data privacy</b><p>Your passports and certificates are handled securely and shared only with the authority.</p></div>
 </div></div></section>
 <section class="ctx-sec abx-lic" aria-label="Officially licensed"><div class="ctx-wrap ctx-grid">
-<div class="abx-card3d" aria-hidden="true"><div class="abx-lcard"><span class="abx-holo"></span><small>Government of Dubai · DET</small><b>Commercial Licence</b><em>No. 1053387</em><span class="abx-row"><i>Name</i>Brightlink Management Consultancy L.L.C</span><span class="abx-row"><i>Registered</i>10 April 2022</span><span class="abx-row"><i>Legal form</i>Limited Liability Company (single owner)</span><span class="abx-seal">VERIFIED</span></div></div>
+<div class="abx-card3d" aria-hidden="true"><div class="abx-slip"><div class="slip-top"><img src="/blc/img/bl-mark.png" alt="" width="40" height="40" loading="lazy"><span class="slip-brand"><b>Brightlink</b><small>Management Consultancy L.L.C</small></span><span class="slip-st"><i></i>Active</span></div><div class="slip-head"><small>Government of Dubai · DET</small><b>Commercial Licence</b></div><div class="slip-no"><span>Licence No.</span><strong>1053387</strong></div><dl class="slip-rows"><div><dt>Name</dt><dd>Brightlink Management Consultancy L.L.C</dd></div><div><dt>Registered</dt><dd>10 April 2022</dd></div><div><dt>Legal form</dt><dd>Limited Liability Company (single owner)</dd></div><div><dt>Issued by</dt><dd>Department of Economy and Tourism, Dubai</dd></div></dl><div class="slip-foot"><span class="slip-code"><span class="slip-bar"></span><span class="slip-ref">DET · 1053387</span></span><span class="slip-stamp"><b>VERIFIED</b><small>Brightlink</small></span></div></div></div>
 <div><p class="ctx-k">Officially licensed</p><h2 class="ctx-h">Licensed for <em>government applications</em></h2>
 <p class="ctx-lead">Brightlink Management Consultancy L.L.C holds Dubai DET licence No. 1053387 for these activities:</p>
 <ul class="abx-acts"><li>Management consultancies</li><li>Document clearing services</li><li>Project development consultant</li><li>Marketing research consultancies</li></ul>
