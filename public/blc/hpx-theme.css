@@ -996,3 +996,7 @@ html body .hpx :is(.hpx-btnrow,.hpx-fbar,.hpx-chips)>button:is(.hpx-on,.active,[
 /* a "previous" button points back: ← in English, → in right-to-left */
 html body .hpx button.hpx-btn:is(#prev,[id$=prev],[id^=prev],[class*=prev]):not(#_)::after{content:"←"}
 html[dir=rtl] body .hpx button.hpx-btn:is(#prev,[id$=prev],[id^=prev],[class*=prev]):not(#_)::after{content:"→"}
+/* step circles: the number always uses the circle's own colour (a general list rule painted it white, so white circles looked empty) */
+html body .hpx ol.hpx-tl>li:not(#_):not(#__)::before{-webkit-text-fill-color:currentColor!important}
+/* Arabic, Urdu, Persian: the progress line of a step row fills from the right, where the first step is */
+@media (min-width:900px){html[dir=rtl] body .hpx ol.hpx-tl.hpx-tl-row::after{left:auto;right:8%}}

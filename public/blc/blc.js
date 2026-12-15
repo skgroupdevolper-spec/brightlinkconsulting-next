@@ -1074,9 +1074,12 @@ document.addEventListener('click', function (e) {
     h.classList.toggle('bl-dock-hide', b > 140 && window.innerWidth > 900);
   }
   var q = 0; function soon() { if (q) return; q = requestAnimationFrame(function () { q = 0; upd(); }); }
-  addEventListener('scroll', soon, { passive: true }); addEventListener('resize', soon);
-  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', upd); else upd();
-  setTimeout(upd, 1200);
+  // measured only while the hero is near the screen (it was measured on every scroll frame of the whole page)
+  var heroNear = true, watched = null;
+  function watch() { var e = hero(); if (!e || e === watched || !('IntersectionObserver' in window)) return; watched = e; new IntersectionObserver(function (es) { heroNear = es[0].isIntersecting; upd(); }, { rootMargin: '0px 0px 0px 0px', threshold: [0, 0.01] }).observe(e); }
+  addEventListener('scroll', function () { if (heroNear) soon(); }, { passive: true }); addEventListener('resize', soon);
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { upd(); watch(); }); else { upd(); watch(); }
+  setTimeout(function () { upd(); watch(); }, 1200);
 })();
 
 /* Bottom tab bar (phones): the tab of the page you are on is the active one (it was always Home) */

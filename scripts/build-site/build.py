@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '495'
+ASSETS_V = '496'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1482,6 +1482,9 @@ def full_sentence(html):
                 return m.group(0)
             spans = list(re.finditer(r'<(span|em|i|mark|strong|b)\b[^>]*>(?:(?!</?\1\b)[\s\S])*?[A-Za-z](?:(?!</?\1\b)[\s\S])*?</\1>', body))
             if not spans or not re.search(r'[A-Za-z]', re.sub(r'<[^>]+>[\s\S]*?</[^>]+>', '', body)):
+                return m.group(0)
+            # a label pill or badge next to the title ("Free Consultation <em class="fv-tag">Instant</em>") is not part of the sentence
+            if any(re.search(r'class="[^"]*(tag|badge|pill|chip|label|count|num|kicker|meta)', sp.group(0)[:sp.group(0).find('>')]) for sp in spans):
                 return m.group(0)
             if not re.sub(r'<[^>]+>|&[a-z]+;|[\s.,!?;:—–-]', '', body[spans[-1].end():]):
                 hl = ' data-hl="end"'

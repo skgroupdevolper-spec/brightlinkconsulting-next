@@ -1028,6 +1028,7 @@
   grid.parentNode.insertBefore(foot, grid.nextSibling);
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('svt-on'); io.unobserve(e.target); } }); }, { threshold: .15 }) : null;
   function lay() {
+    gAt = 0;
     var cards = [].filter.call(grid.querySelectorAll(':scope > .blc-dcard'), function (c) { return c.classList.contains('svt-hid') || (c.offsetParent !== null && getComputedStyle(c).display !== 'none'); });
     // phones: the first 12 services, then "Show all" (no endless page)
     var phone = innerWidth <= 760, cap = phone && !grid.dataset.all && !(d.querySelector('.blc-v-services input') || {}).value ? 12 : 1e9;
@@ -1045,10 +1046,19 @@
     grow();
   }
   var q = 0;
-  function grow() { q = 0; var r = grid.getBoundingClientRect(); if (!r.height) return; trunk.style.setProperty('--grow', Math.max(0, Math.min(1, (innerHeight * .8 - r.top) / r.height)).toFixed(3)); }
-  addEventListener('scroll', function () { if (!q) q = requestAnimationFrame(grow); }, { passive: true });
+  // where the list sits on the page is measured now and then (load, resize, list changes), not on every scroll frame
+  var gTop = 0, gH = 0, gAt = 0;
+  function measure() { var r = grid.getBoundingClientRect(); gTop = r.top + scrollY; gH = r.height; gAt = Date.now(); }
+  function grow() { q = 0; if (!gAt || Date.now() - gAt > 1500) measure(); if (!gH) return; var v = Math.max(0, Math.min(1, (innerHeight * .8 - (gTop - scrollY)) / gH)).toFixed(2); if (v !== grow.v) { grow.v = v; trunk.style.setProperty('--grow', v); } }
+  // the line only grows while the list is on screen (no measuring on every scroll frame elsewhere on the page)
+  var near = true; if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { near = es[0].isIntersecting; if (near) grow(); }, { rootMargin: '200px 0px' }).observe(grid);
+  addEventListener('scroll', function () { if (near && !q) q = requestAnimationFrame(grow); }, { passive: true });
   addEventListener('resize', lay);
-  new MutationObserver(function (ms) { if (!ms.some(function (m) { return m.target !== trunk && !trunk.contains(m.target); })) return; clearTimeout(lay.t); lay.t = setTimeout(lay, 60); }).observe(grid, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'hidden'] });
+  // laid out again only when the set of shown cards changes (filters, search, more cards), not on every style change of the
+  // scroll-in animations (that re-measured all the cards many times while scrolling)
+  var shownKey = '';
+  function keyNow() { var k = ''; for (var c = grid.firstElementChild; c; c = c.nextElementSibling) if (c.classList.contains('blc-dcard')) k += (c.hidden || c.style.display === 'none' || c.classList.contains('svt-hid') ? '0' : '1'); return k; }
+  new MutationObserver(function (ms) { if (!ms.some(function (m) { return m.target !== trunk && !trunk.contains(m.target) && (m.type === 'childList' || m.target.parentNode === grid); })) return; var k = keyNow(); if (k === shownKey && !ms.some(function (m) { return m.type === 'childList'; })) return; shownKey = k; clearTimeout(lay.t); lay.t = setTimeout(lay, 60); }).observe(grid, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'hidden'] });
   d.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.blc-dtabs button')) { delete grid.dataset.all; setTimeout(lay, 80); } });
   d.addEventListener('input', function () { setTimeout(lay, 80); });
   if (tabs) tabs.classList.add('svt-tabs');

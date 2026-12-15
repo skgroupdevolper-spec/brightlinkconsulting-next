@@ -124,7 +124,7 @@ export function mountShelf(host) {
   catch (e) { showFallback(); return () => {}; }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; // lighter than soft shadows, the same look at this size
   renderer.setClearColor(0x000000, 0);
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
@@ -470,8 +470,15 @@ export function mountShelf(host) {
   }
   function readScale() { return isNarrow() ? 0.88 : 1.12; }
 
+  // the page scrolling past: the shelf holds still (no drawing) so the scroll stays smooth; it carries on right after
+  let lastScroll = 0, skip = 0;
+  addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
   function frame(now) {
     raf = 0; if (disposed) return;
+    if (now - lastScroll < 220 && now - lastUser > 600 && mode === 'shelf' && !drag) { last = now; frame.lt = now; if (visible && !document.hidden) raf = requestAnimationFrame(frame); return; }
+    // nothing moving on the shelf (only the slow dust): draw a third as often
+    const still = mode === 'shelf' && !drag && hover < 0 && Math.abs(pos - target) < 0.001 && (showAmt < 0.002 || showAmt > 0.998) && now - lastUser > 1500;
+    if (still && (skip = (skip + 1) % 3)) { if (visible && !document.hidden) raf = requestAnimationFrame(frame); return; }
     const dt = Math.min((now - last) / 1000, 0.05); last = now; const time = now / 1000;
     const rdt = Math.min(1.2, (now - (frame.lt || now)) / 1000); frame.lt = now;
     const idle = autoOn && !drag && mode === 'shelf' && hover < 0 && now - lastUser > 7000;
@@ -522,7 +529,7 @@ export function mountShelf(host) {
   let vOff = 0;
   function resize() {
     const w = host.clientWidth || 1, h = host.clientHeight || 1; view = { w, h };
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 820 ? 1.5 : 2)); renderer.setSize(w, h, false);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 820 ? 1 : 1.25)); // sharp enough, far less work per frame renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix(); layoutTargets();
     if (mode === 'shelf') { camera.position.copy(camShelf); lookNow.copy(lookShelf); }
     kick();
