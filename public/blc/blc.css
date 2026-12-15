@@ -9294,3 +9294,5 @@ html[dir=rtl] body aside.hp-tree.bl-toc.vis:not(#_):not(#__){transform:translate
 html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link>span{display:flex;width:100%;justify-content:space-between}
 html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link>span::after{margin-left:auto;margin-right:2px}
 html[dir=rtl] body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link>span::after{margin-right:auto;margin-left:2px}
+html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link{display:flex!important;align-items:center}
+html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link>span{flex:1 1 auto;width:auto;align-items:center;line-height:1.35}
