@@ -9420,3 +9420,8 @@ html body .bl-ps-post.bl-ps-ct .bl-pstats>div span:not(#_){color:var(--ps-ct)}
 .bl-ps.bl-ps-al-center h2::after{margin-inline:auto}
 html body.blc-content .blc-article .bl-ps-al-center :is(h2,h3)::after,html body .bl-ps.bl-ps-al-center :is(h2,h3)::after{margin-inline:auto!important}
 html body.blc-content .blc-article .bl-ps-al-right :is(h2,h3)::after,html body .bl-ps.bl-ps-al-right :is(h2,h3)::after{margin-inline-start:auto!important}
+/* phone: service rows stack (icon above the text) so nothing runs off the screen */
+@media (max-width:640px){html body .service-row{grid-template-columns:1fr!important;gap:14px!important}html body .service-row>*{min-width:0;max-width:100%}html body .service-row .btn,html body .service-row a.bl-pf-pill{white-space:normal;max-width:100%}}
+/* phone: number boxes keep their inner space; long labels wrap inside the box */
+@media (max-width:640px){html body .fv-stats>.fv-stat{padding:18px 20px!important}html body .fv-stat :is(small,.hpx-tag){white-space:normal!important;max-width:100%;flex-wrap:wrap;line-height:1.35}}
+@media (max-width:640px){html body .fv-stats>.fv-stat{grid-template-columns:minmax(0,1fr)!important}html body .fv-stats>.fv-stat>*{min-width:0;max-width:100%}html body .fv-stat>b{white-space:normal!important;font-size:clamp(22px,6.6vw,28px)!important;overflow-wrap:break-word}}

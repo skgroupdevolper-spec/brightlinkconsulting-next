@@ -391,7 +391,7 @@
     box.innerHTML = '<div><p class="kt-nk">Ready to act on this guide?</p><h3>' + esc(hit[1]) + ', handled for you</h3><p>Tell us your situation — an advisor replies with your route, the documents and one clear price.</p></div>' +
       '<div class="kt-nb"><a class="kt-go" href="/portal/apply?service=' + encodeURIComponent(hit[1]) + '">Apply now ' + ic('arrow', 16) + '</a>' +
       '<a class="kt-wa" target="_blank" rel="noopener" href="' + WA + encodeURIComponent('Hi Brightlink, I read your guide "' + title + '" and need help.') + '">' + ic('wa', 16) + ' Ask on WhatsApp</a>' +
-      '<a class="kt-nl" href="' + hit[2] + '">' + esc(hit[1]) + ' service →</a>' + (hit[3] ? '<a class="kt-nl" href="' + hit[3] + '">' + esc(hit[4]) + ' →</a>' : '') + '</div>';
+      '<a class="kt-nl" href="' + hit[2] + '">' + esc(/services$/.test(hit[1]) ? hit[1] + ' →' : hit[1] + ' service →') + '</a>' + (hit[3] ? '<a class="kt-nl" href="' + hit[3] + '">' + esc(hit[4]) + ' →</a>' : '') + '</div>';
     art.appendChild(box);
   })();
   /* ---------- 10. stat cards count up when they appear ---------- */
