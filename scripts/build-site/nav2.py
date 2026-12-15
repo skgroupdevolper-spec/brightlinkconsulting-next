@@ -80,7 +80,7 @@ MENUS = [
     ('Invest & Relocate', '/invest-in-uae/', [
         ('Invest in the UAE', [('Why the UAE', '/invest-in-uae/'), ('Why Dubai', '/why-dubai/'), ('How to Invest', '/how-to-invest-in-uae/'), ('Investment Options', '/investment-options-uae/'),
                                ('Regulations & Legislation', '/regulations-and-legislation/'), ('Success Stories', '/success-stories/')]),
-        ('Industries', [('All Industries', '/industries/'), ('Construction & Real Estate', '/industries/construction-real-estate/'), ('Manufacturing', '/industries/manufacturing/'), ('Technology & ICT', '/industries/technology-ict/'), ('Trade & Logistics', '/industries/trade-logistics/')]),
+        ('Industries', [('All Industries', '/industries/'), ('Construction & Real Estate', '/industries/construction-real-estate/'), ('Manufacturing', '/industries/manufacturing/'), ('Technology & ICT', '/industries/technology-ict/'), ('Trade & Logistics', '/industries/trade-logistics/'), ('Healthcare & Pharmaceuticals', '/industries/healthcare-pharmaceuticals/'), ('Finance & Wealth', '/industries/finance-wealth/'), ('Design, Media & Entertainment', '/industries/design-media-entertainment/'), ('Retail & E-commerce', '/industries/retail-ecommerce/')]),
         ('Property Support', [('DLD Trustee Services', '/services/dld-trustee-services/'), ('Property Valuation & Revaluation', '/services/property-valuation-revaluation/'),
                               ('Property Transfer & Registration', '/services/dld-trustee-services/'), ('Gift (Hiba) Transfers', '/services/gift-hiba-transfer-dubai/'),
                               ('Mortgage Registration & Release', '/services/mortgage-registration-release/'), ('Bank NOC Assistance', '/services/bank-noc-for-dubai-golden-visa/')]),

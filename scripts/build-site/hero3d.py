@@ -607,7 +607,7 @@ FLOAT = {  # small parts that float in front (label, icon kind)
 }
 
 RULES = [  # first match wins
-    (r'industries/construction', 'skyscraper'), (r'industries/manufacturing', 'factory'), (r'industries/trade', 'cargo'), (r'industries/technology', 'cpu'), (r'^/?industries/?$', 'hub'), (r'top-business-sectors', 'hub'),
+    (r'industries/construction', 'skyscraper'), (r'industries/manufacturing', 'factory'), (r'industries/trade', 'cargo'), (r'industries/technology', 'cpu'), (r'industries/healthcare', 'shield'), (r'industries/finance', 'gold'), (r'industries/design-media', 'globe'), (r'industries/retail', 'gift'), (r'^/?industries/?$', 'hub'), (r'top-business-sectors', 'hub'),
     (r'referral', 'gift'), (r'driving-licence', 'id'), (r'visa-guide', 'passport'), (r'places-to-stay', 'house'), (r'useful-uae-apps', 'id'), (r'practical-information', 'passport'), (r'public-transport', 'globe'), (r'golden-visa-cost', 'gold'), (r'calculator|cost|fee|price', 'calc'), (r'glossary|faq|dictionary', 'book'),
     (r'success|review|team|testimonial', 'team'), (r'regulation|legislation|law|legal-compliance|court|notary|poa|will', 'scales'),
     (r'golden', 'gold'), (r'bank|deposit|nominee', 'bank'), (r'dld|property|ejari|real-estate|mortgage|valuation|freehold|hiba|rera', 'house'),
