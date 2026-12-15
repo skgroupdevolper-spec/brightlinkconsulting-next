@@ -9280,3 +9280,13 @@ html body .bl-pf-tscroll>table:not(#_){margin:0!important;max-width:none!importa
 html body .bl-policy.bl-policy-under{margin-top:12px}
 /* the old floating WhatsApp button stays hidden in every language (its label is translated, so match the link, not the words) */
 html body>a[href*="wa.me"][style*="position:fixed"]:not(#_){display:none!important}
+/* right-to-left: the page mirrors as a whole. The tool dock sits on the left (its labels open to the right) and the
+   section contents panel on the right, so the panel never covers the side cards of the page */
+html[dir=rtl] body .blc-dock:not(#_){right:auto!important;left:16px!important;align-items:flex-start}
+html[dir=rtl] body .blc-dock-btn[data-tip]:not(#_)::after{right:auto;left:calc(100% + 12px);transform:translateY(-50%) translateX(-6px)}
+html[dir=rtl] body .blc-dock-btn[data-tip]:not(#_):hover::after{transform:translateY(-50%)}
+html[dir=rtl] body .blc-ava-hi:not(#_){right:auto;left:calc(100% + 14px);border-radius:14px 14px 14px 4px;transform:translateY(-50%) translateX(-8px)}
+html[dir=rtl] body .blc-dock-btn:not(#_):hover{transform:translateX(-4px) scale(1.12)!important}
+html[dir=rtl] body aside.hp-tree.bl-toc:not(#_):not(#__){left:auto!important;right:12px!important;transform:translate(12px,-50%)}
+html[dir=rtl] body aside.hp-tree.bl-toc.vis:not(#_):not(#__){transform:translate(0,-50%)}
+@media (max-width:900px){html[dir=rtl] body .bl-toc-btn:not(#_):not(#__){left:auto!important;right:8px!important}html[dir=rtl] body aside.hp-tree.bl-toc:not(#_):not(#__){left:auto!important;right:34px!important}}
