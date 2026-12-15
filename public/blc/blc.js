@@ -909,6 +909,17 @@ document.addEventListener('click', function (e) {
   function fit() {
     if (window.innerWidth > 600) return;
     var root = d.querySelector('main') || d.querySelector('.bl-page') || d.body;
+    // 0. a row of tabs or filter pills wider than the screen, with scrolling switched off: it scrolls sideways (nothing is cut off)
+    [].forEach.call(d.querySelectorAll('div,nav,ul'), function (g) {
+      if (g.__pf0 || g.children.length < 2 || g.closest('header,.blc-dock,.bl-ddm')) return;
+      var cs = getComputedStyle(g);
+      if (!/flex/.test(cs.display) || cs.flexWrap !== 'nowrap' || cs.flexDirection.indexOf('row') !== 0 || /auto|scroll/.test(cs.overflowX)) return;
+      var gr = g.getBoundingClientRect(), spills = gr.right > innerWidth + 2 || gr.left < -2 || [].some.call(g.children, function (c) { var r = c.getBoundingClientRect(); return r.width && (r.right > innerWidth + 2 || r.left < -2); });
+      if (!(/hidden|clip/.test(cs.overflowX) && g.scrollWidth > g.clientWidth + 4) && !spills) return;
+      var kids = [].filter.call(g.children, function (c) { return c.offsetWidth > 0; });
+      if (!kids.length || !kids.every(function (c) { return /^(BUTTON|A|LI)$/.test(c.tagName) || c.getAttribute('role') === 'tab'; })) return;
+      g.__pf0 = 1; g.classList.add('bl-pf-scroll');
+    });
     // 1. narrow prose columns
     [].forEach.call(root.querySelectorAll('div,ul,ol,section'), function (g) {
       if (g.__pf1) return;
@@ -960,7 +971,13 @@ document.addEventListener('click', function (e) {
     [].forEach.call(root.querySelectorAll('table'), function (tb) {
       if (tb.__pf7 || !tb.offsetParent) return;
       var p = tb.parentElement; if (!p || /auto|scroll/.test(getComputedStyle(p).overflowX)) return;
-      if (tb.getBoundingClientRect().width <= p.getBoundingClientRect().width + 2) return;
+      var tr = tb.getBoundingClientRect();
+      // past the screen edge (its box was stretched with it): it scrolls sideways inside a box as wide as the screen
+      if (tr.right > innerWidth + 2 || tr.left < -2) {
+        var wrap = d.createElement('div'); wrap.className = 'bl-pf-tscroll'; p.insertBefore(wrap, tb); wrap.appendChild(tb);
+        tb.__pf7 = 1; return;
+      }
+      if (tr.width <= p.getBoundingClientRect().width + 2) return;
       tb.__pf7 = 1; tb.classList.add('bl-pf-tbl');
     });
     [].forEach.call(root.querySelectorAll('div,section,article,ul'), function (g) {

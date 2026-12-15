@@ -9273,3 +9273,7 @@ html[dir=rtl] body .mm-link:not(#_):not(#__):not(#___):not(#____):hover{padding-
 html[dir=rtl] body .mm-link:not(#_):not(#__):not(#___):not(#____)::before{left:auto!important;right:8px!important}
 /* right-to-left: the checklist percentage sits in the middle of its ring, which is on the right */
 html[dir=rtl] .kt-rp{left:auto;right:16px}
+@media (max-width:600px){html body .bl-pf-scroll.bl-pf-scroll:not(#_){overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}html body .bl-pf-scroll::-webkit-scrollbar{display:none}html body .bl-pf-scroll>*{flex-shrink:0!important}}
+@media (max-width:600px){html body .bl-pf-scroll.bl-pf-scroll:not(#_){max-width:100%!important;min-width:0!important}
+html body .bl-pf-tscroll{display:block;overflow-x:auto;max-width:calc(100vw - 24px);-webkit-overflow-scrolling:touch;margin:0 0 14px}
+html body .bl-pf-tscroll>table:not(#_){margin:0!important;max-width:none!important}}
