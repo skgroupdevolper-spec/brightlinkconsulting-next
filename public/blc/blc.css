@@ -9296,3 +9296,7 @@ html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link>span::after{margin-left
 html[dir=rtl] body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link>span::after{margin-right:auto;margin-left:2px}
 html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link{display:flex!important;align-items:center}
 html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link>span{flex:1 1 auto;width:auto;align-items:center;line-height:1.35}
+/* mega menu: room between the end arrow and the edge of the row */
+html body .bl-ddm.mm:not(#_):not(#__):not(#___) .mm-link{padding-right:16px!important}
+html[dir=rtl] body .mm-link:not(#_):not(#__):not(#___):not(#____){padding-left:16px!important}
+html[dir=rtl] body .mm-link:not(#_):not(#__):not(#___):not(#____):hover{padding-left:16px!important}
