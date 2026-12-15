@@ -393,12 +393,19 @@
     /* Arabic, Urdu and Persian: keep the full menu on desktop and shrink it a few more steps before folding it into the burger */
     var rtlLang = /^(ar|ur|fa)/.test(d.documentElement.lang || '') || getComputedStyle(nav).direction === 'rtl';
     var maxK = links.classList.contains("nv2") ? 7 : 2; /* every language gets the extra shrink steps before folding */
-    for (var k = 0; k <= maxK; k++) {
-      h.classList.remove('hfit-1', 'hfit-2', 'hfit-3', 'hfit-4', 'hfit-5', 'hfit-6', 'hfit-7');
-      if (k > 4) h.classList.add('hfit-4');
-      if (k) h.classList.add('hfit-' + k);
-      if (!bad()) return;
+    // each try changes a class on the whole page (the browser lays the whole page out again), so: start from the size that
+    // fitted last time and only check it and the one before it; classes change only where they differ
+    function setK(k) { for (var j = 1; j <= 7; j++) { var on = j === k || (k > 4 && j === 4); if (h.classList.contains('hfit-' + j) !== on) h.classList.toggle('hfit-' + j, on); } }
+    var k0 = fitHeader.k;
+    if (k0 != null && k0 <= maxK) {
+      setK(k0);
+      if (!bad()) { if (k0 === 0) return; setK(k0 - 1); if (bad()) { setK(k0); return; } }
     }
+    for (var k = 0; k <= maxK; k++) {
+      setK(k);
+      if (!bad()) { fitHeader.k = k; return; }
+    }
+    fitHeader.k = null;
     // still too long for one line: the menu folds into the burger button (as on tablets)
     h.classList.remove('hfit-1', 'hfit-2', 'hfit-3', 'hfit-4', 'hfit-5', 'hfit-6', 'hfit-7');
     h.classList.add('nav-fold');
