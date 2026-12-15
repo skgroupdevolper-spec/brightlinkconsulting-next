@@ -45,7 +45,7 @@ jobs:
           path: /tmp/i18n
           pattern: i18n-*
       - name: Save
-        # each language file is merged into the newest one on main (new translations win), so a run that
+        # each language file is merged into the newest one on main (texts already on main win, only new ones are added), so a run that
         # overlaps another never loses its work to a merge conflict
         run: |
           git config user.name "${{ github.actor }}"
@@ -59,7 +59,8 @@ jobs:
                 const dst = path.join("site/i18n", f);
                 const cur = fs.existsSync(dst) ? JSON.parse(fs.readFileSync(dst, "utf8")) : {};
                 const add = JSON.parse(fs.readFileSync(path.join("/tmp/i18n", d, f), "utf8"));
-                fs.writeFileSync(dst, JSON.stringify(Object.assign(cur, add)));
+                for (const k in add) if (!(k in cur)) cur[k] = add[k];  // texts already on main (including hand corrections) are kept
+                fs.writeFileSync(dst, JSON.stringify(cur));
               }'
             git add site/i18n
             git commit -q -m "Website pages in 20 languages" || { echo "nothing new"; exit 0; }
