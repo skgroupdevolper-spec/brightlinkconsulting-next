@@ -5749,8 +5749,8 @@ html body .v2-gp .blc-cols.blc-cols-4{grid-template-columns:repeat(2,minmax(0,1f
 @media (max-width:760px){html body .v2-gp :is(.blc-cols.blc-cols-2,.blc-cols.blc-cols-3,.blc-cols.blc-cols-4){grid-template-columns:minmax(0,1fr)!important}}
 html body .bl-page .v2-gp>section.blc-sec>.blc-wrap:has(>h2)>:is(.blc-cards,.blc-dgrid,.blc-steps-grid,.blc-cols,.blc-cards-s),html body .bl-page .v2-gp>section>.blc-wrap>:is(.blc-cards,.blc-dgrid,.blc-steps-grid,.blc-cols,.blc-cards-s),html body .bl-page .v2-gp section .blc-wrap :is(.blc-cards,.blc-dgrid,.blc-steps-grid,.blc-cols,.blc-cards-s){width:auto!important;max-width:100%!important;transform:none!important;margin-left:0!important;margin-right:0!important;translate:none!important}
 /* v237 one alignment everywhere: text starts on the left */
-html body .bl-page :is(section,.v2) :is(h2,h3,h4,h5,p,li,blockquote,.v2-k,.blc-feel,.blc-kicker,.blc-subhead,summary,dd,dt):not(.svt-title *):not(.gt-top *):not(.gt-end):not(.sh-trust *):not(.rtl-pin *):not(.vs-stamp):not(.vs-h):not(.cal *):not(.rg-c *):not(.gg-n *):not(.gg-l):not(.o3 *):not(.v2-stats *):not(.gm-root *):not(.bl-ps-al-center *):not(.bl-ps-al-right *):not(.abx-t *){text-align:left!important}
-html[dir=rtl] body .bl-page :is(section,.v2) :is(h2,h3,h4,h5,p,li,blockquote,.v2-k,.blc-feel,.blc-kicker,.blc-subhead,summary,dd,dt):not(.svt-title *):not(.gt-top *):not(.gt-end):not(.o3 *):not(.v2-stats *):not(.bl-ps-al-center *):not(.bl-ps-al-right *):not(.abx-t *){text-align:right!important}
+html body .bl-page :is(section,.v2) :is(h2,h3,h4,h5,p,li,blockquote,.v2-k,.blc-feel,.blc-kicker,.blc-subhead,summary,dd,dt):not(.svt-title *):not(.gt-top *):not(.gt-end):not(.sh-trust *):not(.rtl-pin *):not(.vs-stamp):not(.vs-h):not(.cal *):not(.rg-c *):not(.gg-n *):not(.gg-l):not(.o3 *):not(.v2-stats *):not(.gm-root *):not(.bl-ps-al-center *):not(.bl-ps-al-right *){text-align:left!important}
+html[dir=rtl] body .bl-page :is(section,.v2) :is(h2,h3,h4,h5,p,li,blockquote,.v2-k,.blc-feel,.blc-kicker,.blc-subhead,summary,dd,dt):not(.svt-title *):not(.gt-top *):not(.gt-end):not(.o3 *):not(.v2-stats *):not(.bl-ps-al-center *):not(.bl-ps-al-right *){text-align:right!important}
 html body .bl-page :is(.v2-head,.blc-sec .blc-wrap>h2,.blc-sec .blc-wrap>p,.blc-sec .blc-flow>h2,.blc-sec .blc-flow>p){margin-left:0!important;margin-right:auto!important}
 html body .bl-page .v2-head{text-align:left!important;max-width:none!important}
 html body .bl-page .v2-head>*{margin-left:0!important}
@@ -9526,26 +9526,13 @@ html body .trk-3d{animation:trkFloat 4.5s ease-in-out infinite}
 @keyframes tmSpark{0%,100%{transform:scale(.6);opacity:.4}50%{transform:scale(1.1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.trk-mag *{animation:none!important}}
 @media (max-width:640px){.trk-mag{transform:scale(.85);margin:-10px auto -6px}}
-/* About: "the Brightlink advantage" boxes — centred, with our logo in a glossy tile and a small badge for each point */
-html body .abx-tiles .abx-t{text-align:center;display:flex;flex-direction:column;align-items:center;padding:30px 22px 26px;background:linear-gradient(180deg,#fff,#fffafa);transition:box-shadow .35s,border-color .35s}
-html body .abx-tiles .abx-t:hover{transform:none;border-color:#f3c9ce;box-shadow:0 26px 50px -34px rgba(120,20,30,.5)}
-html body .abx-tiles .abx-t b{display:block;margin-top:16px;font-size:18px}
-html body .abx-tiles .abx-t p{margin:8px auto 0;max-width:260px}
-.abx-badge{position:relative;display:grid;place-items:center;width:84px;height:84px;--c1:#ff5a67;--c2:#EB2433;--c3:rgba(235,36,51,.28)}
-.abx-badge.c2{--c1:#ffcf5a;--c2:#f0a400;--c3:rgba(240,164,0,.3)}.abx-badge.c3{--c1:#6f9dff;--c2:#2f5fd0;--c3:rgba(47,95,208,.28)}.abx-badge.c4{--c1:#3fd68a;--c2:#13894a;--c3:rgba(19,137,74,.28)}
-.abx-badge .abx-halo{position:absolute;inset:-6px;border-radius:30px;background:conic-gradient(from 200deg,var(--c1),var(--c2),var(--c1));opacity:.9;box-shadow:0 18px 30px -14px var(--c3);animation:abxHalo 3.6s ease-in-out infinite}
-.abx-badge .abx-halo::after{content:"";position:absolute;inset:4px;border-radius:26px;background:#fff}
-.abx-badge img{position:relative;width:64px!important;height:64px!important;border-radius:18px;box-shadow:0 12px 22px -10px rgba(120,20,30,.55),inset 0 1px 0 rgba(255,255,255,.6);animation:abxFloat 5s ease-in-out infinite}
-.abx-badge .abx-shine{position:absolute;left:10px;top:10px;width:64px;height:64px;border-radius:18px;overflow:hidden;pointer-events:none;animation:abxFloat 5s ease-in-out infinite}
-.abx-badge .abx-shine::before{content:"";position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:rotate(20deg);animation:abxShine 4.5s ease-in-out infinite}
-.abx-badge .abx-gl{position:absolute;right:-4px;bottom:-4px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,var(--c1),var(--c2));border:3px solid #fff;box-shadow:0 8px 14px -6px var(--c3)}
-.abx-badge .abx-gl svg{width:15px;height:15px}
-.abx-t:nth-child(2) .abx-badge img,.abx-t:nth-child(2) .abx-shine{animation-delay:-1.2s}.abx-t:nth-child(3) .abx-badge img,.abx-t:nth-child(3) .abx-shine{animation-delay:-2.4s}.abx-t:nth-child(4) .abx-badge img,.abx-t:nth-child(4) .abx-shine{animation-delay:-3.6s}
-.abx-t:nth-child(2) .abx-shine::before{animation-delay:1.1s}.abx-t:nth-child(3) .abx-shine::before{animation-delay:2.2s}.abx-t:nth-child(4) .abx-shine::before{animation-delay:3.3s}
-@keyframes abxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-@keyframes abxShine{0%,55%{left:-60%}85%,100%{left:130%}}
-@keyframes abxHalo{0%,100%{opacity:.75;box-shadow:0 18px 30px -14px var(--c3)}50%{opacity:1;box-shadow:0 18px 34px -10px var(--c3),0 0 0 6px var(--c3)}}
-@media (prefers-reduced-motion:reduce){.abx-badge *,.abx-badge .abx-shine::before{animation:none!important}}
-html[dir=rtl] body .abx-badge .abx-gl{right:auto;left:-4px}
-html body .abx-tiles .abx-t :is(p,b){text-align:center!important}
-@media (max-width:520px){html body .abx-tiles .abx-t{padding:24px 18px 22px}html body .abx-badge{transform:scale(.9)}}
+/* About advantage boxes: the turning cube shows the Brightlink logo on its front side */
+html body .abx-cube i:nth-child(1),html body .abx-cube.c2 i:nth-child(1),html body .abx-cube.c3 i:nth-child(1),html body .abx-cube.c4 i:nth-child(1){background:#fff url(/blc/img/bl-mark.png) center/100% no-repeat;opacity:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+/* the full cube: logo on the front and back, colour on the four other sides, each side seen only from outside */
+html body .abx-cube i{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+html body .abx-cube i:nth-child(4){transform:rotateY(180deg) translateZ(23px);background:#fff url(/blc/img/bl-mark.png) center/100% no-repeat;opacity:1}
+html body .abx-cube i:nth-child(5){transform:rotateY(-90deg) translateZ(23px);background:#b80f1c}
+html body .abx-cube i:nth-child(6){transform:rotateX(-90deg) translateZ(23px);background:#8d0c16}
+html body .abx-cube.c2 i:nth-child(5){background:#c98600}html body .abx-cube.c2 i:nth-child(6){background:#a06a00}
+html body .abx-cube.c3 i:nth-child(5){background:#1f43a0}html body .abx-cube.c3 i:nth-child(6){background:#16307a}
+html body .abx-cube.c4 i:nth-child(5){background:#0c6a37}html body .abx-cube.c4 i:nth-child(6){background:#08532a}

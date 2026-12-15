@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '500'
+ASSETS_V = '501'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -2194,10 +2194,10 @@ CONTACT_EXTRA = """<section class="ctx-sec ctx-home" aria-label="Complete your v
 ABOUT_EXTRA = """<section class="ctx-sec abx-adv" aria-label="The Brightlink advantage"><div class="ctx-wrap">
 <p class="ctx-k">The Brightlink advantage</p><h2 class="ctx-h">Four things you <em>feel</em> from day one</h2>
 <div class="abx-tiles">
-<div class="abx-t"><span class="abx-badge c1" aria-hidden="true"><span class="abx-halo"></span><img src="/blc/img/bl-mark.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="abx-shine"></span><i class="abx-gl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg></i></span><b>Dedicated office</b><p>A real office in Crystal Tower, Business Bay, with one advisor who knows your file.</p></div>
-<div class="abx-t"><span class="abx-badge c2" aria-hidden="true"><span class="abx-halo"></span><img src="/blc/img/bl-mark.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="abx-shine"></span><i class="abx-gl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></i></span><b>Lightning fast</b><p>Applications filed online, fast-track and VIP options when time matters.</p></div>
-<div class="abx-t"><span class="abx-badge c3" aria-hidden="true"><span class="abx-halo"></span><img src="/blc/img/bl-mark.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="abx-shine"></span><i class="abx-gl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></i></span><b>Expert review</b><p>Every document is checked before filing, so small mistakes never cause a rejection.</p></div>
-<div class="abx-t"><span class="abx-badge c4" aria-hidden="true"><span class="abx-halo"></span><img src="/blc/img/bl-mark.png" alt="" width="64" height="64" loading="lazy" decoding="async"><span class="abx-shine"></span><i class="abx-gl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1.4"/></svg></i></span><b>Data privacy</b><p>Your passports and certificates are handled securely and shared only with the authority.</p></div>
+<div class="abx-t"><span class="abx-cube"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Dedicated office</b><p>A real office in Crystal Tower, Business Bay, with one advisor who knows your file.</p></div>
+<div class="abx-t"><span class="abx-cube c2"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Lightning fast</b><p>Applications filed online, fast-track and VIP options when time matters.</p></div>
+<div class="abx-t"><span class="abx-cube c3"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Expert review</b><p>Every document is checked before filing, so small mistakes never cause a rejection.</p></div>
+<div class="abx-t"><span class="abx-cube c4"><i></i><i></i><i></i><i></i><i></i><i></i></span><b>Data privacy</b><p>Your passports and certificates are handled securely and shared only with the authority.</p></div>
 </div></div></section>
 <section class="ctx-sec abx-lic" aria-label="Officially licensed"><div class="ctx-wrap ctx-grid">
 <div class="abx-card3d" aria-hidden="true"><div class="abx-lcard"><span class="abx-holo"></span><small>Government of Dubai · DET</small><b>Commercial Licence</b><em>No. 1053387</em><span class="abx-row"><i>Name</i>Brightlink Management Consultancy L.L.C</span><span class="abx-row"><i>Registered</i>10 April 2022</span><span class="abx-row"><i>Legal form</i>Limited Liability Company (single owner)</span><span class="abx-seal">VERIFIED</span></div></div>
