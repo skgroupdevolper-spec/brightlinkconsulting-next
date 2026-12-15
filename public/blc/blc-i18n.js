@@ -45,6 +45,11 @@
       var y = /^(\d+[.)]?\s+)(\D[\s\S]*)$/.exec(k); if (y && m[y[2]]) return y[1] + m[y[2]];
       y = /^([\s\S]*?\D)(\s*\d+\s*(?:\/|of)\s*\d+)$/i.exec(k); if (y) { var t0 = m[y[1].trim()] || m[y[1].trim().charAt(0) + y[1].trim().slice(1).toLowerCase()]; if (t0) return t0 + y[2].replace(/\bof\b/i, '/'); }
       return ''; });
+    // a heading split into one tag per word: show its whole sentence translated, not the words one by one
+    [].forEach.call(d.querySelectorAll('[data-full]'), function (el) {
+      if (el.__blFull) return; var t = look(mp, el.getAttribute('data-full')); if (!t) return;
+      el.__blFull = 1; el.classList.add('bl-full-tr'); el.textContent = t;
+    });
     for (var n; (n = w.nextNode());) { var k = n.nodeValue.replace(/\s+/g, ' ').trim(), tr = look(mp, k); if (tr) { n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), tr); outs[tr] = 1; } }
     [].forEach.call(d.querySelectorAll('[placeholder],a[aria-label],button[aria-label],input[aria-label],[title],img[alt]'), function (el) { if (/^(NAV|HEADER|SECTION|ASIDE|MAIN|FOOTER)$/.test(el.tagName) || el.closest('header,.blc-mpanel,.bl-tabbar,.blc-dock')) return; ['placeholder', 'aria-label', 'title', 'alt'].forEach(function (a) { var v = el.getAttribute(a); if (v && mp[v.trim()]) el.setAttribute(a, mp[v.trim()]); }); });
   }

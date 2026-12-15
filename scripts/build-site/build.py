@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '479'
+ASSETS_V = '480'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -1430,6 +1430,22 @@ def boot_icon(html):
     return html
 
 
+# headings split into one tag per word (for the word-by-word animation) carry their whole English sentence, so other
+# languages can show one translated sentence instead of words translated one at a time (which reads scrambled)
+FULL_SENTENCES = set()
+def full_sentence(html):
+    def rep(m):
+        tag, attrs, body = m.group(1), m.group(2), m.group(3)
+        if 'class="bl-w"' not in body or 'data-full=' in attrs:
+            return m.group(0)
+        txt = re.sub(r'\s+', ' ', H.unescape(re.sub(r'<svg[\s\S]*?</svg>|<[^>]+>', ' ', body))).strip()
+        txt = re.sub(r'\s+([,.!?;:])', r'\1', txt)
+        if not txt:
+            return m.group(0)
+        FULL_SENTENCES.add(txt)
+        return '<%s%s data-full="%s">%s</%s>' % (tag, attrs, H.escape(txt, quote=True), body, tag)
+    return re.sub(r'<(h1|h2|h3|p)(\b[^>]*)>([\s\S]*?)</\1>', rep, html)
+
 def link_chips(html):
     """links written as plain underlined text in the page body read as buttons: a row of links ("A · B · C") becomes a row
     of chips, and a link that stands alone in its paragraph becomes a small outlined button (header and footer untouched)"""
@@ -2444,6 +2460,7 @@ def write(path, html):
     html = html.replace('</body>', '<script src="/blc/blc-forms.js?v=%s" defer></script></body>' % ASSETS_V, 1)
     if path.strip('/') == 'referral/dashboard':
         html = referral_page.standalone(html, ASSETS_V)
+    html = full_sentence(html)
     open(os.path.join(d, 'index.html'), 'w').write(html)
     if path.strip('/') in BLOG_AS_SERVICE:
         service_copy(path, html)
@@ -3462,6 +3479,15 @@ def main():
         man.append({'slug': p['slug'], 'path': p['path'], 'title': plain(p['title']), 'excerpt': plain(p.get('excerpt'))[:220], 'cat': u(c0['name']) if c0 else '', 'image': featured(p)})
     json.dump(man, open(os.path.join(OUT, 'posts.json'), 'w'), ensure_ascii=False)
     open(os.path.join(OUT, 'robots.txt'), 'w').write('User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /portal\nAllow: /\n\nSitemap: %s/sitemap.xml\n' % SITE_URL)
+    # the whole sentences of word-split headings are translated as one text (page script translations)
+    try:
+        _kf = os.path.join(ROOT, 'public/blc/i18n-keys.json'); _raw = open(_kf).read(); _keys = json.loads(_raw)
+        _new = [x for x in sorted(FULL_SENTENCES) if x not in set(_keys)]
+        if _new:
+            _keys += _new
+            json.dump(_keys, open(_kf, 'w'), ensure_ascii=False, indent=0 if '\n"' in _raw else None)
+    except Exception as _e:
+        print('full sentences not saved', _e)
     unique_titles()
     referral_links()
     import prices

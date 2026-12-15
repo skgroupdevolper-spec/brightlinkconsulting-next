@@ -844,7 +844,7 @@ document.addEventListener('click', function (e) {
       if (box.firstChild) return;
       var m = location.pathname.match(/^\/([a-z]{2})(?=\/)/), cur = m ? m[1] : 'en', rest = m ? location.pathname.slice(3) : location.pathname;
       var name = (LANGS.filter(function (l) { return l[0] === cur; })[0] || LANGS[0])[1];
-      box.innerHTML = '<button type="button" class="mob-lang-tg" aria-expanded="false">' + GLOBE + '<span>Language</span><b>' + name + '</b><i aria-hidden="true">▾</i></button><div class="mob-lang-list">' +
+      box.innerHTML = '<button type="button" class="mob-lang-tg" aria-expanded="false">' + GLOBE + '<span>' + (((window.__blMap || {})['Language']) || 'Language') + '</span><b>' + name + '</b><i aria-hidden="true">▾</i></button><div class="mob-lang-list">' +
         LANGS.map(function (l) { return '<a href="' + (l[0] === 'en' ? '' : '/' + l[0]) + rest + location.search + '"' + (l[0] === cur ? ' class="on" aria-current="true"' : '') + ' lang="' + l[0] + '">' + l[1] + '</a>'; }).join('') + '</div>';
     });
   }
@@ -1109,7 +1109,10 @@ document.addEventListener('click', function (e) {
   var lang = (document.documentElement.lang || 'en').slice(0, 2); if (lang === 'en') return;
   var n = 0; (function go() {
     var e = document.querySelector('.blc-ava-hi'), m = window.__blMap;
-    if (e && m) { var k = e.textContent.trim(); if (m[k]) e.textContent = m[k]; e.setAttribute('dir', 'auto'); return; }
+    if (e && m) {
+      [].forEach.call(document.querySelectorAll('.blc-ava-hi,.mob-lang-tg>span'), function (x) { var k = x.textContent.trim(); if (m[k]) x.textContent = m[k]; x.setAttribute('dir', 'auto'); });
+      return;
+    }
     if (++n < 20) setTimeout(go, 500);
   })();
 })();

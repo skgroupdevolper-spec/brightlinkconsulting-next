@@ -9271,3 +9271,5 @@ html body .kt-nl:not(#_)::before,html body .kt-nl:not(#_)::after{display:none!im
 html[dir=rtl] body .mm-link:not(#_):not(#__):not(#___):not(#____){padding-left:10px!important;padding-right:24px!important}
 html[dir=rtl] body .mm-link:not(#_):not(#__):not(#___):not(#____):hover{padding-left:10px!important;padding-right:26px!important}
 html[dir=rtl] body .mm-link:not(#_):not(#__):not(#___):not(#____)::before{left:auto!important;right:8px!important}
+/* right-to-left: the checklist percentage sits in the middle of its ring, which is on the right */
+html[dir=rtl] .kt-rp{left:auto;right:16px}
