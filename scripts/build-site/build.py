@@ -409,7 +409,34 @@ MOVED = {'/gift-hiba-transfer-dubai/': '/services/gift-hiba-transfer-dubai/', '/
 ALIASES.update(MOVED)
 # a service copy that moved under /services/: its earlier address sends visitors on
 ALIASES['/business-setup/top-business-sectors-uae/'] = '/services/top-business-sectors-uae/'
+# links in the Industries pages (from the design files) to addresses this website names differently
+DEAD_LINKS = {
+    '/services/corporate-tax-registration/': '/services/corporate-tax-registration-in-uae/',
+    '/services/mainland-license/': '/business-setup/mainland-company-formation-in-uae/',
+    '/services/mainland-company-formation/': '/business-setup/mainland-company-formation-in-uae/',
+    '/services/free-zone-license/': '/business-setup/free-zone-company-formation/',
+    '/services/free-zone-company-formation/': '/business-setup/free-zone-company-formation/',
+    '/services/offshore-company-setup/': '/business-setup/offshore-company-formation-in-uae/',
+    '/services/business-bank-account-dubai/': '/services/corporate-bank-account-opening-uae/',
+    '/services/office-setup-uae/': '/services/office-space-solutions/',
+    '/services/uae-golden-visa/': '/golden-visa/',
+    '/services/accounting/': '/services/accounting-bookkeeping-uae/',
+    '/services/vat-service-uae/': '/services/vat-registration-de-registration-uae/',
+    '/services/trademark-registration-dubai/': '/services/trademark-registration-in-uae/',
+    '/services/ubo-compliance-uae/': '/services/ultimate-beneficial-owner-ubo-uae/',
+    '/services/copyright-registration-uae/': '/services/intellectual-property-uae/',
+    '/services/financial-statements/': '/services/financial-statements-uae/',
+    '/services/bank-reconciliation/': '/services/bank-reconciliation-uae/',
+    '/services/internal-external-audit/': '/services/audit-services-uae/',
+    '/industries/retail-and-e-commerce/': '/industries/retail-ecommerce/',
+}
+for _o, _n in DEAD_LINKS.items():
+    ALIASES.setdefault(_o, _n)
+
+
 def moved_links(html):
+    for o, n in DEAD_LINKS.items():
+        html = html.replace('href="%s"' % o, 'href="%s"' % n).replace('href="%s#' % o, 'href="%s#' % n).replace('href="%s"' % o.rstrip('/'), 'href="%s"' % n)
     for o, n in MOVED.items():
         html = html.replace('href="%s"' % o, 'href="%s"' % n).replace('href="%s#' % o, 'href="%s#' % n).replace(SITE_URL + o, SITE_URL + n)
     return html
