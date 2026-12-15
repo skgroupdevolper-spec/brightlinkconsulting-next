@@ -431,21 +431,15 @@
     function show(i, scroll) {
       btns.forEach(function (x, j) { x.classList.toggle('on', j === i); x.classList.toggle('done', j < i); x.setAttribute('aria-selected', j === i); });
       curG = i;
-      /* one chapter at a time: the guide stays short; Next / Previous at the end of each chapter */
-      guide.forEach(function (g, j) { g.hidden = j !== i; if (j === i) { g.classList.remove('v2-pin'); void g.offsetWidth; g.classList.add('v2-pin'); } });
-      if (scroll) scrollTo({ top: gp.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' });
+      /* every chapter is on the page, one after another; the rail scrolls to a chapter and follows your reading */
+      if (scroll && guide[i]) scrollTo({ top: guide[i].getBoundingClientRect().top + scrollY - 110, behavior: 'smooth' });
     }
     guide.forEach(function (g, j) { g.hidden = false; [].forEach.call(g.querySelectorAll('.blc-anim'), function (x) { x.classList.add('blc-in'); }); var nb = d.createElement('span'); nb.className = 'v2-pnum'; nb.textContent = (j < 9 ? '0' : '') + (j + 1); g.insertBefore(nb, g.firstChild); });
-    guide.forEach(function (g, j) {
-      var tt = function (k) { return btns[k] ? btns[k].querySelector('span').textContent : ''; };
-      var pg = d.createElement('div'); pg.className = 'v2-pager';
-      pg.innerHTML = (j > 0 ? '<button type="button" class="v2-pv">\u2190 <span>' + esc(tt(j - 1)) + '</span></button>' : '<i></i>') + '<b>' + (j + 1) + ' / ' + guide.length + '</b>' +
-        (j < guide.length - 1 ? '<button type="button" class="v2-nx"><small>Next chapter</small><span>' + esc(tt(j + 1)) + '</span> \u2192</button>' : '<i></i>');
-      g.appendChild(pg);
-      var pv = pg.querySelector('.v2-pv'), nx = pg.querySelector('.v2-nx');
-      pv && pv.addEventListener('click', function () { show(j - 1, true); });
-      nx && nx.addEventListener('click', function () { show(j + 1, true); });
-    });
+    /* (no Next / Previous bar under each chapter: all chapters are shown) */
+    var spyQ = 0; addEventListener('scroll', function () { if (spyQ) return; spyQ = requestAnimationFrame(function () { spyQ = 0;
+      var lim = innerHeight * .35, at = 0; for (var k = 0; k < guide.length; k++) { if (guide[k].getBoundingClientRect().top < lim) at = k; else break; }
+      if (at !== curG) { curG = at; btns.forEach(function (x, m) { x.classList.toggle('on', m === at); x.classList.toggle('done', m < at); x.setAttribute('aria-selected', m === at); }); }
+    }); }, { passive: true });
     gbox.classList.add('v2-gscroll', 'v2-gpage');
     var gsq = 0; addEventListener('scroll', function () { if (gsq) return; gsq = requestAnimationFrame(function () { gsq = 0; if (!gbox.classList.contains('v2-gscroll')) return; var r0 = gp.getBoundingClientRect(); gbox.style.setProperty('--gp', ((curG + 1) / guide.length).toFixed(3)); if (gbox.classList.contains('v2-gpage')) return; var k = 0; guide.forEach(function (g, j) { if (g.getBoundingClientRect().top < innerHeight * .5) k = j; }); if (k !== curG) show(k); var r = gp.getBoundingClientRect(); gbox.style.setProperty('--gp', Math.max(0, Math.min(1, (innerHeight * .45 - r.top) / Math.max(1, r.height))).toFixed(3)); }); }, { passive: true });
     show(0);
