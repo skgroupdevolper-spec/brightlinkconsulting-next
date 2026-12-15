@@ -9234,3 +9234,30 @@ html[dir=rtl] .abx-seal{right:auto;left:20px;transform:rotate(10deg)}
 .blc-ava-hi{unicode-bidi:plaintext}
 html[dir=rtl] span[aria-hidden=true][style*="font-size: 72px"][style*="right: 26px"]{right:auto!important;left:26px!important}
 html[dir=rtl] svg.bl-rtl-flip{scale:-1 1}
+/* right-to-left: markers moved to the start side by blc.js */
+html[dir=rtl] .bl-rm-b.bl-rm-b:not(#_):not(#__):not(#___)::before{left:auto!important;right:var(--bl-mb)!important}
+html[dir=rtl] .bl-rm-a.bl-rm-a:not(#_):not(#__):not(#___)::after{left:auto!important;right:var(--bl-ma)!important}
+/* right-to-left: the zig-zag timeline keeps its centre line, and each number and dash points to it from the other side */
+@media (min-width:901px){html[dir=rtl] body.blc .bl-page ul.leaf-list::before{left:50%!important;right:auto!important}}
+@media (min-width:761px){
+html[dir=rtl] body.blc .bl-page ul.leaf-list>li:not(#_)::before{right:auto!important;left:-64px!important}
+html[dir=rtl] body.blc .bl-page ul.leaf-list>li:nth-child(even):not(#_)::before{left:auto!important;right:-64px!important}
+html[dir=rtl] body.blc .bl-page ul.leaf-list>li:not(#_)::after{right:auto!important;left:-46px!important}
+html[dir=rtl] body.blc .bl-page ul.leaf-list>li:nth-child(even):not(#_)::after{left:auto!important;right:-46px!important}}
+@media (max-width:900px){html[dir=rtl] body.blc .bl-page ul.leaf-list::before{left:auto!important;right:21px!important;margin-left:0!important;margin-right:-1.5px!important}}
+@media (max-width:760px){
+html[dir=rtl] body.blc .bl-page ul.leaf-list{padding-left:0!important;padding-right:48px!important}
+html[dir=rtl] body.blc .bl-page ul.leaf-list>li:not(#_)::before,html[dir=rtl] body.blc .bl-page ul.leaf-list>li:nth-child(even):not(#_)::before{left:auto!important;right:-44px!important}
+html[dir=rtl] body.blc .bl-page ul.leaf-list>li:not(#_)::after,html[dir=rtl] body.blc .bl-page ul.leaf-list>li:nth-child(even):not(#_)::after{left:auto!important;right:-26px!important}}
+/* the FAQ key decoration: on the left in right-to-left, and the heading keeps clear of it */
+html[dir=rtl] .faq-o3 .o3{right:auto!important;left:0!important}
+@media (min-width:1400px){html body .faq-o3>h2:not(#_){padding-inline-end:250px!important}}
+/* right-to-left: hero backgrounds built around text on the left are mirrored, so the text stays on its light (or dark) side */
+@media (min-width:981px){html[dir=rtl] body.v2s-4 .sh-hero.blc-hero{background:linear-gradient(255deg,#fff 0%,#fff 58%,#141012 58%,#2a1519 100%)!important}}
+@media (min-width:981px){html[dir=rtl] body.hero-photo .sh-hero.blc-hero{background:linear-gradient(270deg,rgba(14,8,10,.88) 0%,rgba(14,8,10,.72) 42%,rgba(14,8,10,.25) 100%),var(--hero-img) center/cover no-repeat!important}}
+/* page-made switches (stage pills, filters, tabs written by a page's own script): the chosen one looks chosen */
+html body .bl-page :is(button,[role=tab]):is(.active,[aria-pressed=true]):not([class*=blc-]):not([class*=v2-]):not([class*=hpx]):not([class*=sh-]):not(#_){background:#141012!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#141012!important;box-shadow:0 10px 22px -12px rgba(20,16,18,.6)!important}
+/* reviewer initials always fit their round badge */
+:is(.rv-faces,.rv-tab,.rv-card figcaption,.ss-rated span)>i{overflow:hidden;white-space:nowrap;text-overflow:clip}
+html[dir=rtl] body .bl-page :is(.bl-chips>a,.bl-linkbtn>a,.hpx article>a:not(.btn):not(.cta):last-child,.hpx .links a,.hpx article>p:last-child>a:only-child:not(.btn):not(.cta))::after{content:"←"}
+html[dir=rtl] body .v2-guide .gm-br>button::after{content:"←"!important}

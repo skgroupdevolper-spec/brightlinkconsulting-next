@@ -983,3 +983,16 @@ html body :is(.hpx,.hp-root) :is(.grid,.metrics,.stats,.cards,[class*=grid]):not
 @keyframes hpxShow{to{visibility:visible}}
 html body :is(.hpx,.hp-root):not(.hpx-ready){visibility:hidden;animation:hpxShow 0s 2.5s forwards}
 
+/* right-to-left (Arabic, Urdu, Persian): the arrows drawn by the theme point the reading way, and corner arrows sit on the left */
+html[dir=rtl] body .hpx :is(a.btn,a.cta,.hpx-btn):not(.secondary):not(.outline):not(#_)::after,
+html[dir=rtl] body .hpx a.hpx-chip::after,html[dir=rtl] body .hpx button.hpx-btn::after,
+html[dir=rtl] body .hpx form.hpx-formcard button:not([type=button]):not([type=reset])::after,
+html[dir=rtl] body .hpx a.secondary:not(.hpx-more)::after{content:"←"}
+html[dir=rtl] body .hpx .hpx-linkcard>a::after{content:"←";right:auto;left:22px}
+html[dir=rtl] body .hpx a.hpx-card::after{content:"←"!important}
+html[dir=rtl] body .hpx .hpx-flag::after{content:"←";right:auto;left:10px}
+/* the chosen pill in a row of pills (stages, filters) looks chosen */
+html body .hpx :is(.hpx-btnrow,.hpx-fbar,.hpx-chips)>button:is(.hpx-on,.active,[aria-selected=true],[aria-pressed=true]):not(#_):not(#__):not(#___){background:var(--hx-grad,linear-gradient(135deg,#ff4d5a,#EB2433 45%,#b80f1c))!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:transparent!important;box-shadow:0 12px 24px -14px rgba(235,36,51,.8)!important}
+/* a "previous" button points back: ← in English, → in right-to-left */
+html body .hpx button.hpx-btn:is(#prev,[id$=prev],[id^=prev],[class*=prev]):not(#_)::after{content:"←"}
+html[dir=rtl] body .hpx button.hpx-btn:is(#prev,[id$=prev],[id^=prev],[class*=prev]):not(#_)::after{content:"→"}

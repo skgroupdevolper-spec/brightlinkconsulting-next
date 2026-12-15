@@ -40,6 +40,15 @@ try:
             segs.add(v); freq[v] += 1
 except FileNotFoundError:
     pass
+# reviewers' initials (the round badges in the review cards) are never translated: "GU" stays "GU"
+try:
+    _rv = open(os.path.join(ROOT, 'public/blc/reviews.js')).read()
+    _nm = re.findall(r"\bn: '((?:[^'\\]|\\.)*)'", _rv) + re.findall(r'"([^"]+)"', _rv[_rv.find('rated:'):_rv.find(']', _rv.find('rated:'))])
+    for _n in _nm:
+        _w = re.sub(r'[^\w ]', '', _n).strip().split()
+        segs.discard(''.join(x[0] for x in _w[:2]).upper())
+except FileNotFoundError:
+    pass
 # texts on many pages first (menu, footer, buttons), then short before long
 out = sorted(segs, key=lambda x: (-freq[x], len(x), x))
 json.dump(out, open(os.path.join(ROOT, 'scripts/site-i18n/strings.json'), 'w'), ensure_ascii=False, indent=0)

@@ -38,7 +38,13 @@
   function applyMap() {
     var mp = window.__blMap; if (!mp) return;
     var w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { var p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA|TEMPLATE)$/i.test(p.nodeName) || (p.closest && p.closest('.notranslate,[translate=no]'))) return 2; return /[A-Za-z]{2}/.test(n.nodeValue) ? 1 : 2; } });
-    var look = window.__blLook || (window.__blLook = function (m, k) { if (!k) return ''; if (m[k]) return m[k]; var x = /^([\s\u2190-\u21ff\u203a\u00bb\u2022\u00b7+\u2013\u2014:#*]*)([\s\S]*?)([\s\u2190-\u21ff\u203a\u00bb\u2022\u00b7+\u2013\u2014:.!?*]*)$/.exec(k); return x && x[2] && x[2] !== k && m[x[2]] ? x[1] + m[x[2]] + x[3] : ''; });
+    var look = window.__blLook || (window.__blLook = function (m, k) { if (!k) return ''; if (m[k]) return m[k]; var x = /^([\s\u2190-\u21ff\u203a\u00bb\u2022\u00b7+\u2013\u2014:#*]*)([\s\S]*?)([\s\u2190-\u21ff\u203a\u00bb\u2022\u00b7+\u2013\u2014:.!?*]*)$/.exec(k); if (x && x[2] && x[2] !== k && m[x[2]]) return x[1] + m[x[2]] + x[3];
+      // a lone English article between two links ("…Privacy Policy, the Terms…") has no word in Arabic, Urdu or Persian
+      if (/^(ar|ur|fa)/.test(lang) && /^[\s,]*(the|a|an)[\s,]*$/i.test(k)) return k.replace(/\b(the|a|an)\b/i, '').replace(/\s+/g, ' ') || ' ';
+      // a number written next to a text by a page script: "1 Discover", "STAGE 5 / 6", "Step 2 of 4"
+      var y = /^(\d+[.)]?\s+)(\D[\s\S]*)$/.exec(k); if (y && m[y[2]]) return y[1] + m[y[2]];
+      y = /^([\s\S]*?\D)(\s*\d+\s*(?:\/|of)\s*\d+)$/i.exec(k); if (y) { var t0 = m[y[1].trim()] || m[y[1].trim().charAt(0) + y[1].trim().slice(1).toLowerCase()]; if (t0) return t0 + y[2].replace(/\bof\b/i, '/'); }
+      return ''; });
     for (var n; (n = w.nextNode());) { var k = n.nodeValue.replace(/\s+/g, ' ').trim(), tr = look(mp, k); if (tr) { n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), tr); outs[tr] = 1; } }
     [].forEach.call(d.querySelectorAll('[placeholder],a[aria-label],button[aria-label],input[aria-label],[title],img[alt]'), function (el) { if (/^(NAV|HEADER|SECTION|ASIDE|MAIN|FOOTER)$/.test(el.tagName) || el.closest('header,.blc-mpanel,.bl-tabbar,.blc-dock')) return; ['placeholder', 'aria-label', 'title', 'alt'].forEach(function (a) { var v = el.getAttribute(a); if (v && mp[v.trim()]) el.setAttribute(a, mp[v.trim()]); }); });
   }

@@ -436,7 +436,7 @@
       if (bs.length > 12 || (bs.length > 8 && countryish)) { g.classList.remove('hpx-cards', 'hpx-tl-row'); g.classList.add('hpx-choicegrid'); bs.forEach(function (b) { if (!b.children.length && /^\s*0?\d{1,2}\s*[.·:)–-]\s*/.test(txt(b))) b.textContent = txt(b).replace(/^\s*0?\d{1,2}\s*[.·:)–-]?\s*/, ''); }); return; }
       // filters ("All", "Activities", "Ownership"): bordered filter pills, not a numbered track
       var secS = g.closest('section'), headS = secS ? txt(secS.querySelector('h2')) + ' ' + txt(secS.querySelector('.ey,.eyebrow,.hpx-tag,small')) : '';
-      var isSeq = /step|stage|phase|journey|process|workflow|timeline|sequence|roadmap|pathway to|from .+ to |how it works|checkpoint|lifecycle|before you|onboarding|issuance|delivery|submission/i.test(headS) || (secS && [].some.call(secS.querySelectorAll('button'), function (b) { return bs.indexOf(b) < 0 && /^(next|prev|back)/i.test(txt(b)); })) || bs.every(function (b) { return /^\s*0?\d{1,2}\s*$/.test(txt(b)) || !txt(b); });
+      var isSeq = /step|stage|phase|journey|process|workflow|timeline|sequence|roadmap|pathway to|from .+ to |how it works|checkpoint|lifecycle|before you|onboarding|issuance|delivery|submission|مرحل|مراحل|خطوة|خطوات|رحلة|سفر|اسٹیج|قدم|طریقہ کار|کیسے کام|گام|فرآیند|مرحله/i.test(headS) || (secS && [].some.call(secS.querySelectorAll('button'), function (b) { return bs.indexOf(b) < 0 && /^(next|prev|back)/i.test(txt(b)); })) || bs.every(function (b) { return /^\s*0?\d{1,2}\s*$/.test(txt(b)) || !txt(b); });
       if (/^all\b/i.test(txt(bs[0])) || !isSeq) {
         g.classList.remove('hpx-cards'); g.classList.add('hpx-fbar');
         var fon = function (b) { bs.forEach(function (x) { x.classList.toggle('hpx-on', x === b); }); };

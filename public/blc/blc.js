@@ -1118,7 +1118,7 @@ document.addEventListener('click', function (e) {
    icons are mirrored with the scale property so their own hover nudges and rotations keep working */
 (function () {
   var d = document; if ((d.documentElement.getAttribute('dir') || '').toLowerCase() !== 'rtl') return;
-  var ARW = /^\s*(M5 12h1[34]|M4 12h16|m12 5 7 7-7 7|M12 5l7 7-7 7|M13 6l6 6-6 6|M13 5l7 7-7 7|m9 6 6 6-6 6|M9 6l6 6-6 6|m9 18 6-6-6-6|M9 18l6-6-6-6|M7 17 17 7|M7 17L17 7|M7 7h10v10)/;
+  var ARW = /^\s*(M5 12h1[34]|M4 12h16|m12 5 7 7-7 7|M12 5l7 7-7 7|M13 6l6 6-6 6|M13 5l7 7-7 7|m9 6 6 6-6 6|M9 6l6 6-6 6|m9 18 6-6-6-6|M9 18l6-6-6-6|M7 17 17 7|M7 17L17 7|M7 7h10v10|M15 18l-6-6 6-6|m15 18-6-6 6-6|M15 6l-6 6 6 6|m15 6-6 6 6 6|M19 12H5|M20 12H4|m12 19-7-7 7-7|M12 19l-7-7 7-7|M11 18l-6-6 6-6|M11 6l-6 6 6 6)/;
   var SW = { '→': '←', '←': '→', '↗': '↖', '⟶': '⟵', '➜': '←' };
   var flipped = function (el) { var t = getComputedStyle(el), m = /matrix\(([-\d.e]+)/.exec(t.transform); return (m && +m[1] < 0) || /^-1/.test(t.scale || ''); };
   function run() {
@@ -1130,6 +1130,27 @@ document.addEventListener('click', function (e) {
       // an arrow the site already mirrors (its box or a near parent is flipped) stays as it is, or it would point back again
       var up = n.parentNode, mir = false; for (var j = 0; j < 4 && up && up !== d.body; j++, up = up.parentElement) if (flipped(up)) { mir = true; break; }
       if (!mir) n.nodeValue = n.nodeValue.replace(/[\u2192\u2190\u2197\u27f6\u279c]/g, function (c) { return SW[c]; }); n.__blAr = n.nodeValue; });
+    // dots, ticks and numbers drawn before/after a line of text sit on the start side: a small marker pinned to the left
+    // inside the left padding (built for English) moves to the right, and the padding swaps with it
+    [].forEach.call(d.querySelectorAll('li:not([data-blrm]),a:not([data-blrm]),p:not([data-blrm]),dt:not([data-blrm]),dd:not([data-blrm]),label:not([data-blrm])'), function (el) {
+      el.setAttribute('data-blrm', '1');
+      if (!el.offsetParent) { el.removeAttribute('data-blrm'); return; }
+      var cs = getComputedStyle(el), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+      if (pl < 12 || pl <= pr + 6) return;
+      var hit = 0;
+      ['before', 'after'].forEach(function (k) {
+        var ps = getComputedStyle(el, '::' + k); if (ps.content === 'none' || ps.content === 'normal' || ps.position !== 'absolute') return;
+        var w = parseFloat(ps.width) || 0, h = parseFloat(ps.height) || 0, l = parseFloat(ps.left), r = parseFloat(ps.right);
+        if (!w || w > 44 || h > 44 || isNaN(l) || (!isNaN(r) && l > r) || l > pl) return;
+        el.style.setProperty('--bl-m' + k[0], l + 'px'); el.classList.add('bl-rm-' + k[0]); hit = 1;
+      });
+      // a dot painted as a background (radial gradient at a point near the left edge) moves to the same place from the right
+      if (!hit && /radial-gradient/.test(cs.backgroundImage)) {
+        var bi = cs.backgroundImage.replace(/(radial-gradient\([^,]*?\bat )(-?[\d.]+)px( -?[\d.]+px)/g, function (m0, a1, x, y1) { if (+x > pl) return m0; hit = 1; return a1 + 'calc(100% - ' + x + 'px)' + y1; });
+        if (hit) el.style.setProperty('background-image', bi, 'important');
+      }
+      if (hit) { el.style.setProperty('padding-left', pr + 'px', 'important'); el.style.setProperty('padding-right', pl + 'px', 'important'); }
+    });
     [].forEach.call(d.querySelectorAll('svg:not(.bl-rtl-flip):not([data-blrf])'), function (s) {
       s.setAttribute('data-blrf', '1');
       var p = s.querySelector('path,polyline'); if (!p) return;
