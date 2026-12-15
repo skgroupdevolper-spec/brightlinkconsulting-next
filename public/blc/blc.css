@@ -9221,3 +9221,15 @@ html body :is(.blc-hero,section.hx,.sh-hero,.hero,.hpx-hero):not(#_):not(#__){bo
 html body :is(.bl-tabbar,.blc-dock,.bl-toc,.blc-dock-btn,.hpx-stickybar,[class*=sticky-cta]):not(#_){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html body .bl-tabbar:not(#_){background:#191416!important}
 html body .blc-dock:not(#_){background:rgba(20,16,18,.96)!important}
+
+/* right-to-left pages (Arabic, Urdu, Persian): corner icons, numbers and marks sit on the left, so they never cover the start of the text */
+html[dir=rtl] body .hpx .hpx-stat .hpx-ico.hpx-stat-ic:not(#_):not(#__):not(#___),html[dir=rtl] body .hpx .hpx-stat img.hpx-stat-ic:not(#_):not(#__):not(#___):not(#____){right:auto!important;left:16px!important}
+html[dir=rtl] body.blc-content :is(.blc-card,.blc-colcard,.blc-dcard):after{right:auto;left:16px;transform:scaleX(-1)}
+html[dir=rtl] body.blc-content .blc-stack>.blc-card:before{right:auto;left:34px}
+html[dir=rtl] .v2-pnum{right:auto;left:26px}
+html[dir=rtl] body.blc .bl-page .bx-leaf .lf-ic{right:auto;left:14px}
+html[dir=rtl] .lga-badge{right:auto;left:20px}
+html[dir=rtl] .hs-day{right:auto;left:24px}
+html[dir=rtl] .abx-seal{right:auto;left:20px;transform:rotate(10deg)}
+.blc-ava-hi{unicode-bidi:plaintext}
+html[dir=rtl] span[aria-hidden=true][style*="font-size: 72px"][style*="right: 26px"]{right:auto!important;left:26px!important}

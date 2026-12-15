@@ -1004,7 +1004,7 @@ document.addEventListener('click', function (e) {
         if (el === bd || bd.contains(el) || el.contains(bd) || el.__pf5 || el.children.length > 3 || !txtLen(el)) return;
         var r = el.getBoundingClientRect();
         if (r.bottom <= br.top + 2 || r.top >= br.bottom - 2 || r.right <= br.left + 2 || r.left >= br.right - 2) return;
-        el.__pf5 = 1; el.style.setProperty('padding-inline-end', Math.round(br.width + 14) + 'px', 'important'); el.style.setProperty('box-sizing', 'border-box', 'important');
+        el.__pf5 = 1; var bx = box.getBoundingClientRect(), onRight = (br.left + br.right) / 2 > (bx.left + bx.right) / 2; el.style.setProperty(onRight ? 'padding-right' : 'padding-left', Math.round(br.width + 14) + 'px', 'important'); el.style.setProperty('box-sizing', 'border-box', 'important');
       });
     });
     // icon tiles alternate red / black: every second card (counting only the cards of the same row that have a tile)
@@ -1102,4 +1102,14 @@ document.addEventListener('click', function (e) {
   };
   w.__bl = 1; Element.prototype.scrollIntoView = w;
   addEventListener('hashchange', function () { var id = decodeURIComponent(location.hash.slice(1)), el = id && document.getElementById(id); if (el) { el.__blTop = parseFloat(getComputedStyle(el).scrollMarginTop) || 0; again(el, true); } });
+})();
+
+/* the "Hi! Need help?" bubble sits in the side dock, which the page translator leaves alone: translate just this line */
+(function () {
+  var lang = (document.documentElement.lang || 'en').slice(0, 2); if (lang === 'en') return;
+  var n = 0; (function go() {
+    var e = document.querySelector('.blc-ava-hi'), m = window.__blMap;
+    if (e && m) { var k = e.textContent.trim(); if (m[k]) e.textContent = m[k]; e.setAttribute('dir', 'auto'); return; }
+    if (++n < 20) setTimeout(go, 500);
+  })();
 })();
