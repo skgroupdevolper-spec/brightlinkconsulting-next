@@ -1,5 +1,7 @@
 'use client';
 import { BLOCKS } from '@/lib/vs/blocks';
+import { newSection, sectionHtml, type SbSection } from '@/lib/vs/sectionbuild';
+import { SectionBuilder } from './SectionBuilder';
 // Admin screens for the brightlinkconsulting.ae website content:
 //   Pages        – the website's own pages (texts, browser title, Google description, hide, HTML) and new pages
 //   Posts        – the built-in guides and new posts (add, edit, hide, delete)
@@ -2282,7 +2284,8 @@ export function SectionsPanel({ path, onChanged, pages }: { path: string; onChan
 }
 
 function AddSectionModal({ at, path, pages, onClose, onDone }: { at: number | null; path: string; pages: { path: string; title: string }[]; onClose: () => void; onDone: () => void }) {
-  const [mode, setMode] = useState<'blocks' | 'copy' | 'text' | 'html'>('blocks');
+  const [mode, setMode] = useState<'build' | 'blocks' | 'copy' | 'text' | 'html'>('build');
+  const [sb, setSb] = useState<SbSection>(newSection);
   const [block, setBlock] = useState(BLOCKS[0].id);
   const [pq, setPq] = useState('');
   const [body, setBody] = useState('## New section\n\nWrite the text here.');
@@ -2305,7 +2308,10 @@ function AddSectionModal({ at, path, pages, onClose, onDone }: { at: number | nu
     setBusy(true);
     try {
       const i = at === -1 ? -1 : at;
-      if (mode === 'blocks') await api(`${C}/section`, 'POST', { path, i, op: 'add-html', html: BLOCKS.find((b) => b.id === block)!.html });
+      if (mode === 'build') {
+        if (!sb.els.length) throw new Error('Add at least one row first');
+        await api(`${C}/section`, 'POST', { path, i, op: 'add-html', html: sectionHtml(sb) });
+      } else if (mode === 'blocks') await api(`${C}/section`, 'POST', { path, i, op: 'add-html', html: BLOCKS.find((b) => b.id === block)!.html });
       else if (mode === 'text') await api(`${C}/section`, 'POST', { path, i, op: 'add-text', body, sand });
       else if (mode === 'html') await api(`${C}/section`, 'POST', { path, i, op: 'add-html', html });
       else await api(`${C}/section`, 'POST', { path, i, op: 'add-copy', fromPath: from, fromI: fromList[fromI]?.i });
@@ -2333,6 +2339,7 @@ function AddSectionModal({ at, path, pages, onClose, onDone }: { at: number | nu
         <div className="flex flex-wrap gap-2">
           {(
             [
+              ['build', 'Build your own'],
               ['blocks', 'Ready-made designs'],
               ['copy', 'Choose a section from the website'],
               ['text', 'Write a new text section'],
@@ -2344,6 +2351,7 @@ function AddSectionModal({ at, path, pages, onClose, onDone }: { at: number | nu
             </button>
           ))}
         </div>
+        {mode === 'build' && <SectionBuilder value={sb} onChange={setSb} />}
         {mode === 'blocks' && (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {BLOCKS.map((b) => (
@@ -2500,10 +2508,10 @@ export function PicturesPanel({ path, onChanged }: { path: string; onChanged?: (
 }
 
 /* ================================================================ HEADER, MENU & FOOTER */
-export function LayoutAdmin() {
+export function LayoutAdmin({ start = 'header' }: { start?: 'header' | 'footer' } = {}) {
   const { engine } = useEngine();
   const [d, setD] = useState<any>(null);
-  const [tab, setTab] = useState<'header' | 'footer' | 'menus' | 'rules'>('header');
+  const [tab, setTab] = useState<'header' | 'footer' | 'menus' | 'rules'>(start);
   const [lang, setLang] = useState('en');
   const [menu, setMenu] = useState('');
   const [html, setHtml] = useState(false);

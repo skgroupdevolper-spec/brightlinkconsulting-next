@@ -19,6 +19,10 @@ export function footerHtml(f, icons) {
     .filter((c) => c && c.value)
     .map((c) => `<a class="bf-card" href="${e(c.href)}"${ext(c.href) ? ' target="_blank" rel="noopener"' : ''}><span class="bf-card-ic">${ic(c.icon || 'phone', 20)}</span><span><small>${e(c.kicker)}</small><b>${e(c.value)}</b></span></a>`)
     .join('');
+  const texts = (f.texts || [])
+    .filter((t) => t && (t.title || t.text))
+    .map((t) => `<div class="bf-text">${t.title ? `<h3>${e(t.title)}</h3>` : ''}${String(t.text || '').split(/\n{2,}/).filter(Boolean).map((p) => `<p>${e(p).replace(/\n/g, '<br>')}</p>`).join('')}${t.button && t.button.label ? `<a class="bf-btn" href="${e(t.button.href)}"${ext(t.button.href) ? ' target="_blank" rel="noopener"' : ''}>${e(t.button.label)} ${ic('arrow', 16)}</a>` : ''}</div>`)
+    .join('');
   const chips = (list) => (list || []).filter(Boolean).map((x) => `<span class="bf-chip">${e(x)}</span>`).join('');
   const legal = (f.legal || []).filter((l) => l && l.label).map((l) => a(l, 'bf-link')).join('');
   const b1 = f.ctaButton && f.ctaButton.label ? `<a class="bf-btn" href="${e(f.ctaButton.href)}">${e(f.ctaButton.label)} ${ic('arrow', 16)}</a>` : '';
@@ -34,8 +38,9 @@ export function footerHtml(f, icons) {
     (soc ? `<div class="bf-socs">${soc}</div>` : '') +
     `</div>${cols}</div>` +
     (contacts ? `<div class="bf-cards">${contacts}</div>` : '') +
+    (texts ? `<div class="bf-texts">${texts}</div>` : '') +
     `<div class="bf-row">` +
-    `<div class="bf-news"><h3>${e(f.newsTitle)}</h3><p>${e(f.newsText)}</p><form class="bf-form" aria-label="Newsletter"><input type="email" placeholder="Your email address" aria-label="Email address"><a href="#subscribe" class="bf-sub">Subscribe</a></form></div>` +
+    (f.news === false ? '' : `<div class="bf-news"><h3>${e(f.newsTitle)}</h3><p>${e(f.newsText)}</p><form class="bf-form" aria-label="Newsletter"><input type="email" placeholder="Your email address" aria-label="Email address"><a href="#subscribe" class="bf-sub">Subscribe</a></form></div>`) +
     `<div class="bf-chips">${(f.portals || []).length ? `<div><small>Official portals</small><div>${chips(f.portals)}</div></div>` : ''}${(f.payments || []).length ? `<div><small>We accept</small><div>${chips(f.payments)}</div></div>` : ''}</div>` +
     `</div>` +
     `<div class="bf-bottom"><span>${e(f.copyright)}</span><nav class="bf-legal" aria-label="Legal">${legal}</nav><a href="#top" class="bf-top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a></div>` +

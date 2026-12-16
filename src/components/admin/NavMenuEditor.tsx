@@ -88,7 +88,7 @@ export function NavMenuEditor() {
     <div className="max-w-5xl space-y-5">
       <PageTitle
         title="Menu"
-        subtitle="The header menu on every page: the menu words, the groups and links in each drop-down, and the phone menu. Add, rename, move or remove anything, then Save. Changes show on the website within a minute."
+        subtitle="The header menu on every page: the menu words, and the groups and links in each drop-down. Add, rename, move or remove anything, then Save. Changes show on the website within a minute."
         actions={
           <div className="flex gap-2">
             <Btn variant="ghost" onClick={() => confirm('Start again from the menu the website was built with? Your changes here are replaced.') && builtMenus().then((m) => setMenus(m))}>
@@ -184,7 +184,6 @@ export function NavMenuEditor() {
       <Btn variant="outline" onClick={() => { setMenus([...menus, { t: 'New menu', h: '/contact-us/', g: [{ t: 'New group', l: [] }] }]); setOpen(menus.length); }}>
         <Plus className="h-4 w-4" /> Add a menu
       </Btn>
-      <PhoneMenuEditor value={v.phone} menus={menus} onChange={(phone) => setValue({ ...v, phone })} onSave={() => save()} saving={saving} />
       <p className="text-xs text-gray-500">Tip: a renamed menu keeps its featured tiles, offer card and icon. A new menu gets a general offer card you can change in Offer cards.</p>
     </div>
   );
@@ -336,4 +335,14 @@ function PhoneMenuEditor({ value, menus, onChange, onSave, saving }: { value?: P
       <p className="text-xs text-gray-500">Names the website already uses (Home, Contact, the header menu names) show in every language. A new name you type shows as typed in the other languages.</p>
     </Card>
   );
+}
+
+/** Admin → Header → Phone menu (its own tab): reads and saves the same menu setting */
+export function PhoneMenuTab() {
+  const { value: v, setValue, save, saving } = useSetting<NavMenus>('navmenu');
+  const [built, setBuilt] = useState<NavMenu[] | null>(null);
+  useEffect(() => { builtMenus().then(setBuilt).catch(() => setBuilt([])); }, []);
+  if (!v || !built) return <Spinner />;
+  const menus = v.custom && v.menus?.length ? v.menus : built;
+  return <PhoneMenuEditor value={v.phone} menus={menus} onChange={(phone) => setValue({ ...v, menus: v.menus?.length ? v.menus : built, phone })} onSave={() => save()} saving={saving} />;
 }

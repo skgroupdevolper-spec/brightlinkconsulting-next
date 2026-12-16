@@ -64,7 +64,7 @@ export function SiteFooterEditor() {
   return (
     <div className="space-y-5">
       <PageTitle
-        title="Footer"
+        title="Footer content"
         subtitle="The bottom of every page: the red call-to-action band, link columns, contact cards, newsletter and legal lines. Saved changes show on every page within a few seconds."
         actions={
           <div className="flex gap-2">
@@ -101,14 +101,16 @@ export function SiteFooterEditor() {
           <span className="text-xs font-bold text-gray-600">Social links (empty address = hidden)</span>
           {v.socials.map((s, i) => (
             <div key={i} className="flex items-center gap-2">
-              <span className="w-24 shrink-0 text-sm font-semibold">{s.label}</span>
-              <input className={inp} value={s.href} onChange={(e) => set({ socials: v.socials.map((x, k) => (k === i ? { ...x, href: e.target.value } : x)) })} />
+              {s.svg ? <span className="w-24 shrink-0 text-sm font-semibold">{s.label}</span> : <input className={cn(inp, 'w-24 shrink-0')} value={s.label} placeholder="Name" onChange={(e) => set({ socials: v.socials.map((x, k) => (k === i ? { ...x, label: e.target.value } : x)) })} />}
+              <input className={inp} value={s.href} placeholder="https://…" onChange={(e) => set({ socials: v.socials.map((x, k) => (k === i ? { ...x, href: e.target.value } : x)) })} />
+              <Tools onUp={() => set({ socials: move(v.socials, i, -1) })} onDown={() => set({ socials: move(v.socials, i, 1) })} onDel={() => set({ socials: v.socials.filter((_, k) => k !== i) })} />
             </div>
           ))}
+          <Btn variant="ghost" onClick={() => set({ socials: [...v.socials, { label: 'New', href: '' }] })}><Plus className="h-4 w-4" /> Add a social link</Btn>
         </div>
       </Section>
 
-      <Section title="Link columns" sub={`${v.columns.length} columns`} open={open === 'cols'} onToggle={() => tg('cols')}>
+      <Section title="Menus (link columns)" sub={`${v.columns.length} menus · add, rename, move or remove menus and links`} open={open === 'cols'} onToggle={() => tg('cols')}>
         {v.columns.map((c, i) => (
           <div key={i} className="space-y-3 rounded-2xl bg-gray-50 p-3">
             <div className="flex items-center gap-2">
@@ -118,7 +120,7 @@ export function SiteFooterEditor() {
             <Links value={c.links} onChange={(links) => set({ columns: v.columns.map((x, k) => (k === i ? { ...x, links } : x)) })} />
           </div>
         ))}
-        <Btn variant="ghost" onClick={() => set({ columns: [...v.columns, { title: 'New column', links: [] }] })}><Plus className="h-4 w-4" /> Add column</Btn>
+        <Btn variant="ghost" onClick={() => set({ columns: [...v.columns, { title: 'New column', links: [] }] })}><Plus className="h-4 w-4" /> Add a menu</Btn>
       </Section>
 
       <Section title="Contact cards" sub="Phone, office, email, address" open={open === 'contacts'} onToggle={() => tg('contacts')}>
@@ -139,7 +141,30 @@ export function SiteFooterEditor() {
         <Btn variant="ghost" onClick={() => set({ contacts: [...v.contacts, { kicker: '', value: '', href: '', icon: 'phone' }] })}><Plus className="h-4 w-4" /> Add card</Btn>
       </Section>
 
+      <Section title="Text boxes" sub={`${(v.texts || []).length} boxes · any title, text and button`} open={open === 'texts'} onToggle={() => tg('texts')}>
+        {(v.texts || []).map((t, i) => {
+          const list = v.texts || [];
+          const setT = (p: Partial<NonNullable<SiteFooter['texts']>[number]>) => set({ texts: list.map((x, k) => (k === i ? { ...x, ...p } : x)) });
+          return (
+            <div key={i} className="space-y-3 rounded-2xl bg-gray-50 p-3">
+              <div className="flex items-center gap-2">
+                <input className={cn(inp, 'font-bold')} placeholder="Title (optional)" value={t.title} onChange={(e) => setT({ title: e.target.value })} />
+                <Tools onUp={() => set({ texts: move(list, i, -1) })} onDown={() => set({ texts: move(list, i, 1) })} onDel={() => confirm('Remove this box?') && set({ texts: list.filter((_, k) => k !== i) })} />
+              </div>
+              <textarea className={cn(inp, 'min-h-[80px]')} placeholder="Text (an empty line starts a new paragraph)" value={t.text} onChange={(e) => setT({ text: e.target.value })} />
+              <div className="grid gap-2 sm:grid-cols-2">
+                <F label="Button text (empty = no button)"><input className={inp} value={t.button?.label || ''} onChange={(e) => setT({ button: { label: e.target.value, href: t.button?.href || '/' } })} /></F>
+                <F label="Button link"><input className={inp} value={t.button?.href || ''} onChange={(e) => setT({ button: { label: t.button?.label || '', href: e.target.value } })} /></F>
+              </div>
+            </div>
+          );
+        })}
+        <Btn variant="ghost" onClick={() => set({ texts: [...(v.texts || []), { title: 'New box', text: '' }] })}><Plus className="h-4 w-4" /> Add a text box</Btn>
+        <p className="text-xs text-gray-500">The boxes show in a row under the contact cards.</p>
+      </Section>
+
       <Section title="Newsletter, portals and payments" open={open === 'news'} onToggle={() => tg('news')}>
+        <Toggle checked={v.news !== false} onChange={(x) => set({ news: x })} label="Show the newsletter sign-up" />
         <F label="Newsletter title"><input className={inp} value={v.newsTitle} onChange={(e) => set({ newsTitle: e.target.value })} /></F>
         <F label="Newsletter text"><input className={inp} value={v.newsText} onChange={(e) => set({ newsText: e.target.value })} /></F>
         <F label="Official portals (comma between names, empty = hidden)"><Chips value={v.portals} onChange={(portals) => set({ portals })} /></F>

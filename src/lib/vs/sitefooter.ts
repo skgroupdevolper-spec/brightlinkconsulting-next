@@ -28,6 +28,10 @@ export type SiteFooter = {
   copyright: string;
   legal: FLink[];
   disclaimer: string;
+  /** extra boxes with a title, any text and an optional button (Admin → Footer → Content → Text boxes) */
+  texts?: { title: string; text: string; button?: FLink }[];
+  /** show the newsletter sign-up */
+  news?: boolean;
 };
 
 export const FOOTER_ICONS: Record<string, string> = (DEF as any).icons;

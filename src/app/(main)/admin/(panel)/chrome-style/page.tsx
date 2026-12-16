@@ -1,9 +1,6 @@
 import { redirect } from 'next/navigation';
-import { getVerifiedSession as getSession } from '@/lib/auth';
-import { ChromeStyleEditor } from '@/components/admin/ChromeStyleEditor';
 
-export default async function Page() {
-  const s = await getSession();
-  if (s?.role !== 'ADMIN') redirect('/admin');
-  return <ChromeStyleEditor />;
+// now a tab of Admin → Header
+export default function Page() {
+  redirect('/admin/site-header?tab=style');
 }

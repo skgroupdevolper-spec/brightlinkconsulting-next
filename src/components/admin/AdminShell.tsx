@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Bot,
@@ -77,13 +77,8 @@ const NAV = [
     group: 'Website',
     items: [
       { href: '/admin/site-pages', label: 'Pages', icon: FileText, adminOnly: true },
-      { href: '/admin/site-layout', label: 'Header, menu & footer', icon: PanelBottom, adminOnly: true },
-      { href: '/admin/menu', label: 'Menu (header)', icon: PanelBottom, adminOnly: true },
-      { href: '/admin/menu-tags', label: 'Menu tags (New, Popular)', icon: Tags, adminOnly: true },
-      { href: '/admin/menu-cards', label: 'Menu cards (offer box)', icon: PanelBottom, adminOnly: true },
-      { href: '/admin/menu-tiles', label: 'Menu tiles (featured)', icon: ImageIcon, adminOnly: true },
+      { href: '/admin/site-header', label: 'Header & menus', icon: PanelTop, adminOnly: true },
       { href: '/admin/site-footer', label: 'Footer', icon: PanelBottom, adminOnly: true },
-      { href: '/admin/chrome-style', label: 'Header & footer style', icon: Palette, adminOnly: true },
       { href: '/admin/popup', label: 'Pop-up (promotion)', icon: Megaphone, adminOnly: true },
       { href: '/admin/site-posts', label: 'Posts & guides', icon: Newspaper, adminOnly: true },
       { href: '/admin/languages', label: 'Languages & auto-translate', icon: Languages, adminOnly: true },
@@ -111,6 +106,17 @@ const NAV = [
 
 // one shared audio context, opened on the first click (browsers only allow sound after the user has clicked once)
 let actx: AudioContext | null = null;
+
+/* The sidebar does not load all its ~40 pages in the background on every visit (that kept the server busy and the page's own data waited
+   behind them). A page is prepared only when the pointer rests on its link, so the click still opens it at once. */
+const prefetched = new Set<string>();
+let prefetchT: ReturnType<typeof setTimeout> | undefined;
+let routerRef: { prefetch: (h: string) => void } | null = null;
+function hoverPrefetch(href: string) {
+  clearTimeout(prefetchT);
+  if (prefetched.has(href) || !routerRef) return;
+  prefetchT = setTimeout(() => { prefetched.add(href); try { routerRef?.prefetch(href); } catch {} }, 120);
+}
 function audio() {
   try {
     const Ctx = (window as any).AudioContext || (window as any).webkitAudioContext;
@@ -146,6 +152,7 @@ function beep() {
 
 export default function AdminShell({ user, siteName, children }: { user: { name: string; email: string; role: string }; siteName: string; children: React.ReactNode }) {
   const pathname = usePathname();
+  routerRef = useRouter();
   const [mobile, setMobile] = useState(false);
   const [counts, setCounts] = useState<Counts | null>(null);
   const [bell, setBell] = useState(false);
@@ -263,7 +270,7 @@ export default function AdminShell({ user, siteName, children }: { user: { name:
               {items.map((i: any) => {
                 const n = badge(i.badge);
                 return (
-                  <Link key={i.href} href={i.href} className={cn('group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.85rem] font-semibold transition', isActive(i.href) ? 'admin-nav-on' : 'admin-nav text-gray-600 hover:text-gray-900')}>
+                  <Link key={i.href} href={i.href} prefetch={false} onMouseEnter={() => hoverPrefetch(i.href)} className={cn('group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[0.85rem] font-semibold transition', isActive(i.href) ? 'admin-nav-on' : 'admin-nav text-gray-600 hover:text-gray-900')}>
                     <i.icon className="h-[18px] w-[18px]" />
                     <span className="flex-1">{i.label}</span>
                     {n > 0 && <span className={cn('rounded-full px-2 py-0.5 text-[0.65rem] font-extrabold', isActive(i.href) ? 'bg-white text-[#c4161c]' : 'bg-red-500 text-white')}>{n}</span>}
@@ -361,7 +368,7 @@ export default function AdminShell({ user, siteName, children }: { user: { name:
                   <div className="max-h-[420px] overflow-y-auto thin-scroll">
                     {!totalBell && <p className="px-4 py-10 text-center text-sm text-gray-400">You are all caught up ✨</p>}
                     {counts?.latestLeads.map((l) => (
-                      <Link key={l.id} href="/admin/leads" onClick={() => setBell(false)} className="flex gap-3 border-b border-gray-50 px-4 py-3 hover:bg-gray-50">
+                      <Link key={l.id} href="/admin/leads" prefetch={false} onClick={() => setBell(false)} className="flex gap-3 border-b border-gray-50 px-4 py-3 hover:bg-gray-50">
                         <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-blue-100 text-blue-600"><Inbox className="h-4 w-4" /></span>
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-semibold">New enquiry: {l.name}</span>
@@ -370,7 +377,7 @@ export default function AdminShell({ user, siteName, children }: { user: { name:
                       </Link>
                     ))}
                     {counts?.latestApps.map((a) => (
-                      <Link key={a.id} href={`/admin/applications/${a.id}`} onClick={() => setBell(false)} className="flex gap-3 border-b border-gray-50 px-4 py-3 hover:bg-gray-50">
+                      <Link key={a.id} href={`/admin/applications/${a.id}`} prefetch={false} onClick={() => setBell(false)} className="flex gap-3 border-b border-gray-50 px-4 py-3 hover:bg-gray-50">
                         <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-amber-100 text-amber-600"><FolderKanban className="h-4 w-4" /></span>
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-semibold">{a.refNo} · {a.fullName}</span>
@@ -379,7 +386,7 @@ export default function AdminShell({ user, siteName, children }: { user: { name:
                       </Link>
                     ))}
                     {counts?.latestMsgs.map((m) => (
-                      <Link key={m.id} href={`/admin/applications/${m.applicationId}`} onClick={() => setBell(false)} className="flex gap-3 border-b border-gray-50 px-4 py-3 hover:bg-gray-50">
+                      <Link key={m.id} href={`/admin/applications/${m.applicationId}`} prefetch={false} onClick={() => setBell(false)} className="flex gap-3 border-b border-gray-50 px-4 py-3 hover:bg-gray-50">
                         <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-600"><Mail className="h-4 w-4" /></span>
                         <span className="min-w-0">
                           <span className="block truncate text-sm font-semibold">{m.application?.fullName}: message</span>
