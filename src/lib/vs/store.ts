@@ -184,15 +184,30 @@ const DEFAULTS: Stores = {
   'vs.sitedata': {},
 };
 
-const cache = new Map<string, { at: number; v: unknown }>();
+const cache = new Map<string, { at: number; v: unknown; u?: number }>();
 const TTL = 5_000;
 
 export async function getVs<K extends keyof Stores>(key: K): Promise<Stores[K]> {
   const c = cache.get(key);
   if (c && Date.now() - c.at < TTL) return c.v as Stores[K];
+  // after the short wait, only the row's change time is read: the (sometimes very large) value is read and parsed again only when it changed
+  if (c && c.u !== undefined) {
+    try {
+      const r = await prisma.setting.findUnique({ where: { key }, select: { updatedAt: true } });
+      const u = r ? r.updatedAt.getTime() : 0;
+      if (u === c.u) {
+        c.at = Date.now();
+        return c.v as Stores[K];
+      }
+    } catch {
+      /* read it below */
+    }
+  }
   let v: Stores[K] = structuredClone(DEFAULTS[key]);
+  let u = 0;
   try {
     const row = await prisma.setting.findUnique({ where: { key } });
+    if (row) u = row.updatedAt.getTime();
     if (row) {
       const parsed = JSON.parse(row.value);
       v = Array.isArray(DEFAULTS[key]) ? parsed : { ...(DEFAULTS[key] as object), ...parsed };
@@ -205,7 +220,7 @@ export async function getVs<K extends keyof Stores>(key: K): Promise<Stores[K]> 
     s.payments = { ...DEFAULT_VS_SITE.payments, ...(s.payments || {}) };
     if (!s.prices || !Object.keys(s.prices).length) s.prices = DEFAULT_PRICES;
   }
-  cache.set(key, { at: Date.now(), v });
+  cache.set(key, { at: Date.now(), v, u });
   return v;
 }
 
