@@ -122,7 +122,13 @@ async function handle(req: Request) {
     return sendPage(req, hit);
   }
   try {
-    const r = await renderPage(pathname, url.search, sources);
+    // the visual editor and section previews of the team also open pages that are not on the website yet
+    let srcs = sources;
+    if (editing) {
+      const s0 = await verifySession((await cookies()).get(SESSION_COOKIE)?.value).catch(() => null);
+      if (s0 && (s0.role === 'ADMIN' || s0.role === 'EDITOR')) srcs = { ...sources, drafts: true };
+    }
+    const r = await renderPage(pathname, url.search, srcs);
     if (r.kind === 'redirect') return new Response(null, { status: r.status, headers: { Location: r.location } });
     // the sitemap: without the client login pages
     if (pathname === '/sitemap.xml' && (r.kind === 'file' || r.status === 200)) {
@@ -147,7 +153,7 @@ async function handle(req: Request) {
         let body = markSections(markPlaces(src));
         // texts the page's scripts write: the editor changes them by their original words
         const txt = body.includes('/vs-txt.js') ? '' : '<script>window.__vsTx={}</script><script src="/vs-txt.js?v=1"></script>';
-        const tag = txt + `<script src="/vs-edit.js?v=9" data-langs="en,${LANG_LIST.join(',')}" defer></script>`;
+        const tag = txt + `<script src="/vs-edit.js?v=10" data-langs="en,${LANG_LIST.join(',')}" defer></script>`;
         const i = body.lastIndexOf('</body>');
         body = i < 0 ? body + tag : body.slice(0, i) + tag + body.slice(i);
         return new Response(body, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });

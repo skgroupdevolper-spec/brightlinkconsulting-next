@@ -774,3 +774,19 @@
   });
   intro();
 })();
+
+/* opened for one section (Admin → Pages → Edit on a section): that section is shown and outlined */
+(function () {
+  var m = /^#vs-i-(\d+)$/.exec(location.hash || '');
+  if (!m) return;
+  function go() {
+    var el = document.querySelector('[data-vs-i="' + m[1] + '"]');
+    if (!el) return;
+    el.scrollIntoView({ block: 'start' });
+    el.style.outline = '3px solid #EB2433';
+    el.style.outlineOffset = '-3px';
+    setTimeout(function () { el.style.outline = ''; el.style.outlineOffset = ''; }, 2600);
+  }
+  if (document.readyState === 'complete') setTimeout(go, 300);
+  else window.addEventListener('load', function () { setTimeout(go, 300); });
+})();

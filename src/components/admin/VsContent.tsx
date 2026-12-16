@@ -2,6 +2,7 @@
 import { BLOCKS } from '@/lib/vs/blocks';
 import { LAYOUTS, newSection, readSpec, sectionHtml, type SbLayout, type SbSection } from '@/lib/vs/sectionbuild';
 import { SectionBuilder } from './SectionBuilder';
+import { VisualText } from './VisualText';
 // Admin screens for the brightlinkconsulting.ae website content:
 //   Pages        – the website's own pages (texts, browser title, Google description, hide, HTML) and new pages
 //   Posts        – the built-in guides and new posts (add, edit, hide, delete)
@@ -43,7 +44,7 @@ import { Btn, Card, Empty, Modal, PageTitle, Spinner, Toggle, api, confirmDialog
 import { ImageInput, MediaPickerModal } from './MediaPicker';
 import { ChromeFields } from './ChromeFields';
 import { SectionStyleModal, type SecValue } from './SectionStyle';
-import { parseSecOpts } from '@/lib/vs/rich';
+import { parseSecOpts, richToHtml, htmlToRich } from '@/lib/vs/rich';
 import { cn } from '@/lib/utils';
 
 // every language of the website (English + 20): pages and posts made here are translated into all of them
@@ -150,7 +151,53 @@ Text of the section.
 [split: /uploads/media/photo.jpg | picture description]
 Text beside the picture.`;
 
+/** Text editor of pages and posts: shows the text as it looks (headings, bold, lists, links, pictures, tables).
+ *  Styled boxes and picture-beside-text blocks are kept whole and shown as a labelled block. */
 export function RichEditor({ value, onChange, dir, minH = 360 }: { value: string; onChange: (v: string) => void; dir?: 'rtl' | 'ltr'; minH?: number }) {
+  const kept = useRef<string[]>([]);
+  const last = useRef<{ rich: string; html: string } | null>(null);
+  const toHtml = (rich: string) => {
+    const keep: string[] = [];
+    const lines = rich.split('\n');
+    const out: string[] = [];
+    for (let i = 0; i < lines.length; i++) {
+      const t = lines[i].trim();
+      if (/^\[section(?::[^\]]*)?\]$/i.test(t)) {
+        const blk = [lines[i]];
+        while (++i < lines.length) {
+          blk.push(lines[i]);
+          if (/^\[\/section\]$/i.test(lines[i].trim())) break;
+        }
+        const title = (blk.find((x) => /^#{2,3}\s/.test(x)) || blk[1] || '').replace(/^#+\s*/, '').slice(0, 60);
+        out.push('', `⟦keep-${keep.length}⟧ Styled box: ${title || 'box'}`, '');
+        keep.push(blk.join('\n'));
+      } else if (/^\[split:/i.test(t)) {
+        const blk = [lines[i]];
+        while (i + 1 < lines.length && lines[i + 1].trim() !== '' && !/^\[/.test(lines[i + 1].trim())) blk.push(lines[++i]);
+        out.push('', `⟦keep-${keep.length}⟧ Picture with text beside it`, '');
+        keep.push(blk.join('\n'));
+      } else out.push(lines[i]);
+    }
+    kept.current = keep;
+    return richToHtml(out.join('\n')).replace(/<p>(⟦keep-\d+⟧)([^<]*)<\/p>/g, '<p class="vt-keep" contenteditable="false"><span class="vt-k">$1</span>$2</p>');
+  };
+  const html = last.current && last.current.rich === value ? last.current.html : toHtml(value);
+  return (
+    <VisualText
+      value={html}
+      dir={dir}
+      minH={minH}
+      onChange={(h) => {
+        let rich = htmlToRich(h);
+        rich = rich.replace(/⟦keep-(\d+)⟧[^\n]*/g, (_m, k) => kept.current[+k] ?? '');
+        last.current = { rich, html: h };
+        onChange(rich.replace(/\n{3,}/g, '\n\n').trim());
+      }}
+    />
+  );
+}
+
+export function RichCodeEditor({ value, onChange, dir, minH = 360 }: { value: string; onChange: (v: string) => void; dir?: 'rtl' | 'ltr'; minH?: number }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const [pick, setPick] = useState(false);
   const [pickSplit, setPickSplit] = useState(false);
@@ -404,6 +451,8 @@ function TranslationsPanel({
               </label>
               {f.rich ? (
                 <RichEditor value={v} onChange={set} dir={RTL.has(lang) ? 'rtl' : 'ltr'} minH={260} />
+              ) : f.code ? (
+                <VisualText value={v} onChange={set} dir={RTL.has(lang) ? 'rtl' : 'ltr'} minH={260} />
               ) : f.long ? (
                 <textarea dir={RTL.has(lang) ? 'rtl' : 'ltr'} className={cn('admin-input', f.code ? 'min-h-[320px] font-mono text-[11px]' : 'min-h-[70px]')} value={v} onChange={(e) => set(e.target.value)} />
               ) : (
@@ -641,7 +690,7 @@ const HTML_POST_FIELDS: FieldDef[] = [
   { key: 'title', label: 'Title' },
   { key: 'cat', label: 'Category' },
   { key: 'excerpt', label: 'Summary', long: true },
-  { key: 'html', label: 'Text (HTML)', long: true, code: true },
+  { key: 'html', label: 'Text', long: true, code: true },
 ];
 
 function PostEditor({ kind, slug, cats, engine, onClose }: { kind: 'post' | 'guide'; slug?: string; cats: string[]; engine: { provider: string; problem: string } | null; onClose: () => void }) {
@@ -746,9 +795,9 @@ function PostEditor({ kind, slug, cats, engine, onClose }: { kind: 'post' | 'gui
                   <textarea className="admin-input min-h-[70px]" value={p.excerpt} onChange={(e) => set('excerpt', e.target.value)} />
                 </div>
                 <div>
-                  <label className="admin-label">Text{typeof p.html === 'string' ? ' (HTML, written by the Auto Publisher)' : ''}</label>
+                  <label className="admin-label">Text</label>
                   {typeof p.html === 'string' ? (
-                    <textarea spellCheck={false} className="admin-input min-h-[420px] font-mono text-[12px] leading-snug" value={p.html} onChange={(e) => set('html', e.target.value)} />
+                    <VisualText value={p.html} onChange={(v) => set('html', v)} />
                   ) : (
                     <RichEditor value={p.body} onChange={(v) => set('body', v)} />
                   )}
@@ -908,7 +957,7 @@ export function PagesAdmin() {
     <div>
       <PageTitle
         title="Pages"
-        subtitle="Every page of the website. Change its texts in any language, its browser title and Google description, hide it, or edit its HTML. Add new pages written in the editor or copied from an existing page."
+        subtitle="Every page of the website. Add, change, move or style its sections, change its texts in any language, its browser title and Google description, or hide it. Add new pages built with sections."
         actions={
           <Btn onClick={() => setCreate(true)}>
             <FilePlus2 className="h-4 w-4" /> New page
@@ -946,7 +995,7 @@ export function PagesAdmin() {
                 <LangChips path={p.path} stats={langs} />
                 {p.hidden && !p.deleted && <span className="rounded-full bg-gray-200 px-2 py-0.5 text-[10px] font-bold text-gray-600">hidden</span>}
                 {p.seo && <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-800">title changed</span>}
-                {p.html && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">HTML changed</span>}
+                {p.html && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">Changed</span>}
                 {p.styled && <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-bold text-violet-800">styled</span>}
                 <a href={langUrl('en', p.path)} target="_blank" rel="noopener noreferrer" className="p-1 text-gray-400 hover:text-gray-700">
                   <ExternalLink className="h-4 w-4" />
@@ -990,7 +1039,7 @@ export function PagesAdmin() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{p.title}</p>
                   <p className="truncate font-mono text-[11px] text-gray-400">
-                    {p.path} · {p.mode === 'html' ? 'HTML page' : 'written in the editor'}
+                    {p.path} · {p.mode === 'html' ? 'built with sections' : 'written in the editor'}
                     {p.mode === 'simple' ? ` · ${Math.min(p.langs + 1, OTHER_LANGS.length + 1)}/${OTHER_LANGS.length + 1} languages` : ''}
                   </p>
                 </div>
@@ -1076,7 +1125,7 @@ function NewPageModal({ open, pages, onClose, onCreated }: { open: boolean; page
             [
               ['builder', '＋ Build with sections', 'Recommended. Add sections with the + button: columns, text, pictures, buttons, cards… with full style.'],
               ['simple', 'Write a new page', 'In the website design, written in the editor. Easy to translate into all languages.'],
-              ['copy', 'Copy an existing page', 'Starts as an exact copy of a page (for example a visa page); you change its HTML.'],
+              ['copy', 'Copy an existing page', 'Starts as an exact copy of a page (for example a visa page); then change it with sections and the visual editor.'],
             ] as const
           ).map(([m, t, s]) => (
             <button key={m} type="button" onClick={() => setMode(m)} className={cn('rounded-xl p-4 text-left ring-1', mode === m ? 'bg-amber-50 ring-gold' : 'ring-gray-200 hover:bg-gray-50')}>
@@ -1406,10 +1455,6 @@ function HtmlPageEditor({ page, engine, onClose }: { page: any; engine: { provid
             <summary className="cursor-pointer px-5 py-3 text-sm font-bold">Pictures of this page</summary>
             <div className="p-3"><PicturesPanel path={'/' + oldSlug} /></div>
           </details>
-          <details className="rounded-2xl bg-white ring-1 ring-gray-200">
-            <summary className="cursor-pointer px-5 py-3 text-sm font-bold">HTML of the whole page (advanced)</summary>
-            <div className="p-3"><HtmlBox path={'/' + oldSlug} allowReset={false} onSaved={() => {}} /></div>
-          </details>
         </div>
         <Card title="Settings">
           <div className="space-y-3 p-5">
@@ -1545,7 +1590,6 @@ function BuiltPageEditor({ d, engine, onClose, reload }: { d: any; engine: { pro
             ...(texts.length ? ([['texts', `Texts (${texts.length})`]] as const) : []),
             ['pictures', 'Pictures'],
             ['settings', 'Title & Google'],
-            ['html', 'HTML (advanced)'],
             ['preview', 'Preview'],
           ] as const
         ).map(([t, label]) => (
@@ -2188,6 +2232,7 @@ export function SectionsPanel({ path, onChanged, pages, draft }: { path: string;
   const [busy, setBusy] = useState('');
   const [edit, setEdit] = useState<{ i: number; html: string } | null>(null);
   const [add, setAdd] = useState<number | null>(null);
+  const [look, setLook] = useState<number | null>(null); // a section changed in the visual editor (click a text, picture or colour)
   const [plus, setPlus] = useState<number | null>(null); // the "+" between sections whose little menu is open
   const [build, setBuild] = useState<{ i: number; spec: SbSection } | null>(null); // a builder section being changed
   const [tick, setTick] = useState(0);
@@ -2229,7 +2274,7 @@ export function SectionsPanel({ path, onChanged, pages, draft }: { path: string;
     const d = await api(`${C}/section?path=${encodeURIComponent(path)}&i=${i}`);
     const spec = readSpec(d.html);
     if (spec) setBuild({ i, spec });
-    else setEdit({ i, html: d.html });
+    else setLook(i);
   }
   if (!list) return <Spinner />;
   const AddLine = ({ at }: { at: number }) => (
@@ -2256,7 +2301,7 @@ export function SectionsPanel({ path, onChanged, pages, draft }: { path: string;
             ))}
           </div>
           <button type="button" onClick={() => { setPlus(null); setAdd(at); }} className="mt-2 w-full rounded-lg bg-gray-900 px-3 py-2 text-xs font-bold text-white hover:bg-black">
-            Library: website sections, ready designs, text, HTML…
+            Library: website sections, ready designs, text…
           </button>
         </div>
       )}
@@ -2317,26 +2362,20 @@ export function SectionsPanel({ path, onChanged, pages, draft }: { path: string;
       </Card>
       <LivePreview path={path} key={tick} draft={draft} />
       <Modal
-        open={!!edit}
-        onClose={() => setEdit(null)}
-        title="Edit section (HTML)"
+        open={look !== null}
+        onClose={async () => {
+          setLook(null);
+          await load();
+          setTick((x) => x + 1);
+          onChanged?.();
+        }}
+        title="Edit section — click any text, picture or colour to change it"
         wide="xl"
-        footer={
-          <Btn
-            onClick={async () => {
-              if (!edit) return;
-              await op(edit.i, 'edit', { html: edit.html });
-              setEdit(null);
-            }}
-          >
-            <Save className="h-4 w-4" /> Save section
-          </Btn>
-        }
       >
-        {edit && (
+        {look !== null && (
           <div className="space-y-2">
-            <p className="text-xs text-gray-500">Change texts, links, pictures or layout of this section. Texts you change show in English; translate them afterwards with &quot;Translate new texts&quot; on the HTML tab, or in Translations.</p>
-            <textarea spellCheck={false} className="admin-input min-h-[60vh] font-mono text-[11px] leading-snug" value={edit.html} onChange={(e) => setEdit({ ...edit, html: e.target.value })} />
+            <p className="text-xs text-gray-500">Click a text to rewrite it, a picture to replace it, or any part to change its colour, size, spacing, corners or background. Changes are saved at once and every language follows. Close this window when you are done.</p>
+            <iframe src={`${path}?vs-edit=1#vs-i-${look}`} title="Visual editor of this section" className="h-[74vh] w-full rounded-2xl bg-white ring-1 ring-gray-200" />
           </div>
         )}
       </Modal>
@@ -2431,7 +2470,6 @@ function AddSectionModal({ at, path, pages, onClose, onDone }: { at: number | nu
               ['blocks', 'Ready-made designs'],
               ['copy', 'Choose a section from the website'],
               ['text', 'Write a new text section'],
-              ['html', 'HTML'],
             ] as const
           ).map(([m, l]) => (
             <button key={m} type="button" onClick={() => setMode(m)} className={cn('rounded-xl px-4 py-2 text-sm font-bold', mode === m ? 'bg-ink text-white' : 'bg-white ring-1 ring-gray-200')}>
@@ -2457,7 +2495,6 @@ function AddSectionModal({ at, path, pages, onClose, onDone }: { at: number | nu
             <Toggle checked={sand} onChange={setSand} label="Sand-coloured background" />
           </>
         )}
-        {mode === 'html' && <textarea spellCheck={false} className="admin-input min-h-[40vh] font-mono text-[11px]" value={html} onChange={(e) => setHtml(e.target.value)} />}
         {mode === 'copy' && (
           <div className="grid gap-3 lg:grid-cols-[230px_260px_1fr]">
             {/* 1. any page of the website */}

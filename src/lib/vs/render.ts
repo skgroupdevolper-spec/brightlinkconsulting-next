@@ -359,6 +359,8 @@ export type RenderSources = {
   styling: () => Promise<Styling | null>;
   /** pages and posts added or changed in the admin */
   extra?: () => Promise<SiteExtra>;
+  /** the team's editors: pages and posts not shown on the website yet are drawn too */
+  drafts?: boolean;
   /** changes made in the visual editor (texts, pictures, colours, sizes) */
   visual?: () => Promise<Record<string, PageVisual>>;
   /** texts the pages' scripts write, changed in the visual editor (path or "*" -> language -> original -> new) */
@@ -467,9 +469,9 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
   let html: string | null = null;
   let own = false; // texts already in the visitor's language
   if (changed) {
-    const cp = ex.pages.find((x) => '/' + x.slug === p && x.published);
+    const cp = ex.pages.find((x) => '/' + x.slug === p && (x.published || src.drafts));
     const gm = p.match(POST_RE);
-    const post = gm ? ex.posts.find((x) => x.slug === gm[1] && x.published) : undefined;
+    const post = gm ? ex.posts.find((x) => x.slug === gm[1] && (x.published || src.drafts)) : undefined;
     if (cp) {
       html = cp.mode === 'html' ? buildHtmlPage(cp) : buildSimplePage(cp, reqLang);
       own = cp.mode !== 'html';

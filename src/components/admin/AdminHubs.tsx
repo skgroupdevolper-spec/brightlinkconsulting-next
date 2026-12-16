@@ -35,12 +35,10 @@ const HEADER_TABS: Tab[] = [
   { k: 'cards', label: 'Menu cards', note: 'The offer box in each drop-down', icon: Megaphone, C: MenuCardsEditor },
   { k: 'tiles', label: 'Menu tiles', note: 'Featured tiles in each drop-down', icon: ImageIcon, C: MenuTilesEditor },
   { k: 'style', label: 'Style', note: 'Colours, sizes, logo, top bar, buttons', icon: Palette, C: HeaderStyle },
-  { k: 'html', label: 'HTML (advanced)', note: 'The header’s own code', icon: Code2, C: LayoutAdmin },
 ];
 const FOOTER_TABS: Tab[] = [
   { k: 'content', label: 'Content', note: 'Band, columns, menus, texts, contacts, bottom line', icon: LayoutGrid, C: SiteFooterEditor },
   { k: 'style', label: 'Style', note: 'Colours, sizes, space, cards, picture, blocks', icon: Palette, C: FooterStyle },
-  { k: 'html', label: 'HTML (advanced)', note: 'The footer’s own code', icon: Code2, C: FooterHtml },
 ];
 
 function Hub({ title, sub, tabs, icon: Icon }: { title: string; sub: string; tabs: Tab[]; icon: ComponentType<{ className?: string }> }) {
