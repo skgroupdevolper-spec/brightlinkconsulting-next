@@ -169,6 +169,17 @@ async function handle(req: Request) {
     const txt = `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /portal\nDisallow: /portal-login\nDisallow: /portal-reset\n\nSitemap: ${site}/sitemap.xml\n`;
     return new Response(txt, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
   }
+  // addresses of the old WordPress site (now at old.brightlinkconsulting.ae) that have no page here: tag lists, feeds,
+  // list pages and author pages lead to the articles; a picture that was not brought over comes from the old site
+  if (/^\/(tag\/|author\/|feed\/?$|comments\/feed|page\/\d+\/?$|blog\/?$)/.test(pathname)) {
+    return Response.redirect((process.env.NEXT_PUBLIC_SITE_URL || url.origin).replace(/\/+$/, '') + '/articles/', 301);
+  }
+  if (pathname.startsWith('/wp-content/uploads/') && !/\.\./.test(pathname)) {
+    const rel = decodeURIComponent(pathname).replace(/^\/+/, '');
+    if (!fs.existsSync(path.join(process.cwd(), 'public', rel)) && !fs.existsSync(path.join(SITE_ROOT, rel))) {
+      return Response.redirect('https://old.brightlinkconsulting.ae' + pathname, 301);
+    }
+  }
   const editing = url.searchParams.get('vs-edit') === '1' || url.searchParams.has('vs-only');
   const key = pathname + url.search;
   const hit = !editing && req.method !== 'POST' ? pages.get(key) : undefined;
