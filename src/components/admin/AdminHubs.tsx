@@ -8,16 +8,15 @@ import { Spinner } from './ui';
 import { cn } from '@/lib/utils';
 
 type Tab = { k: string; label: string; note: string; icon: ComponentType<{ className?: string }>; C: ComponentType };
-const wait = { loading: () => <Spinner /> };
 
-const NavMenuEditor = dynamic(() => import('./NavMenuEditor').then((m) => m.NavMenuEditor), wait);
-const PhoneMenuTab = dynamic(() => import('./NavMenuEditor').then((m) => m.PhoneMenuTab), wait);
-const MenuTagsEditor = dynamic(() => import('./MenuTagsEditor').then((m) => m.MenuTagsEditor), wait);
-const MenuCardsEditor = dynamic(() => import('./MenuCardsEditor').then((m) => m.MenuCardsEditor), wait);
-const MenuTilesEditor = dynamic(() => import('./MenuTilesEditor').then((m) => m.MenuTilesEditor), wait);
-const ChromeStyleEditor = dynamic(() => import('./ChromeStyleEditor').then((m) => m.ChromeStyleEditor), wait);
-const SiteFooterEditor = dynamic(() => import('./SiteFooterEditor').then((m) => m.SiteFooterEditor), wait);
-const LayoutAdmin = dynamic(() => import('./VsContent').then((m) => m.LayoutAdmin), wait);
+const NavMenuEditor = dynamic(() => import('./NavMenuEditor').then((m) => m.NavMenuEditor), { loading: () => <Spinner /> });
+const PhoneMenuTab = dynamic(() => import('./NavMenuEditor').then((m) => m.PhoneMenuTab), { loading: () => <Spinner /> });
+const MenuTagsEditor = dynamic(() => import('./MenuTagsEditor').then((m) => m.MenuTagsEditor), { loading: () => <Spinner /> });
+const MenuCardsEditor = dynamic(() => import('./MenuCardsEditor').then((m) => m.MenuCardsEditor), { loading: () => <Spinner /> });
+const MenuTilesEditor = dynamic(() => import('./MenuTilesEditor').then((m) => m.MenuTilesEditor), { loading: () => <Spinner /> });
+const ChromeStyleEditor = dynamic(() => import('./ChromeStyleEditor').then((m) => m.ChromeStyleEditor), { loading: () => <Spinner /> });
+const SiteFooterEditor = dynamic(() => import('./SiteFooterEditor').then((m) => m.SiteFooterEditor), { loading: () => <Spinner /> });
+const LayoutAdmin = dynamic(() => import('./VsContent').then((m) => m.LayoutAdmin), { loading: () => <Spinner /> });
 
 const HeaderStyle = () => <ChromeStyleEditor part="header" />;
 const FooterStyle = () => <ChromeStyleEditor part="footer" />;
