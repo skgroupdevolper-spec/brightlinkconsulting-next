@@ -1229,3 +1229,34 @@ document.addEventListener('click', function (e) {
   new MutationObserver(function () { clearTimeout(t); t = setTimeout(scan, 60); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
   window.addEventListener('load', scan);
 })();
+
+/* Instant pages: a link is loaded in the background as soon as the pointer rests on it (or a finger touches it),
+   so the page (or the same page in another language) opens at once when it is clicked */
+(function () {
+  if (!document.head || !('relList' in HTMLLinkElement.prototype)) return;
+  var test = document.createElement('link');
+  if (!test.relList.supports || !test.relList.supports('prefetch')) return;
+  var done = {}, n = 0, t;
+  function ok(a) {
+    if (!a || !a.href || a.target === '_blank' || a.hasAttribute('download') || a.origin !== location.origin) return false;
+    var p = a.pathname;
+    if (/^\/(admin|api|portal|referral\/dashboard)/.test(p) || /\.(pdf|jpe?g|png|webp|gif|svg|zip|docx?|xlsx?)$/i.test(p)) return false;
+    if (p === location.pathname && a.search === location.search) return false;
+    return true;
+  }
+  function go(a) {
+    var h = a.href.split('#')[0];
+    if (done[h] || n > 40) return;
+    done[h] = 1; n++;
+    var l = document.createElement('link');
+    l.rel = 'prefetch'; l.href = h; l.as = 'document';
+    document.head.appendChild(l);
+  }
+  function linkOf(e) { return e.target && e.target.closest ? e.target.closest('a[href]') : null; }
+  document.addEventListener('mouseover', function (e) {
+    var a = linkOf(e);
+    clearTimeout(t);
+    if (ok(a)) t = setTimeout(function () { go(a); }, 65);
+  }, { passive: true });
+  document.addEventListener('touchstart', function (e) { var a = linkOf(e); if (ok(a)) go(a); }, { passive: true });
+})();

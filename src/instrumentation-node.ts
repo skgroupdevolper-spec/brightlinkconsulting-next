@@ -52,3 +52,23 @@ setTimeout(() => {
   const port = process.env.PORT || '3000';
   fetch('http://127.0.0.1:' + port + '/api/admin/vs-content/warm').catch(() => {});
 }, 12_000).unref?.();
+
+// The main pages in every language: built and kept ready right after the server starts, so the first visitor of each
+// page (and every language switch) gets it at once instead of waiting for the translation to be drawn
+setTimeout(() => {
+  const port = process.env.PORT || '3000';
+  const MAIN = ['/', '/services/', '/golden-visa/', '/business-setup/', '/articles/', '/about-us/', '/contact-us/', '/free-zones/', '/services/visa-services/', '/industries/', '/invest-in-uae/', '/golden-visa-cost-calculator/', '/business-setup-cost-calculator-dubai/', '/business-setup/mainland-company-formation-in-uae/', '/business-setup/free-zone-company-formation/', '/services/uae-residence-visa/', '/services/pro-services-in-dubai/', '/services/corporate-tax-registration-in-uae/'];
+  const LANGS = ['', 'ar', 'ur', 'hi', 'fr', 'ru', 'zh', 'de', 'es', 'fa', 'tr', 'it', 'pt', 'bn', 'nl', 'pl', 'id', 'ja', 'ko', 'uk', 'kk'];
+  const list: string[] = [];
+  for (const p of MAIN) for (const l of LANGS) list.push((l ? '/' + l : '') + p);
+  let i = 0;
+  const next = () => {
+    if (i >= list.length) return;
+    const u = list[i++];
+    fetch('http://127.0.0.1:' + port + u, { headers: { 'accept-encoding': 'br, gzip' } })
+      .then((r) => r.arrayBuffer())
+      .catch(() => null)
+      .finally(() => setTimeout(next, 120).unref?.());
+  };
+  next();
+}, 25_000).unref?.();

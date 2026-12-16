@@ -5,6 +5,7 @@ import { renderPage, NOT_FOUND_HTML, I18N_DIR, MIME, SITE_ROOT, LANG_LIST } from
 import { readStored } from '@/lib/upload';
 import { editsFor, getVs, stylingCss, contentVersion } from '@/lib/vs/store';
 import crypto from 'crypto';
+import zlib from 'zlib';
 import { logView } from '@/lib/vs/apps';
 import { payReturn } from '@/lib/vs/pay';
 import { siteSources } from '@/lib/vs/sources';
@@ -15,22 +16,76 @@ import { cookies } from 'next/headers';
 import { SESSION_COOKIE, verifySession } from '@/lib/jwt';
 import { getChatConfig, widgetConfig } from '@/lib/chatbot/config';
 
-// Finished pages kept in memory for a short time: a page is built once and then sent straight away.
-// Any change saved in the admin builds it again at once; other changes (translations) show within a minute.
-const PAGE_TTL = 60_000;
-const pages = new Map<string, { at: number; ver: number; body: string; etag: string; status: number; mime?: string }>();
+// Finished pages kept in memory, already compressed (brotli and gzip): a page is built once and then sent straight away.
+// Any change saved in the admin builds it again at once. After PAGE_TTL a visitor still gets the kept page at once
+// while a fresh copy is built in the background (translations added later show on the next visit).
+const PAGE_TTL = 10 * 60_000;
+const PAGE_MAX = 600;
+type Kept = { at: number; ver: number; br: Buffer; gz: Buffer; etag: string; status: number; mime?: string };
+const pages = new Map<string, Kept>();
+const refreshing = new Set<string>();
+function pack(v: { body: string; status: number; mime?: string }): Kept {
+  const buf = Buffer.from(v.body);
+  const etag = 'W/"' + crypto.createHash('sha1').update(buf).digest('base64url').slice(0, 20) + '"';
+  return {
+    status: v.status,
+    mime: v.mime,
+    etag,
+    at: Date.now(),
+    ver: contentVersion(),
+    br: zlib.brotliCompressSync(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: buf.length } }),
+    gz: zlib.gzipSync(buf, { level: 6 }),
+  };
+}
 function remember(key: string, v: { body: string; status: number; mime?: string }) {
-  const etag = 'W/"' + crypto.createHash('sha1').update(v.body).digest('base64url').slice(0, 20) + '"';
-  if (pages.size > 200) pages.delete(pages.keys().next().value as string);
-  const e = { ...v, etag, at: Date.now(), ver: contentVersion() };
-  pages.set(key, e);
+  const e = pack(v);
+  if (pages.has(key)) pages.delete(key);
+  else if (pages.size >= PAGE_MAX) pages.delete(pages.keys().next().value as string);
+  pages.set(key, e); // newest last: the oldest pages leave first
   return e;
 }
-function sendPage(req: Request, e: { body: string; etag: string; status: number; mime?: string }) {
-  const h: Record<string, string> = { 'Content-Type': e.mime || 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' };
-  if (e.etag) h.ETag = e.etag;
-  if (e.etag && e.status === 200 && req.headers.get('if-none-match') === e.etag) return new Response(null, { status: 304, headers: h });
-  return new Response(e.body, { status: e.status, headers: h });
+function sendPage(req: Request, e: Kept, etag = true) {
+  const h: Record<string, string> = { 'Content-Type': e.mime || 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', Vary: 'Accept-Encoding' };
+  if (etag && e.etag) h.ETag = e.etag;
+  if (etag && e.etag && e.status === 200 && req.headers.get('if-none-match') === e.etag) return new Response(null, { status: 304, headers: h });
+  const ae = req.headers.get('accept-encoding') || '';
+  if (/\bbr\b/.test(ae)) return new Response(new Uint8Array(e.br), { status: e.status, headers: { ...h, 'Content-Encoding': 'br' } });
+  if (/\bgzip\b/.test(ae)) return new Response(new Uint8Array(e.gz), { status: e.status, headers: { ...h, 'Content-Encoding': 'gzip' } });
+  return new Response(new Uint8Array(zlib.gunzipSync(e.gz)), { status: e.status, headers: h });
+}
+/** a kept page that is older than PAGE_TTL is built again in the background */
+async function refresh(key: string, pathname: string, search: string) {
+  if (refreshing.has(key)) return;
+  refreshing.add(key);
+  try {
+    const r = await renderPage(pathname, search, sources);
+    if (r.kind !== 'html') return;
+    let body = r.body;
+    if (r.status === 200 && !r.mime) body = await withChat(body, pathname);
+    remember(key, { body, status: r.status, mime: r.mime });
+  } catch {
+    /* the kept page stays */
+  } finally {
+    refreshing.delete(key);
+  }
+}
+/** text files of the website (styles, scripts, data) kept compressed in memory by their change time */
+const files = new Map<string, { mtime: number; e: Kept }>();
+const TEXT_FILE = /\.(css|js|mjs|json|svg|xml|txt|map|webmanifest)$/i;
+function sendFile(req: Request, file: string, mime: string, pathname: string) {
+  const st = fs.statSync(file);
+  if (TEXT_FILE.test(file) && st.size > 1024 && st.size < 8 * 1024 * 1024) {
+    let f = files.get(file);
+    if (!f || f.mtime !== st.mtimeMs) {
+      f = { mtime: st.mtimeMs, e: pack({ body: fs.readFileSync(file, 'utf8'), status: 200, mime }) };
+      if (files.size > 400) files.delete(files.keys().next().value as string);
+      files.set(file, f);
+    }
+    const res = sendPage(req, f.e);
+    res.headers.set('Cache-Control', fileCache(pathname));
+    return res;
+  }
+  return new Response(new Uint8Array(fs.readFileSync(file)), { status: 200, headers: { 'Content-Type': mime, 'Cache-Control': fileCache(pathname) } });
 }
 /** how long browsers keep a website file: files whose name changes with every new version for a year, others a week */
 function fileCache(p: string) {
@@ -117,8 +172,9 @@ async function handle(req: Request) {
   const editing = url.searchParams.get('vs-edit') === '1' || url.searchParams.has('vs-only');
   const key = pathname + url.search;
   const hit = !editing && req.method !== 'POST' ? pages.get(key) : undefined;
-  if (hit && Date.now() - hit.at < PAGE_TTL && hit.ver === contentVersion()) {
+  if (hit && hit.ver === contentVersion()) {
     if (hit.status === 200 && req.method === 'GET' && !hit.mime) logView(pathname).catch(() => {});
+    if (Date.now() - hit.at >= PAGE_TTL) void refresh(key, pathname, url.search);
     return sendPage(req, hit);
   }
   try {
@@ -135,10 +191,7 @@ async function handle(req: Request) {
       const xml = siteSitemap(r.kind === 'file' ? fs.readFileSync(r.path, 'utf8') : r.body);
       return new Response(xml, { status: 200, headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-cache' } });
     }
-    if (r.kind === 'file') {
-      const body = fs.readFileSync(r.path);
-      return new Response(new Uint8Array(body), { status: 200, headers: { 'Content-Type': r.mime, 'Cache-Control': fileCache(pathname) } });
-    }
+    if (r.kind === 'file') return sendFile(req, r.path, r.mime, pathname);
     if (r.status === 200 && req.method === 'GET') logView(pathname).catch(() => {});
     if (r.status === 200 && !r.mime) r.body = await withChat(r.body, pathname);
     // Admin → Pages → Visual editor: the page with the place of every element and the editor's script (team only)
@@ -169,7 +222,7 @@ async function handle(req: Request) {
     if (editing) return new Response(r.body, { status: r.status, headers: { 'Content-Type': r.mime || 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
     // pages that depend on the address's query (?x=…) are not kept, so the memory stays small
     const e = { body: r.body, status: r.status, mime: r.mime };
-    return sendPage(req, url.search && r.status === 200 ? { ...e, etag: '' } : remember(key, e));
+    return url.search && r.status === 200 ? sendPage(req, pack(e), false) : sendPage(req, remember(key, e));
   } catch (e) {
     console.error('[page]', pathname, (e as Error).message);
     return new Response(NOT_FOUND_HTML, { status: 500, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
