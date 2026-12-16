@@ -24,7 +24,7 @@ EN = os.path.join(OUT, 'en')
 WP = os.path.join(ROOT, 'content/wp')
 TPL = os.path.join(ROOT, 'content/template')
 SITE_URL = 'https://brightlinkconsulting.ae'
-ASSETS_V = '514'
+ASSETS_V = '515'
 
 head = json.load(open(os.path.join(TPL, 'head.json')))
 views = {v: json.load(open(os.path.join(TPL, 'views', v + '.json'))) for v in ['home', 'about', 'services', 'golden', 'setup', 'visas', 'blog', 'contact']}
@@ -313,6 +313,8 @@ def head_html(meta, path):
 
 
 SCRIPTS = '\n'.join([
+    # first of the page scripts: in other languages it watches what the others add and translates it before it shows
+    '<script src="/blc/blc-i18n.js?v=%s" defer></script>' % ASSETS_V,
     '<script src="/blc/w-book.js?v=%s" defer></script>' % ASSETS_V,
     '<script src="/blc/w-team.js?v=%s" defer></script>' % ASSETS_V,
     '<script src="/blc/w-motion.js?v=%s" defer></script>' % ASSETS_V,
@@ -344,7 +346,6 @@ SCRIPTS = '\n'.join([
     '<script src="/blc/blc-svcfaq.js?v=%s" defer></script>' % ASSETS_V,
     '<script src="/blc/blc-toc.js?v=%s" defer></script><script src="/blc/blc-policy.js?v=%s" defer></script>' % (ASSETS_V, ASSETS_V),
     '<script src="/blc/blc-v2.js?v=%s" defer></script>' % ASSETS_V,
-    '<script src="/blc/blc-i18n.js?v=%s" defer></script>' % ASSETS_V,
     '<script src="/blc/blc-smoke.js?v=%s" defer></script>' % ASSETS_V,
 ])
 

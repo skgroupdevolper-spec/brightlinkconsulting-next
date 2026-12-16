@@ -93,14 +93,27 @@
   }
   var tm = 0; function soon() { clearTimeout(tm); tm = setTimeout(run, 120); }
   // new parts (tools, sliders, cards) are translated in the same moment they are added, before the screen shows them;
-  // texts not in the site's translations are asked for a little later (soon)
-  function start() {
-    run();
-    new MutationObserver(function (recs) {
-      if (window.__blMap) recs.forEach(function (r) { if (r.type === 'characterData') applyMap(r.target); else [].forEach.call(r.addedNodes, function (n) { applyMap(n); }); });
-      soon();
-    }).observe(d.body, { childList: true, subtree: true, characterData: true });
-  }
+  // texts not in the site's translations are asked for a little later (soon). Until the translations have arrived
+  // (first visit only: later they come from the browser's store), a new part with English in it waits hidden,
+  // at most 3 seconds, so English never flashes up first.
+  var held = [], ready = false;
+  function release() { held.forEach(function (el) { if (el.__blHold) { el.__blHold = 0; el.style.visibility = el.__blVis || ''; } }); held = []; }
+  setTimeout(release, 3000);
+  var mo = new MutationObserver(function (recs) {
+    if (ready && window.__blMap) {
+      recs.forEach(function (r) { if (r.type === 'characterData') applyMap(r.target); else [].forEach.call(r.addedNodes, function (n) { applyMap(n); }); });
+      soon(); return;
+    }
+    if (ready) { soon(); return; }
+    recs.forEach(function (r) { [].forEach.call(r.addedNodes, function (n) {
+      if (n.nodeType !== 1 || n.__blHold || /^(SCRIPT|STYLE|LINK|META|IFRAME)$/.test(n.nodeName) || (n.closest && n.closest('.notranslate,[translate=no]'))) return;
+      if (((n.textContent || '').match(/[A-Za-z]{3,}/g) || []).length < 2) return;
+      n.__blHold = 1; n.__blVis = n.style.visibility; n.style.visibility = 'hidden'; held.push(n);
+    }); });
+  });
+  function watch() { if (d.body) mo.observe(d.body, { childList: true, subtree: true, characterData: true }); else d.addEventListener('DOMContentLoaded', watch); }
+  watch();
+  function start() { ready = true; run(); release(); }
   // no waiting for pictures to load: translation starts as soon as the page is read and its translations have arrived
   function boot() { window.__blMapReady.then(start, start); }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();
