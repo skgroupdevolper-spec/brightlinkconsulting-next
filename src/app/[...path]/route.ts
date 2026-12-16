@@ -26,7 +26,8 @@ const pages = new Map<string, Kept>();
 const refreshing = new Set<string>();
 function pack(v: { body: string; status: number; mime?: string }): Kept {
   const buf = Buffer.from(v.body);
-  const etag = 'W/"' + crypto.createHash('sha1').update(buf).digest('base64url').slice(0, 20) + '"';
+  // "2-": a new tag, so browsers that kept the unreadable (compressed) copy of a page fetch it again
+  const etag = 'W/"2-' + crypto.createHash('sha1').update(buf).digest('base64url').slice(0, 20) + '"';
   return {
     status: v.status,
     mime: v.mime,
