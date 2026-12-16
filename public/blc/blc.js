@@ -1170,7 +1170,8 @@ document.addEventListener('click', function (e) {
       // a narrow block pushed to the left by its margins (max-width + margin-right: auto) moves to the right
       if (!el.__blMg && /^(block|flex|grid|list-item|table)$/.test(cs.display) && cs.position === 'static' && cs.float === 'none' && parseFloat(cs.marginLeft) === 0 && parseFloat(cs.marginRight) > 24 && el.parentElement) {
         var pcs = getComputedStyle(el.parentElement);
-        if (pcs.display === 'block' && pcs.textAlign !== 'center' && /[\u0600-\u06ff]/.test(el.textContent || '')) { el.__blMg = 1; el.style.setProperty('margin-left', cs.marginRight, 'important'); el.style.setProperty('margin-right', '0px', 'important'); }
+        // a parent the page set left-to-right on purpose (the hero keeps its words clear of the photo that way) is left as it is
+        if (pcs.display === 'block' && pcs.direction === 'rtl' && pcs.textAlign !== 'center' && /[\u0600-\u06ff]/.test(el.textContent || '')) { el.__blMg = 1; el.style.setProperty('margin-left', cs.marginRight, 'important'); el.style.setProperty('margin-right', '0px', 'important'); }
       }
     });
     // dots, ticks and numbers drawn before/after a line of text sit on the start side: a small marker pinned to the left
