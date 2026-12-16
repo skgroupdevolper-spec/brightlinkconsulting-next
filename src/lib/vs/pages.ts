@@ -225,8 +225,31 @@ export function buildSimplePage(page0: VsPage, lang: string | null) {
 }
 
 /** A full-HTML page made in the admin: its own head; the address and the canonical link follow the new address */
+/** A page made in the admin keeps its own sections; its header, phone menu, footer and the versions of the
+ *  website's styles and scripts always come from the website as it is built now (so a later header or
+ *  footer change shows on these pages too). */
+function currentChrome(html: string) {
+  const tpl = articleTemplate();
+  if (!tpl || !html) return html;
+  const swap = (h: string, open: string, tag: string) => {
+    const a = h.indexOf(open);
+    const ta = tpl.indexOf(open);
+    if (a < 0 || ta < 0) return h;
+    const b = elEnd(h, a, tag);
+    const tb = elEnd(tpl, ta, tag);
+    if (b <= a || tb <= ta) return h;
+    return h.slice(0, a) + tpl.slice(ta, tb) + h.slice(b);
+  };
+  let out = swap(html, '<header', 'header');
+  out = swap(out, '<div id="bl-mobmenu"', 'div');
+  out = swap(out, '<footer', 'footer');
+  const v = (/\/blc\/blc\.css\?v=([\w.-]+)/.exec(tpl) || [])[1];
+  if (v) out = out.replace(/(\/blc\/[\w.-]+\.(?:css|js|mjs))\?v=[\w.-]+/g, `$1?v=${v}`);
+  return out;
+}
+
 export function buildHtmlPage(page: VsPage) {
-  let html = page.html || '';
+  let html = currentChrome(page.html || '');
   html = html.replace(/(<link rel="canonical" href=")[^"]*(")/, (m, a, b) => a + SITE_BASE + '/' + page.slug + b);
   html = html.replace(/(<meta property="og:url" content=")[^"]*(")/, (m, a, b) => a + SITE_BASE + '/' + page.slug + b);
   return html;

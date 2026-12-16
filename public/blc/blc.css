@@ -9685,3 +9685,10 @@ a.sb-box{text-decoration:none!important;color:inherit}
 @media (prefers-reduced-motion:reduce){.sb-js .sb-anim{opacity:1!important;transform:none!important;transition:none}}
 [dir=rtl] .sb-js .sb-a-left{transform:translateX(50px)}
 [dir=rtl] .sb-js .sb-a-right{transform:translateX(-50px)}
+/* builder buttons keep their own look (the page's link underline style must not paint over them) */
+html body a.sb-btn:not(#_){background-size:auto!important;text-decoration:none!important;border-bottom:0}
+html body a.sb-btn.sb-btn-solid:not(#_){background-image:linear-gradient(135deg,#ff4a50,#c4121f)!important;background-color:#EB2433!important;color:#fff!important}
+html body .sb-has-accent a.sb-btn.sb-btn-solid:not(#_){background-image:none!important;background-color:var(--sb-accent)!important}
+html body a.sb-btn.sb-btn-dark:not(#_){background-image:none!important;background-color:#141012!important;color:#fff!important}
+html body a.sb-btn.sb-btn-white:not(#_){background-image:none!important;background-color:#fff!important;color:#141012!important}
+html body a.sb-btn.sb-btn-outline:not(#_){background-image:none!important;background-color:transparent!important;color:#EB2433!important;border:2px solid currentColor}
