@@ -1161,7 +1161,7 @@ document.addEventListener('click', function (e) {
       var up = n.parentNode, mir = false; for (var j = 0; j < 4 && up && up !== d.body; j++, up = up.parentElement) if (flipped(up)) { mir = true; break; }
       if (!mir) n.nodeValue = n.nodeValue.replace(/[\u2192\u2190\u2197\u27f6\u279c]/g, function (c) { return SW[c]; }); n.__blAr = n.nodeValue; });
     // headings, labels and text set to align left for English start on the right here
-    [].forEach.call(d.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,blockquote,figcaption,span,small,strong,b,em,a,div'), function (el) {
+    [].forEach.call(d.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,dt,dd,label,blockquote,figcaption,span,small,strong,b,em,a,div,button'), function (el) {
       if (el.style.textAlign === 'right' || el.__blTaSkip) return;
       if (el.closest('[dir=ltr],input,textarea,code,pre')) { el.__blTaSkip = 1; return; }
       var cs = getComputedStyle(el);
@@ -1184,7 +1184,8 @@ document.addEventListener('click', function (e) {
       ['before', 'after'].forEach(function (k) {
         var ps = getComputedStyle(el, '::' + k); if (ps.content === 'none' || ps.content === 'normal' || ps.position !== 'absolute') return;
         var w = parseFloat(ps.width) || 0, h = parseFloat(ps.height) || 0, l = parseFloat(ps.left), r = parseFloat(ps.right);
-        if (!w || w > 44 || h > 44 || isNaN(l) || (!isNaN(r) && l > r) || l > pl) return;
+        // a marker outside the box (left below 0) is a connector the component places itself (timelines, trees): left as it is
+        if (!w || w > 44 || h > 44 || isNaN(l) || l < 0 || (!isNaN(r) && l > r) || l > pl) return;
         el.style.setProperty('--bl-m' + k[0], l + 'px'); el.classList.add('bl-rm-' + k[0]); hit = 1;
       });
       // a dot painted as a background (radial gradient at a point near the left edge) moves to the same place from the right

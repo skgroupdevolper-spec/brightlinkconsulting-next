@@ -9694,3 +9694,22 @@ html body a.sb-btn.sb-btn-white:not(#_){background-image:none!important;backgrou
 html body a.sb-btn.sb-btn-outline:not(#_){background-image:none!important;background-color:transparent!important;color:#EB2433!important;border:2px solid currentColor}
 
 .sb-text>:last-child{margin-bottom:0}.sb-text ul{list-style:disc;padding-left:1.3em}.sb-text ol{list-style:decimal;padding-left:1.3em}[dir=rtl] .sb-text :is(ul,ol){padding-left:0;padding-right:1.3em}
+
+/* right-to-left (Arabic, Urdu, Persian): parts drawn for left-to-right are mirrored */
+/* client dashboard and route lists: the dashed line runs through the icons, which sit on the right */
+html[dir=rtl] .db-pts.v2-link:not(#_)::before,html[dir=rtl] .v2-rt ul.v2-link:not(#_)::before{left:auto;right:20px}
+html[dir=rtl] .db-pts.v2-link:not(#_)::after,html[dir=rtl] .v2-rt ul.v2-link:not(#_)::after{left:auto;right:20px;margin:-5px -6px 0 0}
+html[dir=rtl] .v2-link:not(#_)::before{transform-origin:right}
+/* business support tree: branches and leaves point to the trunk in the middle */
+html[dir=rtl] .rt-l .rt-br:not(#_){right:auto;left:-56px;border-top-left-radius:0;border-top-right-radius:50%;transform:skewY(14deg)}
+html[dir=rtl] .rt-r .rt-br:not(#_){left:auto;right:-56px;border-top-right-radius:0;border-top-left-radius:50%;transform:skewY(-14deg)}
+html[dir=rtl] .rt-l .rt-leaf:not(#_){right:auto;left:16px;transform:scaleX(-1) rotate(-20deg)}
+html[dir=rtl] .rt-r .rt-leaf:not(#_){left:auto;right:16px;transform:rotate(-20deg)}
+@media (max-width:760px){
+html[dir=rtl] .rtree:not(#_){padding-left:0;padding-right:46px}
+html[dir=rtl] .rtree :is(.rt-trunk,.rt-crown,.rt-root):not(#_){left:calc(100% - 18px)}
+html[dir=rtl] .rtree :is(.rt-l,.rt-r) .rt-br:not(#_){left:auto;right:-34px;transform:none;border-top-right-radius:0;border-top-left-radius:50%}}
+/* company planner: choices read from the right, and the tick sits in the left corner, clear of the title */
+html[dir=rtl] :is(.pl-seg button,.pl-z):not(#_){text-align:right}
+html[dir=rtl] .pl-z.on:not(#_)::after{right:auto;left:10px}
+html[dir=rtl] .pl-z:not(#_) span b{padding-left:28px}
