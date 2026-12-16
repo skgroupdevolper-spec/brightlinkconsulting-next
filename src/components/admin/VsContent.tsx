@@ -513,7 +513,7 @@ export function PostsAdmin() {
     <div>
       <PageTitle
         title="Posts & guides"
-        subtitle="Add, edit, hide and delete the articles of the website. Every post gets its own page at /blog/…, appears on the Guides page and can be translated into all 10 languages."
+        subtitle="Add, edit, hide and delete the articles of the website. Every post gets its own page at /articles/…, appears on the Insights page and can be translated into every language."
         actions={
           <Btn onClick={() => setOpen({ kind: 'post' })}>
             <Plus className="h-4 w-4" /> New post
@@ -555,7 +555,7 @@ export function PostsAdmin() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{p.title}</p>
                   <p className="truncate text-xs text-gray-500">
-                    {p.cat} · /blog/{p.slug}
+                    {p.cat} · {p.kind === 'post' ? '/articles/' : '/'}{p.slug}
                     {p.date ? ' · ' + p.date : ''}
                   </p>
                   <div className="mt-1 flex flex-wrap gap-1">
@@ -566,7 +566,7 @@ export function PostsAdmin() {
                     <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-bold', p.langs >= OTHER_LANGS.length ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600')}>{Math.min(p.langs + 1, OTHER_LANGS.length + 1)}/{OTHER_LANGS.length + 1} languages</span>
                   </div>
                 </div>
-                <a href={`/blog/${p.slug}`} target="_blank" rel="noopener noreferrer" className="p-1 text-gray-400 hover:text-gray-700" title="Open on the website">
+                <a href={p.kind === 'post' ? `/articles/${p.slug}/` : `/${p.slug}/`} target="_blank" rel="noopener noreferrer" className="p-1 text-gray-400 hover:text-gray-700" title="Open on the website">
                   <ExternalLink className="h-4 w-4" />
                 </a>
                 <Btn size="sm" variant="outline" onClick={() => setOpen({ kind: p.kind, slug: p.slug })}>
@@ -731,7 +731,7 @@ function PostEditor({ kind, slug, cats, engine, onClose }: { kind: 'post' | 'gui
         ))}
       </div>
       {tab === 'preview' ? (
-        <Preview payload={{ type: 'post', ...p }} url={oldSlug ? `/blog/${oldSlug}` : undefined} />
+        <Preview payload={{ type: 'post', ...p }} url={oldSlug ? `/articles/${oldSlug}/` : undefined} />
       ) : (
         <div className="grid gap-5 xl:grid-cols-[1fr_380px]">
           <div className="space-y-5">
@@ -771,7 +771,7 @@ function PostEditor({ kind, slug, cats, engine, onClose }: { kind: 'post' | 'gui
                   <div>
                     <label className="admin-label">Address</label>
                     <div className="flex items-center gap-1 text-sm">
-                      <span className="text-gray-400">/blog/</span>
+                      <span className="text-gray-400">/articles/</span>
                       <input className="admin-input" placeholder="made from the title" value={p.slug} onChange={(e) => set('slug', e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))} />
                     </div>
                   </div>

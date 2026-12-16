@@ -346,12 +346,12 @@ export function GuidesAdmin() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{g.title}</p>
                   <p className="truncate text-xs text-gray-500">
-                    {g.cat} · /blog/{g.slug}
+                    {g.cat} · /{g.slug}
                   </p>
                 </div>
                 {g.edited && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">edited</span>}
                 {!g.published && <span className="rounded-full bg-gray-200 px-2 py-0.5 text-[10px] font-bold text-gray-600">hidden</span>}
-                <a href={`/blog/${g.slug}`} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-gray-700">
+                <a href={`/${g.slug}/`} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-gray-700">
                   <ExternalLink className="h-4 w-4" />
                 </a>
                 <Btn size="sm" variant="outline" onClick={() => open(g.slug)}>

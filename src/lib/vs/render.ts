@@ -448,7 +448,14 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
   }
   const ex: SiteExtra = src.extra ? await src.extra() : { pages: [], posts: [], meta: {}, html: {} };
   const changed = !emptyExtra(ex);
-  // old links of news posts (/blog-post?slug=...) open the post
+  // /blog/<post>: older links (admin buttons, chat answers, auto posts) — a post made in the admin lives under the posts address,
+  // a guide of the website at its own address
+  const bm = /^\/blog\/([a-z0-9-]+)$/.exec(p);
+  if (bm) {
+    const lp = reqLang ? '/' + reqLang : '';
+    if (ex.posts.some((x) => x.slug === bm[1] && x.published)) return { kind: 'redirect', status: 301, location: lp + POSTS_BASE + '/' + bm[1] + '/' + (search || '') };
+    if (fs.existsSync(path.join(EN_ROOT, bm[1], 'index.html'))) return { kind: 'redirect', status: 301, location: lp + '/' + bm[1] + '/' + (search || '') };
+  }
   if (changed && ex.meta[p]?.hidden) return notFound(reqLang);
   const govs = await src.guides();
   if (p === '/sitemap.xml') {

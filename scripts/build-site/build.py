@@ -3302,6 +3302,11 @@ def build_404():
             '</div></section><section class="nf-quick"><div class="blc-wrap"><div class="nf-grid">%s</div></div></section>') % (svg('globe', 120), svg('search', 20), svg('home', 18), tiles)
     meta = {'title': 'Page not found | Brightlink Consulting', 'description': '', 'robots': 'noindex, follow'}
     html = page_html('/404/', meta, body)
+    # the same header, phone menu and footer as every other page
+    html = new_header(html)
+    html_port.V = ASSETS_V
+    html = html_port.apply('/404/', html)
+    html = moved_links(html)
     html = resolve_paths(html)
     html = re.sub(r'<link rel="(canonical|alternate)"[^>]*>\n?', '', html)
     html = re.sub(r'<script type="application/ld\+json">.*?</script>\n?', '', html, flags=re.S)
