@@ -8,6 +8,7 @@ import {
   Monitor, Smartphone, Rows3, Square, Sparkles, ChevronRight, LayoutTemplate,
 } from 'lucide-react';
 import { ImageInput } from './MediaPicker';
+import { VisualText } from './VisualText';
 import { cn } from '@/lib/utils';
 import { LAYOUTS, SB_ICONS, newEl, newRow, sectionHtml, upgrade, type SbAlign, type SbEl, type SbLayout, type SbRow, type SbSection, type SbStyle } from '@/lib/vs/sectionbuild';
 
@@ -52,6 +53,13 @@ function move<T>(a: T[], i: number, d: number) {
   return b;
 }
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
+/** older text widgets (plain text with **bold**) shown in the visual editor */
+const textToHtml = (t: string) =>
+  String(t || '')
+    .split(/\n{2,}/)
+    .filter((p) => p.trim())
+    .map((p) => '<p>' + p.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>') + '</p>')
+    .join('');
 
 /* ---------------------------------------------------------------- small fields */
 function F({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
@@ -181,7 +189,10 @@ function ElFields({ x, set }: { x: SbEl; set: (p: Partial<SbEl>) => void }) {
     case 'text':
       return (
         <div className="grid gap-2 sm:grid-cols-2">
-          <F label="Text (empty line = new paragraph, **two stars** = bold)" className="sm:col-span-2"><textarea className={cn(inp, 'min-h-[110px]')} value={x.text} onChange={(e) => s({ text: e.target.value })} /></F>
+          <div className="sm:col-span-2">
+            <span className="mb-1 block text-[11px] font-semibold text-gray-500">Text</span>
+            <VisualText value={x.html ?? textToHtml(x.text)} onChange={(h) => s({ html: h })} minH={140} />
+          </div>
           <Num label="Size" value={x.size || undefined} onChange={(v) => s({ size: v || 0 })} min={12} max={30} />
           <Color label="Colour" value={x.color} onChange={(v) => s({ color: v })} />
           <Pick label="Align" value={x.align} onChange={(v) => s({ align: v })} opts={ALIGN} />
@@ -309,7 +320,7 @@ function Mini({ onClick, icon: I, title, red }: { onClick: () => void; icon: Ico
   );
 }
 const short = (x: SbEl) =>
-  x.t === 'heading' || x.t === 'text' || x.t === 'quote' ? x.text.slice(0, 40) : x.t === 'button' ? x.label : x.t === 'icon' ? x.title : x.t === 'boxes' || x.t === 'columns' ? `${x.items.length} items` : x.t === 'list' ? x.items.split('\n')[0] : x.t === 'image' ? (x.src ? x.src.split('/').pop() : 'choose a picture') : '';
+  x.t === 'text' && x.html !== undefined ? x.html.replace(/<[^>]+>/g, ' ').trim().slice(0, 40) : x.t === 'heading' || x.t === 'text' || x.t === 'quote' ? x.text.slice(0, 40) : x.t === 'button' ? x.label : x.t === 'icon' ? x.title : x.t === 'boxes' || x.t === 'columns' ? `${x.items.length} items` : x.t === 'list' ? x.items.split('\n')[0] : x.t === 'image' ? (x.src ? x.src.split('/').pop() : 'choose a picture') : '';
 function LayoutIcon({ parts, on }: { parts: number[]; on?: boolean }) {
   return (
     <span className="flex h-5 w-9 gap-[2px]">

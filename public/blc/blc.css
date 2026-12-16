@@ -9692,3 +9692,5 @@ html body .sb-has-accent a.sb-btn.sb-btn-solid:not(#_){background-image:none!imp
 html body a.sb-btn.sb-btn-dark:not(#_){background-image:none!important;background-color:#141012!important;color:#fff!important}
 html body a.sb-btn.sb-btn-white:not(#_){background-image:none!important;background-color:#fff!important;color:#141012!important}
 html body a.sb-btn.sb-btn-outline:not(#_){background-image:none!important;background-color:transparent!important;color:#EB2433!important;border:2px solid currentColor}
+
+.sb-text>:last-child{margin-bottom:0}.sb-text ul{list-style:disc;padding-left:1.3em}.sb-text ol{list-style:decimal;padding-left:1.3em}[dir=rtl] .sb-text :is(ul,ol){padding-left:0;padding-right:1.3em}

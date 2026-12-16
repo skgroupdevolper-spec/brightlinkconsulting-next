@@ -23,7 +23,7 @@ export type SbBox = { icon: string; title: string; text: string; href: string };
 type W<T> = T & { style?: SbStyle };
 export type SbEl =
   | W<{ t: 'heading'; text: string; level: 2 | 3 | 4; size: number; color: string; align: SbAlign; kicker: string }>
-  | W<{ t: 'text'; text: string; size: number; color: string; align: SbAlign }>
+  | W<{ t: 'text'; text: string; html?: string; size: number; color: string; align: SbAlign }>
   | W<{ t: 'image'; src: string; alt: string; width: number; radius: number; align: SbAlign; href: string; caption: string }>
   | W<{ t: 'button'; label: string; href: string; look: 'solid' | 'outline' | 'dark' | 'white'; align: SbAlign; label2: string; href2: string }>
   | W<{ t: 'list'; items: string; icon: 'check' | 'dot' | 'number'; cols: 1 | 2 }>
@@ -175,6 +175,12 @@ function el(x: SbEl): string {
       return (x.kicker ? `<p class="blc-lead"${st(al(x.align))}>${e(x.kicker)}</p>\n` : '') + `<h${x.level}${st(s)}>${e(x.text)}</h${x.level}>`;
     }
     case 'text': {
+      if (x.html !== undefined) {
+        // written in the visual text editor: kept as written, without scripts or event code
+        const safe = String(x.html).replace(/<(script|style|iframe|object|embed)[\s\S]*?<\/\1>/gi, '').replace(/\son\w+="[^"]*"/gi, '').replace(/javascript:/gi, '');
+        const st2 = [x.size ? `font-size:${x.size}px` : '', okCol(x.color) ? `color:${okCol(x.color)}` : '', al(x.align)].filter(Boolean).join(';');
+        return `<div class="sb-text"${st(st2)}>${safe}</div>`;
+      }
       const s = [x.size ? `font-size:${x.size}px` : '', okCol(x.color) ? `color:${okCol(x.color)}` : '', al(x.align), x.align === 'center' ? 'margin-left:auto;margin-right:auto' : ''].filter(Boolean).join(';');
       return paras(x.text, st(s));
     }
@@ -293,7 +299,7 @@ export function sectionHtml(input: SbSection, opts: { ids?: boolean; spec?: bool
 export function newEl(t: SbEl['t']): SbEl {
   switch (t) {
     case 'heading': return { t, text: 'Your heading here', level: 2, size: 0, color: '', align: '', kicker: '' };
-    case 'text': return { t, text: 'Write your text here. An empty line starts a new paragraph, and **two stars** make words bold.', size: 0, color: '', align: '' };
+    case 'text': return { t, text: '', html: '<p>Write your text here. Use the buttons above for <b>bold</b>, lists, links and colours.</p>', size: 0, color: '', align: '' };
     case 'image': return { t, src: '', alt: '', width: 100, radius: 22, align: 'center', href: '', caption: '' };
     case 'button': return { t, label: 'Apply now', href: '/contact-us/', look: 'solid', align: '', label2: '', href2: '' };
     case 'list': return { t, items: 'First point\nSecond point\nThird point', icon: 'check', cols: 1 };
