@@ -65,10 +65,12 @@ setTimeout(() => {
   const next = () => {
     if (i >= list.length) return;
     const u = list[i++];
+    const t0 = Date.now();
+    // gentle: after each page the server rests twice as long as the page took, so visitors and the admin never wait behind it
     fetch('http://127.0.0.1:' + port + u, { headers: { 'accept-encoding': 'br, gzip' } })
       .then((r) => r.arrayBuffer())
       .catch(() => null)
-      .finally(() => setTimeout(next, 120).unref?.());
+      .finally(() => setTimeout(next, Math.max(300, (Date.now() - t0) * 2)).unref?.());
   };
   next();
 }, 25_000).unref?.();

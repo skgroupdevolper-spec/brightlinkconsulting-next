@@ -900,14 +900,17 @@ export function PagesAdmin() {
   const [d, setD] = useState<{ built: BuiltRow[]; custom: CustomRow[] } | null>(null);
   const [q, setQ] = useState('');
   const [tab, setTab] = useState<'built' | 'custom' | 'deleted'>('built');
-  const [limit, setLimit] = useState(30);
-  useEffect(() => setLimit(30), [q, tab]);
+  const [limit, setLimit] = useState(40);
+  useEffect(() => setLimit(40), [q, tab]);
+  // more rows are drawn only when the list is scrolled near its end (nothing runs in the background)
+  const more = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
-    const all = d?.built.length || 0;
-    if (!d || limit >= all) return;
-    const t = setTimeout(() => setLimit((x) => x + 60), 30);
-    return () => clearTimeout(t);
-  }, [d, limit]);
+    const el = more.current;
+    if (!el || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) setLimit((x) => x + 60); }, { rootMargin: '600px' });
+    io.observe(el);
+    return () => io.disconnect();
+  });
   const [open, setOpen] = useState<string | null>(null);
   const [create, setCreate] = useState(false);
   const { engine, reload } = useEngine();
@@ -1031,6 +1034,7 @@ export function PagesAdmin() {
                 )}
               </div>
             ))}
+            {shown.length < built.length && <div ref={more} className="py-4 text-center text-xs text-gray-400">Loading more pages…</div>}
           </div>
           )
         ) : !custom.length ? (
