@@ -1,3 +1,5 @@
+import path from 'path';
+import os from 'os';
 // The website's own address: NEXT_PUBLIC_SITE_URL, or the hosting's APP_URL (xCloud sets it), so links in emails,
 // WhatsApp messages and payment pages point to the address the site actually runs on
 if (!process.env.NEXT_PUBLIC_SITE_URL && process.env.APP_URL) process.env.NEXT_PUBLIC_SITE_URL = process.env.APP_URL.replace(/\/+$/, '');
@@ -29,13 +31,15 @@ function sessionKey() {
 }
 const SESSION_KEY = sessionKey();
 
-// Link to the private security console: .vault-gate.json on the server (never in git). Without it the admin works as before.
+// Link to the private security console: .vault-gate.json in the website user's home folder (never in git, kept across deploys). Without it the admin works as before.
 function vaultGate() {
-  try {
-    const v = JSON.parse(fs.readFileSync('.vault-gate.json', 'utf8'));
-    if (v.site && v.secret && v.url) return { VAULT_SITE_ID: String(v.site), VAULT_SECRET: String(v.secret), VAULT_URL: String(v.url) };
-  } catch {
-    /* not linked */
+  for (const f of ['.vault-gate.json', path.join(os.homedir(), '.vault-gate.json')]) {
+    try {
+      const v = JSON.parse(fs.readFileSync(f, 'utf8'));
+      if (v.site && v.secret && v.url) return { VAULT_SITE_ID: String(v.site), VAULT_SECRET: String(v.secret), VAULT_URL: String(v.url) };
+    } catch {
+      /* not linked */
+    }
   }
   return {};
 }
