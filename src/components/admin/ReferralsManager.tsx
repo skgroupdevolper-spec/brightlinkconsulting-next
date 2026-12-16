@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, Search, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
 import { formatDateTime } from '@/lib/utils';
-import { api, toast, Btn, Modal, PageTitle, Spinner, confirmDialog, Empty } from './ui';
+import { api, toast, Btn, Modal, PageTitle, Spinner, confirmDialog, Empty, Toggle } from './ui';
 
 type Row = { id: string; ref: string; service: string; client: string; phone: string; email: string; stage: string; stageKey: string; leadStatus: string; reward: number; rewardStatus: string; paidRef?: string; due?: number; createdAt: string; message: string };
-type Svc = { name: string; commission: number; partnerRate: number };
-type Settings = { services: Svc[]; settleDays: number; currency: string; ourBank: { accountName: string; bank: string; iban: string; swift: string }; terms: string };
+type Svc = { name: string; commission: number; partnerRate: number; customerPrice?: number; percent?: number };
+type Settings = { services: Svc[]; settleDays: number; currency: string; ourBank: { accountName: string; bank: string; iban: string; swift: string }; terms: string; open?: boolean; autoApprove?: boolean; defaultModel?: 'commission' | 'partner-rate'; minPayout?: number; discount?: number; discountType?: 'amount' | 'percent'; showPrices?: boolean; welcome?: string };
 type Ledger = { id: string; kind: 'payout' | 'receipt'; amount: number; method: string; ref: string; date: string; note?: string; leadIds?: string[] };
 type Partner = {
   id: string; name: string; email: string; phone: string; active: boolean; lastLoginAt: string | null; createdAt: string;
@@ -74,7 +74,7 @@ function RefRow({ r, pid, reload }: { r: Row; pid: string; reload: () => void })
 }
 
 function SettingsPanel({ st, reload }: { st: Settings; reload: () => void }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   const [v, setV] = useState<Settings>(st);
   const [busy, setBusy] = useState(false);
   useEffect(() => setV(st), [st]);
@@ -94,29 +94,55 @@ function SettingsPanel({ st, reload }: { st: Settings; reload: () => void }) {
   return (
     <div className="mb-5 rounded-2xl bg-white p-5 ring-1 ring-gray-200/70 md:p-6">
       <button type="button" className="flex w-full items-center justify-between text-left" onClick={() => setOpen(!open)}>
-        <span><b className="text-gray-900">Programme settings</b><span className="block text-sm text-gray-500">Commission per service, partner prices, settlement days and the bank account partners pay into</span></span>
+        <span><b className="text-gray-900">Programme settings</b><span className="block text-sm text-gray-500">Client prices, commission (amount or %), partner prices, client discount, sign-up rules, payouts and the bank account partners pay into</span></span>
         {open ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
       </button>
       {open && (
         <div className="mt-5 space-y-5">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[620px] text-left text-sm">
-              <thead><tr className="text-xs uppercase text-gray-500"><th className="pb-2">Service / package</th><th className="pb-2">Commission we pay ({v.currency})</th><th className="pb-2">Partner price, partner pays us ({v.currency})</th><th /></tr></thead>
+            <table className="w-full min-w-[860px] text-left text-sm">
+              <thead><tr className="text-xs uppercase text-gray-500"><th className="pb-2">Service / package</th><th className="pb-2">Client pays ({v.currency})</th><th className="pb-2">Commission we pay ({v.currency})</th><th className="pb-2">or commission %</th><th className="pb-2">Partner price, partner pays us ({v.currency})</th><th /></tr></thead>
               <tbody>
                 {v.services.map((r, i) => (
                   <tr key={i} className="border-t border-gray-100">
                     <td className="py-2 pr-2"><input className="admin-input !py-2" value={r.name} onChange={(e) => svc(i, 'name', e.target.value)} aria-label="Service" /></td>
-                    <td className="py-2 pr-2"><input className="admin-input !py-2 !w-[140px]" inputMode="decimal" value={String(r.commission || '')} placeholder="0" onChange={(e) => svc(i, 'commission', e.target.value)} aria-label="Commission" /></td>
+                    <td className="py-2 pr-2"><input className="admin-input !py-2 !w-[120px]" inputMode="decimal" value={String(r.customerPrice || '')} placeholder="0" onChange={(e) => svc(i, 'customerPrice', e.target.value)} aria-label="Client pays" /></td>
+                    <td className="py-2 pr-2"><input className="admin-input !py-2 !w-[120px]" inputMode="decimal" value={String(r.commission || '')} placeholder={r.percent && r.customerPrice ? String(Math.round(((r.customerPrice || 0) * (r.percent || 0)) / 100)) : '0'} onChange={(e) => svc(i, 'commission', e.target.value)} aria-label="Commission" /></td>
+                    <td className="py-2 pr-2"><input className="admin-input !py-2 !w-[80px]" inputMode="decimal" value={String(r.percent || '')} placeholder="%" onChange={(e) => svc(i, 'percent', e.target.value)} aria-label="Commission percent" /></td>
                     <td className="py-2 pr-2"><input className="admin-input !py-2 !w-[140px]" inputMode="decimal" value={String(r.partnerRate || '')} placeholder="0" onChange={(e) => svc(i, 'partnerRate', e.target.value)} aria-label="Partner price" /></td>
                     <td className="py-2 text-right"><Btn size="sm" variant="danger" onClick={() => setV((x) => ({ ...x, services: x.services.filter((_, j) => j !== i) }))} aria-label="Remove service"><Trash2 className="h-3.5 w-3.5" /></Btn></td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <Btn size="sm" variant="outline" onClick={() => setV((x) => ({ ...x, services: [...x.services, { name: '', commission: 0, partnerRate: 0 }] }))}><Plus className="h-3.5 w-3.5" /> Add service</Btn>
-            <p className="mt-2 text-xs text-gray-500">A completed referral takes the commission of its service automatically (the partner's own rate first, if set). 0 means "to be agreed".</p>
+            <Btn size="sm" variant="outline" onClick={() => setV((x) => ({ ...x, services: [...x.services, { name: '', commission: 0, partnerRate: 0, customerPrice: 0, percent: 0 }] }))}><Plus className="h-3.5 w-3.5" /> Add service</Btn>
+            <p className="mt-2 text-xs text-gray-500">A completed referral takes the commission of its service automatically: the partner's own rate first, then the fixed amount, then the % of the client price. 0 everywhere means "to be agreed".</p>
+          </div>
+          <div className="grid gap-4 rounded-xl bg-gray-50 p-4 md:grid-cols-2">
+            <b className="text-sm text-gray-900 md:col-span-2">Sign-up and partners</b>
+            <Toggle checked={v.open !== false} onChange={(x) => setV({ ...v, open: x })} label="New partners can sign up on the website" />
+            <Toggle checked={!!v.autoApprove} onChange={(x) => setV({ ...v, autoApprove: x })} label="New partners are active at once (no review)" />
+            <label><span className="admin-label">How new partners earn</span>
+              <select className="admin-input" value={v.defaultModel || 'commission'} onChange={(e) => setV({ ...v, defaultModel: e.target.value as Settings['defaultModel'] })}>
+                <option value="commission">Commission: we pay the partner</option>
+                <option value="partner-rate">Partner price: the partner pays us</option>
+              </select>
+            </label>
+            <Toggle checked={!!v.showPrices} onChange={(x) => setV({ ...v, showPrices: x })} label="Partners see what the client pays for each service" />
+          </div>
+          <div className="grid gap-4 rounded-xl bg-gray-50 p-4 md:grid-cols-3">
+            <b className="text-sm text-gray-900 md:col-span-3">Client discount (clients sent by a partner)</b>
+            <label><span className="admin-label">Discount (0 = none)</span><input className="admin-input" inputMode="decimal" value={String(v.discount || '')} placeholder="0" onChange={(e) => setV({ ...v, discount: Number(e.target.value.replace(/[^0-9.]/g, '')) || 0 })} /></label>
+            <label><span className="admin-label">Discount type</span>
+              <select className="admin-input" value={v.discountType || 'amount'} onChange={(e) => setV({ ...v, discountType: e.target.value as Settings['discountType'] })}>
+                <option value="amount">Amount ({v.currency})</option>
+                <option value="percent">Percent (%)</option>
+              </select>
+            </label>
+            <p className="self-end text-xs text-gray-500">Shown to partners on their dashboard, so they can tell their clients.</p>
           </div>
           <div className="grid gap-3 md:grid-cols-3">
+            <label><span className="admin-label">Minimum payout ({v.currency}, 0 = any amount)</span><input className="admin-input" inputMode="decimal" value={String(v.minPayout || '')} placeholder="0" onChange={(e) => setV({ ...v, minPayout: Number(e.target.value.replace(/[^0-9.]/g, '')) || 0 })} /></label>
             <label><span className="admin-label">Settlement (business days)</span><input className="admin-input" inputMode="numeric" value={String(v.settleDays)} onChange={(e) => setV({ ...v, settleDays: Number(e.target.value.replace(/[^0-9]/g, '')) || 0 })} /></label>
             <label><span className="admin-label">Currency</span><input className="admin-input" value={v.currency} onChange={(e) => setV({ ...v, currency: e.target.value.toUpperCase().slice(0, 3) })} /></label>
           </div>
@@ -129,6 +155,7 @@ function SettingsPanel({ st, reload }: { st: Settings; reload: () => void }) {
             </div>
           </div>
           <label className="block"><span className="admin-label">Commission terms shown to partners</span><textarea className="admin-input" rows={3} value={v.terms} onChange={(e) => setV({ ...v, terms: e.target.value })} /></label>
+          <label className="block"><span className="admin-label">Message at the top of every partner's dashboard (empty = none)</span><textarea className="admin-input" rows={2} value={v.welcome || ''} onChange={(e) => setV({ ...v, welcome: e.target.value })} /></label>
           <Btn loading={busy} onClick={save}>Save settings</Btn>
         </div>
       )}

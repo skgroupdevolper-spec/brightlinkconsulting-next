@@ -73,7 +73,7 @@ export async function POST(req: Request) {
   if (action === 'saveSettings') {
     const s0 = b.settings || {};
     const services = (Array.isArray(s0.services) ? s0.services : [])
-      .map((x: any) => ({ name: clean(x?.name, 120), commission: amountOf(x?.commission), partnerRate: amountOf(x?.partnerRate) }))
+      .map((x: any) => ({ name: clean(x?.name, 120), commission: amountOf(x?.commission), partnerRate: amountOf(x?.partnerRate), customerPrice: amountOf(x?.customerPrice), percent: Math.min(100, Math.max(0, Number(x?.percent) || 0)) }))
       .filter((x: any) => x.name)
       .slice(0, 200);
     const bank = s0.ourBank || {};
@@ -83,6 +83,14 @@ export async function POST(req: Request) {
       currency: clean(s0.currency, 5) || 'AED',
       ourBank: { accountName: clean(bank.accountName, 120), bank: clean(bank.bank, 120), iban: clean(bank.iban, 40).replace(/\s+/g, '').toUpperCase(), swift: clean(bank.swift, 20).toUpperCase() },
       terms: clean(s0.terms, 3000),
+      open: s0.open !== false,
+      autoApprove: !!s0.autoApprove,
+      defaultModel: s0.defaultModel === 'partner-rate' ? 'partner-rate' : 'commission',
+      minPayout: amountOf(s0.minPayout),
+      discount: amountOf(s0.discount),
+      discountType: s0.discountType === 'percent' ? 'percent' : 'amount',
+      showPrices: !!s0.showPrices,
+      welcome: clean(s0.welcome, 1000),
     });
     return ok({ ok: true });
   }

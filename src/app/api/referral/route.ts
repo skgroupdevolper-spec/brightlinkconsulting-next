@@ -7,7 +7,7 @@ import { escapeHtml, notifyAdmin, rowsTable, sendMail } from '@/lib/mail';
 import { emailHtml, notifyTeam } from '@/lib/portal/notify';
 import { sendWhatsApp } from '@/lib/portal/whatsapp';
 import { siteUrl } from '@/lib/portal/files';
-import { clean, createProfile, getProfile, getSettings, partnerRow, publicUser, referralsOf, saveProfile, summary, validEmail, type PayoutMethod } from '@/lib/referral';
+import { clean, createProfile, getProfile, getSettings, rateFor, partnerRow, publicUser, referralsOf, saveProfile, summary, validEmail, type PayoutMethod } from '@/lib/referral';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +25,11 @@ export async function GET() {
   const st = await getSettings();
   const rows = leads.map((l) => partnerRow(l, m.p, st));
   const model = m.p.model || 'commission';
-  const services = st.services.map((x) => ({ name: x.name, amount: model === 'partner-rate' ? x.partnerRate : (m.p.rates?.[x.name] ?? x.commission) }));
+  const services = st.services.map((x) => ({
+    name: x.name,
+    amount: model === 'partner-rate' ? x.partnerRate : (m.p.rates?.[x.name] ?? rateFor(m.p, st, x.name)),
+    price: st.showPrices && x.customerPrice ? x.customerPrice : 0,
+  }));
   const ledger = (m.p.ledger || []).slice().sort((a, b) => b.date.localeCompare(a.date));
   const paidOut = ledger.filter((x) => x.kind === 'payout').reduce((t, x) => t + x.amount, 0);
   const paidIn = ledger.filter((x) => x.kind === 'receipt').reduce((t, x) => t + x.amount, 0);
@@ -58,6 +62,11 @@ export async function GET() {
       services,
       // our bank account is shown only to partners who pay us (partner-rate model)
       ourBank: model === 'partner-rate' ? st.ourBank : null,
+      minPayout: st.minPayout || 0,
+      discount: st.discount || 0,
+      discountType: st.discountType || 'amount',
+      showPrices: !!st.showPrices,
+      welcome: st.welcome || '',
     },
     logo: m.p.logo || null,
     logoShow: !!m.p.logoShow,
@@ -81,6 +90,8 @@ export async function POST(req: Request) {
 
   if (action === 'register') {
     if (!rateLimit('refreg:' + ip, 5, 15 * 60_000)) return fail('Too many attempts. Please try again later.', 429);
+    const prog = await getSettings();
+    if (prog.open === false) return fail('New partner sign-ups are closed at the moment. Please contact us on WhatsApp.');
     const first = clean(b.first, 60), last = clean(b.last, 60), email = clean(b.email, 160).toLowerCase(), phone = clean(b.phone, 40), pass = String(b.password || '').slice(0, 200);
     if (!first || !last || !validEmail(email) || phone.replace(/\D/g, '').length < 8) return fail('Please fill in your name, a valid email and your mobile number.');
     if (pass.length < 8) return fail('Please choose a password of at least 8 characters.');
@@ -104,7 +115,8 @@ export async function POST(req: Request) {
       source: clean(b.source, 60),
       notes: clean(b.notes, 2000),
       agreedAt: new Date().toISOString(),
-    });
+      model: prog.defaultModel === 'partner-rate' ? 'partner-rate' : 'commission',
+    }, prog.autoApprove ? 'active' : 'pending');
     await startSession(user);
     notifyAdmin(
       `New referral partner: ${user.name}`,

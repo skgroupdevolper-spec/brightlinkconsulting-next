@@ -52,8 +52,39 @@ export type PayoutMethod = { kind: 'bank' | 'wallet'; accountName?: string; bank
 export type LedgerEntry = { id: string; kind: 'payout' | 'receipt'; amount: number; method: string; ref: string; date: string; note?: string; leadIds?: string[] };
 
 /** Programme settings (Admin → Referral partners → Programme settings) */
-export type RefService = { name: string; commission: number; partnerRate: number };
-export type RefSettings = { services: RefService[]; settleDays: number; currency: string; ourBank: { accountName: string; bank: string; iban: string; swift: string }; terms: string };
+export type RefService = {
+  name: string;
+  /** fixed commission we pay per completed client (0 = use the percentage, or to be agreed) */
+  commission: number;
+  /** partner price: what a partner on the partner-rate model pays us */
+  partnerRate: number;
+  /** what the client pays for this service (shown to partners when "show client prices" is on) */
+  customerPrice?: number;
+  /** commission as a percentage of the client price, used when no fixed commission is set */
+  percent?: number;
+};
+export type RefSettings = {
+  services: RefService[];
+  settleDays: number;
+  currency: string;
+  ourBank: { accountName: string; bank: string; iban: string; swift: string };
+  terms: string;
+  /** new partners can sign up on the website */
+  open?: boolean;
+  /** new partners are active at once (otherwise they wait for the team's review) */
+  autoApprove?: boolean;
+  /** how new partners earn until the team changes it */
+  defaultModel?: 'commission' | 'partner-rate';
+  /** commission is paid out once the partner's balance reaches this amount (0 = any amount) */
+  minPayout?: number;
+  /** discount for clients sent by a partner (0 = none) */
+  discount?: number;
+  discountType?: 'amount' | 'percent';
+  /** partners see what the client pays for each service */
+  showPrices?: boolean;
+  /** message at the top of every partner's dashboard */
+  welcome?: string;
+};
 const SETTINGS_KEY = 'ref.settings';
 export const DEFAULT_SETTINGS: RefSettings = {
   // the commission schedule of Brightlink's own corporate partner agreement; every figure can be changed in Admin
@@ -67,6 +98,14 @@ export const DEFAULT_SETTINGS: RefSettings = {
   currency: 'AED',
   ourBank: { accountName: '', bank: '', iban: '', swift: '' },
   terms: 'Commission is earned after successful processing and full payment by the client, and released within the settlement days.',
+  open: true,
+  autoApprove: false,
+  defaultModel: 'commission',
+  minPayout: 0,
+  discount: 0,
+  discountType: 'amount',
+  showPrices: false,
+  welcome: '',
 };
 export async function getSettings(): Promise<RefSettings> {
   const row = await prisma.setting.findUnique({ where: { key: SETTINGS_KEY } }).catch(() => null);
@@ -88,7 +127,9 @@ export function rateFor(p: Profile, st: RefSettings, service: string | null | un
   const own = Object.entries(p.rates || {}).find(([k]) => k.toLowerCase() === name);
   if (own && kind === 'commission') return own[1];
   const svc = st.services.find((x) => x.name.toLowerCase() === name);
-  return svc ? svc[kind] || 0 : 0;
+  if (!svc) return 0;
+  if (kind === 'commission' && !svc.commission && svc.percent && svc.customerPrice) return Math.round((svc.customerPrice * svc.percent) / 100);
+  return svc[kind] || 0;
 }
 export const ledgerId = () => 'BL-' + Date.now().toString(36).toUpperCase() + '-' + crypto.randomBytes(2).toString('hex').toUpperCase();
 
