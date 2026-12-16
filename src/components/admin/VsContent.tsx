@@ -900,6 +900,14 @@ export function PagesAdmin() {
   const [d, setD] = useState<{ built: BuiltRow[]; custom: CustomRow[] } | null>(null);
   const [q, setQ] = useState('');
   const [tab, setTab] = useState<'built' | 'custom' | 'deleted'>('built');
+  const [limit, setLimit] = useState(30);
+  useEffect(() => setLimit(30), [q, tab]);
+  useEffect(() => {
+    const all = d?.built.length || 0;
+    if (!d || limit >= all) return;
+    const t = setTimeout(() => setLimit((x) => x + 60), 30);
+    return () => clearTimeout(t);
+  }, [d, limit]);
   const [open, setOpen] = useState<string | null>(null);
   const [create, setCreate] = useState(false);
   const { engine, reload } = useEngine();
@@ -946,6 +954,8 @@ export function PagesAdmin() {
   }
   const ql = q.toLowerCase();
   const built = (d?.built || []).filter((p) => (tab === 'deleted' ? p.deleted : !p.deleted) && (!q || (p.path + ' ' + p.title).toLowerCase().includes(ql)));
+  // the list opens at once with its first rows; the rest are added a moment later, a few at a time
+  const shown = built.slice(0, limit);
   async function setDeleted(p: BuiltRow, deleted: boolean) {
     if (deleted && !(await confirmDialog(`Delete the page ${p.path}? It leaves the website (all 21 languages) and the sitemap. You can restore it from "Deleted".`))) return;
     await api(`${C}/page-meta`, 'POST', { path: p.path, deleted });
@@ -983,8 +993,8 @@ export function PagesAdmin() {
             <Empty text={tab === 'deleted' ? 'No deleted pages' : 'No pages found'} />
           ) : (
           <div className="max-h-[70vh] divide-y divide-gray-100 overflow-auto">
-            {built.map((p) => (
-              <div key={p.path} className="flex items-center gap-3 px-4 py-3 transition hover:bg-[#fffafa]">
+            {shown.map((p) => (
+              <div key={p.path} className="flex items-center gap-3 px-4 py-3 transition hover:bg-[#fffafa]" style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 68px' }}>
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#fdeeee] text-[#c4161c]">
                   {p.path === '/' ? <Home className="h-4 w-4" /> : <FileText className="h-4 w-4" />}
                 </span>
