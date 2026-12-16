@@ -18,7 +18,7 @@ export function topElements(html: string, from = 0, to = html.length) {
       i = e < 0 ? to : e + 3;
       continue;
     }
-    const m = html.slice(lt, lt + 300).match(/^<([a-zA-Z][a-zA-Z0-9-]*)\b[^>]*>/);
+    const m = html.slice(lt, lt + 64).match(/^<([a-zA-Z][a-zA-Z0-9-]*)\b/); // the tag name (the tag itself can be very long: a builder section keeps its description in it)
     if (!m) {
       const gt = html.indexOf('>', lt);
       i = gt < 0 ? to : gt + 1;
