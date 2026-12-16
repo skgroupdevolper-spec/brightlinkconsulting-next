@@ -1032,7 +1032,7 @@ export function PagesAdmin() {
 }
 
 function NewPageModal({ open, pages, onClose, onCreated }: { open: boolean; pages: BuiltRow[]; onClose: () => void; onCreated: (path: string) => void }) {
-  const [mode, setMode] = useState<'simple' | 'copy'>('simple');
+  const [mode, setMode] = useState<'builder' | 'simple' | 'copy'>('builder');
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
   const [from, setFrom] = useState('/about');
@@ -1040,7 +1040,10 @@ function NewPageModal({ open, pages, onClose, onCreated }: { open: boolean; page
   async function go() {
     setBusy(true);
     try {
-      if (mode === 'copy') {
+      if (mode === 'builder') {
+        const r = await api(`${C}/page-builder`, 'POST', { title, slug: slug || title });
+        onCreated('/' + r.page.slug);
+      } else if (mode === 'copy') {
         const r = await api(`${C}/page-copy`, 'POST', { from, title, slug: slug || title });
         onCreated('/' + r.page.slug);
       } else {
@@ -1068,9 +1071,10 @@ function NewPageModal({ open, pages, onClose, onCreated }: { open: boolean; page
       }
     >
       <div className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-3">
           {(
             [
+              ['builder', '＋ Build with sections', 'Recommended. Add sections with the + button: columns, text, pictures, buttons, cards… with full style.'],
               ['simple', 'Write a new page', 'In the website design, written in the editor. Easy to translate into all languages.'],
               ['copy', 'Copy an existing page', 'Starts as an exact copy of a page (for example a visa page); you change its HTML.'],
             ] as const
@@ -1367,7 +1371,7 @@ function HtmlPageEditor({ page, engine, onClose }: { page: any; engine: { provid
     <div>
       <PageTitle
         title={`Page /${oldSlug}`}
-        subtitle="A copied page, edited as HTML."
+        subtitle="Build the page with sections: the red + adds a section (columns, text, pictures, buttons…), the wand opens a section in the builder."
         actions={
           <div className="flex flex-wrap gap-2">
             <Btn variant="ghost" onClick={onClose}>
@@ -1394,11 +1398,19 @@ function HtmlPageEditor({ page, engine, onClose }: { page: any; engine: { provid
       <EngineNote engine={engine} />
       {bar && <div className="mb-4">{bar}</div>}
       <div className="mb-5 space-y-5">
-        <SectionsPanel path={'/' + oldSlug} />
-        <PicturesPanel path={'/' + oldSlug} />
+        <SectionsPanel path={'/' + oldSlug} draft={!page.published} />
       </div>
       <div className="grid gap-5 xl:grid-cols-[1fr_340px]">
-        <HtmlBox path={'/' + oldSlug} allowReset={false} onSaved={() => {}} />
+        <div className="space-y-5">
+          <details className="rounded-2xl bg-white ring-1 ring-gray-200">
+            <summary className="cursor-pointer px-5 py-3 text-sm font-bold">Pictures of this page</summary>
+            <div className="p-3"><PicturesPanel path={'/' + oldSlug} /></div>
+          </details>
+          <details className="rounded-2xl bg-white ring-1 ring-gray-200">
+            <summary className="cursor-pointer px-5 py-3 text-sm font-bold">HTML of the whole page (advanced)</summary>
+            <div className="p-3"><HtmlBox path={'/' + oldSlug} allowReset={false} onSaved={() => {}} /></div>
+          </details>
+        </div>
         <Card title="Settings">
           <div className="space-y-3 p-5">
             <Toggle checked={!!p.published} onChange={(v) => setP({ ...p, published: v })} label="Show on the website" />
@@ -1713,9 +1725,15 @@ function VisualEditor({ path, pages = [], onChanged }: { path: string; pages?: {
   );
 }
 
-function LivePreview({ path, lang: start }: { path: string; lang?: string }) {
+function LivePreview({ path, lang: start, draft }: { path: string; lang?: string; draft?: boolean }) {
   const [lang, setLang] = useState(start && start !== 'en' ? start : '');
   const [k, setK] = useState(0);
+  // a page not on the website yet: its HTML is shown from the admin (the address would answer "not found")
+  const [doc, setDoc] = useState<string | null>(null);
+  useEffect(() => {
+    if (!draft) return;
+    api(`${C}/page-html?path=${encodeURIComponent(path)}`).then((d) => setDoc(d.html || '')).catch(() => setDoc(''));
+  }, [draft, path, k]);
   const url = (lang ? '/' + lang : '') + (path === '/' && lang ? '' : path);
   return (
     <Card
@@ -1739,7 +1757,11 @@ function LivePreview({ path, lang: start }: { path: string; lang?: string }) {
         </div>
       }
     >
-      <iframe key={url + k} src={url} title="Preview" className="h-[75vh] w-full rounded-b-2xl bg-white" />
+      {draft ? (
+        doc === null ? <Spinner /> : <iframe key={'d' + k} srcDoc={doc} title="Preview (draft)" className="h-[75vh] w-full rounded-b-2xl bg-white" />
+      ) : (
+        <iframe key={url + k} src={url} title="Preview" className="h-[75vh] w-full rounded-b-2xl bg-white" />
+      )}
     </Card>
   );
 }
@@ -2161,7 +2183,7 @@ export function TranslationsAdmin() {
 /* ================================================================ PAGE BUILDER: sections */
 type SectionRow = { i: number; title: string; kind: string; hidden: boolean; size: number };
 
-export function SectionsPanel({ path, onChanged, pages }: { path: string; onChanged?: () => void; pages?: { path: string; title: string }[] }) {
+export function SectionsPanel({ path, onChanged, pages, draft }: { path: string; onChanged?: () => void; pages?: { path: string; title: string }[]; draft?: boolean }) {
   const [list, setList] = useState<SectionRow[] | null>(null);
   const [busy, setBusy] = useState('');
   const [edit, setEdit] = useState<{ i: number; html: string } | null>(null);
@@ -2293,7 +2315,7 @@ export function SectionsPanel({ path, onChanged, pages }: { path: string; onChan
           ))}
         </div>
       </Card>
-      <LivePreview path={path} key={tick} />
+      <LivePreview path={path} key={tick} draft={draft} />
       <Modal
         open={!!edit}
         onClose={() => setEdit(null)}

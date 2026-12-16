@@ -13,6 +13,7 @@ import { translationConfig } from '@/lib/i18n/translate';
 import { syncAutoPosts } from '@/lib/vs/autopost';
 import { chromeFor, chromeParts, isMenuKey, uiTemplates, hideEl, isHidden, joinPage, pageImages, replaceImage, rootPaths, sectionLabel, showEl, splitPage, textSection, type Rule } from '@/lib/vs/builder';
 import { richToHtml } from '@/lib/vs/rich';
+import { newSection, sectionHtml } from '@/lib/vs/sectionbuild';
 import { englishPaths, englishExists, englishFile, readEnglish, stripLang } from '@/lib/vs/files';
 import { OWN_LANGS } from '@/lib/vs/site';
 
@@ -348,6 +349,25 @@ export async function POST(req: Request, ctx: { params: Promise<{ action: string
       const i = pages.findIndex((x) => x.slug === (oldSlug || slug));
       if (i >= 0) pages[i] = page;
       else pages.push(page);
+      await saveVs('vs.pages', pages);
+      return json(200, { ok: true, page });
+    }
+    case 'page-builder': {
+      // a new page built with sections: the website's page design (header, title band, footer) and one builder section to start with
+      const pages = await getVs('vs.pages');
+      const slug = slugify(b.slug || b.title);
+      if (!slug || RESERVED.has(slug) || builtExists('/' + slug) || pages.some((x) => x.slug === slug)) return json(400, { ok: false, error: `The address /${slug || '?'} is already used - choose another one` });
+      if (!b.title || !String(b.title).trim()) return json(400, { ok: false, error: 'Title required' });
+      const title = String(b.title).slice(0, 160);
+      const base: VsPage = { slug, mode: 'simple', title, subtitle: String(b.subtitle || '').slice(0, 300), crumb: '', description: String(b.subtitle || '').slice(0, 320), image: '', body: '', published: false, updatedAt: new Date().toISOString(), tr: {} };
+      const shell = buildSimplePage(base, null);
+      if (!shell) return json(500, { ok: false, error: 'The page design could not be read' });
+      const sp = splitPage(shell);
+      const start = newSection(b.layout === '1' ? '1' : '1-1');
+      sp.items.splice(Math.min(1, sp.items.length), 0, sectionHtml(start));
+      sp.gaps.splice(Math.min(1, sp.gaps.length), 0, '\n');
+      const page: VsPage = { ...base, mode: 'html', html: joinPage(sp) };
+      pages.push(page);
       await saveVs('vs.pages', pages);
       return json(200, { ok: true, page });
     }
