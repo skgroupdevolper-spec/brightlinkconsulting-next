@@ -33,7 +33,7 @@ function pack(v: { body: string; status: number; mime?: string }): Kept {
     etag,
     at: Date.now(),
     ver: contentVersion(),
-    br: zlib.brotliCompressSync(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: buf.length } }),
+    br: Buffer.alloc(0),
     gz: zlib.gzipSync(buf, { level: 6 }),
   };
 }
@@ -45,12 +45,11 @@ function remember(key: string, v: { body: string; status: number; mime?: string 
   return e;
 }
 function sendPage(req: Request, e: Kept, etag = true) {
-  const h: Record<string, string> = { 'Content-Type': e.mime || 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', Vary: 'Accept-Encoding' };
+  const h: Record<string, string> = { 'Content-Type': e.mime || 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' };
   if (etag && e.etag) h.ETag = e.etag;
   if (etag && e.etag && e.status === 200 && req.headers.get('if-none-match') === e.etag) return new Response(null, { status: 304, headers: h });
-  const ae = req.headers.get('accept-encoding') || '';
-  if (/\bbr\b/.test(ae)) return new Response(new Uint8Array(e.br), { status: e.status, headers: { ...h, 'Content-Encoding': 'br' } });
-  if (/\bgzip\b/.test(ae)) return new Response(new Uint8Array(e.gz), { status: e.status, headers: { ...h, 'Content-Encoding': 'gzip' } });
+  // the page is sent as it is: the server in front (LiteSpeed) and Next compress it on the way; a page sent
+  // already compressed lost its "compressed" label on the way and showed as unreadable characters
   return new Response(new Uint8Array(zlib.gunzipSync(e.gz)), { status: e.status, headers: h });
 }
 /** a kept page that is older than PAGE_TTL is built again in the background */
