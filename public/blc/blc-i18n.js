@@ -37,10 +37,15 @@
     c.attrs.forEach(function (a) { if (cache[a[2]]) a[0].setAttribute(a[1], cache[a[2]]); });
   }
   // texts the page scripts wrote anywhere on the page: the site's own translations first (no request per text)
-  if (!window.__blMapReady) window.__blMapReady = new Promise(function (res) { var t = setTimeout(res, 2500); fetch('/api/site-i18n/' + lang).then(function (r) { return r.ok ? r.json() : {}; }).then(function (m) { window.__blMap = m || {}; clearTimeout(t); res(); }, function () { clearTimeout(t); res(); }); });
-  function applyMap() {
+  if (!window.__blMapReady) window.__blMapReady = new Promise(function (res) { var t = setTimeout(res, 2500); fetch((function () { var pl = d.querySelector('link[rel=preload][href^="/api/site-i18n/"]'); return pl ? pl.getAttribute('href') : '/api/site-i18n/' + lang; })()).then(function (r) { return r.ok ? r.json() : {}; }).then(function (m) { window.__blMap = m || {}; clearTimeout(t); res(); }, function () { clearTimeout(t); res(); }); });
+  function look0(m, k) { if (!window.__blLook) applyMap(d.createElement('i')); return window.__blLook(m, k); }
+  function applyMap(root) {
     var mp = window.__blMap; if (!mp) return;
-    var w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { var p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA|TEMPLATE)$/i.test(p.nodeName) || (p.closest && p.closest('.notranslate,[translate=no]'))) return 2; return /[A-Za-z]{2}/.test(n.nodeValue) ? 1 : 2; } });
+    root = root || d.body;
+    // a single text written by a script
+    if (root.nodeType === 3) { var p0 = root.parentNode; if (!p0 || /^(SCRIPT|STYLE|TEXTAREA|TEMPLATE)$/i.test(p0.nodeName) || (p0.closest && p0.closest('.notranslate,[translate=no],.bl-full-tr'))) return; var k0 = root.nodeValue.replace(/\s+/g, ' ').trim(), t0 = /[A-Za-z]{2}/.test(k0) && look0(mp, k0); if (t0) { root.nodeValue = root.nodeValue.replace(root.nodeValue.trim(), t0); outs[t0] = 1; } return; }
+    if (root.nodeType !== 1) return;
+    var w = d.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { var p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA|TEMPLATE)$/i.test(p.nodeName) || (p.closest && p.closest('.notranslate,[translate=no]'))) return 2; return /[A-Za-z]{2}/.test(n.nodeValue) ? 1 : 2; } });
     var look = window.__blLook || (window.__blLook = function (m, k) { if (!k) return ''; if (m[k]) return m[k]; var x = /^([\s\u2190-\u21ff\u203a\u00bb\u2022\u00b7+\u2013\u2014:#*]*)([\s\S]*?)([\s\u2190-\u21ff\u203a\u00bb\u2022\u00b7+\u2013\u2014:.!?*]*)$/.exec(k); if (x && x[2] && x[2] !== k && m[x[2]]) return x[1] + m[x[2]] + x[3];
       // a lone English article between two links ("…Privacy Policy, the Terms…") has no word in Arabic, Urdu or Persian
       if (/^(ar|ur|fa)/.test(lang) && /^[\s,]*(the|a|an)[\s,]*$/i.test(k)) return k.replace(/\b(the|a|an)\b/i, '').replace(/\s+/g, ' ') || ' ';
@@ -51,7 +56,8 @@
       var nums = k.match(/\d[\d,.]*\d|\d/g); if (nums) { var t2 = m[k.replace(/\d[\d,.]*\d|\d/g, '{n}')]; if (t2) { var ni = 0; return t2.replace(/\{n\}/g, function () { return nums[ni++] || ''; }); } }
       return ''; });
     // a heading split into one tag per word: show its whole sentence translated, not the words one by one
-    [].forEach.call(d.querySelectorAll('[data-full]'), function (el) {
+    var fulls = [].slice.call(root.querySelectorAll('[data-full]')); if (root.matches && root.matches('[data-full]')) fulls.unshift(root);
+    fulls.forEach(function (el) {
       if (el.__blFull || el.classList.contains('bl-full-tr')) return; var t = look(mp, el.getAttribute('data-full')); if (!t) return;
       // the highlighted word of the English heading (coloured, italic, underlined…): the same look on the translation's last word
       var hs = [].filter.call(el.querySelectorAll('span,em,i,mark,strong,b'), function (x) { return /[A-Za-z]/.test(x.textContent) && !x.querySelector('span,em,i,mark,strong,b') && !x.classList.contains('bl-w'); });
@@ -65,7 +71,7 @@
       }
     });
     for (var n; (n = w.nextNode());) { if (n.parentNode.closest && n.parentNode.closest('.bl-full-tr')) continue; var k = n.nodeValue.replace(/\s+/g, ' ').trim(), tr = look(mp, k); if (tr) { n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), tr); outs[tr] = 1; } }
-    [].forEach.call(d.querySelectorAll('[placeholder],a[aria-label],button[aria-label],input[aria-label],[title],img[alt]'), function (el) { if (/^(NAV|HEADER|SECTION|ASIDE|MAIN|FOOTER)$/.test(el.tagName) || el.closest('header,.blc-mpanel,.bl-tabbar,.blc-dock')) return; ['placeholder', 'aria-label', 'title', 'alt'].forEach(function (a) { var v = el.getAttribute(a); if (v && mp[v.trim()]) el.setAttribute(a, mp[v.trim()]); }); });
+    [].forEach.call(root.querySelectorAll('[placeholder],a[aria-label],button[aria-label],input[aria-label],[title],img[alt]'), function (el) { if (/^(NAV|HEADER|SECTION|ASIDE|MAIN|FOOTER)$/.test(el.tagName) || el.closest('header,.blc-mpanel,.bl-tabbar,.blc-dock')) return; ['placeholder', 'aria-label', 'title', 'alt'].forEach(function (a) { var v = el.getAttribute(a); if (v && mp[v.trim()]) el.setAttribute(a, mp[v.trim()]); }); });
   }
   var busy = false, again = false;
   function run() {
@@ -86,7 +92,16 @@
       .then(function () { busy = false; if (again) { again = false; setTimeout(run, 50); } });
   }
   var tm = 0; function soon() { clearTimeout(tm); tm = setTimeout(run, 120); }
-  function start() { run(); new MutationObserver(function () { soon(); }).observe(d.body, { childList: true, subtree: true, characterData: true }); }
+  // new parts (tools, sliders, cards) are translated in the same moment they are added, before the screen shows them;
+  // texts not in the site's translations are asked for a little later (soon)
+  function start() {
+    run();
+    new MutationObserver(function (recs) {
+      if (window.__blMap) recs.forEach(function (r) { if (r.type === 'characterData') applyMap(r.target); else [].forEach.call(r.addedNodes, function (n) { applyMap(n); }); });
+      soon();
+    }).observe(d.body, { childList: true, subtree: true, characterData: true });
+  }
+  // no waiting for pictures to load: translation starts as soon as the page is read and its translations have arrived
   function boot() { window.__blMapReady.then(start, start); }
-  if (d.readyState === 'complete') setTimeout(boot, 600); else addEventListener('load', function () { setTimeout(boot, 600); });
+  if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', boot); else boot();
 })();

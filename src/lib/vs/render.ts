@@ -87,6 +87,15 @@ export function loadLangMap(lang: string): Record<string, string> {
   }
 }
 
+/** a short version of the browser-side translations of a language (changes when its file or the key list changes):
+ *  the browser keeps the file for a year under this version and asks for a new one only after a change */
+export function langMapVersion(lang: string) {
+  loadLangMap(lang);
+  let k = 0;
+  try { k = fs.statSync(path.join(process.cwd(), 'public', 'blc', 'i18n-keys.json')).mtimeMs; } catch {}
+  return (Math.round(mapCache[lang]?.mtime || 0) + Math.round(k)).toString(36);
+}
+
 export { escAttr, escText, decEnt } from './esc';
 import { escAttr, escText, decEnt } from './esc';
 
@@ -129,6 +138,9 @@ export function translateHtml(html: string, lang: string, cleanPath: string, edi
     }
   }
   let out = tokens.join('');
+  // the translations of texts that page scripts write start loading with the page itself, so tools and sliders
+  // appear in the visitor's language at once instead of in English first
+  out = out.replace(/<head(\s[^>]*)?>/i, (h) => h + '<link rel="preload" href="/api/site-i18n/' + lang + '?v=' + langMapVersion(lang) + '" as="fetch" crossorigin="anonymous">');
   const base = cleanPath === '/' ? '' : cleanPath;
   return withAlternates(out, base);
 }

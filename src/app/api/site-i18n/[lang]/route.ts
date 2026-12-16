@@ -21,7 +21,7 @@ function keyList() {
 }
 const cache = new Map<string, { at: number; body: string }>();
 
-export async function GET(_: Request, { params }: { params: Promise<{ lang: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!MORE_LANGS.includes(lang)) return json(404, {});
   const hit = cache.get(lang);
@@ -33,5 +33,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ lang: stri
     body = JSON.stringify(out);
     cache.set(lang, { at: Date.now(), body });
   }
-  return new Response(body, { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600, s-maxage=600' } });
+    // with a version (?v=, written into each page) the file is kept for a year: a new version is a new address
+  const versioned = new URL(req.url).searchParams.has('v');
+  return new Response(body, { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': versioned ? 'public, max-age=31536000, immutable' : 'public, max-age=600, s-maxage=600' } });
 }

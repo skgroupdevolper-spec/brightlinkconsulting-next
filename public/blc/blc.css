@@ -9714,3 +9714,8 @@ html[dir=rtl] .rtree :is(.rt-l,.rt-r) .rt-br:not(#_){left:auto;right:-34px;trans
 html[dir=rtl] :is(.pl-seg button,.pl-z):not(#_){text-align:right}
 html[dir=rtl] .pl-z.on:not(#_)::after{right:auto;left:10px}
 html[dir=rtl] .pl-z:not(#_) span b{padding-left:28px}
+/* phone top bar: the clock and status dot never shrink, so they are never cut at the edge */
+html body .tb-in svg:not(#_),html body .tb-in .bl-live i:not(#_){flex:none}
+/* right-to-left: the corner arrow of directory cards sits in the left corner (its icon is already turned by blc.js) and moves left on hover */
+html[dir=rtl] .blc-dcard-go:not(#_){right:auto;left:16px}
+html[dir=rtl] .blc-dcard:hover .blc-dcard-go:not(#_){transform:translateX(-4px)}

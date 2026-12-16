@@ -983,3 +983,8 @@ html.nav-fold .bl-nav{display:none!important}
 html.nav-fold .bl-burger{display:grid!important}
 /* phones: the "families & freelancers" line may wrap instead of running off the picture */
 @media (max-width:720px){.pa-h em{white-space:normal}}
+/* right-to-left: the steps line is drawn from the right, and handwritten words are written from the right */
+html[dir=rtl] .hs-path{transform:scaleX(-1)}
+html[dir=rtl] .ink{clip-path:inset(-.4em -.2em -.6em calc(100% - var(--wp)))}
+html[dir=rtl] .ink.ink-done{clip-path:none}
+html[dir=rtl] .ink-pen{left:auto;right:var(--wp);transform:rotate(-18deg)}

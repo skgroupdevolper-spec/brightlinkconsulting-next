@@ -74,20 +74,23 @@
       </div></div>
       <div class="hs-bar"><i></i></div></div></div>`;
     const hs = host.querySelector('.hs'), track = host.querySelector('.hs-track'), bar = host.querySelector('.hs-bar i'), cur = host.querySelector('.hs-cur'), plane = host.querySelector('.hs-plane'), cards = [...host.querySelectorAll('.hs-card')], fill = host.querySelector('.hs-fill'), dots = [...host.querySelectorAll('.hs-dot')];
+    // right-to-left (Arabic, Urdu, Persian): the cards start on the right and slide to the right, the plane flies from right to left
+    const rtl = getComputedStyle(track).direction === 'rtl';
+    if (rtl) dots.forEach((d, i) => { d.style.left = (100 - (i + .5) / STEPS.length * 100).toFixed(2) + '%'; });
     let raf = 0;
     function update() {
       raf = 0;
       const r = hs.getBoundingClientRect(), total = hs.offsetHeight - innerHeight;
       const p = clamp(-r.top / Math.max(1, total), 0, 1);
       const max = track.scrollWidth - track.parentElement.clientWidth + 40;
-      track.style.transform = `translate3d(${(-p * Math.max(0, max)).toFixed(1)}px,0,0)`;
+      track.style.transform = `translate3d(${((rtl ? p : -p) * Math.max(0, max)).toFixed(1)}px,0,0)`;
       bar.style.transform = `scaleX(${p.toFixed(4)})`;
       const idx = clamp(Math.floor(p * STEPS.length), 0, STEPS.length - 1); cur.textContent = '0' + (idx + 1);
       // the plane flies exactly on the dashed line (4 curved segments), nose along the line; the line fills behind it
       const W = plane.parentElement.clientWidth, seg = Math.min(3, Math.floor(p * 4)), t = p * 4 - seg, up = seg % 2 === 0;
       const yv = up ? 30 - 60 * t * (1 - t) : 30 + 60 * t * (1 - t), dy = (up ? -60 : 60) * (1 - 2 * t), dx = 250 * W / 1000;
-      plane.style.left = `calc(${(p * 100).toFixed(2)}% - 17px)`;
-      plane.style.transform = `translateY(${(yv - 30).toFixed(1)}px) rotate(${(90 + Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1)}deg)`;
+      plane.style.left = `calc(${((rtl ? 1 - p : p) * 100).toFixed(2)}% - 17px)`;
+      plane.style.transform = `translateY(${(yv - 30).toFixed(1)}px) rotate(${(90 + Math.atan2(dy, rtl ? -dx : dx) * 180 / Math.PI).toFixed(1)}deg)`;
       if (fill) fill.style.strokeDashoffset = (1 - p).toFixed(4);
       dots.forEach((d, i) => d.classList.toggle('on', p >= (i + .5) / STEPS.length - .001));
       const vw = innerWidth;

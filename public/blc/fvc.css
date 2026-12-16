@@ -216,3 +216,10 @@ html[dir=rtl] .fvc .fvc-acts2 .fvc-b{flex-direction:row-reverse}
 .fvc .fvc-bot>span{flex:1 1 180px;min-width:0}
 .fvc .fvc-bot>a{flex:0 1 auto;max-width:100%}
 @media (max-width:520px){.fvc .fvc-bot{flex-direction:column;align-items:flex-start}.fvc .fvc-bot>span{flex:none}}
+/* cost calculator panel: a little wider on computers, and each choice is a light card with a soft shadow */
+@media (min-width:641px){.w-calc:not(#_){width:min(460px,calc(100vw - 24px))}}
+.w-calc .fvc-pick .fvc-rows:not(#_){gap:10px}
+.w-calc .fvc-row1:not(#_){padding:14px 14px!important;border:1px solid #f4e2e5!important;border-radius:16px;background:linear-gradient(135deg,#fff 0%,#fff7f8 100%)!important;box-shadow:0 1px 2px rgba(120,20,30,.05),0 8px 18px -12px rgba(120,20,30,.28)!important;transition:border-color .2s,box-shadow .2s,transform .2s}
+.w-calc .fvc-row1:not(#_):hover,.w-calc .fvc-row1.on:not(#_){border-color:#f2a9b0!important;background:linear-gradient(135deg,#fff8f9 0%,#ffeef0 100%)!important;box-shadow:0 2px 4px rgba(120,20,30,.06),0 12px 24px -14px rgba(235,36,51,.35)!important;transform:translateY(-1px)}
+.w-calc .fvc-row1 .fvc-oi:not(#_){width:40px;height:40px;border-radius:12px;background:#fff!important;box-shadow:0 4px 10px -6px rgba(235,36,51,.45)}
+.w-calc .fvc-row1 .fvc-ot b:not(#_),.w-calc .fvc-row1 .fvc-ot strong:not(#_){font-size:15.5px}
