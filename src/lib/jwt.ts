@@ -13,9 +13,10 @@ export const SESSION_COOKIE = 'dvp_session';
 const MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
 function secret() {
-  // Without JWT_SECRET, the (secret) database address is used as key material so sessions stay secure on Vercel.
-  const db = process.env.DATABASE_URL || process.env.POSTGRES_PRISMA_URL || process.env.POSTGRES_URL || '';
-  const s = process.env.JWT_SECRET || (/^(postgres|mysql)/.test(db) ? 'rgv-session:' + db : 'dev-secret-change-me-please-32-characters!!');
+  // JWT_SECRET from the server's settings, else the random key made for this server at build time (next.config.mjs).
+  // Never a key written in the code. ":r2" renews every login once (logins made before 16 Dec 2026 no longer work).
+  const s = (process.env.JWT_SECRET && process.env.JWT_SECRET.length >= 32 ? process.env.JWT_SECRET : process.env.SESSION_KEY_BUILT || '') + ':r2';
+  if (s.length < 40) throw new Error('No session key: set JWT_SECRET (32+ characters) in the server settings');
   return new TextEncoder().encode(s);
 }
 

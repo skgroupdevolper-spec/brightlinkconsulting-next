@@ -5,6 +5,29 @@ if (!process.env.NEXT_PUBLIC_SITE_URL && process.env.APP_URL) process.env.NEXT_P
 if (/\.1wp\.site/i.test(process.env.NEXT_PUBLIC_SITE_URL || '')) process.env.NEXT_PUBLIC_SITE_URL = 'https://brightlinkconsulting.ae';
 
 import createNextIntlPlugin from 'next-intl/plugin';
+import fs from 'fs';
+import crypto from 'crypto';
+
+// The key that signs logins. JWT_SECRET from the server's settings when set; otherwise a random key made once on
+// this server and kept in .session-secret (never in the code, never in git), so nobody can make a login of their own.
+function sessionKey() {
+  if (process.env.JWT_SECRET && process.env.JWT_SECRET.length >= 32) return '';
+  const file = '.session-secret';
+  try {
+    const k = fs.readFileSync(file, 'utf8').trim();
+    if (k.length >= 64) return k;
+  } catch {
+    /* made below */
+  }
+  const k = crypto.randomBytes(48).toString('hex');
+  try {
+    fs.writeFileSync(file, k, { mode: 0o600 });
+  } catch {
+    /* read-only disk: a new key at every build (everyone logs in again after a deploy) */
+  }
+  return k;
+}
+const SESSION_KEY = sessionKey();
 
 // next-intl (https://next-intl.dev) handles languages, UI texts and formatting
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
@@ -15,7 +38,7 @@ const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCE
 if (!process.env.NEXT_PUBLIC_SITE_URL && vercelUrl) process.env.NEXT_PUBLIC_SITE_URL = `https://${vercelUrl}`;
 
 const nextConfig = {
-  env: process.env.NEXT_PUBLIC_SITE_URL ? { NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL } : {},
+  env: { ...(process.env.NEXT_PUBLIC_SITE_URL ? { NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL } : {}), ...(SESSION_KEY ? { SESSION_KEY_BUILT: SESSION_KEY } : {}) },
   reactStrictMode: true,
   poweredByHeader: false,
   // the language home pages live at /ar/, /de/ … (with the slash, as on the old server); other
