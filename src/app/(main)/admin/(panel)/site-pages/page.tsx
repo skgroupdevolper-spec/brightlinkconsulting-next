@@ -1,5 +1,5 @@
-import { PagesAdmin } from '@/components/admin/VsContent';
+import { PagesHub } from '@/components/admin/AdminHubs';
 
 export default function Page() {
-  return <PagesAdmin />;
+  return <PagesHub />;
 }

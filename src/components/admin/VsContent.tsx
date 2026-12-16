@@ -1,6 +1,6 @@
 'use client';
 import { BLOCKS } from '@/lib/vs/blocks';
-import { newSection, sectionHtml, type SbSection } from '@/lib/vs/sectionbuild';
+import { LAYOUTS, newSection, readSpec, sectionHtml, type SbLayout, type SbSection } from '@/lib/vs/sectionbuild';
 import { SectionBuilder } from './SectionBuilder';
 // Admin screens for the brightlinkconsulting.ae website content:
 //   Pages        – the website's own pages (texts, browser title, Google description, hide, HTML) and new pages
@@ -1437,7 +1437,7 @@ function HtmlPageEditor({ page, engine, onClose }: { page: any; engine: { provid
 }
 
 function BuiltPageEditor({ d, engine, onClose, reload }: { d: any; engine: { provider: string; problem: string } | null; onClose: () => void; reload: () => void }) {
-  const [tab, setTab] = useState<'visual' | 'sections' | 'texts' | 'pictures' | 'settings' | 'html' | 'preview'>('visual');
+  const [tab, setTab] = useState<'visual' | 'sections' | 'texts' | 'pictures' | 'settings' | 'html' | 'preview'>('sections');
   const [allPages, setAllPages] = useState<{ path: string; title: string }[]>([]);
   useEffect(() => {
     api(`${C}/pages`).then((r) => setAllPages([...r.built.map((x: any) => ({ path: x.path, title: x.title })), ...r.custom.filter((x: any) => x.mode === 'html').map((x: any) => ({ path: x.path, title: x.title }))])).catch(() => {});
@@ -1528,8 +1528,8 @@ function BuiltPageEditor({ d, engine, onClose, reload }: { d: any; engine: { pro
       <div className="mb-4 flex flex-wrap gap-2">
         {(
           [
+            ['sections', '＋ Sections & builder'],
             ['visual', '✦ Visual editor'],
-            ['sections', 'Sections'],
             ...(texts.length ? ([['texts', `Texts (${texts.length})`]] as const) : []),
             ['pictures', 'Pictures'],
             ['settings', 'Title & Google'],
@@ -2166,6 +2166,8 @@ export function SectionsPanel({ path, onChanged, pages }: { path: string; onChan
   const [busy, setBusy] = useState('');
   const [edit, setEdit] = useState<{ i: number; html: string } | null>(null);
   const [add, setAdd] = useState<number | null>(null);
+  const [plus, setPlus] = useState<number | null>(null); // the "+" between sections whose little menu is open
+  const [build, setBuild] = useState<{ i: number; spec: SbSection } | null>(null); // a builder section being changed
   const [tick, setTick] = useState(0);
   const load = useCallback(() => api(`${C}/sections?path=${encodeURIComponent(path)}`).then((d) => setList(d.sections)), [path]);
   useEffect(() => {
@@ -2184,12 +2186,58 @@ export function SectionsPanel({ path, onChanged, pages }: { path: string; onChan
       setBusy('');
     }
   }
+  /** "+": a new section is added at once and opens in the builder */
+  async function quickAdd(at: number, layout: SbLayout) {
+    const spec = newSection(layout);
+    setPlus(null);
+    setBusy('quick');
+    try {
+      await api(`${C}/section`, 'POST', { path, i: at, op: 'add-html', html: sectionHtml(spec) });
+      await load();
+      setTick((x) => x + 1);
+      onChanged?.();
+      setBuild({ i: at < 0 ? 0 : at + 1, spec });
+    } catch (e: any) {
+      toast(e.message, 'error');
+    } finally {
+      setBusy('');
+    }
+  }
+  async function openEdit(i: number) {
+    const d = await api(`${C}/section?path=${encodeURIComponent(path)}&i=${i}`);
+    const spec = readSpec(d.html);
+    if (spec) setBuild({ i, spec });
+    else setEdit({ i, html: d.html });
+  }
   if (!list) return <Spinner />;
   const AddLine = ({ at }: { at: number }) => (
-    <div className="flex justify-center py-1">
-      <button type="button" onClick={() => setAdd(at)} className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold text-gray-400 ring-1 ring-dashed ring-gray-300 hover:bg-amber-50 hover:text-gray-700">
-        <Plus className="h-3 w-3" /> Add a section here
+    <div className="group relative flex items-center justify-center py-1.5">
+      <span className="absolute inset-x-3 top-1/2 h-px bg-gray-200 opacity-0 transition group-hover:opacity-100" />
+      <button
+        type="button"
+        title="Add a new section here"
+        disabled={!!busy}
+        onClick={() => setPlus(plus === at ? null : at)}
+        className={cn('relative grid h-7 w-7 place-items-center rounded-full text-white shadow transition hover:scale-110', plus === at ? 'bg-gray-900' : 'bg-gradient-to-br from-[#ff4a50] to-[#b40208]')}
+      >
+        <Plus className={cn('h-4 w-4 transition', plus === at && 'rotate-45')} />
       </button>
+      {plus === at && (
+        <div className="absolute top-full z-30 mt-1 w-[300px] rounded-2xl bg-white p-3 shadow-xl ring-1 ring-gray-200">
+          <span className="mb-1.5 block text-[11px] font-bold text-gray-500">New section with columns</span>
+          <div className="grid grid-cols-3 gap-1.5">
+            {LAYOUTS.map((l) => (
+              <button key={l.k} type="button" onClick={() => quickAdd(at, l.k)} title={l.label} className="flex flex-col items-center gap-1 rounded-lg p-2 text-[10px] font-semibold ring-1 ring-gray-200 hover:bg-red-50 hover:ring-red-200">
+                <span className="flex h-5 w-12 gap-[2px]">{l.parts.map((p, k) => <span key={k} className="rounded-[2px] bg-gray-400" style={{ flex: p }} />)}</span>
+                {l.label}
+              </button>
+            ))}
+          </div>
+          <button type="button" onClick={() => { setPlus(null); setAdd(at); }} className="mt-2 w-full rounded-lg bg-gray-900 px-3 py-2 text-xs font-bold text-white hover:bg-black">
+            Library: website sections, ready designs, text, HTML…
+          </button>
+        </div>
+      )}
     </div>
   );
   return (
@@ -2219,10 +2267,7 @@ export function SectionsPanel({ path, onChanged, pages }: { path: string; onChan
                   <button
                     type="button"
                     title="Edit"
-                    onClick={async () => {
-                      const d = await api(`${C}/section?path=${encodeURIComponent(path)}&i=${s.i}`);
-                      setEdit({ i: s.i, html: d.html });
-                    }}
+                    onClick={() => openEdit(s.i)}
                     className="rounded p-1 text-gray-500 hover:bg-gray-100"
                   >
                     <Wand2 className="h-3.5 w-3.5" />
@@ -2272,6 +2317,27 @@ export function SectionsPanel({ path, onChanged, pages }: { path: string; onChan
             <textarea spellCheck={false} className="admin-input min-h-[60vh] font-mono text-[11px] leading-snug" value={edit.html} onChange={(e) => setEdit({ ...edit, html: e.target.value })} />
           </div>
         )}
+      </Modal>
+      <Modal
+        open={!!build}
+        onClose={() => setBuild(null)}
+        title="Section builder"
+        wide="xl"
+        footer={
+          <Btn
+            loading={busy === 'edit' + build?.i}
+            onClick={async () => {
+              if (!build) return;
+              await op(build.i, 'edit', { html: sectionHtml(build.spec) });
+              toast('Section saved — live on the website');
+              setBuild(null);
+            }}
+          >
+            <Save className="h-4 w-4" /> Save section
+          </Btn>
+        }
+      >
+        {build && <SectionBuilder value={build.spec} onChange={(spec) => setBuild({ ...build, spec })} />}
       </Modal>
       <AddSectionModal at={add} path={path} pages={pages || []} onClose={() => setAdd(null)} onDone={async () => {
         setAdd(null);

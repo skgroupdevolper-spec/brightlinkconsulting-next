@@ -2,8 +2,8 @@
 // Admin → Header and Admin → Footer: every option of the header (or footer) on one page, one tab at a time.
 // Each tab's editor is loaded only when its tab is opened, so the page opens quickly.
 import dynamic from 'next/dynamic';
-import { useEffect, useState, type ComponentType } from 'react';
-import { PanelTop, PanelBottom, Smartphone, Tags, LayoutGrid, Image as ImageIcon, Palette, Code2, Megaphone } from 'lucide-react';
+import { useEffect, useMemo, useState, type ComponentType } from 'react';
+import { PanelTop, PanelBottom, Smartphone, Tags, LayoutGrid, Image as ImageIcon, Palette, Code2, Megaphone, FileText, Rows3, Languages, Type } from 'lucide-react';
 import { Spinner } from './ui';
 import { cn } from '@/lib/utils';
 
@@ -17,6 +17,12 @@ const MenuTilesEditor = dynamic(() => import('./MenuTilesEditor').then((m) => m.
 const ChromeStyleEditor = dynamic(() => import('./ChromeStyleEditor').then((m) => m.ChromeStyleEditor), { loading: () => <Spinner /> });
 const SiteFooterEditor = dynamic(() => import('./SiteFooterEditor').then((m) => m.SiteFooterEditor), { loading: () => <Spinner /> });
 const LayoutAdmin = dynamic(() => import('./VsContent').then((m) => m.LayoutAdmin), { loading: () => <Spinner /> });
+
+const PagesAdmin = dynamic(() => import('./VsContent').then((m) => m.PagesAdmin), { loading: () => <Spinner /> });
+const SectionsAdmin = dynamic(() => import('./SectionsAdmin').then((m) => m.SectionsAdmin), { loading: () => <Spinner /> });
+const SitePagesAdmin = dynamic(() => import('./VsAdmin').then((m) => m.SitePagesAdmin), { loading: () => <Spinner /> });
+const TranslationsAdmin = dynamic(() => import('./VsContent').then((m) => m.TranslationsAdmin), { loading: () => <Spinner /> });
+const LanguagesManager = dynamic(() => import('./LanguagesManager'), { loading: () => <Spinner /> });
 
 const HeaderStyle = () => <ChromeStyleEditor part="header" />;
 const FooterStyle = () => <ChromeStyleEditor part="footer" />;
@@ -88,4 +94,20 @@ export function SiteHeaderHub() {
 }
 export function SiteFooterHub() {
   return <Hub title="Footer" sub="Everything at the bottom of every page: texts, menus and links, contacts and style." tabs={FOOTER_TABS} icon={PanelBottom} />;
+}
+
+const PAGES_TABS: Tab[] = [
+  { k: 'pages', label: 'Pages', note: 'Every page: open one to add, edit, move or style its sections', icon: FileText, C: PagesAdmin },
+  { k: 'sections', label: 'Website sections', note: 'Sections used on many pages (reviews, FAQs, prices…): edit once for all pages', icon: Rows3, C: SectionsAdmin },
+  { k: 'styling', label: 'Page styling', note: 'Colours, fonts and extra style for one page or every page', icon: Palette, C: SitePagesAdmin },
+];
+export function PagesHub() {
+  return <Hub title="Pages" sub="Pages, their sections and their style, in one place." tabs={PAGES_TABS} icon={FileText} />;
+}
+export function LanguagesHub({ isAdmin }: { isAdmin: boolean }) {
+  const tabs: Tab[] = useMemo(() => [
+    { k: 'languages', label: 'Languages & auto-translate', note: 'Which languages the website has, and automatic translation', icon: Languages, C: () => <LanguagesManager isAdmin={isAdmin} /> },
+    { k: 'texts', label: 'Translations (texts)', note: 'Every text of the website in every language: check and change any translation', icon: Type, C: TranslationsAdmin },
+  ], [isAdmin]);
+  return <Hub title="Languages" sub="Languages, automatic translation and every translated text." tabs={tabs} icon={Languages} />;
 }

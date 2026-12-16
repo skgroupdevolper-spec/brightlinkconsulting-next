@@ -1,5 +1,6 @@
-import { TranslationsAdmin } from '@/components/admin/VsContent';
+import { redirect } from 'next/navigation';
 
+// now a tab of another admin page
 export default function Page() {
-  return <TranslationsAdmin />;
+  redirect('/admin/languages?tab=texts');
 }

@@ -1,5 +1,6 @@
-import { SitePagesAdmin } from '@/components/admin/VsAdmin';
+import { redirect } from 'next/navigation';
 
+// now a tab of another admin page
 export default function Page() {
-  return <SitePagesAdmin />;
+  redirect('/admin/site-pages?tab=styling');
 }

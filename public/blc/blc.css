@@ -9604,12 +9604,12 @@ html body .abx-cube.c4 i:is(:nth-child(1),:nth-child(4)):not(#_):not(#__){backgr
 .bf-text .bf-btn{margin-top:4px}
 /* Admin → Pages → Add a section → Build your own (sb-*) */
 .sb-sec{position:relative}
-.sb-sec.sb-has-text :is(p,li,figcaption,cite):not(.sb-box *){color:var(--sb-text)!important}
-.sb-sec.sb-has-head :is(h2,h3,h4):not(.sb-box *){color:var(--sb-head)!important}
-.sb-sec.sb-has-accent:not(#_) .blc-lead{color:var(--sb-accent)!important}
+.sb-has-text :is(p,li,figcaption,cite):not(.sb-box *){color:var(--sb-text)!important}
+.sb-has-head :is(h2,h3,h4):not(.sb-box *){color:var(--sb-head)!important}
+.sb-has-accent:not(#_) .blc-lead{color:var(--sb-accent)!important}
 .sb-sec.sb-has-text strong:not(.sb-box *){color:inherit}
-.sb-sec.sb-has-accent .sb-btn-solid,.sb-sec.sb-has-accent .blc-card-ic{background:var(--sb-accent)!important}
-.sb-sec.sb-center :is(h2,h3,h4,p):not(.sb-box *):not(.sb-col *){margin-left:auto!important;margin-right:auto!important;text-align:center}
+.sb-has-accent .sb-btn-solid,.sb-has-accent .blc-card-ic{background:var(--sb-accent)!important}
+.sb-center :is(h2,h3,h4,p):not(.sb-box *):not(.sb-col *){margin-left:auto!important;margin-right:auto!important;text-align:center}
 .sb-sec [style*="text-align"]:is(h2,h3,h4){max-width:none}
 .sb-center .sb-list{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;text-align:start}
 .sb-btns{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 18px}
@@ -9652,3 +9652,36 @@ a.sb-box{text-decoration:none!important;color:inherit}
 @media (max-width:900px){.sb-c3,.sb-c4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.sb-c2,.sb-c3,.sb-c4,.sb-list-2{grid-template-columns:1fr}.sb-btn{padding:13px 20px}}
 .sb-center .sb-box .blc-card-ic{margin-left:auto;margin-right:auto}
+
+/* builder: rows, columns, widgets */
+.sb-row{display:grid;grid-template-columns:var(--sb-cols,1fr);gap:28px;margin:0 0 8px;position:relative}
+.sb-row+.sb-row{margin-top:24px}
+.sb-colw{min-width:0;position:relative}
+.sb-colw>:first-child,.sb-w>:first-child{margin-top:0}
+.sb-colw>:last-child,.sb-w>:last-child{margin-bottom:0}
+.sb-w{position:relative}
+.sb-w+.sb-w,.sb-colw>*+.sb-w{margin-top:14px}
+.sb-iconbox h3{margin-top:16px}
+.sb-empty{border:2px dashed rgba(20,16,18,.18);border-radius:16px;padding:26px;text-align:center;color:#9a8f92!important;font-size:14px!important}
+.sb-h-lift,.sb-h-grow,.sb-h-glow{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.sb-h-lift:hover{transform:translateY(-6px);box-shadow:0 26px 50px -30px rgba(20,16,18,.5)}
+.sb-h-grow:hover{transform:scale(1.03)}
+.sb-h-glow:hover{box-shadow:0 0 0 3px rgba(235,36,51,.18),0 22px 50px -20px rgba(235,36,51,.6)}
+@media (min-width:768px){.sb-hide-d{display:none!important}}
+@media (max-width:767px){
+  .sb-hide-m{display:none!important}
+  .sb-row.sb-multi{grid-template-columns:1fr!important}
+  .sb-row.sb-multi.sb-rev>.sb-colw:first-child{order:2}
+}
+/* entrance animations: only when the page script runs (html.sb-js), so nothing stays hidden without it */
+.sb-js .sb-anim{opacity:0;transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+.sb-js .sb-a-up{transform:translateY(40px)}
+.sb-js .sb-a-down{transform:translateY(-40px)}
+.sb-js .sb-a-left{transform:translateX(-50px)}
+.sb-js .sb-a-right{transform:translateX(50px)}
+.sb-js .sb-a-zoom{transform:scale(.88)}
+.sb-js .sb-a-flip{transform:perspective(800px) rotateX(18deg) translateY(20px)}
+.sb-js .sb-anim.sb-in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.sb-js .sb-anim{opacity:1!important;transform:none!important;transition:none}}
+[dir=rtl] .sb-js .sb-a-left{transform:translateX(50px)}
+[dir=rtl] .sb-js .sb-a-right{transform:translateX(-50px)}

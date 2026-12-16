@@ -1,7 +1,7 @@
 import { getVerifiedSession as getSession } from '@/lib/auth';
-import LanguagesManager from '@/components/admin/LanguagesManager';
+import { LanguagesHub } from '@/components/admin/AdminHubs';
 
 export default async function Page() {
   const s = await getSession();
-  return <LanguagesManager isAdmin={s?.role === 'ADMIN'} />;
+  return <LanguagesHub isAdmin={s?.role === 'ADMIN'} />;
 }

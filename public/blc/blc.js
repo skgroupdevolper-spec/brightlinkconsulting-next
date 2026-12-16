@@ -1210,3 +1210,22 @@ document.addEventListener('click', function (e) {
   (function wait(k) { if (window.__blMap && window.__blLook) start(); else if (k < 150) setTimeout(function () { wait(k + 1); }, 100); else start(); })(0);
   new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length || ms[i].type === 'characterData') { soon(); return; } }).observe(d.body, { childList: true, subtree: true, characterData: true });
 })();
+
+/* Builder sections (Admin → Pages): parts with an entrance animation come in when they reach the screen.
+   Pages drawn again by the page script get new parts, so new ones are picked up as they appear. */
+(function () {
+  if (!('IntersectionObserver' in window) || !document.querySelector('.sb-anim, template')) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('sb-in'); io.unobserve(x.target); } });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  function scan() {
+    var els = document.querySelectorAll('.sb-anim:not(.sb-seen)');
+    if (!els.length) return;
+    document.documentElement.classList.add('sb-js');
+    [].forEach.call(els, function (el) { el.classList.add('sb-seen'); io.observe(el); });
+  }
+  scan();
+  var t;
+  new MutationObserver(function () { clearTimeout(t); t = setTimeout(scan, 60); }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+  window.addEventListener('load', scan);
+})();
