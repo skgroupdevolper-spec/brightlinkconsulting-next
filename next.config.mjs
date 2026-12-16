@@ -34,7 +34,20 @@ const nextConfig = {
     const year = [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }];
     const versioned = ['/bl-site.js', '/bl-site.css', '/bl-feedback.js', '/bl-calc.js', '/vs-chat.js', '/bl-chat.css', '/vs-edit.js'].map((source) => ({ source, has: [{ type: 'query', key: 'v' }], headers: year }));
     const week = [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }];
+    // security on every address: no framing by other websites, no type guessing, HTTPS only, little referrer
+    // information, and no camera, microphone or location for any page
+    const secure = [
+      { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), interest-cohort=()' },
+      { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
+    ];
     return [
+      { source: '/:path*', headers: secure },
+      // the admin and the client area are never kept by browsers or shared caches
+      { source: '/admin/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }, { key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       ...versioned,
       { source: '/brand/:path*', headers: week },
       // the new site's styles, scripts, drawings and pictures: versioned files for a year, the rest for a week
