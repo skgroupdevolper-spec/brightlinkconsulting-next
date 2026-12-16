@@ -7,7 +7,7 @@ import { PanelTop, PanelBottom, Smartphone, Tags, LayoutGrid, Image as ImageIcon
 import { Spinner } from './ui';
 import { cn } from '@/lib/utils';
 
-type Tab = { k: string; label: string; note: string; icon: ComponentType<{ className?: string }>; C: ComponentType };
+export type Tab = { k: string; label: string; note: string; icon: ComponentType<{ className?: string }>; C: ComponentType };
 
 const NavMenuEditor = dynamic(() => import('./NavMenuEditor').then((m) => m.NavMenuEditor), { loading: () => <Spinner /> });
 const PhoneMenuTab = dynamic(() => import('./NavMenuEditor').then((m) => m.PhoneMenuTab), { loading: () => <Spinner /> });
@@ -18,9 +18,6 @@ const ChromeStyleEditor = dynamic(() => import('./ChromeStyleEditor').then((m) =
 const SiteFooterEditor = dynamic(() => import('./SiteFooterEditor').then((m) => m.SiteFooterEditor), { loading: () => <Spinner /> });
 const LayoutAdmin = dynamic(() => import('./VsContent').then((m) => m.LayoutAdmin), { loading: () => <Spinner /> });
 
-const PagesAdmin = dynamic(() => import('./VsContent').then((m) => m.PagesAdmin), { loading: () => <Spinner /> });
-const SectionsAdmin = dynamic(() => import('./SectionsAdmin').then((m) => m.SectionsAdmin), { loading: () => <Spinner /> });
-const SitePagesAdmin = dynamic(() => import('./VsAdmin').then((m) => m.SitePagesAdmin), { loading: () => <Spinner /> });
 const TranslationsAdmin = dynamic(() => import('./VsContent').then((m) => m.TranslationsAdmin), { loading: () => <Spinner /> });
 const LanguagesManager = dynamic(() => import('./LanguagesManager'), { loading: () => <Spinner /> });
 
@@ -41,7 +38,7 @@ const FOOTER_TABS: Tab[] = [
   { k: 'style', label: 'Style', note: 'Colours, sizes, space, cards, picture, blocks', icon: Palette, C: FooterStyle },
 ];
 
-function Hub({ title, sub, tabs, icon: Icon }: { title: string; sub: string; tabs: Tab[]; icon: ComponentType<{ className?: string }> }) {
+export function Hub({ title, sub, tabs, icon: Icon }: { title: string; sub: string; tabs: Tab[]; icon: ComponentType<{ className?: string }> }) {
   const [tab, setTab] = useState(tabs[0].k);
   // the open tab is kept in the address (?tab=…), so a reload or a shared link opens the same tab
   useEffect(() => {
@@ -94,14 +91,6 @@ export function SiteFooterHub() {
   return <Hub title="Footer" sub="Everything at the bottom of every page: texts, menus and links, contacts and style." tabs={FOOTER_TABS} icon={PanelBottom} />;
 }
 
-const PAGES_TABS: Tab[] = [
-  { k: 'pages', label: 'Pages', note: 'Every page: open one to add, edit, move or style its sections', icon: FileText, C: PagesAdmin },
-  { k: 'sections', label: 'Website sections', note: 'Sections used on many pages (reviews, FAQs, prices…): edit once for all pages', icon: Rows3, C: SectionsAdmin },
-  { k: 'styling', label: 'Page styling', note: 'Colours, fonts and extra style for one page or every page', icon: Palette, C: SitePagesAdmin },
-];
-export function PagesHub() {
-  return <Hub title="Pages" sub="Pages, their sections and their style, in one place." tabs={PAGES_TABS} icon={FileText} />;
-}
 export function LanguagesHub({ isAdmin }: { isAdmin: boolean }) {
   const tabs: Tab[] = useMemo(() => [
     { k: 'languages', label: 'Languages & auto-translate', note: 'Which languages the website has, and automatic translation', icon: Languages, C: () => <LanguagesManager isAdmin={isAdmin} /> },
