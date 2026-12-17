@@ -1,4 +1,5 @@
 import { ArrowRight, Check, Clock, MapPin, Phone, Mail, Calendar, Crown, Sparkles, Star, Plane, CalendarCheck } from 'lucide-react';
+import { fixLdJson } from '@/lib/ldjson';
 import HeroDecor from '@/components/site/HeroDecor';
 import { Section, Heading } from '@/components/ui/Section';
 import Reveal, { Stagger, StaggerItem } from '@/components/ui/Reveal';
@@ -810,7 +811,7 @@ export function Html({ data }: P) {
   if (!data.code) return null;
   return (
     <Section theme={data.theme} anchor={data.anchor} className="!py-12">
-      <div dangerouslySetInnerHTML={{ __html: data.code }} />
+      <div dangerouslySetInnerHTML={{ __html: fixLdJson(data.code) }} />
     </Section>
   );
 }

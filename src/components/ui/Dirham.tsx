@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
+import { fixLdJson } from '@/lib/ldjson';
 
 /**
  * The new UAE Dirham symbol (public/dirham.svg). It is drawn with a CSS mask, so it
@@ -53,6 +54,10 @@ function stackTables(html: string) {
 export function dirhamHtml(html?: string | null): string {
   if (!html) return '';
   let out = stackTables(html);
+  // keep structured data (JSON-LD) out of the AED → icon swap
+  const ld: string[] = [];
+  out = out.replace(/<script[^>]*ld\+json[^>]*>[\s\S]*?<\/script>/gi, (m) => { ld.push(m); return `\u0000LD${ld.length - 1}\u0000`; });
   if (out.includes('AED')) out = out.replace(/(>|^)([^<]*)/g, (_m, a: string, txt: string) => a + txt.replace(RE, '<span class="dh" role="img" aria-label="AED"></span>'));
-  return out;
+  out = out.replace(/\u0000LD(\d+)\u0000/g, (_m, i) => ld[Number(i)]);
+  return fixLdJson(out);
 }
