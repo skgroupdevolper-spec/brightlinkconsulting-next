@@ -160,5 +160,5 @@ function sc(){q('#tr-adv').textContent=A[q('#tr-sc').value]}q('#tr-sc').addEvent
 var n=function(i){return Math.max(0,+q(i).value||0)},fm=function(v){return 'AED '+v.toLocaleString('en-AE',{maximumFractionDigits:2})};
 function calc(){var base=Math.min(31,n('#tr-days'))*n('#tr-trips')*n('#tr-fare'),ex=n('#tr-extra'),t=base+ex;q('#tr-total').textContent=fm(t);q('#tr-bar').style.width=(t?base/t*100:0)+'%';q('#tr-bar2').style.width=(t?ex/t*100:0)+'%';
 q('#tr-lines').innerHTML='<div class="wd-line"><span><i style="background:#EB2433"></i>Regular trips</span><b>'+fm(base)+'</b></div><div class="wd-line"><span><i style="background:#e7b84c"></i>Other travel</span><b>'+fm(ex)+'</b></div><div class="wd-line"><span>Yearly estimate</span><b>'+fm(t*12)+'</b></div>'}
-['#tr-days','#tr-trips','#tr-fare','#tr-extra'].forEach(function(i){q(i).addEventListener('input',calc)});calc()})();</script><script src="/blc/blc-forms.js?v=516" defer></script></body>
+['#tr-days','#tr-trips','#tr-fare','#tr-extra'].forEach(function(i){q(i).addEventListener('input',calc)});calc()})();</script><script src="/blc/blc-forms.js?v=516" defer></script><script src="/blc/wa-msg.js?v=1" defer></script></body>
 </html>

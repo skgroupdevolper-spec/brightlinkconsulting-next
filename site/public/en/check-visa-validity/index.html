@@ -182,5 +182,5 @@ document.querySelectorAll('#vv-date,#vv-cat,input[name=vvt]').forEach(function(x
 document.querySelectorAll('.vv-quick button').forEach(function(b){b.addEventListener('click',function(){var d=add(new Date(),+b.dataset.d);$('#vv-date').value=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);run()})});run();
 var sb=$('.vv-send');sb&&sb.addEventListener('click',function(){var g=function(i){return ($(i).value||'').trim()};
 var m='Hello Brightlink, please check my visa file.\nPassport number: '+g('#vq-pp')+'\nNationality: '+g('#vq-nat')+'\nDate of birth: '+g('#vq-dob')+'\nPassport expiry: '+g('#vq-pe')+'\nVisa issued in: '+((document.querySelector('input[name=vqe]:checked')||{}).value||'');
-window.open('https://wa.me/971566556645?text='+encodeURIComponent(m),'_blank','noopener')});})();</script><script src="/blc/blc-forms.js?v=516" defer></script></body>
+window.open('https://wa.me/971566556645?text='+encodeURIComponent(m),'_blank','noopener')});})();</script><script src="/blc/blc-forms.js?v=516" defer></script><script src="/blc/wa-msg.js?v=1" defer></script></body>
 </html>

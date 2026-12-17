@@ -166,5 +166,5 @@ var rows=[].slice.call(document.querySelectorAll('#dl-t tbody tr'));function f()
 var ch=[].slice.call(document.querySelectorAll('#dl-docs input'));function pr(){var n=ch.filter(function(x){return x.checked}).length;q('dl-bar').style.width=(n/ch.length*100)+'%';q('dl-pt').textContent=n+' of '+ch.length+' reviewed'}ch.forEach(function(x){x.addEventListener('change',pr)});q('dl-reset').addEventListener('click',function(){ch.forEach(function(x){x.checked=false});pr()});pr();
 var fe=[].slice.call(document.querySelectorAll('.dl-fee')),cl=['#EB2433','#141012','#ff8c95','#e7b84c','#9E0C17','#c9a27a','#6b6164','#f3b9c0'];
 function calc(){var a=fe.map(function(x){return Math.max(0,+x.value||0)}),t=a.reduce(function(x,y){return x+y},0);q('dl-total').textContent='AED '+t.toLocaleString('en-AE');q('dl-barb').innerHTML=a.map(function(v,i){return '<span style="width:'+(t?v/t*100:0)+'%;background:'+cl[i]+'"></span>'}).join('')}
-fe.forEach(function(x){x.addEventListener('input',calc)});calc()})();</script><script src="/blc/blc-forms.js?v=516" defer></script></body>
+fe.forEach(function(x){x.addEventListener('input',calc)});calc()})();</script><script src="/blc/blc-forms.js?v=516" defer></script><script src="/blc/wa-msg.js?v=1" defer></script></body>
 </html>

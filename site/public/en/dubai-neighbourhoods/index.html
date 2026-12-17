@@ -175,5 +175,5 @@ var fo=q('#nb-form');fo.addEventListener('submit',function(ev){ev.preventDefault
 if(!n.value.trim()){n.classList.add('bad');er.textContent='Please enter your name.';er.hidden=false;n.focus();return}n.classList.remove('bad');if(!fo.ok.checked){er.textContent='Please tick the consent box to continue.';er.hidden=false;return}er.hidden=true;
 var m=['Hello Brightlink, I am planning a move to Dubai.','Name: '+n.value.trim(),'Objective: '+fo.querySelector('[name=Objective]').value];if(sel.length)m.push('Shortlist: '+sel.map(function(i){return D[i][0]}).join(', '));var r=fo.querySelector('[name=Requirements]').value.trim();if(r)m.push('Requirements: '+r);
 window.open('https://wa.me/971566556645?text='+encodeURIComponent(m.join('\n')),'_blank','noopener')});
-render();bud()})();</script><script src="/blc/blc-forms.js?v=516" defer></script></body>
+render();bud()})();</script><script src="/blc/blc-forms.js?v=516" defer></script><script src="/blc/wa-msg.js?v=1" defer></script></body>
 </html>

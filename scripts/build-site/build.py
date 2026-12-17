@@ -2518,6 +2518,8 @@ def write(path, html):
         import shutil
         shutil.rmtree(d, ignore_errors=True)   # the old address is served by the redirect, not by an old copy of the page
         d = os.path.join(EN, MOVED[path].strip('/')); os.makedirs(d, exist_ok=True)
+    if 'wa-msg.js' not in html:
+        html = html.replace('</body>', '<script src="/blc/wa-msg.js?v=1" defer></script></body>', 1)  # WhatsApp buttons get a ready message
     open(os.path.join(d, 'index.html'), 'w').write(ldfix.fix(html))
     if path.strip('/') in BLOG_AS_SERVICE:
         service_copy(path, html)
@@ -2578,6 +2580,8 @@ def service_copy(path, html):
         out = html_port.apply(new, out)
     d = os.path.join(EN, new.strip('/'))
     os.makedirs(d, exist_ok=True)
+    if 'wa-msg.js' not in out:
+        out = out.replace('</body>', '<script src="/blc/wa-msg.js?v=1" defer></script></body>', 1)
     open(os.path.join(d, 'index.html'), 'w').write(ldfix.fix(out))
 
 

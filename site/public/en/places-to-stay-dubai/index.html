@@ -166,5 +166,5 @@ q('#st-total').textContent=fm(t);q('#st-barb').innerHTML=a.map(function(x,i){ret
 q('#st-lines').innerHTML=a.map(function(x,i){return '<div class="wd-line"><span><i style="background:'+cl[i]+'"></i>'+nm[i]+'</span><b>'+fm(x)+'</b></div>'}).join('')}
 ['nights','rooms','rate','fees','once'].forEach(function(x){q('#st-'+x).addEventListener('input',calc)});calc();
 var ch=[].slice.call(document.querySelectorAll('#st-checks input'));function pr(){var p=Math.round(ch.filter(function(x){return x.checked}).length/ch.length*100);q('#st-pct').textContent=p+'%';q('#st-bar').style.width=p+'%'}
-ch.forEach(function(x){x.addEventListener('change',pr)});q('#st-reset').addEventListener('click',function(){ch.forEach(function(x){x.checked=false});pr()});pr()})();</script><script src="/blc/blc-forms.js?v=516" defer></script></body>
+ch.forEach(function(x){x.addEventListener('change',pr)});q('#st-reset').addEventListener('click',function(){ch.forEach(function(x){x.checked=false});pr()});pr()})();</script><script src="/blc/blc-forms.js?v=516" defer></script><script src="/blc/wa-msg.js?v=1" defer></script></body>
 </html>

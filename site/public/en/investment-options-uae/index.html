@@ -165,5 +165,5 @@ ids.forEach(function(i){document.getElementById(i).addEventListener('input',up)}
 var f=document.getElementById('wd-enq');f.addEventListener('submit',function(ev){ev.preventDefault();var er=f.querySelector('.wd-err'),n=f.querySelector('[name=Name]');
 if(!n.value.trim()){n.classList.add('bad');er.textContent='Please enter your name.';er.hidden=false;n.focus();return}n.classList.remove('bad');if(!f.ok.checked){er.textContent='Please tick the consent box to continue.';er.hidden=false;return}er.hidden=true;
 var m=['Hello Brightlink, I would like to discuss UAE investment options.'];[].forEach.call(f.querySelectorAll('input[name]:not([type=checkbox]),select,textarea'),function(x){if(x.value.trim())m.push(x.name+': '+x.value.trim())});
-window.open('https://wa.me/971566556645?text='+encodeURIComponent(m.join('\n')),'_blank','noopener')})})();</script><script src="/blc/blc-forms.js?v=516" defer></script></body>
+window.open('https://wa.me/971566556645?text='+encodeURIComponent(m.join('\n')),'_blank','noopener')})})();</script><script src="/blc/blc-forms.js?v=516" defer></script><script src="/blc/wa-msg.js?v=1" defer></script></body>
 </html>

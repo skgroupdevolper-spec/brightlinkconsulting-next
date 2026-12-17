@@ -166,5 +166,5 @@ var cl=['#EB2433','#141012','#ff8c95','#e7b84c'],nm=['Accommodation','Food','Tra
 function bud(){var d=Math.min(365,Math.max(1,+q('#pi-days').value||1)),a=[].map.call(document.querySelectorAll('.pi-cost'),function(i){return Math.max(0,+i.value||0)}),s=a.reduce(function(x,y){return x+y},0);
 q('#pi-total').textContent=fm(s*d);q('#pi-daily').textContent=fm(s)+' per day';q('#pi-barb').innerHTML=a.map(function(v,i){return '<span style="width:'+(s?v/s*100:0)+'%;background:'+cl[i]+'"></span>'}).join('');
 q('#pi-lines').innerHTML=a.map(function(v,i){return '<div class="wd-line"><span><i style="background:'+cl[i]+'"></i>'+nm[i]+'</span><b>'+fm(v*d)+'</b></div>'}).join('')}
-[].forEach.call(document.querySelectorAll('.pi-cost,#pi-days'),function(i){i.addEventListener('input',bud)});bud()})();</script><script src="/blc/blc-forms.js?v=516" defer></script></body>
+[].forEach.call(document.querySelectorAll('.pi-cost,#pi-days'),function(i){i.addEventListener('input',bud)});bud()})();</script><script src="/blc/blc-forms.js?v=516" defer></script><script src="/blc/wa-msg.js?v=1" defer></script></body>
 </html>

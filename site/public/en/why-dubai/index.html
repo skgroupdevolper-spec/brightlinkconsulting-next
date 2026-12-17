@@ -166,5 +166,5 @@ var f=document.getElementById('wd-enq');f.addEventListener('submit',function(ev)
 [].forEach.call(f.querySelectorAll('[required]'),function(x){var ok=x.value.trim()&&(x.type!=='email'||/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.value));x.classList.toggle('bad',!ok);if(!ok&&!bad)bad=x});
 if(bad){er.textContent='Please fill in the fields marked *.';er.hidden=false;bad.focus();return}if(!f.ok.checked){er.textContent='Please tick the consent box to continue.';er.hidden=false;return}er.hidden=true;
 var m=['Hello Brightlink, I would like a Dubai consultation.'];[].forEach.call(f.querySelectorAll('input[name]:not([type=checkbox]),select,textarea'),function(x){if(x.value.trim())m.push(x.name+': '+x.value.trim())});
-window.open('https://wa.me/971566556645?text='+encodeURIComponent(m.join('\n')),'_blank','noopener')})})();</script><script src="/blc/blc-forms.js?v=516" defer></script></body>
+window.open('https://wa.me/971566556645?text='+encodeURIComponent(m.join('\n')),'_blank','noopener')})})();</script><script src="/blc/blc-forms.js?v=516" defer></script><script src="/blc/wa-msg.js?v=1" defer></script></body>
 </html>
