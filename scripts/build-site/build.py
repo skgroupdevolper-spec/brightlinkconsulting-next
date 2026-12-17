@@ -44,6 +44,7 @@ import invest_options
 import invest_uae
 import live_work
 import key_points
+import ldfix
 import html_port
 CUSTOM_PAGES = CUSTOM_PAGES + HANDOFF_PAGES + html_port.custom_pages() + [referral_page.PAGE, referral_page.DASH_PAGE, neighbourhoods.PAGE, living_pages.TRANSPORT_PAGE, living_pages.APPS_PAGE, living_pages.PRACTICAL_PAGE, living_pages.STAY_PAGE, visa_guide.PAGE, driving.PAGE]
 from glossary_data import TERMS as GLOSSARY, CATS as GLOSSARY_CATS
@@ -2517,7 +2518,7 @@ def write(path, html):
         import shutil
         shutil.rmtree(d, ignore_errors=True)   # the old address is served by the redirect, not by an old copy of the page
         d = os.path.join(EN, MOVED[path].strip('/')); os.makedirs(d, exist_ok=True)
-    open(os.path.join(d, 'index.html'), 'w').write(html)
+    open(os.path.join(d, 'index.html'), 'w').write(ldfix.fix(html))
     if path.strip('/') in BLOG_AS_SERVICE:
         service_copy(path, html)
 
@@ -2577,7 +2578,7 @@ def service_copy(path, html):
         out = html_port.apply(new, out)
     d = os.path.join(EN, new.strip('/'))
     os.makedirs(d, exist_ok=True)
-    open(os.path.join(d, 'index.html'), 'w').write(out)
+    open(os.path.join(d, 'index.html'), 'w').write(ldfix.fix(out))
 
 
 
