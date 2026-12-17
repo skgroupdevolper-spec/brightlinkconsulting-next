@@ -108,3 +108,14 @@ export function siteSitemap(xml: string): string {
     // every address in its final form (with the closing slash), so search engines do not meet a redirect
     .replace(/<loc>(https?:\/\/[^<]*?\/[^<\/.]+)<\/loc>/g, '<loc>$1/</loc>');
 }
+
+/** A page that shows the site's menu but was saved without the menu's scripts (for example the partner dashboard
+ *  saved in the page builder): the scripts are added, so the phone menu and its sub-menus open */
+export function menuScripts(html: string): string {
+  if (!html.includes('bl-burger') || html.includes('/blc/blc-nav.js')) return html;
+  const v = (html.match(/\/blc\/[a-z0-9-]+\.(?:css|js)\?v=(\d+)/) || [])[1] || '1';
+  const need = ['w-header', 'blc-nav', 'blc', 'mobsub'].filter((n) => !html.includes(`/blc/${n}.js`));
+  const tags = need.map((n) => `<script src="/blc/${n}.js?v=${v}" defer></script>`).join('');
+  const b = html.lastIndexOf('</body>');
+  return b < 0 ? html + tags : html.slice(0, b) + tags + html.slice(b);
+}

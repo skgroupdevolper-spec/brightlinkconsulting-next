@@ -11,7 +11,7 @@ import { payReturn } from '@/lib/vs/pay';
 import { siteSources } from '@/lib/vs/sources';
 import { markPlaces } from '@/lib/vs/visual-core';
 import { markSections, onlySection } from '@/lib/vs/builder';
-import { siteSitemap } from '@/lib/vs/header-core';
+import { siteSitemap, menuScripts } from '@/lib/vs/header-core';
 import { cookies } from 'next/headers';
 import { SESSION_COOKIE, verifySession } from '@/lib/jwt';
 import { getChatConfig, widgetConfig } from '@/lib/chatbot/config';
@@ -204,7 +204,7 @@ async function handle(req: Request) {
     }
     if (r.kind === 'file') return sendFile(req, r.path, r.mime, pathname);
     if (r.status === 200 && req.method === 'GET') logView(pathname).catch(() => {});
-    if (r.status === 200 && !r.mime) r.body = await withChat(r.body, pathname);
+    if (r.status === 200 && !r.mime) r.body = await withChat(menuScripts(r.body), pathname);
     // Admin → Pages → Visual editor: the page with the place of every element and the editor's script (team only)
     if (r.status === 200 && !r.mime && url.searchParams.get('vs-edit') === '1') {
       const s = await verifySession((await cookies()).get(SESSION_COOKIE)?.value).catch(() => null);
