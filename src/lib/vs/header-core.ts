@@ -102,5 +102,9 @@ export function siteScript(pathname: string, js: string): string {
 
 /** The sitemap without the client login pages (a login link page is not for search engines) */
 export function siteSitemap(xml: string): string {
-  return xml.replace(/\s*<url>\s*<loc>[^<]*\/(?:portal|portal-login|portal-reset)<\/loc>[\s\S]*?<\/url>/g, '');
+  return xml
+    // client login pages and the builder test pages are not for search engines (the pages themselves stay)
+    .replace(/\s*<url>\s*<loc>[^<]*\/(?:portal|portal-login|portal-reset|builder-test-page|builder-test-post)\/?<\/loc>[\s\S]*?<\/url>/g, '')
+    // every address in its final form (with the closing slash), so search engines do not meet a redirect
+    .replace(/<loc>(https?:\/\/[^<]*?\/[^<\/.]+)<\/loc>/g, '<loc>$1/</loc>');
 }

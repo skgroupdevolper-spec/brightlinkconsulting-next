@@ -45,6 +45,7 @@ import invest_uae
 import live_work
 import key_points
 import ldfix
+import metadesc
 import html_port
 CUSTOM_PAGES = CUSTOM_PAGES + HANDOFF_PAGES + html_port.custom_pages() + [referral_page.PAGE, referral_page.DASH_PAGE, neighbourhoods.PAGE, living_pages.TRANSPORT_PAGE, living_pages.APPS_PAGE, living_pages.PRACTICAL_PAGE, living_pages.STAY_PAGE, visa_guide.PAGE, driving.PAGE]
 from glossary_data import TERMS as GLOSSARY, CATS as GLOSSARY_CATS
@@ -2520,7 +2521,7 @@ def write(path, html):
         d = os.path.join(EN, MOVED[path].strip('/')); os.makedirs(d, exist_ok=True)
     if 'wa-msg.js' not in html:
         html = html.replace('</body>', '<script src="/blc/wa-msg.js?v=1" defer></script></body>', 1)  # WhatsApp buttons get a ready message
-    open(os.path.join(d, 'index.html'), 'w').write(ldfix.fix(html))
+    open(os.path.join(d, 'index.html'), 'w').write(ldfix.fix(metadesc.add(html, path)))
     if path.strip('/') in BLOG_AS_SERVICE:
         service_copy(path, html)
 
@@ -2582,7 +2583,7 @@ def service_copy(path, html):
     os.makedirs(d, exist_ok=True)
     if 'wa-msg.js' not in out:
         out = out.replace('</body>', '<script src="/blc/wa-msg.js?v=1" defer></script></body>', 1)
-    open(os.path.join(d, 'index.html'), 'w').write(ldfix.fix(out))
+    open(os.path.join(d, 'index.html'), 'w').write(ldfix.fix(metadesc.add(out, new)))
 
 
 
