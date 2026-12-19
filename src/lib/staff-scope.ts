@@ -9,7 +9,7 @@ export const STAFF_PAGES = ['/admin', '/admin/applications', '/admin/leads', '/a
 export const staffPageOk = (path: string) => path === '/admin/login' || STAFF_PAGES.some((p) => path === p || path === p + '/' || (p !== '/admin' && path.startsWith(p + '/')));
 
 /** admin APIs console staff can never call, whatever their role would allow */
-const STAFF_API_DENY = /^\/api\/admin\/(users|settings|backup|export|site-stats|visual|vs-file|chatbot|autopublisher|translations|client-system|notifications|test-email|whatsapp|payments|steps|documents)(\/|$)/;
+const STAFF_API_DENY = /^\/api\/admin\/(settings|backup|export|site-stats|visual|vs-file|chatbot|autopublisher|translations|client-system|notifications|test-email|whatsapp|payments|steps|documents)(\/|$)/;
 /** pictures: staff can pick and upload them for blog posts, never delete them */
 export const staffApiOk = (pathname: string, method = 'GET') => !STAFF_API_DENY.test(pathname) && !(method === 'DELETE' && /^\/api\/admin\/media(\/|$)/.test(pathname));
 
