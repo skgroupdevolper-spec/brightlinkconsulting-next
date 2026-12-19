@@ -305,7 +305,7 @@
   /* ---------- support ---------- */
   function sp() {
     var c = D.partner.code;
-    return '<div class="r2-grid"><div class="r2-card"><div class="r2-ch"><h3>Talk to the partnership team</h3><small>Sunday–Thursday, Dubai time</small></div><p class="r2-mu">Questions about a referral, your agreement or a reward — we reply on WhatsApp.</p><div class="r2-row">' +
+    return '<div class="r2-grid"><div class="r2-card"><div class="r2-ch"><h3>Talk to the partnership team</h3><small>Replies on WhatsApp or email</small></div><p class="r2-mu">Questions about a referral, your agreement or a reward — we reply on WhatsApp.</p><div class="r2-row">' +
       '<a class="r2-btn r2-red" target="_blank" rel="noopener" href="' + WA + '?text=' + encodeURIComponent('Hello, I am partner ' + c + '. I need help with my partner account.') + '">' + I(IC.wa) + 'WhatsApp the team</a>' +
       '<a class="r2-btn" href="mailto:info@brightlinkconsulting.ae?subject=' + encodeURIComponent('Partner ' + c) + '">Email</a></div></div>' +
       '<div class="r2-card"><div class="r2-ch"><h3>Report a problem with a referral</h3><small>Ownership or reward disagreement</small></div><p class="r2-mu">Tell us the referral reference and what is wrong. Rewards linked to a disputed referral are held until it is reviewed.</p>' +
