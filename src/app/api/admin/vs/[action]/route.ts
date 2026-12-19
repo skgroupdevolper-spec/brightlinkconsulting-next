@@ -4,7 +4,7 @@ import { englishPaths, readEnglish } from '@/lib/vs/files';
 import { getPrices } from '@/lib/dvp/prices';
 import fs from 'fs';
 import path from 'path';
-import { requireAdmin, requireStaff } from '@/lib/auth';
+import { requireAdminOrStaff, requireStaff } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { json, readJson } from '@/lib/vs/http';
 import { getVs, saveVs, STYLE_VARS, DEFAULT_PRICES, SECTION_TYPES, safeColor, VISA_CARDS, WORLD_VISAS, type VsBlogPost, type VsReview, type SectionRule, type SiteData, type SiteReview } from '@/lib/vs/store';
@@ -53,7 +53,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ action: string 
     const a = ref ? await prisma.application.findUnique({ where: { refNo: ref }, select: { id: true, refNo: true, fullName: true } }) : null;
     return a ? json(200, { ok: true, ...a }) : json(404, { ok: false });
   }
-  if (!(await requireAdmin())) return json(401, { error: 'Unauthorized' });
+  // prices & reviews: console staff may use it too
+  if (!(await requireAdminOrStaff(action === 'sitedata'))) return json(401, { error: 'Unauthorized' });
   switch (action) {
     case 'site': {
       const s = await getVs('vs.site');
@@ -130,8 +131,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ action: string 
 }
 
 export async function POST(req: Request, ctx: { params: Promise<{ action: string }> }) {
-  if (!(await requireAdmin())) return json(401, { error: 'Unauthorized' });
   const { action } = await ctx.params;
+  if (!(await requireAdminOrStaff(action === 'sitedata'))) return json(401, { error: 'Unauthorized' });
   const b = await readJson(req);
   switch (action) {
     case 'sitedata': {
