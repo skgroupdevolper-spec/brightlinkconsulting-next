@@ -182,7 +182,9 @@ export async function POST(req: Request) {
     if (!name || phone.replace(/\D/g, '').length < 8 || !service) return fail('Please fill in the client name, mobile number and service.');
     if (email && !validEmail(email)) return fail('Please check the client email address.');
     if (!b.ok) return fail('Please confirm the client has agreed to share their details.');
-    const msg = [`Referred by partner ${m.u.name} (${m.p.code})`, clean(b.cloc, 80) && `Client location: ${clean(b.cloc, 80)}`, clean(b.req, 2000) && `Requirements: ${clean(b.req, 2000)}`].filter(Boolean).join('\n');
+    // the second confirmation (programme terms and privacy policy) is asked by the new dashboard; both are recorded with the time
+    const consent = `Consent: client authorised the partner to share these details${b.terms ? '; partner accepted the Referral Programme Terms and Privacy Policy' : ''} (${new Date().toISOString()})`;
+    const msg = [`Referred by partner ${m.u.name} (${m.p.code})`, clean(b.cloc, 80) && `Client location: ${clean(b.cloc, 80)}`, clean(b.urgency, 40) && `Urgency: ${clean(b.urgency, 40)}`, clean(b.req, 2000) && `Requirements: ${clean(b.req, 2000)}`, consent].filter(Boolean).join('\n');
     const lead = await prisma.lead.create({ data: { name, phone, email: email || null, nationality: clean(b.cnat, 80) || null, service, message: msg, source: 'referral:' + m.p.code } });
     notifyAdmin(
       `New referral from ${m.u.name}: ${name}`,
