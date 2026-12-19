@@ -215,7 +215,7 @@ async function handle(req: Request) {
     if (r.status === 200 && req.method === 'GET') logView(pathname).catch(() => {});
     if (r.status === 200 && !r.mime) r.body = await withChat(menuScripts(r.body, phonePanel()), pathname);
     // the partner portal (v2) runs on the referral dashboard in every language
-    if (r.status === 200 && !r.mime && /^\/([a-z]{2}(-[a-z]+)?\/)?referral\/dashboard\/?$/i.test(pathname) && !r.body.includes('/blc/rd2.js')) r.body = r.body.replace('</head>', '<link rel="stylesheet" href="/blc/rd2.css?v=3">\n</head>').replace(/<\/body>(?![\s\S]*<\/body>)/, '<script src="/blc/rd2.js?v=3" defer></script></body>');
+    if (r.status === 200 && !r.mime && /^\/([a-z]{2}(-[a-z]+)?\/)?referral\/dashboard\/?$/i.test(pathname) && !r.body.includes('/blc/rd2.js')) r.body = r.body.replace('</head>', '<link rel="stylesheet" href="/blc/rd2.css?v=4">\n</head>').replace(/<\/body>(?![\s\S]*<\/body>)/, '<script src="/blc/rd2.js?v=4" defer></script></body>');
     // Admin → Pages → Visual editor: the page with the place of every element and the editor's script (team only)
     if (r.status === 200 && !r.mime && url.searchParams.get('vs-edit') === '1') {
       const s = await verifySession((await cookies()).get(SESSION_COOKIE)?.value).catch(() => null);
