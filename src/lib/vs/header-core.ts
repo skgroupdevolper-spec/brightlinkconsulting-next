@@ -111,11 +111,31 @@ export function siteSitemap(xml: string): string {
 
 /** A page that shows the site's menu but was saved without the menu's scripts (for example the partner dashboard
  *  saved in the page builder): the scripts are added, so the phone menu and its sub-menus open */
-export function menuScripts(html: string): string {
-  if (!html.includes('bl-burger') || html.includes('/blc/blc-nav.js')) return html;
+export function menuScripts(html: string, panel = ''): string {
+  if (!html.includes('bl-burger')) return html;
+  // the phone menu itself (it sits right after the header on every built page)
+  if (panel && !html.includes('blc-mpanel')) {
+    const h = html.indexOf('</header>');
+    if (h >= 0) html = html.slice(0, h + 9) + panel + html.slice(h + 9);
+  }
+  if (html.includes('/blc/blc-nav.js')) return html;
   const v = (html.match(/\/blc\/[a-z0-9-]+\.(?:css|js)\?v=(\d+)/) || [])[1] || '1';
   const need = ['w-header', 'blc-nav', 'blc', 'mobsub'].filter((n) => !html.includes(`/blc/${n}.js`));
   const tags = need.map((n) => `<script src="/blc/${n}.js?v=${v}" defer></script>`).join('');
   const b = html.lastIndexOf('</body>');
   return b < 0 ? html + tags : html.slice(0, b) + tags + html.slice(b);
+}
+
+/** The phone menu panel cut out of a finished page: from its opening tag to the matching closing tag */
+export function cutPanel(page: string): string {
+  const a = page.indexOf('<div class="blc-mpanel"');
+  if (a < 0) return '';
+  const re = /<div\b|<\/div>/g;
+  re.lastIndex = a;
+  let depth = 0, m: RegExpExecArray | null;
+  while ((m = re.exec(page))) {
+    depth += m[0] === '</div>' ? -1 : 1;
+    if (depth === 0) return page.slice(a, m.index + 6);
+  }
+  return '';
 }
