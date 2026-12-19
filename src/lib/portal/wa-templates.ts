@@ -21,7 +21,8 @@ export function metaTemplates(): Tpl[] {
     { event: 'quote', name: 'bl_quote_pdf_btn_v1', header: 'DOCUMENT', text: 'Hello {{1}}, your quotation for file {{2}} ({{3}}) is ready. Total: {{4}}. The quotation PDF is attached. Tap the button below to review and accept it.', ex: ['Sara', 'BL-1A2B3C', 'Tourist eVisa', 'USD 300.00'], buttons: [file] },
     { event: 'paid', name: 'bl_payment_receipt_pdf_btn_v1', header: 'DOCUMENT', text: 'Hello {{1}}, we received your payment on file {{2}} for {{3}}. Amount: {{4}}. Receipt: {{5}}. Your official payment receipt is attached as a PDF. Thank you.', ex: ['Sara', 'BL-1A2B3C', 'Visa issuance fee', 'AED 1,250.00', 'BL-1A2B3C'], buttons: [file] },
     { event: 'welcome', name: 'bl_file_opened_btn_v1', text: 'Hello {{1}}, your file {{2}} for {{3}} is open. Follow every step, upload documents and message your advisor in your client dashboard. Tap the button below to open it.', ex: ['Sara', 'BL-1A2B3C', 'Tourist eVisa'], buttons: [file] },
-    { event: 'status', name: 'bl_file_step_btn_v1', text: 'Hello {{1}}, application {{2}} update. Current step: {{3}}. Next step: {{4}}. Tap the button below to see your application details.', ex: ['Sara', 'BL-1A2B3C', 'Documents check', 'We review your documents'], buttons: [file] },
+    // v1 of this template was moved to MARKETING by Meta, so v2 (plain transactional wording) replaces it
+    { event: 'status', name: 'bl_file_step_btn_v2', text: 'Hello {{1}}, your application {{2}} has moved to a new step: {{3}}. What happens next: {{4}}. Your file has the full details.', ex: ['Sara', 'BL-1A2B3C', 'Documents check', 'We review your documents'], buttons: [file] },
     { event: 'confirmed', name: 'bl_order_accepted_btn_v1', text: 'Hello {{1}}, thank you. Your order {{2}} for {{3}} is confirmed. Total: {{4}}. Tap the button below to pay securely and follow your file.', ex: ['Sara', 'BL-1A2B3C', 'Tourist eVisa', 'USD 300.00'], buttons: [{ ...file, text: 'Pay now' }] },
     { event: 'payment', name: 'bl_payment_request_btn_v1', text: 'Hello {{1}}, a payment is requested on file {{2}}: {{3}}, {{4}}. Tap the button below to pay securely by card.', ex: ['Sara', 'BL-1A2B3C', 'Visa issuance fee', 'AED 1,250.00'], buttons: [{ ...file, text: 'Pay now' }] },
     { event: 'message', name: 'bl_new_message_btn_v1', text: 'Hello {{1}}, your advisor wrote to you on file {{2}}: "{{3}}". Tap the button below to read and reply.', ex: ['Sara', 'BL-1A2B3C', 'Please upload your passport copy'], buttons: [file] },
@@ -64,7 +65,7 @@ async function sampleDocHandle(token: string): Promise<string> {
 export async function createMetaTemplates() {
   const w = await getSetting('whatsapp');
   if (!w.businessId || !w.accessToken) return { ok: false, msg: 'Add the WhatsApp Business account ID and the access token first (and save).' };
-  const done: string[] = [], had: string[] = [], failed: string[] = [];
+  const done: string[] = [], had: string[] = [], moved: string[] = [], failed: string[] = [];
   let handle = '';
   for (const t of metaTemplates()) {
     const comps: unknown[] = [{ type: 'BODY', text: t.text, example: { body_text: [t.ex] } }];
@@ -77,9 +78,11 @@ export async function createMetaTemplates() {
     const r = await graph(`${encodeURIComponent(w.businessId)}/message_templates`, w.accessToken, { method: 'POST', body: JSON.stringify({ name: t.name, language: 'en', category: 'UTILITY', components: comps }) });
     if (r.ok) done.push(t.name);
     else if (/already exists|duplicate|already (has |)?\w* ?content/i.test(r.err)) had.push(t.name);
+    // the template exists but Meta moved it to another category (e.g. MARKETING): it is not used for client updates
+    else if (/category .*(doesn.t|does not) match/i.test(r.err)) moved.push(`${t.name} (${(r.err.match(/\b(MARKETING|AUTHENTICATION)\b/) || ['another category'])[0].toLowerCase()})`);
     else failed.push(`${t.name}: ${r.err}`);
   }
-  const msg = [done.length ? `Sent to Meta for approval: ${done.length}.` : '', had.length ? `Already there: ${had.length}.` : '', failed.length ? `Not accepted: ${failed.join(' | ')}` : '', 'Approval usually takes a few minutes; then press “Check approval”.'].filter(Boolean).join(' ');
+  const msg = [done.length ? `Sent to Meta for approval: ${done.length}.` : '', had.length ? `Already there: ${had.length}.` : '', moved.length ? `Moved to another category by Meta, so not used: ${moved.join(', ')}.` : '', failed.length ? `Not accepted: ${failed.join(' | ')}` : '', 'Approval usually takes a few minutes; then press “Check approval”.'].filter(Boolean).join(' ');
   return { ok: failed.length === 0, msg };
 }
 
@@ -95,7 +98,11 @@ export async function syncMetaTemplates() {
   for (const t of metaTemplates()) {
     const m = rows.find((x) => x.name === t.name);
     const st = (m?.status ?? 'NOT CREATED').toLowerCase().replace('_', ' ');
+    const saved = rows.find((x) => x.name === templates[t.event]);
     if (m?.status === 'APPROVED' && (!m.category || m.category === 'UTILITY')) templates[t.event] = t.name;
+    // a saved bl_ name that Meta no longer approves (rejected, paused, disabled) cannot be sent, so it is cleared;
+    // an approved one stays in use until its replacement is approved
+    else if (saved && /^bl_/.test(saved.name) && saved.status !== 'APPROVED') delete templates[t.event];
     // a template of another website (vsa_…, dvp_…, adgv_…: its button opens that site) is not used
     else if (/^(vsa|dvp|adgv|rak|gvuae)_/.test(templates[t.event] || "")) delete templates[t.event];
     report.push({ name: t.name, status: st + (m?.category && m.category !== 'UTILITY' ? ` (moved to ${m.category.toLowerCase()} by Meta)` : '') });

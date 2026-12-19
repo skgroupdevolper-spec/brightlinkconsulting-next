@@ -401,7 +401,7 @@ function WhatsAppTab({ part = 'all' }: { part?: 'all' | 'setup' | 'auto' | 'test
           </div>
         </Card>
         <p className="text-xs text-gray-500">
-          Each message below goes out automatically. Inside 24 hours after a client wrote to you, this text is sent. Outside that window Meta only delivers approved templates: the template name is filled in by “Create all templates in Meta” on the Setup tab. Names ending in <b>_file</b> or with <b>_pdf_</b> carry the PDF (quote or receipt); names ending in <b>_btn_v1</b> have an “Open my file” button.
+          Each message below goes out automatically. Inside 24 hours after a client wrote to you, this text is sent. Outside that window Meta only delivers approved templates: the template name is filled in by “Create all templates in Meta” on the Setup tab. Names ending in <b>_file</b> or with <b>_pdf_</b> carry the PDF (quote or receipt); names ending in <b>_btn_v1</b>, <b>_btn_v2</b>… have an “Open my file” button.
         </p>
         {EVENTS.map((e) => (
           <Card key={e.key} className="p-0">
