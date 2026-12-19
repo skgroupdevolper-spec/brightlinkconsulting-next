@@ -75,3 +75,16 @@ html.r2-on footer,html.r2-on .blc-foot,html.r2-on .rdp-foot{margin-top:0}
   .r2-acts .r2-btn span{display:none}.r2-g2{grid-template-columns:1fr}.r2-kpis{grid-template-columns:1fr 1fr!important}.r2-hero{padding:20px}.r2-hero h2{font-size:20px}
 }
 @media(max-width:420px){.r2-status{display:none}}
+/* app mode: the site header and its phone menu are hidden while the partner portal is open */
+html.r2-on body>header,html.r2-on .blc-mpanel,html.r2-on .w-header{display:none!important}
+html.r2-on body{padding-top:0!important}
+.r2{border-top:0}
+.r2-side{grid-row:1}
+.r2-back{display:flex;align-items:center;gap:9px;margin:0 0 12px;padding:9px 12px;border:1px solid #ffffff26;border-radius:10px;color:#fff;text-decoration:none;font-size:13.5px;font-weight:650;background:#ffffff0d}
+.r2-back:hover{background:var(--r);border-color:var(--r)}
+.r2-side nav button span{white-space:nowrap}
+.r2-tback{display:none}
+.r2-chart0{text-align:center;margin:8px 0 0}
+@media(min-width:901px){.r2{grid-template-columns:262px 1fr}.r2-body{padding-right:84px}}
+@media(max-width:900px){.r2-tback{display:inline-flex}.r2-acts .r2-tback span{display:inline}}
+@media(max-width:420px){.r2-acts .r2-tback span{display:none}}

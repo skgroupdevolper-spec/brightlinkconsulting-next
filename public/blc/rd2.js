@@ -26,9 +26,10 @@
     dc: '<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>', rw: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
     pf: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', sp: '<path d="M21 12a9 9 0 1 1-4-7.5L21 3v6h-6"/>', out: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',
     copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>', wa: '<path d="M3 21l1.6-4.8A8.5 8.5 0 1 1 8 20.4z"/>', menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
-    dl: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>', bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>'
+    dl: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>', bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', back: '<path d="M19 12H5M11 18l-6-6 6-6"/>', share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'
   };
   var PAGES = [['ov', 'Overview'], ['rl', 'My referrals'], ['nw', 'Submit referral'], ['ag', 'Agreement'], ['dc', 'Documents'], ['rw', 'Rewards & payments'], ['pf', 'Profile & security'], ['sp', 'Support']];
+  var HOME = (location.pathname.match(/^\/([a-z]{2}(-[a-z]+)?)\/referral/i) || [0, ''])[1]; HOME = HOME ? '/' + HOME + '/' : '/';
   var D = null, page = 'ov', range = '365', root = null;
   var cur = function (n) { var c = (D && D.programme && D.programme.currency) || 'AED'; return c + ' ' + (Math.round((n || 0) * 100) / 100).toLocaleString('en-AE'); };
 
@@ -45,11 +46,12 @@
     root.className = 'r2';
     root.innerHTML =
       '<aside class="r2-side"><div class="r2-brand"><img src="/blc/img/bl-mark.png" alt="" width="34" height="34" onerror="this.remove()"><div><b>Partner portal</b><small>Brightlink Consulting</small></div></div>' +
+      '<a class="r2-back" href="' + HOME + '">' + I(IC.back) + '<span>Back to website</span></a>' +
       '<div class="r2-me"><span class="r2-av"></span><div><b class="r2-name"></b><small class="r2-code"></small></div></div><nav>' +
       PAGES.map(function (p) { return '<button type="button" data-p="' + p[0] + '">' + I(IC[p[0]]) + '<span>' + p[1] + '</span><i></i></button>'; }).join('') +
       '</nav><button type="button" class="r2-out">' + I(IC.out) + '<span>Log out</span></button></aside>' +
       '<div class="r2-scrim"></div><div class="r2-main"><header class="r2-top"><button type="button" class="r2-mob" aria-label="Menu">' + I(IC.menu) + '</button><div><small>Partner portal</small><b class="r2-title"></b></div>' +
-      '<div class="r2-acts"><span class="r2-status"></span><button type="button" class="r2-btn r2-red" data-go="nw">' + I(IC.nw) + '<span>Submit referral</span></button></div></header>' +
+      '<div class="r2-acts"><a class="r2-btn r2-tback" href="' + HOME + '" aria-label="Back to website">' + I(IC.back) + '<span>Website</span></a><span class="r2-status"></span><button type="button" class="r2-btn r2-red" data-go="nw">' + I(IC.nw) + '<span>Submit referral</span></button></div></header>' +
       '<div class="r2-body"></div></div><div class="r2-drawer" hidden></div><div class="r2-toast" role="status" aria-live="polite"></div>';
     if (old) { old.parentNode.insertBefore(root, old); old.hidden = true; old.style.display = 'none'; } else d.body.appendChild(root);
     d.documentElement.classList.add('r2-on');
@@ -89,7 +91,7 @@
     b.innerHTML = ({ ov: ov, rl: rl, nw: nw, ag: ag, dc: dc, rw: rw, pf: pf, sp: sp }[p] || ov)();
     if (history.replaceState) history.replaceState(null, '', '#' + p);
     ({ ov: bindOv, rl: bindRl, nw: bindNw, dc: bindDc, rw: bindRw, pf: bindPf }[p] || function () {})(b);
-    W.scrollTo({ top: Math.max(0, root.getBoundingClientRect().top + W.scrollY - 90), behavior: 'smooth' });
+    W.scrollTo({ top: Math.max(0, root.getBoundingClientRect().top + W.scrollY), behavior: 'smooth' });
   }
 
   function inRange(r) { if (range === 'all') return true; return Date.now() - Date.parse(r.createdAt) < Number(range) * 86400000; }
@@ -108,12 +110,12 @@
     var acts = actions();
     var link = WA + '?text=' + encodeURIComponent('Hello Brightlink, I was referred by partner code ' + D.partner.code + '.');
     return '<div class="r2-hero"><div><small>Welcome back</small><h2>' + esc(D.partner.name.split(' ')[0]) + ', thank you for your referrals.</h2><p>Follow every client you introduce, from first contact to completion.</p></div>' +
-      '<div class="r2-codebox"><small>Your partner code</small><b>' + esc(D.partner.code) + '</b><div><button type="button" class="r2-btn" data-copy="code">' + I(IC.copy) + 'Copy code</button><button type="button" class="r2-btn" data-copy="link">' + I(IC.wa) + 'Copy WhatsApp link</button></div></div></div>' +
+      '<div class="r2-codebox"><small>Your partner code</small><b>' + esc(D.partner.code) + '</b><div><button type="button" class="r2-btn" data-copy="code">' + I(IC.copy) + 'Copy code</button><button type="button" class="r2-btn" data-copy="link">' + I(IC.wa) + 'Copy WhatsApp link</button>' + (navigator.share ? '<button type="button" class="r2-btn" data-copy="share">' + I(IC.share) + 'Share</button>' : '') + '</div></div></div>' +
       '<div class="r2-bar"><label>Period <select class="r2-range"><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 12 months</option><option value="all">All time</option></select></label></div>' +
       '<div class="r2-kpis">' + kpi('Referrals submitted', elig, 'in the selected period') + kpi('Successful', done, 'completed applications') + kpi('Conversion', conv, 'successful ÷ submitted') + kpi('Rewards paid', cur(paid), 'paid to you', 'gold') + kpi('Pending rewards', cur(pend), 'estimated, under review or approved', 'gold') + '</div>' +
       '<div class="r2-grid"><div class="r2-card"><div class="r2-ch"><h3>Monthly referrals</h3><small>Submitted and successful, by month of submission</small></div><div class="r2-chart">' +
       months.map(function (m) { return '<div><span style="height:' + (m.a / mx * 100) + '%" title="' + m.a + ' submitted"></span><span class="ok" style="height:' + (m.b / mx * 100) + '%" title="' + m.b + ' successful"></span><em>' + m.l + '</em></div>'; }).join('') +
-      '</div><div class="r2-leg"><span><i></i>Submitted</span><span><i class="ok"></i>Successful</span></div></div>' +
+      '</div>' + ((D.referrals || []).length ? '' : '<p class="r2-mu r2-chart0">Your chart fills in as you submit referrals.</p>') + '<div class="r2-leg"><span><i></i>Submitted</span><span><i class="ok"></i>Successful</span></div></div>' +
       '<div class="r2-card"><div class="r2-ch"><h3>Pending actions</h3><small>' + (acts.length ? acts.length + ' to do' : 'All done') + '</small></div>' +
       (acts.length ? acts.map(function (a) { return '<button type="button" class="r2-todo" data-go="' + a[2] + '"><b>' + esc(a[0]) + '</b><small>' + esc(a[1]) + '</small></button>'; }).join('') : '<p class="r2-mu">Nothing needs your attention right now.</p>') +
       '<div class="r2-adv"><b>Your partner manager</b><small>Brightlink partnership team</small><a class="r2-btn" href="' + WA + '?text=' + encodeURIComponent('Hello, I am partner ' + D.partner.code + '.') + '" target="_blank" rel="noopener">' + I(IC.wa) + 'WhatsApp</a></div></div></div>' +
@@ -123,7 +125,7 @@
   function kpi(t, v, s, c) { return '<div class="r2-kpi ' + (c || '') + '"><small>' + t + '</small><b>' + v + '</b><span>' + s + '</span></div>'; }
   function bindOv(b) {
     var sel = $('.r2-range', b); sel.value = range; sel.onchange = function () { range = sel.value; show('ov'); };
-    $$('[data-copy]', b).forEach(function (x) { x.onclick = function () { x.getAttribute('data-copy') === 'code' ? copy(D.partner.code, 'Code') : copy($('.r2-wlink', b).value, 'Link'); }; });
+    $$('[data-copy]', b).forEach(function (x) { x.onclick = function () { var k = x.getAttribute('data-copy'); if (k === 'code') copy(D.partner.code, 'Code'); else if (k === 'share') navigator.share({ title: 'Brightlink Consulting', text: 'Contact Brightlink Consulting on WhatsApp and mention my partner code ' + D.partner.code + '.', url: $('.r2-wlink', b).value }).catch(function () {}); else copy($('.r2-wlink', b).value, 'Link'); }; });
     bindRows(b);
   }
 
@@ -169,7 +171,8 @@
       '<ul class="r2-kv"><li><span>Client</span><b>' + esc(r.client) + '</b></li><li><span>Service</span><b>' + esc(r.service) + '</b></li><li><span>Submitted</span><b>' + dt(r.createdAt) + '</b></li><li><span>Status</span>' + pill(r) + '</li><li><span>Reward</span><b>' + (r.reward ? cur(r.reward) : '—') + ' · ' + esc(RS[r.rewardStatus] || '') + '</b></li>' + (r.paidRef ? '<li><span>Payment reference</span><b>' + esc(r.paidRef) + '</b></li>' : '') + '</ul>' +
       '<h4>Timeline</h4><ol class="r2-tl">' + (r.stageKey === 'off' ? '<li class="done"><b>Referral received</b></li><li class="off"><b>Closed</b><small>The client did not go ahead or was not eligible.</small></li>' : steps.map(function (s, i) { return '<li class="' + (i < at ? 'done' : i === at ? 'on' : '') + '"><b>' + s[0] + '</b><small>' + s[1] + '</small></li>'; }).join('')) + '</ol>' +
       '<p class="r2-mu">Client details, documents and amounts paid by the client stay private. Questions or a disagreement about this referral?</p><a class="r2-btn" target="_blank" rel="noopener" href="' + WA + '?text=' + encodeURIComponent('Hello, I have a question about referral ' + r.ref + ' (partner ' + D.partner.code + ').') + '">' + I(IC.wa) + 'Ask about this referral</a></div>';
-    dw.hidden = false;
+    dw.hidden = false; $('.r2-x', dw).focus();
+    d.onkeydown = function (e) { if (e.key === 'Escape') dw.hidden = true; };
     dw.onclick = function (e) { if (e.target === dw || e.target.closest('.r2-x')) dw.hidden = true; };
   }
 
