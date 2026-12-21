@@ -621,7 +621,42 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
   page = withAlternates(page, p === '/' ? '' : p);
   // the contact email is info@ everywhere, also in pages stored before the change
   page = page.split('visa@brightlinkconsulting.ae').join('info@brightlinkconsulting.ae');
+  page = withSpeed(page);
   return { kind: 'html', status: 200, body: page };
+}
+
+/* Pages that feel instant, with nothing appearing and disappearing (the look stays exactly the same):
+   - sections show at once instead of fading in only when scrolled to (a fast scroll showed empty space);
+   - on computers the side buttons (right) and the "On this page" list (left) stay in place once shown,
+     instead of hiding over the top picture and coming back while scrolling;
+   - Chrome and Edge get the next page ready while the pointer rests on its link, so the click opens it at once. */
+const SPEED_HEAD =
+  '<style id="bl-steady">' +
+  '.m3:not(.m3-in){opacity:1!important;transform:none!important}' +
+  '.blc-anim{opacity:1!important;transform:none!important;clip-path:none!important}' +
+  '.wr,.mw-h .mw{opacity:1!important;transform:none!important;filter:none!important}' +
+  '.blc-chap.ch-off{opacity:1!important}' +
+  '@media (min-width:901px){' +
+  'html .blc-dock:not(#_):not(#__){opacity:1!important;transform:translateY(-50%)!important;pointer-events:auto!important}' +
+  'html aside.hp-tree.bl-toc:not(#_):not(#__){opacity:1!important;visibility:visible!important;transform:translate(0,-50%)!important;pointer-events:auto!important}' +
+  '}' +
+  '</style>' +
+  '<script type="speculationrules">' +
+  JSON.stringify({
+    prerender: [{
+      where: { and: [
+        { href_matches: '/*' },
+        { not: { href_matches: ['/portal*', '/admin*', '/api/*', '/pay/*', '/*/pay/*', '/logout*', '/login*', '/*\\?*', '/*.pdf'] } },
+        { not: { selector_matches: '[target=_blank],[download],[rel~=nofollow]' } },
+      ] },
+      eagerness: 'moderate',
+    }],
+  }) +
+  '</script>';
+function withSpeed(html: string) {
+  if (html.includes('id="bl-steady"')) return html;
+  const i = html.indexOf('</head>');
+  return i < 0 ? html : html.slice(0, i) + SPEED_HEAD + html.slice(i);
 }
 
 let FOOT_AT = 0;

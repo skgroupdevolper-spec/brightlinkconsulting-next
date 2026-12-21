@@ -100,6 +100,11 @@ export async function middleware(req: NextRequest) {
   // client pages always move to the dashboard address
   const portalOnMain = /\.1wp\.site$/.test(reqHost) || (process.env.PORTAL_ON_MAIN === '1' && testHost(reqHost));
   const raw = req.nextUrl.pathname;
+  // one address for Google: www.brightlinkconsulting.ae sends every page to brightlinkconsulting.ae (both answered before)
+  const asked = String(req.headers.get('x-forwarded-host') || req.headers.get('host') || '').split(',')[0].trim().toLowerCase().replace(/:\d+$/, '');
+  if (mainHost && asked === 'www.' + mainHost && ['GET', 'HEAD'].includes(req.method)) {
+    return NextResponse.redirect('https://' + mainHost + raw + req.nextUrl.search, 301);
+  }
   // which address the web server passes (for checking the live set-up; no private data)
   if (raw === '/api/host-check') return NextResponse.json({ hosts, reqHost, mainHost, onPortal, portalOnMain });
   // website pages keep the addresses of the WordPress site: with a slash at the end (/about-us/, /ar/about-us/)

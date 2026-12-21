@@ -141,6 +141,8 @@ export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
 const sources = siteSources;
+/** a page the browser gets ready before the click (pointer on the link): not counted as a visit */
+const early = (req: Request) => /prefetch/i.test(req.headers.get('sec-purpose') || req.headers.get('purpose') || '');
 
 async function handle(req: Request) {
   const url = new URL(req.url);
@@ -193,7 +195,7 @@ async function handle(req: Request) {
   const key = pathname + url.search;
   const hit = !editing && req.method !== 'POST' ? pages.get(key) : undefined;
   if (hit && hit.ver === contentVersion()) {
-    if (hit.status === 200 && req.method === 'GET' && !hit.mime) logView(pathname).catch(() => {});
+    if (hit.status === 200 && req.method === 'GET' && !hit.mime && !early(req)) logView(pathname).catch(() => {});
     if (Date.now() - hit.at >= PAGE_TTL) void refresh(key, pathname, url.search);
     return sendPage(req, hit);
   }
@@ -212,7 +214,7 @@ async function handle(req: Request) {
       return new Response(xml, { status: 200, headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'no-cache' } });
     }
     if (r.kind === 'file') return sendFile(req, r.path, r.mime, pathname);
-    if (r.status === 200 && req.method === 'GET') logView(pathname).catch(() => {});
+    if (r.status === 200 && req.method === 'GET' && !early(req)) logView(pathname).catch(() => {});
     if (r.status === 200 && !r.mime) r.body = await withChat(menuScripts(r.body, phonePanel()), pathname);
     // the partner portal (v2) runs on the referral dashboard in every language
     if (r.status === 200 && !r.mime && /^\/([a-z]{2}(-[a-z]+)?\/)?referral\/dashboard\/?$/i.test(pathname) && !r.body.includes('/blc/rd2.js')) r.body = r.body.replace('</head>', '<link rel="stylesheet" href="/blc/rd2.css?v=4">\n</head>').replace(/<\/body>(?![\s\S]*<\/body>)/, '<script src="/blc/rd2.js?v=4" defer></script></body>');
