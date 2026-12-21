@@ -23,7 +23,10 @@ module.exports = {
       script: 'server.js',
       cwd: __dirname,
       env: { NODE_ENV: 'production', PORT },
-      max_memory_restart: '700M',
+      // Pages in many languages need more than 700 MB; at the lower limit pm2 restarted the site several times a day
+      // and Google got 502 errors during each restart. The server has 32 GB.
+      node_args: '--max-old-space-size=1536',
+      max_memory_restart: '2000M',
     },
   ],
 };
