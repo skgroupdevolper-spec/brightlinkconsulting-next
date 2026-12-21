@@ -645,6 +645,10 @@ const SPEED_HEAD =
   '.blc-anim{opacity:1!important;transform:none!important;clip-path:none!important}' +
   '.wr,.mw-h .mw{opacity:1!important;transform:none!important;filter:none!important}' +
   '.blc-chap.ch-off{opacity:1!important}' +
+  // the team section (founder card and team grid) uses the full width like the other sections, with its
+  // heading and text on top, instead of starting 220px in from the left
+  '.pv-11 .blc-sec:not(.blc-ctasec)>.blc-wrap:has(>.blc-team,>.tm-founder){padding-left:0!important}' +
+  '.pv-11 .blc-sec:not(.blc-ctasec)>.blc-wrap:has(>.blc-team,>.tm-founder)>:is(h2,p,.tm-founder,.blc-team){margin-left:0!important;width:auto!important}' +
   '@media (min-width:901px){' +
   'html .blc-dock:not(#_):not(#__){opacity:1!important;transform:translateY(-50%)!important;pointer-events:auto!important}' +
   'html aside.hp-tree.bl-toc:not(#_):not(#__){opacity:1!important;visibility:visible!important;transform:translate(0,-50%)!important;pointer-events:auto!important}' +
