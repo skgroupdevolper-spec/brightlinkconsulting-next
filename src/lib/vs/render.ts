@@ -648,6 +648,8 @@ const SPEED_HEAD =
   '@media (min-width:901px){' +
   'html .blc-dock:not(#_):not(#__){opacity:1!important;transform:translateY(-50%)!important;pointer-events:auto!important}' +
   'html aside.hp-tree.bl-toc:not(#_):not(#__){opacity:1!important;visibility:visible!important;transform:translate(0,-50%)!important;pointer-events:auto!important}' +
+  // the list stays clear of the header: centred in the space below it, never taller than that space
+  'html aside.hp-tree.bl-toc:not(#_):not(#__):not(#___){top:calc(50% + 50px)!important;max-height:calc(100vh - 260px)!important}' +
   '}' +
   '</style>' +
   '<script type="speculationrules">' +
