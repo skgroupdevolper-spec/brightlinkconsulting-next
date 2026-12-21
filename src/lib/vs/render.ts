@@ -116,6 +116,9 @@ export function translateHtml(html: string, lang: string, cleanPath: string, edi
       }
       // links to English pages stay in the visitor's language
       const t = /^<a\s/i.test(tok) ? tok.replace(/href="\/(?!\/|en\/|admin|api|portal|pay\/|blc\/|wp-content|uploads|t\/)([^"]*)"/, (m, rest) => (/\.[a-z0-9]{2,5}$/i.test(rest.split(/[?#]/)[0]) ? m : 'href="/' + lang + '/' + rest + '"')).replace(/href="\/en(\/|")/, (m, e) => 'href="/' + lang + e) : tok;
+      // instructions for search engines and browsers (robots, viewport, og:type…) are never translated: only
+      // descriptions and titles in <meta> tags are text for people
+      if (/^<meta\s/i.test(t) && !/\b(name|property)="[^"]*(description|title|image:alt)[^"]*"/i.test(t)) continue;
       tokens[i] = t.replace(/\b(alt|title|placeholder|content)="([^"]*)"/g, (m, a, v) => {
         const tr = v.includes('{{') ? '' : map[v] || map[decEnt(v)];
         return tr ? a + '="' + escAttr(tr) + '"' : m;
@@ -142,6 +145,12 @@ export function translateHtml(html: string, lang: string, cleanPath: string, edi
   // appear in the visitor's language at once instead of in English first
   out = out.replace(/<head(\s[^>]*)?>/i, (h) => h + '<link rel="preload" href="/api/site-i18n/' + lang + '?v=' + langMapVersion(lang) + '" as="fetch" crossorigin="anonymous">');
   const base = cleanPath === '/' ? '' : cleanPath;
+  // each language page is its own page for Google: its canonical (and og:url) is its own address, not the English
+  // page (pointing at English told Google to skip every translated page)
+  const own = SITE_URL + '/' + lang + (base ? (base.endsWith('/') ? base : base + '/') : '/');
+  out = out
+    .replace(/(<link rel="canonical" href=")[^"]*(")/, (m, a, b) => a + own + b)
+    .replace(/(<meta property="og:url" content=")[^"]*(")/, (m, a, b) => a + own + b);
   return withAlternates(out, base);
 }
 
