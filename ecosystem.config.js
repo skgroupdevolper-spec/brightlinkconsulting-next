@@ -27,6 +27,7 @@ module.exports = {
       // and Google got 502 errors during each restart. The server has 32 GB.
       node_args: '--max-old-space-size=1536',
       max_memory_restart: '2000M',
+      kill_timeout: 8000,
     },
   ],
 };
