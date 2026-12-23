@@ -9721,9 +9721,9 @@ html[dir=rtl] .blc-dcard-go:not(#_){right:auto;left:16px}
 html[dir=rtl] .blc-dcard:hover .blc-dcard-go:not(#_){transform:translateX(-4px)}
 
 /* ===== v517: blog cards show the whole cover; FAQ accordion and tables inside articles ===== */
-/* cover pictures are 1200x630 with text on them: show all of it, never cut the sides */
-html body .bl-page .blc-post-tile>a.pt-img:not(#a):not(#b){aspect-ratio:1200/630!important;height:auto!important;background:#fff!important;overflow:hidden}
-html body .bl-page .blc-post-tile .pt-img img.pt-main:not(#a):not(#b){width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important}
+/* cover pictures have text on them: the box takes the picture's own size, so nothing is cut and no empty sides */
+html body .bl-page .blc-post-tile>a.pt-img:not(#a):not(#b){aspect-ratio:auto!important;height:auto!important;background:none!important;overflow:hidden;line-height:0}
+html body .bl-page .blc-post-tile .pt-img img.pt-main:not(#a):not(#b){width:100%!important;height:auto!important;object-fit:cover!important;object-position:center!important}
 /* FAQ: one card per question, + / − button, answer under the question */
 html body .bl-page .blc-article details:not(#a){background:#fff;border:1px solid #f1e3e5;border-radius:16px;margin:12px 0;padding:0;box-shadow:0 10px 24px -20px rgba(60,20,25,.38);overflow:hidden;transition:border-color .2s,box-shadow .2s}
 html body .bl-page .blc-article details:not(#a):hover{border-color:#f3c3c8}

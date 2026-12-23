@@ -172,6 +172,12 @@ export function buildPost(post0: VsPost, lang: string | null) {
   return html;
 }
 
+
+/* icons of the guide cards (calendar, clock, Brightlink logo, arrow), so added posts look the same */
+const IC_CAL = '<svg class=\"blc-ic\" viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16.5\" rx=\"2\"/><path d=\"M3 9.5h18M8 2.5v4M16 2.5v4M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01\"/></svg>';
+const IC_CLOCK = '<svg class=\"blc-ic\" viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg>';
+const IC_ARROW = '<svg class=\"blc-ic\" viewBox=\"0 0 24 24\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg>';
+const IC_LOGO = '<img class=\"bl-av\" src=\"/wp-content/uploads/2026/09/cropped-brightlink-consulting-web-icon-192x192.png\" alt=\"\" width=\"18\" height=\"18\" loading=\"lazy\" style=\"width:18px!important;height:18px!important;max-width:18px!important;border-radius:5px;flex:none\">';
 /** Cards of the added posts on /blog (newest first), in the same design as the guide cards */
 export function postCards(posts: VsPost[], lang: string | null) {
   return posts
@@ -188,10 +194,10 @@ export function postCards(posts: VsPost[], lang: string | null) {
       return (
         '<article class="bl-rv blc-post-card blc-post-tile" data-cats="' + escAttr(cat) + '">' +
         '<a href="' + href + '" class="pt-img" tabindex="-1" aria-hidden="true"><img src="' + escAttr(p0.image ? rootImg(p0.image) : '/blc/img/tiles/office.webp') + '" alt="" loading="lazy" class="pt-main"></a>' +
-        '<div class="pt-txt"><div class="pt-meta"><span class="pt-cat">' + escText(p.cat || 'News') + '</span>' + (when ? '<span>' + escText(when) + '</span>' : '') +
-        '<span>' + readingMinutes(p0.html ? plainText(p0.html) : p0.body) + ' min read</span></div>' +
+        '<div class="pt-txt"><div class="pt-meta"><span class="pt-cat">' + escText(p.cat || 'News') + '</span>' + (when ? '<span>' + IC_CAL + escText(when) + '</span>' : '') +
+        '<span>' + IC_CLOCK + readingMinutes(p0.html ? plainText(p0.html) : p0.body) + ' min read</span></div>' +
         '<h3 class="pt-t"><a href="' + href + '">' + escText(p.title) + '</a></h3>' + (p.excerpt ? '<p class="pt-ex">' + escText(p.excerpt) + '</p>' : '') +
-        '<div class="pt-foot"><span>Brightlink team</span><a class="pt-go" href="' + href + '">Read article →</a></div></div></article>'
+        '<div class="pt-foot"><span>' + IC_LOGO + 'Brightlink team</span><a class="pt-go" href="' + href + '">Read article <i>' + IC_ARROW + '</i></a></div></div></article>'
       );
     })
     .join('');
