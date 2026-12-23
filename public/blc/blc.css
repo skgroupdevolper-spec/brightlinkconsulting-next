@@ -9719,3 +9719,34 @@ html body .tb-in svg:not(#_),html body .tb-in .bl-live i:not(#_){flex:none}
 /* right-to-left: the corner arrow of directory cards sits in the left corner (its icon is already turned by blc.js) and moves left on hover */
 html[dir=rtl] .blc-dcard-go:not(#_){right:auto;left:16px}
 html[dir=rtl] .blc-dcard:hover .blc-dcard-go:not(#_){transform:translateX(-4px)}
+
+/* ===== v517: blog cards show the whole cover; FAQ accordion and tables inside articles ===== */
+/* cover pictures are 1200x630 with text on them: show all of it, never cut the sides */
+html body .bl-page .blc-post-tile>a.pt-img:not(#a):not(#b){aspect-ratio:1200/630!important;height:auto!important;background:#fff!important;overflow:hidden}
+html body .bl-page .blc-post-tile .pt-img img.pt-main:not(#a):not(#b){width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important}
+/* FAQ: one card per question, + / − button, answer under the question */
+html body .bl-page .blc-article details:not(#a){background:#fff;border:1px solid #f1e3e5;border-radius:16px;margin:12px 0;padding:0;box-shadow:0 10px 24px -20px rgba(60,20,25,.38);overflow:hidden;transition:border-color .2s,box-shadow .2s}
+html body .bl-page .blc-article details:not(#a):hover{border-color:#f3c3c8}
+html body .bl-page .blc-article details[open]:not(#a){border-color:#EB2433;box-shadow:0 16px 34px -22px rgba(196,18,31,.45)}
+html body .bl-page .blc-article details>summary:not(#a){list-style:none;cursor:pointer;position:relative;padding:18px 64px 18px 22px;font-size:17px;font-weight:600;line-height:1.45;color:#141012}
+html body .bl-page .blc-article details>summary::-webkit-details-marker{display:none}
+html body .bl-page .blc-article details>summary::marker{content:""}
+html body .bl-page .blc-article details>summary:not(#a)::after{content:"+";position:absolute;right:18px;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:linear-gradient(135deg,#ff5a67,#C4121F);color:#fff;font-size:20px;font-weight:500;line-height:30px;text-align:center;transition:transform .25s}
+html body .bl-page .blc-article details[open]>summary:not(#a)::after{content:"−";transform:rotate(180deg)}
+html body .bl-page .blc-article details[open]>summary:not(#a){color:#C4121F;border-bottom:1px solid #f6e6e8}
+html body .bl-page .blc-article details:not(#a)>*:not(summary){margin:14px 22px;font-size:16px;line-height:1.7;color:#3a3236}
+html body .bl-page .blc-article details:not(#a)>*:last-child:not(summary){margin-bottom:18px}
+/* tables: rounded card, red header row, zebra rows, scroll sideways on phones */
+html body .bl-page .blc-article table:not(#a){width:100%;border-collapse:separate;border-spacing:0;margin:30px 0;border:1px solid #f1e3e5;border-radius:18px;overflow:hidden;background:#fff;font-size:16px;line-height:1.55;box-shadow:0 14px 34px -26px rgba(60,20,25,.45)}
+html body .bl-page .blc-article table:not(#a) thead th,html body .bl-page .blc-article table:not(#a) thead td{background:linear-gradient(135deg,#EB2433,#b80f1c);color:#fff;font-weight:700;text-align:left;padding:15px 18px;font-size:15px;letter-spacing:.01em;border:0}
+html body .bl-page .blc-article table:not(#a) th,html body .bl-page .blc-article table:not(#a) td{padding:14px 18px;text-align:left;vertical-align:top;border:0;border-top:1px solid #f4e7e9}
+html body .bl-page .blc-article table:not(#a) thead tr:first-child th,html body .bl-page .blc-article table:not(#a) thead tr:first-child td{border-top:0}
+html body .bl-page .blc-article table:not(#a) tbody tr:nth-child(even) td,html body .bl-page .blc-article table:not(#a) tbody tr:nth-child(even) th{background:#fdf6f7}
+html body .bl-page .blc-article table:not(#a) tbody tr:hover td,html body .bl-page .blc-article table:not(#a) tbody tr:hover th{background:#fbeef0}
+html body .bl-page .blc-article table:not(#a) tbody td:first-child,html body .bl-page .blc-article table:not(#a) tbody th{font-weight:600;color:#141012}
+html body .bl-page .blc-article table:not(#a) td p{margin:0}
+@media(max-width:760px){
+ html body .bl-page .blc-article table:not(#a){display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;font-size:14.5px}
+ html body .bl-page .blc-article table:not(#a) th,html body .bl-page .blc-article table:not(#a) td{min-width:150px;padding:12px 14px}
+ html body .bl-page .blc-article details>summary:not(#a){font-size:16px;padding:16px 58px 16px 18px}
+}
