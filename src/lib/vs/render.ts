@@ -641,6 +641,9 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
    - Chrome and Edge get the next page ready while the pointer rests on its link, so the click opens it at once. */
 const SPEED_HEAD =
   '<style id="bl-steady">' +
+  // phones: the hero buttons keep their own size (no late stretch to full width), and the bookshelf section is left out
+  'html body #home .bl-pf-row>.bl-pf-pill:not(#_):not(#__):not(#___):not(#____){flex:0 0 auto!important;width:auto!important;padding:6px 6px 6px 24px!important;justify-content:flex-start!important;border-radius:999px!important;white-space:nowrap!important}' +
+  '@media (max-width:900px){#library-home{display:none!important}}' +
   // phones: the language button is a round icon button; the language code no longer spills out of it onto "Apply now"
   '@media (max-width:1024px){header #x3d-lang-hdr .lg-btn{justify-content:center!important;gap:0!important}header #x3d-lang-hdr .lg-btn>:not(svg:first-child){display:none!important}}' +
   '.m3:not(.m3-in){opacity:1!important;transform:none!important}' +
