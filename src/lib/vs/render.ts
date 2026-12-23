@@ -673,7 +673,7 @@ const SPEED_HEAD =
 function withSpeed(html: string) {
   if (html.includes('id="bl-steady"')) return html;
   // the small shelf loader replaced the 1.2 MB one: a new address, so browsers and Cloudflare stop using the old copy
-  html = html.replace(/\/blc\/w-library\.mjs\?v=\d+/g, '/blc/w-library.mjs?v=lazy2');
+  html = html.replace(/\/blc\/w-library\.mjs\?v=\d+/g, '/blc/w-library.mjs?v=lazy3');
   const i = html.indexOf('</head>');
   return i < 0 ? html : html.slice(0, i) + SPEED_HEAD + html.slice(i);
 }
