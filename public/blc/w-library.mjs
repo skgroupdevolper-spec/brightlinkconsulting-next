@@ -44,7 +44,7 @@
     window.__mount3d.shelf = covers;
   } else {
     var mod = null;
-    var load = function () { return mod || (mod = import('./w-library-3d.mjs?v=1')); };
+    var load = function () { return mod || (mod = import('./w-library-3d.mjs?v=2')); };
     // fetch the engine while the visitor reads the top of the page, not when the shelf arrives
     var early = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1500); })(function () { load().catch(function () { mod = null; }); }, { timeout: 4000 }); };
     if (document.readyState === 'complete') early(); else addEventListener('load', early);

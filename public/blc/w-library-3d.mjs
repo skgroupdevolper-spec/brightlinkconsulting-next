@@ -529,7 +529,9 @@ export function mountShelf(host) {
   let vOff = 0;
   function resize() {
     const w = host.clientWidth || 1, h = host.clientHeight || 1; view = { w, h };
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 820 ? 1 : 1.25)); // sharp enough, far less work per frame renderer.setSize(w, h, false);
+    // the drawing size follows the shelf's size on screen (sharp books and pages)
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 820 ? 1.5 : 2));
+    renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix(); layoutTargets();
     if (mode === 'shelf') { camera.position.copy(camShelf); lookNow.copy(lookShelf); }
     kick();
