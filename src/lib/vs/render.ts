@@ -641,6 +641,8 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
    - Chrome and Edge get the next page ready while the pointer rests on its link, so the click opens it at once. */
 const SPEED_HEAD =
   '<style id="bl-steady">' +
+  // phones: the language button is a round icon button; the language code no longer spills out of it onto "Apply now"
+  '@media (max-width:1024px){header #x3d-lang-hdr .lg-btn{justify-content:center!important;gap:0!important}header #x3d-lang-hdr .lg-btn>:not(svg:first-child){display:none!important}}' +
   '.m3:not(.m3-in){opacity:1!important;transform:none!important}' +
   '.blc-anim{opacity:1!important;transform:none!important;clip-path:none!important}' +
   '.wr,.mw-h .mw{opacity:1!important;transform:none!important;filter:none!important}' +
@@ -671,7 +673,7 @@ const SPEED_HEAD =
 function withSpeed(html: string) {
   if (html.includes('id="bl-steady"')) return html;
   // the small shelf loader replaced the 1.2 MB one: a new address, so browsers and Cloudflare stop using the old copy
-  html = html.replace(/\/blc\/w-library\.mjs\?v=\d+/g, '/blc/w-library.mjs?v=lazy1');
+  html = html.replace(/\/blc\/w-library\.mjs\?v=\d+/g, '/blc/w-library.mjs?v=lazy2');
   const i = html.indexOf('</head>');
   return i < 0 ? html : html.slice(0, i) + SPEED_HEAD + html.slice(i);
 }
