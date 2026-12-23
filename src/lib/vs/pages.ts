@@ -153,7 +153,7 @@ export function buildPost(post0: VsPost, lang: string | null) {
   } catch {
     /* no date */
   }
-  const meta = '<div class="blc-post-meta pm-icons">' + (when ? '<span>' + escText(when) + '</span>' : '') + '<span>' + readingMinutes(words) + ' min read</span><span>Brightlink team</span></div>';
+  const meta = '<div class="blc-post-meta pm-icons">' + (when ? '<span>' + IC_CAL + escText(when) + '</span>' : '') + '<span>' + IC_CLOCK + readingMinutes(words) + ' min read</span><span>' + IC_LOGO + 'Brightlink team</span></div>';
   html = setHero(html, { crumbs: [['Home', '/'], ['Insights', POSTS_BASE + '/'], ...(post.cat ? [[post.cat, ''] as [string, string]] : []), [post.title, '']], title: post.title, lead: meta, image: post0.image || '' });
   // the article: the text before the first section heading, then one chapter per section heading
   const body = post.html ? htmlArticle(post.html).html : richToHtml(post.body);
