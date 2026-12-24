@@ -25,8 +25,9 @@ module.exports = {
       env: { NODE_ENV: 'production', PORT },
       // Pages in many languages need more than 700 MB; at the lower limit pm2 restarted the site several times a day
       // and Google got 502 errors during each restart. The server has 32 GB.
-      node_args: '--max-old-space-size=1536',
-      max_memory_restart: '2000M',
+      node_args: '--max-old-space-size=2560',
+      // 24 Dec 2026: 20 languages in memory reached 3.7 GB once and the 2 GB limit restarted the site; the server has 32 GB.
+      max_memory_restart: '3500M',
       kill_timeout: 8000,
     },
   ],
