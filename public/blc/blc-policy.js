@@ -37,7 +37,10 @@
         var l = make();
         // a form laid out as one row (field + button in a pill): the box goes underneath it, so the field keeps its width
         var fcs = getComputedStyle(f);
-        if (/flex/.test(fcs.display) && fcs.flexDirection.indexOf('row') === 0 && fcs.flexWrap === 'nowrap' && f.parentNode) { l.classList.add('bl-policy-under'); f.parentNode.insertBefore(l, f.nextSibling); f.__blpOut = l; }
+        // a box already sits under this form (the page drew the form again, or a translated page): use it, never a second one
+        var near = f.nextElementSibling && f.nextElementSibling.classList.contains('bl-policy') ? f.nextElementSibling : null;
+        if (near) { f.__blpOut = near; }
+        else if (/flex/.test(fcs.display) && fcs.flexDirection.indexOf('row') === 0 && fcs.flexWrap === 'nowrap' && f.parentNode) { l.classList.add('bl-policy-under'); f.parentNode.insertBefore(l, f.nextSibling); f.__blpOut = l; }
         else if (btn) { var host = btn; while (host.parentNode && host.parentNode !== f && host.parentNode.children.length === 1) host = host.parentNode; host.parentNode.insertBefore(l, host); }
         else f.appendChild(l);
       }
@@ -65,7 +68,8 @@
     });
   }
   // calculators keep their own send buttons without a box: only real forms get it
-  function all() { try { forms(); } catch (e) {} }
+  function dedupe() { document.querySelectorAll('.bl-policy + .bl-policy').forEach(function (x) { x.remove(); }); }
+  function all() { try { forms(); dedupe(); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', all); else all();
   addEventListener('load', all);
   // calculators and forms drawn later (steps, pop-ups) get the box too
