@@ -91,7 +91,7 @@ class Component extends DCLogic {
     const inView = id => { const e = document.getElementById(id); if (!e || document.hidden) return false; const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
     this.inView = inView;
     /* the page redraws only while the part that changes is on screen, so scrolling and taps never wait for it */
-    this.timer = setInterval(() => { if (inView('reviews')) this.setState(s => ({ r: (s.r + 1) % this.rvN() })); }, 6000);
+    this.timer = setInterval(() => { if (!this.state.menu && inView('reviews')) this.setState(s => ({ r: (s.r + 1) % this.rvN() })); }, 6000);
   }
 
   jGo(i) { this.jPause(); this.setState({ jStep: i }); }
@@ -101,6 +101,7 @@ class Component extends DCLogic {
     if (this.state.jStep >= 6) this.setState({ jStep: 0 });
     this.setState({ jPlaying: true });
     this.jt = setInterval(() => {
+      if (this.state.menu) return; /* the phone menu is open: the page behind it must not redraw (it stopped the menu's scrolling) */
       if (this.inView && !this.inView('journey')) return;
       const n = (this.state.jStep || 0) + 1;
       if (n > 6) { this.setState({ jStep: 0 }); } else { this.setState({ jStep: n }); }
@@ -110,6 +111,7 @@ class Component extends DCLogic {
   componentWillUnmount() { clearInterval(this.timer); clearInterval(this.jt); window.removeEventListener('hashchange', this.onHash); }
   renderVals() {
     const s = this.state;
+    try { document.documentElement.classList.toggle('blc-menu-open', !!s.menu); } catch (e) {}
     const fmt = n => 'AED ' + Number(n).toLocaleString('en-US');
     const red = 'linear-gradient(145deg, #ff5c68, #C4121F)', dark = 'linear-gradient(145deg, #4a3f43, #141012)', rose = 'linear-gradient(145deg, #ff8a93, #d0263a)';
     const visas = [

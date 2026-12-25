@@ -9762,3 +9762,6 @@ html:is(.hfit-1,.hfit-2,.hfit-3,.hfit-4,.hfit-5,.hfit-6,.hfit-7) header nav[aria
 html:is(.hfit-6,.hfit-7) header nav[aria-label="Main"] .blc-logo img{max-width:132px!important}
 /* the drop-down arrows stay visible at every laptop width (small); if the menu still does not fit it folds into the menu button */
 html.hfit-7 header nav[aria-label="Main"] .bl-nav.nv2>.bl-dd>a svg{display:inline-block!important;width:8px!important;height:8px!important;flex:none!important}
+/* Phone menu on the main pages: it scrolls by itself, smoothly, and the page behind it stays still */
+#bl-mobmenu{overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;height:100%;height:100dvh}
+html.blc-menu-open,html.blc-menu-open body{overflow:hidden!important}
