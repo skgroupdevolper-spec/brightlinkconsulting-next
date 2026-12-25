@@ -9765,3 +9765,4 @@ html.hfit-7 header nav[aria-label="Main"] .bl-nav.nv2>.bl-dd>a svg{display:inlin
 /* Phone menu on the main pages: it scrolls by itself, smoothly, and the page behind it stays still */
 #bl-mobmenu{overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;height:100%;height:100dvh}
 html.blc-menu-open,html.blc-menu-open body{overflow:hidden!important}
+html.hfit-7 header nav[aria-label="Main"] .blc-logo img{max-width:116px!important}
