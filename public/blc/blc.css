@@ -9757,3 +9757,8 @@ html body .bl-page .blc-article table:not(#a) td p{margin:0}
 #chatPanel .bl-policy:has(input:checked){padding:4px 10px!important;border-style:solid!important;border-color:#e6e6e6!important;background:#fafafa!important}
 #chatPanel .bl-policy:has(input:checked) span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;opacity:.75}
 #chatPanel .bl-policy + .bl-policy{display:none!important}
+/* Header logo on smaller laptops: when the header fitter narrows the logo, its height follows (no squashed, blurry logo) */
+html:is(.hfit-1,.hfit-2,.hfit-3,.hfit-4,.hfit-5,.hfit-6,.hfit-7) header nav[aria-label="Main"] .blc-logo img{height:auto!important;max-height:48px!important;object-fit:contain!important}
+html:is(.hfit-6,.hfit-7) header nav[aria-label="Main"] .blc-logo img{max-width:132px!important}
+/* the drop-down arrows stay visible at every laptop width (small); if the menu still does not fit it folds into the menu button */
+html.hfit-7 header nav[aria-label="Main"] .bl-nav.nv2>.bl-dd>a svg{display:inline-block!important;width:8px!important;height:8px!important;flex:none!important}
