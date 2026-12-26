@@ -41,6 +41,9 @@
     var attrs='';
     for(var j=0;j<n.attributes.length;j++){
       var a=n.attributes[j], name=a.name, val=a.value;
+      // links and pictures in the page's built-in design are kept as data-sc-href / data-sc-src, so search engines
+      // do not read the unfilled {{ ... }} as addresses; the drawn page gets the real href / src
+      if(name==='data-sc-href') name='href'; else if(name==='data-sc-src') name='src';
       if(name.indexOf('hint-')===0) continue;
       var w2=whole(val);
       if(/^on[a-z]/i.test(name) && w2){ var fn=look(w2,scope); if(typeof fn==='function'){ var id='h'+(hid++); handlers[id]=fn; attrs+=' data-on-'+name.slice(2).toLowerCase()+'="'+id+'"'; } continue; }

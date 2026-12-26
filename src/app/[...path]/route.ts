@@ -216,6 +216,13 @@ async function handle(req: Request) {
     if (r.kind === 'file') return sendFile(req, r.path, r.mime, pathname);
     if (r.status === 200 && req.method === 'GET' && !early(req)) logView(pathname).catch(() => {});
     if (r.status === 200 && !r.mime) r.body = await withChat(menuScripts(r.body, phonePanel()), pathname);
+    // the page engine's built-in design: its {{ ... }} links and pictures go out as data-sc-href / data-sc-src
+    // (Google read them as addresses and reported them as missing pages); the engine turns them back into
+    // href / src when it draws the page. The engine's address gets &sc=1 so browsers fetch the copy that knows this.
+    if (r.status === 200 && !r.mime && r.body.includes('<template id="dc-template">') && r.body.includes('/blc/dc-runtime.js?'))
+      r.body = r.body
+        .replace(/<template id="dc-template">[\s\S]*?<\/template>/, (m) => m.replace(/ (href|src)="(\{\{[^"]*\}\})"/g, ' data-sc-$1="$2"'))
+        .replace(/(\/blc\/dc-runtime\.js\?v=[^"&]+)"/, '$1&sc=1"');
     // the partner portal (v2) runs on the referral dashboard in every language
     if (r.status === 200 && !r.mime && /^\/([a-z]{2}(-[a-z]+)?\/)?referral\/dashboard\/?$/i.test(pathname) && !r.body.includes('/blc/rd2.js')) r.body = r.body.replace('</head>', '<link rel="stylesheet" href="/blc/rd2.css?v=4">\n</head>').replace(/<\/body>(?![\s\S]*<\/body>)/, '<script src="/blc/rd2.js?v=4" defer></script></body>');
     // Admin → Pages → Visual editor: the page with the place of every element and the editor's script (team only)

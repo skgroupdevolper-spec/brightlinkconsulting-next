@@ -412,6 +412,26 @@ MOVED = {'/gift-hiba-transfer-dubai/': '/services/gift-hiba-transfer-dubai/', '/
 ALIASES.update(MOVED)
 # a service copy that moved under /services/: its earlier address sends visitors on
 ALIASES['/business-setup/top-business-sectors-uae/'] = '/services/top-business-sectors-uae/'
+# old addresses Google still asks for (Search Console: Not found) → the page that took their place
+ALIASES['/services/invest-in-uae/'] = '/invest-in-uae/'
+ALIASES['/golden-visa/dubai-property-visa/'] = '/golden-visa/property-visa/'
+ALIASES['/services/company-legal-structures-dubai/'] = '/business-setup/'
+ALIASES['/services/dubai-unified-licence/'] = '/dubai-unified-license-dul-guide-2026/'
+ALIASES['/services/how-to-start-a-business-in-dubai/'] = '/how-to-start-a-business-in-dubai/'
+ALIASES['/services/business-setup-in-uae-free-zones/'] = '/free-zones/'
+ALIASES['/services/business-setup-in-dubai-free-zones/'] = '/free-zones/'
+ALIASES['/outpass-uae-everything-you-need-to-know-about-the-uae-exit-permit-2025-guide/'] = '/outpass-uae-everything-you-need-to-know-about-the-uae-exit-permit/'
+ALIASES['/home/golden-visa-uae/'] = '/golden-visa/'
+ALIASES['/property-golden-visa-ras-al-khaimah/'] = '/golden-visa/ras-al-khaimah-property-golden-visa/'
+ALIASES['/news/'] = '/articles/'
+ALIASES['/about.php'] = '/about-us/'
+ALIASES['/contact.php'] = '/contact-us/'
+ALIASES['/blog.php'] = '/articles/'
+ALIASES['/news.php'] = '/articles/'
+ALIASES['/business.php'] = '/business-setup/'
+ALIASES['/business-centre.php'] = '/business-setup/'
+ALIASES['/immigration-and-visa.php'] = '/services/'
+ALIASES['/documents-and-legal-translation.php'] = '/services/legal-translation-dubai/'
 # links in the Industries pages (from the design files) to addresses this website names differently
 DEAD_LINKS = {
     '/services/corporate-tax-registration/': '/services/corporate-tax-registration-in-uae/',
