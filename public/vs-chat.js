@@ -75,17 +75,21 @@
   }
   function load() {
     try {
-      var v = JSON.parse(localStorage.getItem(STORE) || 'null');
+      var v = JSON.parse(sessionStorage.getItem(STORE) || 'null');
       if (v && v.visitorId) return v;
     } catch (e) {}
     return { visitorId: Math.random().toString(36).slice(2) + Date.now().toString(36), messages: [] };
   }
   function save() {
     try {
-      localStorage.setItem(STORE, JSON.stringify({ sessionId: state.sessionId, visitorId: state.visitorId, messages: state.messages.slice(-40) }));
+      sessionStorage.setItem(STORE, JSON.stringify({ sessionId: state.sessionId, visitorId: state.visitorId, messages: state.messages.slice(-40) }));
     } catch (e) {}
   }
   var state = load();
+  // the site's policy checkbox is for enquiry forms, not for the chat: keep it out of the chat box
+  function noPolicy() { [].forEach.call(panel.querySelectorAll('.bl-policy,.hpx-policy'), function (x) { var i = x.querySelector('input'); if (i) i.checked = true; x.remove(); }); }
+  noPolicy();
+  try { new MutationObserver(noPolicy).observe(panel, { childList: true, subtree: true }); } catch (e) {}
 
   /* ---------- the button: the advisor's picture (old click handlers are removed with the clone) ---------- */
   var btn = btn0.cloneNode(true);

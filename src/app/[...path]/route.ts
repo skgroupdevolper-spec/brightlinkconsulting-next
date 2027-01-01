@@ -132,7 +132,7 @@ async function withChat(html: string, pathname: string) {
   const L = CHAT_LABELS[lang] || CHAT_LABELS.en;
   const name = String(chatCache.cfg.botName || 'Assistant').replace(/[<>&"]/g, '');
   const box = html.includes('id="chatPanel"') ? '' : `<link rel="stylesheet" href="/bl-chat.css?v=3"><button id="chatBtn" aria-label="${L[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="19" height="19"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1121 11.5z"/></svg>${L[0]}</button><div id="chatPanel" hidden><div class="chat-head"><img src="/brand/vs-emblem-64.png" alt=""><div><b>${name}</b><span></span></div><button id="chatClose" aria-label="${L[1]}">&times;</button></div><div class="chat-body" id="chatBody"></div><div class="chat-chips" id="chatChips"></div><form class="chat-input" id="chatForm"><input id="chatText" type="text" autocomplete="off" aria-label="${L[2]}" placeholder="${L[2]}"><button type="submit">${L[3]}</button></form></div>`;
-  const tag = `${box}<script>window.VS_CHAT=${conf}</script><script src="/vs-chat.js?v=4" defer></script>`;
+  const tag = `${box}<script>window.VS_CHAT=${conf}</script><script src="/vs-chat.js?v=5" defer></script>`;
   const i = html.lastIndexOf('</body>');
   return i < 0 ? html + tag : html.slice(0, i) + tag + html.slice(i);
 }

@@ -563,7 +563,7 @@
 
     // forms: a card, the policy checkbox, and WhatsApp when the page itself does nothing with the form
     root.querySelectorAll('form').forEach(function (f) {
-      if (f.closest('.hp-tree')) return;
+      if (f.closest('.hp-tree,#chatPanel,.chat-input')) return; // the chat box: no policy box inside it
       var fields = f.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea,select');
       if (!fields.length) return;
       var isContact = f.querySelector('textarea, input[type=email], input[type=tel], input[name*=name i], input[id*=name i]') || /whatsapp|send|enquir|request|submit|contact|book/i.test(txt(f.querySelector('button,[type=submit]')));
