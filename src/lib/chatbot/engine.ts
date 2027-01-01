@@ -118,7 +118,10 @@ export async function handleMessage(input: { sessionId?: string; visitorId?: str
   const k = await knowledge();
   const posts = await relatedPosts(text, input.locale, k);
   const convo = history.slice(-10).map((m) => `${m.role === 'user' ? 'VISITOR' : 'ASSISTANT'}: ${m.text}`).join('\n');
-  const prompt = `KNOWLEDGE:\n${k.text}\n\nARTICLES:\n${posts.map((p) => `[${p.title}] ${p.url}\n${p.body}`).join('\n\n') || '—'}\n\nCONVERSATION SO FAR:\n${convo}${idNote}\n\nWrite the assistant's next reply.`;
+  // our own AI answers fastest with a short prompt: the knowledge is kept to 12,000 characters (the start holds our facts)
+  const km = cfg.provider === 'kingmaker';
+  const know = km && k.text.length > 12_000 ? k.text.slice(0, 12_000) : k.text;
+  const prompt = `KNOWLEDGE:\n${know}\n\nARTICLES:\n${posts.map((p) => `[${p.title}] ${p.url}\n${km ? String(p.body || '').slice(0, 1500) : p.body}`).join('\n\n') || '—'}\n\nCONVERSATION SO FAR:\n${convo}${idNote}\n\nWrite the assistant's next reply.`;
 
   let out: any;
   try {
